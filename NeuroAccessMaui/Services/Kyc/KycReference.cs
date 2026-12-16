@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
-using Waher.Networking.XMPP.Contracts;
-using Waher.Persistence;
-using Waher.Persistence.Attributes;
 using NeuroAccessMaui.Services.Identity;
 using NeuroAccessMaui.Services.Kyc.Models;
 using NeuroAccessMaui.Services.Kyc.ViewModels;
+using Waher.Networking.XMPP.Contracts;
+using Waher.Persistence;
+using Waher.Persistence.Attributes;
 using Waher.Security;
 
 namespace NeuroAccessMaui.Services.Kyc
@@ -192,6 +192,19 @@ namespace NeuroAccessMaui.Services.Kyc
 		public DateTime? NfcReadoutUpdatedUtc { get; set; }
 
 		/// <summary>
+		/// Gets or sets the identifier of the reserved preview identity the chip readout was read for. The chip is read with
+		/// keys made from it, and the server replays the readout with the same keys, so the readout can only be sent with that
+		/// identity.
+		/// </summary>
+		/// <remarks>
+		/// Saved with <see cref="NfcReadoutXml"/>. Null when the chip has not been read, or was read before the app kept it. A
+		/// readout without it, or read for another identity than the reservation held, is outdated
+		/// (<see cref="KycChipReadoutRules.IsReadoutOutdated"/>).
+		/// </remarks>
+		[DefaultValueNull]
+		public string? NfcReadoutSeedId { get; set; }
+
+		/// <summary>
 		/// Gets or sets the field identifiers populated from a successfully verified NFC readout.
 		/// </summary>
 		/// <remarks>
@@ -199,6 +212,45 @@ namespace NeuroAccessMaui.Services.Kyc
 		/// </remarks>
 		[DefaultValueNull]
 		public string[]? NfcVerifiedFieldIds { get; set; }
+
+		/// <summary>
+		/// Gets or sets the identifiers of the fields that held a value when the chip was read for the reserved preview identity.
+		/// </summary>
+		/// <remarks>
+		/// Written by earlier versions of the app, which kept these fields read-only. It is no longer written or read:
+		/// <see cref="ReservedFieldFingerprints"/> tells if the form still holds what the reservation holds, and fields the user
+		/// typed in stay editable.
+		/// </remarks>
+		[DefaultValueNull]
+		public string[]? ReservedFieldIds { get; set; }
+
+		/// <summary>
+		/// Gets or sets the fingerprints of the form's values when the chip was read for the reserved preview identity, as
+		/// <see cref="KycReviewFingerprints.Take"/> takes them from <see cref="GetReservableFieldValues"/>.
+		/// </summary>
+		/// <remarks>
+		/// The reservation fixes the values it was made with. When a value differs from its fingerprint, the reservation is
+		/// outdated and the chip is read again after the last page (<see cref="KycDocumentRules.IsReservationOutdated"/>).
+		/// Null when the chip has not been read, or was read before the app kept these.
+		/// </remarks>
+		[DefaultValueNull]
+		public string[]? ReservedFieldFingerprints { get; set; }
+
+		/// <summary>
+		/// Gets or sets the identifiers of the fields the scanned machine-readable lines filled in.
+		/// </summary>
+		/// <remarks>
+		/// They stay locked while the scan is kept. Null when nothing was scanned, or the scan is older than this list.
+		/// </remarks>
+		[DefaultValueNull]
+		public string[]? ScannedFieldIds { get; set; }
+
+		/// <summary>
+		/// Gets or sets a value indicating whether the user went on without reading the chip of the scanned document, which the
+		/// provider allows. The scanned details stay locked, and the form asks for photos of the document instead.
+		/// </summary>
+		[DefaultValue(false)]
+		public bool TravelDocumentChipSkipped { get; set; }
 
 		/// <summary>
 		/// Gets whether an unsubmitted NFC draft can be rescanned to recover missing field-verification metadata.
@@ -264,6 +316,31 @@ namespace NeuroAccessMaui.Services.Kyc
 
 			set => this.applicationReview = value;
 		}
+
+		/// <summary>
+		/// Gets or sets fingerprints of the form's values when the provider first asked for changes to the application, as
+		/// <c>fieldId=hash</c>, so the pages can tell which details the user has changed since.
+		/// </summary>
+		/// <remarks>
+		/// Null when the provider has not asked for changes, or did so before the app kept fingerprints. See
+		/// <see cref="Models.KycReviewFingerprints"/>.
+		/// </remarks>
+		[DefaultValueNull]
+		public string[]? ReviewedFieldFingerprints { get; set; }
+
+		/// <summary>
+		/// Gets or sets the identifier of the application whose review <see cref="ReviewedFieldFingerprints"/> was taken for.
+		/// </summary>
+		[DefaultValueNull]
+		public string? ReviewedIdentityId { get; set; }
+
+		/// <summary>
+		/// Gets or sets the identifier of an application this reference took over because it already waited for review on the
+		/// server, instead of sending a second one. The form's values were not sent with it, so what was sent is read from the
+		/// server. Null for an application sent from this reference.
+		/// </summary>
+		[DefaultValueNull]
+		public string? AdoptedIdentityId { get; set; }
 
 		/// <summary>
 		/// Gets the identity identifier that should currently be treated as the active application.
@@ -332,23 +409,9 @@ namespace NeuroAccessMaui.Services.Kyc
 
 				if (this.Fields is not null)
 				{
-					foreach (KycFieldValue Field in this.Fields)
-					{
-						if (KycReference.IsDerivedProcessValue(Field.FieldId))
-							continue;
-
-						this.process.Values[Field.FieldId] = Field.Value;
-					}
-
-					foreach (KycPage Page in this.process.Pages)
-					{
-						foreach (ObservableKycField Field in Page.AllFields)
-							this.ApplyFieldValue(Field);
-
-						foreach (KycSection Section in Page.AllSections)
-							foreach (ObservableKycField Field in Section.AllFields)
-								this.ApplyFieldValue(Field);
-					}
+					this.RestoreValues(this.process);
+					foreach (ObservableKycField Field in this.process.Fields)
+						this.ApplyFieldValue(Field);
 				}
 			}
 
@@ -360,16 +423,6 @@ namespace NeuroAccessMaui.Services.Kyc
 			}
 
 			return this.process;
-		}
-
-		/// <summary>
-		/// Stores a parsed KYC process into the reference.
-		/// </summary>
-		/// <param name="Process">KYC process.</param>
-		/// <param name="Xml">Process XML.</param>
-		public void SetProcess(KycProcess Process, string Xml)
-		{
-			this.SetProcess(Process, Xml, DateTime.UtcNow, DateTime.UtcNow);
 		}
 
 		/// <summary>
@@ -393,14 +446,12 @@ namespace NeuroAccessMaui.Services.Kyc
 		/// Applies the stored value for a field to the supplied observable field.
 		/// </summary>
 		/// <param name="Field">The observable field to update.</param>
-		public void ApplyFieldValue(ObservableKycField Field)
+		private void ApplyFieldValue(ObservableKycField Field)
 		{
 			if (this.process is null || !this.process.Values.TryGetValue(Field.Id, out string? Val) || Val is null)
 				return;
 			Field.StringValue = Val;
 		}
-
-		// SetFieldValue removed; logic is now in Field.StringValue
 
 		/// <summary>
 		/// Determines whether this reference tracks the specified identity identifier.
@@ -596,29 +647,27 @@ namespace NeuroAccessMaui.Services.Kyc
 			if (Proc is null)
 				return;
 
-			if (this.Fields is not null)
-			{
-				foreach (KycFieldValue Field in this.Fields)
-				{
-					if (KycReference.IsDerivedProcessValue(Field.FieldId))
-						continue;
-
-					Proc.Values[Field.FieldId] = Field.Value;
-				}
-			}
-
+			this.RestoreValues(Proc);
 			this.ApplyEvidenceStateToProcess(Proc);
 
 			foreach (KycPage Page in Proc.Pages)
 			{
-				foreach (ObservableKycField Field in Page.AllFields)
+				foreach (ObservableKycField Field in Page.FieldsIncludingSections)
 					this.ApplyFieldValue(Field);
 
-				foreach (KycSection Section in Page.AllSections)
-					foreach (ObservableKycField Field in Section.AllFields)
-						this.ApplyFieldValue(Field);
-
 				Page.UpdateVisibilities(Proc.Values);
+			}
+		}
+
+		private void RestoreValues(KycProcess Process)
+		{
+			if (this.Fields is null)
+				return;
+
+			foreach (KycFieldValue Field in this.Fields)
+			{
+				if (!IsDerivedProcessValue(Field.FieldId))
+					Process.Values[Field.FieldId] = Field.Value;
 			}
 		}
 
@@ -642,22 +691,37 @@ namespace NeuroAccessMaui.Services.Kyc
 				return;
 
 			bool HasNfcReadout = !string.IsNullOrWhiteSpace(this.NfcReadoutXml);
-			Process.Values[KycReference.TravelDocumentNfcCompletedEvidenceFieldId] = HasNfcReadout ? "true" : "false";
-			HashSet<string> VerifiedFieldIds = HasNfcReadout
-				? new HashSet<string>(this.NfcVerifiedFieldIds ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase)
-				: new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			bool HasScan = this.HasFullTravelDocumentMrz;
+			// The chip is read after the last page of the form, so a scanned document already counts, unless the user went on
+			// without the chip: otherwise the form would ask for the document photos that the chip read replaces.
+			Process.Values[KycReference.TravelDocumentNfcCompletedEvidenceFieldId] =
+				KycDocumentRules.IsDocumentChecked(HasNfcReadout, HasScan, this.TravelDocumentChipSkipped) ? "true" : "false";
+			// Only details read from the document are locked. What the user typed stays editable after the chip read; a change
+			// outdates the chip read's reservation, and the chip is read again after the last page.
+			HashSet<string> VerifiedFieldIds = KycDocumentRules.LockedFieldIds(
+				HasScan,
+				this.ScannedFieldIds,
+				HasNfcReadout,
+				this.NfcVerifiedFieldIds);
 
-			foreach (KycPage Page in Process.Pages)
-			{
-				foreach (ObservableKycField Field in Page.AllFields)
-					Field.IsReadOnly = VerifiedFieldIds.Contains(Field.Id);
+			foreach (ObservableKycField Field in Process.Fields)
+				Field.IsReadOnly = VerifiedFieldIds.Contains(Field.Id);
+		}
 
-				foreach (KycSection Section in Page.AllSections)
-				{
-					foreach (ObservableKycField Field in Section.AllFields)
-						Field.IsReadOnly = VerifiedFieldIds.Contains(Field.Id);
-				}
-			}
+		/// <summary>
+		/// Gets the values of the form that a chip read's reservation holds: every field but photos, files and the derived
+		/// evidence value, by field identifier, empty ones included.
+		/// </summary>
+		/// <param name="Process">The process holding the form.</param>
+		/// <returns>The values, by field identifier.</returns>
+		public static IEnumerable<KeyValuePair<string, string?>> GetReservableFieldValues(KycProcess Process)
+		{
+			return Process.Fields
+				.Where(Field => Field.FieldType != FieldType.Image &&
+					Field.FieldType != FieldType.File &&
+					!KycReference.IsDerivedProcessValue(Field.Id))
+				.Select(Field => new KeyValuePair<string, string?>(Field.Id, Field.StringValue))
+				.ToList();
 		}
 
 		/// <summary>

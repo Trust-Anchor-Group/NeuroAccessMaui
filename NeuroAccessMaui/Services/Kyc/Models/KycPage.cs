@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Maui.ApplicationModel;
 using NeuroAccessMaui.Services.Data.PersonalNumbers;
@@ -19,7 +17,6 @@ namespace NeuroAccessMaui.Services.Kyc.Models
 	public partial class KycPage : ObservableObject, IDisposable
 	{
 		private bool disposed;
-		private readonly List<IDisposable> subscriptions = new();
 		private IDictionary<string, string?> values = null!;
 
 		public KycPage()
@@ -77,6 +74,12 @@ namespace NeuroAccessMaui.Services.Kyc.Models
 		public ReadOnlyObservableCollection<KycSection> VisibleSections => this.VisibleSectionsCollection;
 
 		/// <summary>
+		/// Enumerates the page's direct fields followed by the fields of each section, including hidden fields.
+		/// </summary>
+		internal IEnumerable<ObservableKycField> FieldsIncludingSections =>
+			this.AllFields.Concat(this.AllSections.SelectMany(Section => Section.AllFields));
+
+		/// <summary>
 		/// Updates visibility flags for fields and sections based on current values.
 		/// </summary>
 		/// <param name="Values">Dictionary of current field values.</param>
@@ -115,8 +118,8 @@ namespace NeuroAccessMaui.Services.Kyc.Models
 			{
 				this.VisibleFieldsCollection.Dispose();
 				this.VisibleSectionsCollection.Dispose();
-				this.subscriptions.ForEach(Sub => Sub.Dispose());
-				this.subscriptions.Clear();
+				foreach (ObservableKycField Field in this.FieldsIncludingSections)
+					Field.PropertyChanged -= this.Field_ValueChanged;
 			}
 			this.disposed = true;
 		}
@@ -134,17 +137,8 @@ namespace NeuroAccessMaui.Services.Kyc.Models
 		internal void InitFieldValueNotifications(IDictionary<string, string?> Values)
 		{
 			this.values = Values;
-			foreach (ObservableKycField Field in this.AllFields)
-			{
+			foreach (ObservableKycField Field in this.FieldsIncludingSections)
 				Field.PropertyChanged += this.Field_ValueChanged;
-			}
-			foreach (KycSection Section in this.AllSections)
-			{
-				foreach (ObservableKycField Field in Section.AllFields)
-				{
-					Field.PropertyChanged += this.Field_ValueChanged;
-				}
-			}
 		}
 
 		private void Field_ValueChanged(object? Sender, PropertyChangedEventArgs E)

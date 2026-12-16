@@ -1,0 +1,740 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ResourceDictionary x:Class="NeuroAccessMaui.UI.Pages.Forms.Fields.FormFieldTemplates"
+					xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					xmlns:fields="clr-namespace:NeuroAccessMaui.UI.Pages.Forms.Fields"
+					xmlns:inputs="clr-namespace:NeuroAccessMaui.UI.Controls.Inputs"
+					xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit">
+
+	<!-- Text typed in an input -->
+	<Style x:Key="FormEntry"
+		   TargetType="Entry">
+		<Setter Property="VerticalOptions"
+				Value="Center" />
+		<Setter Property="FontFamily"
+				Value="HaasGroteskRegular" />
+		<Setter Property="FontSize"
+				Value="{StaticResource FontSizeLg}" />
+		<Setter Property="TextColor"
+				Value="{DynamicResource ContentPrimaryWL}" />
+		<Setter Property="PlaceholderColor"
+				Value="{DynamicResource ContentSecondaryWL}" />
+	</Style>
+
+	<!-- A value shown in an input box, such as the chosen option or a colour code -->
+	<Style x:Key="FormValueLabel"
+		   TargetType="Label">
+		<Setter Property="VerticalOptions"
+				Value="Center" />
+		<Setter Property="FontFamily"
+				Value="HaasGroteskRegular" />
+		<Setter Property="FontSize"
+				Value="{StaticResource FontSizeLg}" />
+		<Setter Property="LineBreakMode"
+				Value="WordWrap" />
+		<Setter Property="TextColor"
+				Value="{DynamicResource ContentPrimaryWL}" />
+	</Style>
+
+	<!-- The unit after a number, such as h or min -->
+	<Style x:Key="FormUnitBorder"
+		   TargetType="Border">
+		<Setter Property="VerticalOptions"
+				Value="Center" />
+		<Setter Property="Padding"
+				Value="8,4" />
+		<Setter Property="StrokeThickness"
+				Value="0" />
+		<Setter Property="BackgroundColor"
+				Value="{DynamicResource TintGreybgWL}" />
+		<Setter Property="AutomationProperties.IsInAccessibleTree"
+				Value="False" />
+		<Setter Property="StrokeShape">
+			<RoundRectangle CornerRadius="{DynamicResource MediumCornerRadius}" />
+		</Setter>
+	</Style>
+
+	<Style x:Key="FormUnitLabel"
+		   TargetType="Label">
+		<Setter Property="FontFamily"
+				Value="HaasGroteskBold" />
+		<Setter Property="FontSize"
+				Value="{StaticResource FontSizeSm}" />
+		<Setter Property="TextColor"
+				Value="{DynamicResource TintGreyContentWL}" />
+	</Style>
+
+	<!-- The minus and plus tiles beside a number -->
+	<Style x:Key="FormStepTile"
+		   TargetType="Border">
+		<Setter Property="MinimumHeightRequest"
+				Value="48" />
+		<Setter Property="MinimumWidthRequest"
+				Value="48" />
+		<Setter Property="Padding"
+				Value="0" />
+		<Setter Property="StrokeThickness"
+				Value="0" />
+		<Setter Property="BackgroundColor"
+				Value="{DynamicResource ButtonAccessSecondarybgWL}" />
+		<Setter Property="InputTransparent"
+				Value="True" />
+		<Setter Property="StrokeShape">
+			<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
+		</Setter>
+	</Style>
+
+	<!-- The box around a list of options in the page -->
+	<Style x:Key="FormOptionsBox"
+		   TargetType="Border">
+		<Setter Property="Padding"
+				Value="0" />
+		<Setter Property="BackgroundColor"
+				Value="{DynamicResource SurfaceElevation1WL}" />
+		<Setter Property="Stroke"
+				Value="{DynamicResource InputFieldsSurfaceStrokeInactive}" />
+		<Setter Property="StrokeThickness"
+				Value="{StaticResource ThinStrokeThickness}" />
+		<Setter Property="StrokeShape">
+			<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
+		</Setter>
+	</Style>
+
+	<!-- A one-line text, a secret or a chat address -->
+	<DataTemplate x:Key="FormTextTemplate"
+				  x:DataType="fields:TextFieldItem">
+		<fields:FormFieldView>
+			<fields:FormFieldView.Input>
+				<fields:FormInputBox HasError="{Binding HasVisibleError}">
+					<Grid ColumnDefinitions="*,Auto"
+						  ColumnSpacing="4">
+						<Entry Grid.Column="0"
+							   Style="{StaticResource FormEntry}"
+							   AutomationId="{Binding Var, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.InputFormsFieldText}}}"
+							   IsPassword="{Binding IsMasked}"
+							   IsSpellCheckEnabled="{Binding SuggestsWords}"
+							   IsTextPredictionEnabled="{Binding SuggestsWords}"
+							   Keyboard="{Binding Keyboard}"
+							   SemanticProperties.Description="{Binding SpokenName}"
+							   SemanticProperties.Hint="{Binding Description}"
+							   Text="{Binding Text}" />
+						<controls:TemplatedButton Grid.Column="1"
+												  IsVisible="{Binding IsSecret}"
+												  Command="{Binding ToggleRevealCommand}"
+												  AutomationId="{Binding Var, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ButtonFormsFieldReveal}}}"
+												  SemanticProperties.Description="{Binding RevealText}">
+							<Path Style="{StaticResource KitLineIcon}"
+								  Data="{Binding RevealIcon}"
+								  Stroke="{DynamicResource ContentSecondaryWL}"
+								  kit:LineIcon.Size="20" />
+						</controls:TemplatedButton>
+						<controls:TemplatedButton Grid.Column="1"
+												  IsVisible="{Binding IsChatAddress}"
+												  Command="{Binding PickContactCommand}"
+												  AutomationId="{Binding Var, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ButtonFormsFieldContact}}}"
+												  SemanticProperties.Description="{l:Localize FormPickContact}">
+							<Path Style="{StaticResource KitLineIcon}"
+								  Data="{x:Static kit:KitIcons.Person}"
+								  Stroke="{DynamicResource ContentSecondaryWL}"
+								  kit:LineIcon.Size="20" />
+						</controls:TemplatedButton>
+					</Grid>
+				</fields:FormInputBox>
+			</fields:FormFieldView.Input>
+		</fields:FormFieldView>
+	</DataTemplate>
+
+	<!-- A number, with minus and plus for a whole number with a range -->
+	<DataTemplate x:Key="FormNumberTemplate"
+				  x:DataType="fields:NumberFieldItem">
+		<fields:FormFieldView>
+			<fields:FormFieldView.Input>
+				<Grid ColumnDefinitions="Auto,*,Auto">
+					<controls:TemplatedButton Grid.Column="0"
+											  Margin="0,0,8,0"
+											  IsVisible="{Binding HasStepper}"
+											  Command="{Binding DecreaseCommand}"
+											  AutomationId="{Binding Var, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ButtonFormsFieldDecrease}}}"
+											  SemanticProperties.Description="{Binding DecreaseText}">
+						<Border Style="{StaticResource FormStepTile}">
+							<Path Style="{StaticResource KitLineIcon}"
+								  Data="{x:Static kit:KitIcons.Minus}"
+								  Stroke="{DynamicResource ButtonAccessSecondaryContentWL}" />
+						</Border>
+					</controls:TemplatedButton>
+					<fields:FormInputBox Grid.Column="1"
+										 HasError="{Binding HasVisibleError}">
+						<Entry Style="{StaticResource FormEntry}"
+							   AutomationId="{Binding Var, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.InputFormsFieldNumber}}}"
+							   fields:FormNumberKeyboard.AllowsMinus="{Binding AllowsNegative}"
+							   inputs:NumberInput.IsNumber="True"
+							   IsSpellCheckEnabled="False"
+							   IsTextPredictionEnabled="False"
+							   Keyboard="Numeric"
+							   SemanticProperties.Description="{Binding SpokenName}"
+							   SemanticProperties.Hint="{Binding Description}"
+							   Text="{Binding Text}" />
+					</fields:FormInputBox>
+					<controls:TemplatedButton Grid.Column="2"
+											  Margin="8,0,0,0"
+											  IsVisible="{Binding HasStepper}"
+											  Command="{Binding IncreaseCommand}"
+											  AutomationId="{Binding Var, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ButtonFormsFieldIncrease}}}"
+											  SemanticProperties.Description="{Binding IncreaseText}">
+						<Border Style="{StaticResource FormStepTile}">
+							<Path Style="{StaticResource KitLineIcon}"
+								  Data="{x:Static kit:KitIcons.Add}"
+								  Stroke="{DynamicResource ButtonAccessSecondaryContentWL}" />
+						</Border>
+					</controls:TemplatedButton>
+				</Grid>
+			</fields:FormFieldView.Input>
+		</fields:FormFieldView>
+	</DataTemplate>
+
+	<!-- Yes or no: a switch beside the label -->
+	<DataTemplate x:Key="FormSwitchTemplate"
+				  x:DataType="fields:BooleanFieldItem">
+		<fields:FormFieldView>
+			<fields:FormFieldView.Trailing>
+				<Switch AutomationId="{Binding Var, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.InputFormsFieldSwitch}}}"
+						IsToggled="{Binding IsOn}"
+						SemanticProperties.Description="{Binding SpokenName}"
+						SemanticProperties.Hint="{Binding Description}" />
+			</fields:FormFieldView.Trailing>
+		</fields:FormFieldView>
+	</DataTemplate>
+
+	<!-- A date, a time, or both, with the phone's own pickers. The pickers show nothing until a value is picked, so a
+		 placeholder shows under them meanwhile. -->
+	<DataTemplate x:Key="FormDateTemplate"
+				  x:DataType="fields:DateFieldItem">
+		<fields:FormFieldView>
+			<fields:FormFieldView.Input>
+				<Grid ColumnDefinitions="*,Auto"
+					  ColumnSpacing="4">
+					<FlexLayout Grid.Column="0"
+								Margin="0,0,-8,-8"
+								AlignItems="Start"
+								Direction="Row"
+								Wrap="Wrap">
+						<fields:FormInputBox Margin="0,0,8,8"
+											 MinimumWidthRequest="160"
+											 IsVisible="{Binding ShowsDate}"
+											 FlexLayout.Grow="1"
+											 HasError="{Binding HasVisibleError}">
+							<Grid ColumnDefinitions="Auto,*"
+								  ColumnSpacing="8">
+								<Path Grid.Column="0"
+									  Style="{StaticResource KitLineIcon}"
+									  Data="{x:Static kit:KitIcons.Calendar}"
+									  Stroke="{DynamicResource ContentSecondaryWL}"
+									  kit:LineIcon.Size="20" />
+								<Grid Grid.Column="1">
+									<Label Style="{StaticResource FormValueLabel}"
+										   IsVisible="{Binding HasDate, Converter={StaticResource InvertedBoolConverter}}"
+										   AutomationProperties.IsInAccessibleTree="False"
+										   InputTransparent="True"
+										   Text="{Binding DatePlaceholder}"
+										   TextColor="{DynamicResource ContentSecondaryWL}" />
+									<controls:WrappedDatePicker VerticalOptions="Center"
+																AutomationId="{Binding Var, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.InputFormsFieldDate}}}"
+																Date="{Binding Date}"
+																FontFamily="HaasGroteskRegular"
+																FontSize="{StaticResource FontSizeLg}"
+																SemanticProperties.Description="{Binding SpokenName}"
+																SemanticProperties.Hint="{Binding Description}"
+																TextColor="{DynamicResource ContentPrimaryWL}">
+										<controls:WrappedDatePicker.Triggers>
+											<DataTrigger Binding="{Binding HasDate}"
+														 TargetType="controls:WrappedDatePicker"
+														 Value="False">
+												<Setter Property="Opacity" Value="0" />
+											</DataTrigger>
+										</controls:WrappedDatePicker.Triggers>
+									</controls:WrappedDatePicker>
+								</Grid>
+							</Grid>
+						</fields:FormInputBox>
+						<fields:FormInputBox Margin="0,0,8,8"
+											 MinimumWidthRequest="120"
+											 IsVisible="{Binding ShowsTime}"
+											 FlexLayout.Grow="1"
+											 HasError="{Binding HasVisibleError}">
+							<Grid ColumnDefinitions="Auto,*"
+								  ColumnSpacing="8">
+								<Path Grid.Column="0"
+									  Style="{StaticResource KitLineIcon}"
+									  Data="{x:Static kit:KitIcons.Clock}"
+									  Stroke="{DynamicResource ContentSecondaryWL}"
+									  kit:LineIcon.Size="20" />
+								<Grid Grid.Column="1">
+									<Label Style="{StaticResource FormValueLabel}"
+										   IsVisible="{Binding HasTime, Converter={StaticResource InvertedBoolConverter}}"
+										   AutomationProperties.IsInAccessibleTree="False"
+										   InputTransparent="True"
+										   Text="{Binding TimePlaceholder}"
+										   TextColor="{DynamicResource ContentSecondaryWL}" />
+									<TimePicker VerticalOptions="Center"
+												AutomationId="{Binding Var, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.InputFormsFieldTime}}}"
+												FontFamily="HaasGroteskRegular"
+												FontSize="{StaticResource FontSizeLg}"
+												SemanticProperties.Description="{Binding SpokenName}"
+												SemanticProperties.Hint="{Binding Description}"
+												TextColor="{DynamicResource ContentPrimaryWL}"
+												Time="{Binding Time}">
+										<TimePicker.Triggers>
+											<DataTrigger Binding="{Binding HasTime}"
+														 TargetType="TimePicker"
+														 Value="False">
+												<Setter Property="Opacity" Value="0" />
+											</DataTrigger>
+										</TimePicker.Triggers>
+									</TimePicker>
+								</Grid>
+							</Grid>
+						</fields:FormInputBox>
+					</FlexLayout>
+					<controls:TemplatedButton Grid.Column="1"
+											  VerticalOptions="Start"
+											  IsVisible="{Binding CanClear}"
+											  Command="{Binding ClearCommand}"
+											  AutomationId="{Binding Var, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ButtonFormsFieldClear}}}"
+											  SemanticProperties.Description="{Binding ClearText}">
+						<Path Style="{StaticResource KitLineIcon}"
+							  Data="{x:Static kit:KitIcons.Close}"
+							  Stroke="{DynamicResource ContentSecondaryWL}"
+							  kit:LineIcon.Size="20" />
+					</controls:TemplatedButton>
+				</Grid>
+			</fields:FormFieldView.Input>
+		</fields:FormFieldView>
+	</DataTemplate>
+
+	<!-- A duration as hours, minutes and seconds -->
+	<DataTemplate x:Key="FormDurationTemplate"
+				  x:DataType="fields:DurationFieldItem">
+		<fields:FormFieldView>
+			<fields:FormFieldView.Input>
+				<FlexLayout Margin="0,0,-8,-8"
+							AlignItems="Start"
+							Direction="Row"
+							Wrap="Wrap">
+					<fields:FormInputBox Margin="0,0,8,8"
+										 MinimumWidthRequest="96"
+										 FlexLayout.Grow="1"
+										 HasError="{Binding HasVisibleError}">
+						<Grid ColumnDefinitions="*,Auto"
+							  ColumnSpacing="8">
+							<Entry Grid.Column="0"
+								   Style="{StaticResource FormEntry}"
+								   AutomationId="{Binding Var, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.InputFormsFieldHours}}}"
+								   inputs:NumberInput.IsNumber="True"
+								   Keyboard="Numeric"
+								   SemanticProperties.Description="{Binding HoursSpokenName}"
+								   SemanticProperties.Hint="{Binding Description}"
+								   Text="{Binding Hours}" />
+							<Border Grid.Column="1"
+									Style="{StaticResource FormUnitBorder}">
+								<Label Style="{StaticResource FormUnitLabel}"
+									   Text="{l:Localize FormUnitHours}" />
+							</Border>
+						</Grid>
+					</fields:FormInputBox>
+					<fields:FormInputBox Margin="0,0,8,8"
+										 MinimumWidthRequest="96"
+										 FlexLayout.Grow="1"
+										 HasError="{Binding HasVisibleError}">
+						<Grid ColumnDefinitions="*,Auto"
+							  ColumnSpacing="8">
+							<Entry Grid.Column="0"
+								   Style="{StaticResource FormEntry}"
+								   AutomationId="{Binding Var, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.InputFormsFieldMinutes}}}"
+								   inputs:NumberInput.IsNumber="True"
+								   Keyboard="Numeric"
+								   SemanticProperties.Description="{Binding MinutesSpokenName}"
+								   Text="{Binding Minutes}" />
+							<Border Grid.Column="1"
+									Style="{StaticResource FormUnitBorder}">
+								<Label Style="{StaticResource FormUnitLabel}"
+									   Text="{l:Localize FormUnitMinutes}" />
+							</Border>
+						</Grid>
+					</fields:FormInputBox>
+					<fields:FormInputBox Margin="0,0,8,8"
+										 MinimumWidthRequest="96"
+										 FlexLayout.Grow="1"
+										 HasError="{Binding HasVisibleError}">
+						<Grid ColumnDefinitions="*,Auto"
+							  ColumnSpacing="8">
+							<Entry Grid.Column="0"
+								   Style="{StaticResource FormEntry}"
+								   AutomationId="{Binding Var, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.InputFormsFieldSeconds}}}"
+								   inputs:NumberInput.IsNumber="True"
+								   Keyboard="Numeric"
+								   SemanticProperties.Description="{Binding SecondsSpokenName}"
+								   Text="{Binding Seconds}" />
+							<Border Grid.Column="1"
+									Style="{StaticResource FormUnitBorder}">
+								<Label Style="{StaticResource FormUnitLabel}"
+									   Text="{l:Localize FormUnitSeconds}" />
+							</Border>
+						</Grid>
+					</fields:FormInputBox>
+				</FlexLayout>
+			</fields:FormFieldView.Input>
+		</fields:FormFieldView>
+	</DataTemplate>
+
+	<!-- A colour: a swatch and its code, opening the colour sheet -->
+	<DataTemplate x:Key="FormColorTemplate"
+				  x:DataType="fields:ColorFieldItem">
+		<fields:FormFieldView>
+			<fields:FormFieldView.Input>
+				<controls:TemplatedButton Command="{Binding OpenPickerCommand}"
+										  AutomationId="{Binding Var, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ButtonFormsFieldColor}}}"
+										  SemanticProperties.Description="{Binding ChooserSpokenName}">
+					<fields:FormInputBox HasError="{Binding HasVisibleError}"
+										 InputTransparent="True">
+						<Grid ColumnDefinitions="Auto,*,Auto"
+							  ColumnSpacing="12">
+							<Border Grid.Column="0"
+									VerticalOptions="Center"
+									HeightRequest="28"
+									WidthRequest="28"
+									IsVisible="{Binding HasSwatch}"
+									BackgroundColor="{Binding Swatch}"
+									Stroke="{DynamicResource SurfaceDividerWL}"
+									StrokeThickness="{StaticResource ThinStrokeThickness}">
+								<Border.StrokeShape>
+									<RoundRectangle CornerRadius="{DynamicResource MediumCornerRadius}" />
+								</Border.StrokeShape>
+							</Border>
+							<Label Grid.Column="1"
+								   Style="{StaticResource FormValueLabel}"
+								   Text="{Binding ChooserText}" />
+							<Path Grid.Column="2"
+								  Margin="0,0,8,0"
+								  Style="{StaticResource KitLineIcon}"
+								  Data="{x:Static kit:KitIcons.Chevron}"
+								  Stroke="{DynamicResource ContentSecondaryWL}"
+								  kit:LineIcon.Size="20" />
+						</Grid>
+					</fields:FormInputBox>
+				</controls:TemplatedButton>
+			</fields:FormFieldView.Input>
+		</fields:FormFieldView>
+	</DataTemplate>
+
+	<!-- A longer text, or chat addresses one on each line, in an editor that grows -->
+	<DataTemplate x:Key="FormMultilineTemplate"
+				  x:DataType="fields:MultiTextFieldItem">
+		<fields:FormFieldView>
+			<fields:FormFieldView.Input>
+				<VerticalStackLayout Spacing="8">
+					<fields:FormInputBox Padding="12,4"
+										 HasError="{Binding HasVisibleError}">
+						<Editor MinimumHeightRequest="88"
+								AutoSize="TextChanges"
+								AutomationId="{Binding Var, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.InputFormsFieldMultiline}}}"
+								FontFamily="HaasGroteskRegular"
+								FontSize="{StaticResource FontSizeLg}"
+								IsSpellCheckEnabled="{Binding SuggestsWords}"
+								IsTextPredictionEnabled="{Binding SuggestsWords}"
+								Keyboard="{Binding Keyboard}"
+								SemanticProperties.Description="{Binding SpokenName}"
+								SemanticProperties.Hint="{Binding Description}"
+								Text="{Binding Text}"
+								TextColor="{DynamicResource ContentPrimaryWL}" />
+					</fields:FormInputBox>
+					<controls:TemplatedButton HorizontalOptions="Start"
+											  IsVisible="{Binding IsChatAddresses}"
+											  Command="{Binding PickContactCommand}"
+											  AutomationId="{Binding Var, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ButtonFormsFieldContact}}}"
+											  SemanticProperties.Description="{l:Localize FormPickContact}">
+						<Grid Padding="4,0"
+							  ColumnDefinitions="Auto,*"
+							  ColumnSpacing="8"
+							  MinimumHeightRequest="48"
+							  InputTransparent="True">
+							<Path Grid.Column="0"
+								  Style="{StaticResource KitLineIcon}"
+								  Data="{x:Static kit:KitIcons.Person}"
+								  Stroke="{DynamicResource ContentAccessWL}"
+								  kit:LineIcon.Size="20" />
+							<Label Grid.Column="1"
+								   VerticalOptions="Center"
+								   FontFamily="HaasGroteskBold"
+								   FontSize="{StaticResource FontSizeMd}"
+								   LineBreakMode="WordWrap"
+								   Text="{l:Localize FormPickContact}"
+								   TextColor="{DynamicResource ContentAccessWL}" />
+						</Grid>
+					</controls:TemplatedButton>
+				</VerticalStackLayout>
+			</fields:FormFieldView.Input>
+		</fields:FormFieldView>
+	</DataTemplate>
+
+	<!-- One option of a choice in the page: a radio button and the label -->
+	<DataTemplate x:Key="FormRadioOptionTemplate"
+				  x:DataType="fields:FormOptionItem">
+		<VerticalStackLayout>
+			<BoxView HeightRequest="1"
+					 IsVisible="{Binding ShowsDivider}"
+					 Color="{DynamicResource SurfaceDividerWL}"
+					 InputTransparent="True" />
+			<controls:TemplatedButton Command="{Binding ChooseCommand}"
+									  AutomationId="{Binding AutomationKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemFormsFieldOption}}}"
+									  SemanticProperties.Description="{Binding SpokenName}"
+									  SemanticProperties.Hint="{Binding QuestionHint}">
+				<Grid Padding="12,8"
+					  ColumnDefinitions="Auto,*"
+					  ColumnSpacing="12"
+					  MinimumHeightRequest="48"
+					  InputTransparent="True">
+					<Grid Grid.Column="0"
+						  VerticalOptions="Center"
+						  HeightRequest="24"
+						  WidthRequest="24">
+						<Ellipse Stroke="{DynamicResource ContentSecondaryWL}"
+								 StrokeThickness="{StaticResource MediumStrokeThickness}">
+							<Ellipse.Triggers>
+								<DataTrigger Binding="{Binding IsSelected}"
+											 TargetType="Ellipse"
+											 Value="True">
+									<Setter Property="Stroke" Value="{DynamicResource ButtonAccessPrimarybgWL}" />
+								</DataTrigger>
+							</Ellipse.Triggers>
+						</Ellipse>
+						<Ellipse VerticalOptions="Center"
+								 HorizontalOptions="Center"
+								 HeightRequest="12"
+								 WidthRequest="12"
+								 IsVisible="{Binding IsSelected}"
+								 Fill="{DynamicResource ButtonAccessPrimarybgWL}" />
+					</Grid>
+					<Label Grid.Column="1"
+						   Style="{StaticResource FormValueLabel}"
+						   Text="{Binding Label}" />
+				</Grid>
+			</controls:TemplatedButton>
+		</VerticalStackLayout>
+	</DataTemplate>
+
+	<!-- One option of several choices in the page: a check box and the label -->
+	<DataTemplate x:Key="FormCheckOptionTemplate"
+				  x:DataType="fields:FormOptionItem">
+		<VerticalStackLayout>
+			<BoxView HeightRequest="1"
+					 IsVisible="{Binding ShowsDivider}"
+					 Color="{DynamicResource SurfaceDividerWL}"
+					 InputTransparent="True" />
+			<controls:TemplatedButton Command="{Binding ChooseCommand}"
+									  AutomationId="{Binding AutomationKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemFormsFieldOption}}}"
+									  SemanticProperties.Description="{Binding SpokenName}"
+									  SemanticProperties.Hint="{Binding QuestionHint}">
+				<Grid Padding="12,8"
+					  ColumnDefinitions="Auto,*"
+					  ColumnSpacing="12"
+					  MinimumHeightRequest="48"
+					  InputTransparent="True">
+					<Border Grid.Column="0"
+							VerticalOptions="Center"
+							HeightRequest="24"
+							WidthRequest="24"
+							Padding="0"
+							Stroke="{DynamicResource ContentSecondaryWL}"
+							StrokeThickness="{StaticResource MediumStrokeThickness}">
+						<Border.StrokeShape>
+							<RoundRectangle CornerRadius="{DynamicResource SmallCornerRadius}" />
+						</Border.StrokeShape>
+						<Border.Triggers>
+							<DataTrigger Binding="{Binding IsSelected}"
+										 TargetType="Border"
+										 Value="True">
+								<Setter Property="BackgroundColor" Value="{DynamicResource ButtonAccessPrimarybgWL}" />
+								<Setter Property="Stroke" Value="{DynamicResource ButtonAccessPrimarybgWL}" />
+							</DataTrigger>
+						</Border.Triggers>
+						<Path IsVisible="{Binding IsSelected}"
+							  Style="{StaticResource KitLineIcon}"
+							  Data="{x:Static kit:KitIcons.Check}"
+							  Stroke="{DynamicResource ButtonAccessPrimaryContentWL}"
+							  kit:LineIcon.Size="16" />
+					</Border>
+					<Label Grid.Column="1"
+						   Style="{StaticResource FormValueLabel}"
+						   Text="{Binding Label}" />
+				</Grid>
+			</controls:TemplatedButton>
+		</VerticalStackLayout>
+	</DataTemplate>
+
+	<!-- A choice of one option: radio buttons in a box, or a field that opens a searchable sheet -->
+	<DataTemplate x:Key="FormChoiceTemplate"
+				  x:DataType="fields:ChoiceFieldItem">
+		<fields:FormFieldView>
+			<fields:FormFieldView.Input>
+				<Grid>
+					<Border IsVisible="{Binding UsesList}"
+							Style="{StaticResource FormOptionsBox}">
+						<VerticalStackLayout BindableLayout.ItemTemplate="{StaticResource FormRadioOptionTemplate}"
+											 BindableLayout.ItemsSource="{Binding Options}" />
+					</Border>
+					<controls:TemplatedButton IsVisible="{Binding UsesSheet}"
+											  Command="{Binding OpenSheetCommand}"
+											  AutomationId="{Binding Var, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ButtonFormsFieldChoose}}}"
+											  SemanticProperties.Description="{Binding ChooserSpokenName}">
+						<fields:FormInputBox HasError="{Binding HasVisibleError}"
+											 InputTransparent="True">
+							<Grid ColumnDefinitions="*,Auto"
+								  ColumnSpacing="8">
+								<Label Grid.Column="0"
+									   Style="{StaticResource FormValueLabel}"
+									   Text="{Binding ChooserText}" />
+								<Path Grid.Column="1"
+									  Margin="0,0,8,0"
+									  Style="{StaticResource KitLineIcon}"
+									  Data="{x:Static kit:KitIcons.Chevron}"
+									  Stroke="{DynamicResource ContentSecondaryWL}"
+									  kit:LineIcon.Size="20" />
+							</Grid>
+						</fields:FormInputBox>
+					</controls:TemplatedButton>
+				</Grid>
+			</fields:FormFieldView.Input>
+		</fields:FormFieldView>
+	</DataTemplate>
+
+	<!-- A choice of several options: check boxes in a box, or a field that opens a searchable sheet -->
+	<DataTemplate x:Key="FormMultiChoiceTemplate"
+				  x:DataType="fields:MultiChoiceFieldItem">
+		<fields:FormFieldView>
+			<fields:FormFieldView.Input>
+				<Grid>
+					<Border IsVisible="{Binding UsesList}"
+							Style="{StaticResource FormOptionsBox}">
+						<VerticalStackLayout BindableLayout.ItemTemplate="{StaticResource FormCheckOptionTemplate}"
+											 BindableLayout.ItemsSource="{Binding Options}" />
+					</Border>
+					<controls:TemplatedButton IsVisible="{Binding UsesSheet}"
+											  Command="{Binding OpenSheetCommand}"
+											  AutomationId="{Binding Var, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ButtonFormsFieldChoose}}}"
+											  SemanticProperties.Description="{Binding ChooserSpokenName}">
+						<fields:FormInputBox Padding="12,8,4,8"
+											 HasError="{Binding HasVisibleError}"
+											 InputTransparent="True">
+							<Grid ColumnDefinitions="*,Auto"
+								  ColumnSpacing="8">
+								<Label Grid.Column="0"
+									   Style="{StaticResource FormValueLabel}"
+									   Text="{Binding ChooserText}" />
+								<Path Grid.Column="1"
+									  Margin="0,0,8,0"
+									  Style="{StaticResource KitLineIcon}"
+									  Data="{x:Static kit:KitIcons.Chevron}"
+									  Stroke="{DynamicResource ContentSecondaryWL}"
+									  kit:LineIcon.Size="20" />
+							</Grid>
+						</fields:FormInputBox>
+					</controls:TemplatedButton>
+				</Grid>
+			</fields:FormFieldView.Input>
+		</fields:FormFieldView>
+	</DataTemplate>
+
+	<!-- A read-only answer of any kind: shown locked, with a dashed frame and a lock -->
+	<DataTemplate x:Key="FormReadOnlyTemplate"
+				  x:DataType="fields:FormFieldItem">
+		<fields:FormFieldView>
+			<fields:FormFieldView.Input>
+				<fields:FormInputBox Padding="12,8"
+									 AutomationId="{Binding Var, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelFormsFieldReadonly}}}"
+									 IsLocked="True"
+									 SemanticProperties.Description="{Binding ReadOnlySpokenName}">
+					<Grid ColumnDefinitions="*,Auto"
+						  ColumnSpacing="8">
+						<Label Grid.Column="0"
+							   Style="{StaticResource FormValueLabel}"
+							   Text="{Binding DisplayValue}"
+							   TextColor="{DynamicResource ContentSecondaryWL}" />
+						<Path Grid.Column="1"
+							  Style="{StaticResource KitLineIcon}"
+							  Data="{x:Static kit:KitIcons.Lock}"
+							  Stroke="{DynamicResource ContentSecondaryWL}"
+							  kit:LineIcon.Size="16" />
+					</Grid>
+				</fields:FormInputBox>
+			</fields:FormFieldView.Input>
+		</fields:FormFieldView>
+	</DataTemplate>
+
+	<!-- Fixed text from the form, with its label as a caption -->
+	<DataTemplate x:Key="FormFixedTemplate"
+				  x:DataType="fields:FormFixedItem">
+		<VerticalStackLayout Spacing="4">
+			<Label IsVisible="{Binding HasCaption}"
+				   FontFamily="HaasGroteskBold"
+				   FontSize="{StaticResource FontSizeXs}"
+				   LineBreakMode="WordWrap"
+				   Text="{Binding Caption}"
+				   TextColor="{DynamicResource ContentSecondaryWL}"
+				   TextTransform="Uppercase" />
+			<Label AutomationId="{Binding Var, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelFormsFieldFixed}}}"
+				   FontFamily="HaasGroteskRegular"
+				   FontSize="{StaticResource FontSizeMd}"
+				   LineBreakMode="WordWrap"
+				   Text="{Binding Text}"
+				   TextColor="{DynamicResource ContentPrimaryWL}" />
+		</VerticalStackLayout>
+	</DataTemplate>
+
+	<!-- An image that came inside the form -->
+	<DataTemplate x:Key="FormMediaTemplate"
+				  x:DataType="fields:FormMediaItem">
+		<VerticalStackLayout Spacing="4">
+			<Label IsVisible="{Binding HasCaption}"
+				   FontFamily="HaasGroteskBold"
+				   FontSize="{StaticResource FontSizeXs}"
+				   LineBreakMode="WordWrap"
+				   Text="{Binding Caption}"
+				   TextColor="{DynamicResource ContentSecondaryWL}"
+				   TextTransform="Uppercase" />
+			<Image HorizontalOptions="Center"
+				   HeightRequest="{Binding Height}"
+				   Aspect="AspectFit"
+				   AutomationId="{Binding Var, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ImageFormsFieldMedia}}}"
+				   SemanticProperties.Description="{Binding Caption}"
+				   Source="{Binding Source}" />
+		</VerticalStackLayout>
+	</DataTemplate>
+
+	<!-- A paragraph from the form's layout -->
+	<DataTemplate x:Key="FormParagraphTemplate"
+				  x:DataType="fields:FormTextItem">
+		<Label FontFamily="HaasGroteskRegular"
+			   FontSize="{StaticResource FontSizeMd}"
+			   LineBreakMode="WordWrap"
+			   Text="{Binding Text}"
+			   TextColor="{DynamicResource ContentPrimaryWL}" />
+	</DataTemplate>
+
+	<fields:FormFieldTemplateSelector x:Key="FormFieldSelector"
+									  ChoiceTemplate="{StaticResource FormChoiceTemplate}"
+									  ColorTemplate="{StaticResource FormColorTemplate}"
+									  DateTemplate="{StaticResource FormDateTemplate}"
+									  DurationTemplate="{StaticResource FormDurationTemplate}"
+									  FixedTemplate="{StaticResource FormFixedTemplate}"
+									  MediaTemplate="{StaticResource FormMediaTemplate}"
+									  MultiChoiceTemplate="{StaticResource FormMultiChoiceTemplate}"
+									  MultilineTemplate="{StaticResource FormMultilineTemplate}"
+									  NumberTemplate="{StaticResource FormNumberTemplate}"
+									  ParagraphTemplate="{StaticResource FormParagraphTemplate}"
+									  ReadOnlyTemplate="{StaticResource FormReadOnlyTemplate}"
+									  SwitchTemplate="{StaticResource FormSwitchTemplate}"
+									  TextTemplate="{StaticResource FormTextTemplate}" />
+</ResourceDictionary>

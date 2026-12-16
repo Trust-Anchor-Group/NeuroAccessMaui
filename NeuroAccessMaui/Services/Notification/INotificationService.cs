@@ -6,24 +6,11 @@ using Waher.Runtime.Inventory;
 namespace NeuroAccessMaui.Services.Notification
 {
 	/// <summary>
-	/// Interface for push notification services.
+	/// Reads and clears notification events stored by earlier versions of the app.
 	/// </summary>
 	[DefaultImplementation(typeof(NotificationService))]
 	public interface INotificationService : ILoadableService
 	{
-		/// <summary>
-		/// Registers a type of notification as expected.
-		/// </summary>
-		/// <typeparam name="T">Type of event to expect.</typeparam>
-		/// <param name="Before">If event is received before this time, it is opened automatically.</param>
-		void ExpectEvent<T>(DateTime Before, Predicate<T> Predicate) where T : NotificationEvent;
-
-		/// <summary>
-		/// Registers a new event and notifies the user.
-		/// </summary>
-		/// <param name="Event">Notification event.</param>
-		Task NewEvent(NotificationEvent Event);
-
 		/// <summary>
 		/// Deletes events for a given button and category.
 		/// </summary>
@@ -36,13 +23,6 @@ namespace NeuroAccessMaui.Services.Notification
 		/// </summary>
 		/// <param name="Events">Events to delete.</param>
 		Task DeleteEvents(params NotificationEvent[] Events);
-
-		/// <summary>
-		/// Gets available categories for a button.
-		/// </summary>
-		/// <param name="Type">Type of event</param>
-		/// <returns>Recorded categories.</returns>
-		CaseInsensitiveString[] GetCategories(NotificationEventType Type);
 
 		/// <summary>
 		/// Gets available notification events for a button.
@@ -59,15 +39,6 @@ namespace NeuroAccessMaui.Services.Notification
 		SortedDictionary<CaseInsensitiveString, NotificationEvent[]> GetEventsByCategory(NotificationEventType Type);
 
 		/// <summary>
-		/// Gets available notification events for a button, of a given type, sorted by category.
-		/// </summary>
-		/// <typeparam name="T">Type of notification event of interest.</typeparam>
-		/// <param name="Type">Type of event</param>
-		/// <returns>Recorded events.</returns>
-		SortedDictionary<CaseInsensitiveString, T[]> GetEventsByCategory<T>(NotificationEventType Type)
-			where T : NotificationEvent;
-
-		/// <summary>
 		/// Tries to get available notification events.
 		/// </summary>
 		/// <param name="Type">Type of event</param>
@@ -77,40 +48,9 @@ namespace NeuroAccessMaui.Services.Notification
 		bool TryGetNotificationEvents(NotificationEventType Type, CaseInsensitiveString Category, [NotNullWhen(true)] out NotificationEvent[]? Events);
 
 		/// <summary>
-		/// Gets all notification events across all types and categories.
-		/// </summary>
-		/// <returns>All recorded notification events.</returns>
-		NotificationEvent[] GetAllEvents();
-
-		/// <summary>
-		/// Event raised when a new notification has been logged.
-		/// </summary>
-		event EventHandlerAsync<NotificationEventArgs>? OnNewNotification;
-
-		/// <summary>
 		/// Event raised when notifications have been deleted.
 		/// </summary>
 		event EventHandlerAsync<NotificationEventsArgs>? OnNotificationsDeleted;
-
-		/// <summary>
-		/// Number of notifications but button Contacts
-		/// </summary>
-		int NrNotificationsContacts { get; }
-
-		/// <summary>
-		/// Number of notifications but button Things
-		/// </summary>
-		int NrNotificationsThings { get; }
-
-		/// <summary>
-		/// Number of notifications but button Contracts
-		/// </summary>
-		int NrNotificationsContracts { get; }
-
-		/// <summary>
-		/// Number of notifications but button Wallet
-		/// </summary>
-		int NrNotificationsWallet { get; }
 
 		/// <summary>
 		/// Deletes pending events that have already been resolved.

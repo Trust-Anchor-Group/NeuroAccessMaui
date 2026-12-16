@@ -8,8 +8,10 @@
 					xmlns:extended="clr-namespace:NeuroAccessMaui.UI.Controls.Extended"
 					xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
 					xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-					xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit">
-	
+					xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+					xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit">
+
 	<converters:HyphenIfEmpty x:Key="HyphenIfEmptyConverter" />
 
 	<!-- Styles -->
@@ -44,74 +46,73 @@
 				Value="Center" />
 	</Style>
 
+	<!-- Which values are allowed, under an input -->
+	<Style x:Key="ParameterHintLabel"
+		   TargetType="Label">
+		<Setter Property="TextColor"
+				Value="{DynamicResource ContentSecondaryWL}" />
+		<Setter Property="FontSize"
+				Value="{StaticResource FontSizeSm}" />
+		<Setter Property="LineBreakMode"
+				Value="WordWrap" />
+	</Style>
+
+	<!-- Why a value isn't accepted, for inputs that don't show it themselves -->
+	<Style x:Key="ParameterErrorLabel"
+		   TargetType="Label">
+		<Setter Property="TextColor"
+				Value="{DynamicResource InputFieldsContentDangerv500}" />
+		<Setter Property="FontSize"
+				Value="{StaticResource FontSizeSm}" />
+		<Setter Property="LineBreakMode"
+				Value="WordWrap" />
+	</Style>
+
+	<!-- A small label that says where a value comes from, such as "Calculated" -->
+	<Style x:Key="ParameterSourceChip"
+		   TargetType="Border">
+		<Setter Property="StrokeShape"
+				Value="RoundRectangle 12" />
+		<Setter Property="StrokeThickness"
+				Value="0" />
+		<Setter Property="Padding"
+				Value="8,2" />
+		<Setter Property="BackgroundColor"
+				Value="{DynamicResource TnPInfobgWL}" />
+		<Setter Property="HorizontalOptions"
+				Value="Start" />
+	</Style>
+
 	<!-- BooleanParameterTemplate -->
 	<DataTemplate x:Key="BooleanParameterTemplate"
 				  x:DataType="objectModel:ObservableBooleanParameter">
 		<Border Style="{DynamicResource BorderSet}"
 				Margin="{DynamicResource MediumLeftRightMargins}">
 			<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-				<controls:CompositeInputView Grid.Row="1"
-											 Style="{DynamicResource BaseCompositeInputView}"
-											 IsValid="{Binding IsValid}"
-											 ValidationText="{Binding ValidationText}"
-											 LabelText="{Binding Label}">
-					<controls:CompositeInputView.CenterView>
-						<Grid ColumnDefinitions="Auto, *">
-							<!-- Recognize taps on the whole grid area-->
-							<Grid.GestureRecognizers>
-								<TapGestureRecognizer Command="{Binding ToggleBooleanValueCommand}" />
-							</Grid.GestureRecognizers>
-							<CheckBox Grid.Column="0"
-									  IsChecked="{Binding BooleanValue, Mode=TwoWay}"
-									  VerticalOptions="Center"
-									  HorizontalOptions="Start"
-									  Color="{DynamicResource ButtonAccessPrimarybgWL}"
-									  Margin="{DynamicResource SmallRightMargins}" />
-							<Label Grid.Column="1"
-								   Text="{Binding Guide}"
-								   Style="{DynamicResource ParameterItemTitleLabel}"
-								   TextColor="{DynamicResource ContentPrimaryWL}" />
-						</Grid>
-					</controls:CompositeInputView.CenterView>
-				</controls:CompositeInputView>
-				<!-- Added Protection Indicator here -->
-				<controls:ParameterProtectionIndicator IsTransient="{Binding IsTransient}"
-													   IsEncrypted="{Binding IsEncrypted}"
-													   IsVisible="{Binding IsProtected}" />
-				<controls:TemplatedButton Command="{Binding ShowErrorCommand}"
-										  IsVisible="{Binding CanShowError}"
-										  HeightRequest="24"
-										  WidthRequest="24"
-										  HorizontalOptions="End">
-					<controls:SvgView Source="help.svg"
-									  TintColor="{DynamicResource InputFieldsContentDangerv500}" />
-				</controls:TemplatedButton>
-			</VerticalStackLayout>
-		</Border>
-	</DataTemplate>
-
-	<!-- Read-only BooleanParameterTemplate -->
-	<DataTemplate x:Key="BooleanParameterReadOnlyTemplate"
-				  x:DataType="objectModel:ObservableBooleanParameter">
-		<Border Style="{DynamicResource BorderSet}"
-				Margin="{DynamicResource MediumLeftRightMargins}">
-			<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-				<Grid RowDefinitions="*,*"
-					  Margin="0">
-					<Label Grid.Row="0"
-						   Text="{Binding Label}"
-						   Style="{DynamicResource ParameterItemTitleLabel}"
-						   HorizontalTextAlignment="Start" />
-					<CheckBox Grid.Row="1"
-							  IsChecked="{Binding BooleanValue, Mode=OneTime}"
-							  VerticalOptions="Center"
-							  HorizontalOptions="Start"
-							  Color="{DynamicResource ContentPrimaryWL}"
-							  InputTransparent="True" />
+				<Grid ColumnDefinitions="*, Auto"
+					  ColumnSpacing="{DynamicResource MediumSpacing}">
+					<VerticalStackLayout Grid.Column="0"
+										 VerticalOptions="Center">
+						<controls:ParameterHeader Text="{Binding Label}"
+												  ShowsInfo="{Binding HasLongDescription}"
+												  InfoCommand="{Binding ShowDescriptionCommand}"
+												  IsEncrypted="{Binding IsEncrypted}"
+												  IsTransient="{Binding IsTransient}"
+												  TextColor="{DynamicResource ContentPrimaryWL}" />
+						<Label Text="{Binding BooleanText}"
+							   Style="{DynamicResource ParameterHintLabel}" />
+					</VerticalStackLayout>
+					<Switch Grid.Column="1"
+							IsToggled="{Binding BooleanValue, Mode=TwoWay}"
+							VerticalOptions="Center" />
 				</Grid>
-				<controls:ParameterProtectionIndicator IsTransient="{Binding IsTransient}"
-													   IsEncrypted="{Binding IsEncrypted}"
-													   IsVisible="{Binding IsProtected}" />
+				<Label Text="{Binding ValidationText}"
+					   IsVisible="{Binding CanShowError}"
+					   Style="{DynamicResource ParameterErrorLabel}" />
+				<!-- The contract's own sentences that use the value, as filled in so far -->
+				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  MarkOf="{Binding DetailMarkOf}"
+											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
 	</DataTemplate>
@@ -122,43 +123,24 @@
 		<Border Style="{DynamicResource BorderSet}"
 				Margin="{DynamicResource MediumLeftRightMargins}">
 			<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
+				<controls:ParameterHeader Text="{Binding Label}"
+										  ShowsInfo="{Binding HasLongDescription}"
+										  InfoCommand="{Binding ShowDescriptionCommand}"
+										  IsEncrypted="{Binding IsEncrypted}"
+										  IsTransient="{Binding IsTransient}" />
 				<controls:CompositeDatePicker Style="{DynamicResource RegularCompositeDatePicker}"
 											  IsValid="{Binding IsValid}"
 											  ValidationText="{Binding ValidationText}"
-											  LabelText="{Binding Label}"
 											  NullableDate="{Binding DateValue}"
-											  Placeholder="{Binding Guide}"
+											  Placeholder="{Binding Placeholder}"
 											  VerticalOptions="Center" />
-				<controls:ParameterProtectionIndicator IsTransient="{Binding IsTransient}"
-													   IsEncrypted="{Binding IsEncrypted}"
-													   IsVisible="{Binding IsProtected}" />
-				<controls:TemplatedButton Command="{Binding ShowErrorCommand}" IsVisible="{Binding CanShowError}" HeightRequest="24" WidthRequest="24" HorizontalOptions="End">
-					<controls:SvgView Source="help.svg"
-									  TintColor="{DynamicResource InputFieldsContentDangerv500}" />
-				</controls:TemplatedButton>
-			</VerticalStackLayout>
-		</Border>
-	</DataTemplate>
-
-	<!-- Read-only DateParameterTemplate -->
-	<DataTemplate x:Key="DateParameterReadOnlyTemplate"
-				  x:DataType="objectModel:ObservableDateParameter">
-		<Border Style="{DynamicResource BorderSet}"
-				Margin="{DynamicResource MediumLeftRightMargins}">
-			<VerticalStackLayout>
-				<Grid RowDefinitions="*,*"
-					  ColumnSpacing="{DynamicResource SmallSpacing}">
-					<Label Grid.Row="0"
-						   Text="{Binding Label}"
-						   Style="{DynamicResource ParameterItemTitleLabel}"
-						   HorizontalTextAlignment="Start" />
-					<Label Grid.Row="1"
-						   Text="{Binding DateValue, Converter={converters:DateTimeToStringConverter}}"
-						   Style="{DynamicResource ParameterItemValueLabel}" />
-				</Grid>
-				<controls:ParameterProtectionIndicator IsTransient="{Binding IsTransient}"
-													   IsEncrypted="{Binding IsEncrypted}"
-													   IsVisible="{Binding IsProtected}" />
+				<Label Text="{Binding Hint}"
+					   IsVisible="{Binding HasHint}"
+					   Style="{DynamicResource ParameterHintLabel}" />
+				<!-- The contract's own sentences that use the value, as filled in so far -->
+				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  MarkOf="{Binding DetailMarkOf}"
+											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
 	</DataTemplate>
@@ -168,47 +150,42 @@
 				  x:DataType="objectModel:ObservableNumericalParameter">
 		<Border Style="{DynamicResource BorderSet}"
 				Margin="{DynamicResource MediumLeftRightMargins}">
-			<VerticalStackLayout>
+			<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
+				<controls:ParameterHeader Text="{Binding Label}"
+										  ShowsInfo="{Binding HasLongDescription}"
+										  InfoCommand="{Binding ShowDescriptionCommand}"
+										  IsEncrypted="{Binding IsEncrypted}"
+										  IsTransient="{Binding IsTransient}" />
 				<controls:CompositeEntry Style="{DynamicResource RegularCompositeEntry}"
-										 EntryData="{Binding DecimalValue, Converter={StaticResource StringToDecimalConverter}}"
+										 EntryData="{Binding EntryText}"
 										 Keyboard="Numeric"
-										 Placeholder="{Binding Guide}"
+										 IsNumber="True"
+										 Placeholder="{Binding Placeholder}"
 										 VerticalOptions="Center"
-										 LabelText="{Binding Label}"
-											 IsValid="{Binding IsValid}"
-											 ValidationText="{Binding ValidationText}" />
-				<controls:ParameterProtectionIndicator IsTransient="{Binding IsTransient}"
-													   IsEncrypted="{Binding IsEncrypted}"
-													   IsVisible="{Binding IsProtected}" />
-				<controls:TemplatedButton Command="{Binding ShowErrorCommand}"
-										  IsVisible="{Binding CanShowError}"
-										  HeightRequest="24"
-										  WidthRequest="24"
-										  HorizontalOptions="End">
-					<controls:SvgView Source="help.svg"
-									  TintColor="{DynamicResource InputFieldsContentDangerv500}" />
-				</controls:TemplatedButton>
-			</VerticalStackLayout>
-		</Border>
-	</DataTemplate>
-
-	<!-- Read-only NumericalParameterTemplate -->
-	<DataTemplate x:Key="NumericalParameterReadOnlyTemplate"
-				  x:DataType="objectModel:ObservableNumericalParameter">
-		<Border Style="{DynamicResource BorderSet}"
-				Margin="{DynamicResource MediumLeftRightMargins}">
-			<VerticalStackLayout>
-				<Grid RowDefinitions="*, *">
-					<Label Grid.Row="0"
-						   Text="{Binding Label}"
-						   Style="{DynamicResource ParameterItemTitleLabel}" />
-					<Label Grid.Row="1"
-						   Text="{Binding DecimalValue,Converter={converters:MoneyToString}}"
-						   Style="{DynamicResource ParameterItemValueLabel}" />
-				</Grid>
-				<controls:ParameterProtectionIndicator IsTransient="{Binding IsTransient}"
-													   IsEncrypted="{Binding IsEncrypted}"
-													   IsVisible="{Binding IsProtected}" />
+										 IsValid="{Binding IsValid}"
+										 ValidationText="{Binding ValidationText}">
+					<!-- The unit or currency the number is in, inside the field -->
+					<controls:CompositeEntry.RightView>
+						<Border StrokeShape="RoundRectangle 6"
+								StrokeThickness="0"
+								Padding="8,3"
+								BackgroundColor="{DynamicResource SurfaceDividerWL}"
+								VerticalOptions="Center"
+								IsVisible="{Binding HasUnit}">
+							<Label Text="{Binding Unit}"
+								   FontFamily="HaasGroteskMedium"
+								   FontSize="13"
+								   TextColor="{DynamicResource ContentSecondaryWL}" />
+						</Border>
+					</controls:CompositeEntry.RightView>
+				</controls:CompositeEntry>
+				<Label Text="{Binding Hint}"
+					   IsVisible="{Binding HasHint}"
+					   Style="{DynamicResource ParameterHintLabel}" />
+				<!-- The contract's own sentences that use the value, as filled in so far -->
+				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  MarkOf="{Binding DetailMarkOf}"
+											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
 	</DataTemplate>
@@ -218,42 +195,36 @@
 				  x:DataType="objectModel:ObservableStringParameter">
 		<Border Style="{DynamicResource BorderSet}"
 				Margin="{DynamicResource MediumLeftRightMargins}">
-			<VerticalStackLayout>
+			<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
+				<controls:ParameterHeader Text="{Binding Label}"
+										  ShowsInfo="{Binding HasLongDescription}"
+										  InfoCommand="{Binding ShowDescriptionCommand}"
+										  IsEncrypted="{Binding IsEncrypted}"
+										  IsTransient="{Binding IsTransient}" />
 				<controls:CompositeEntry Style="{DynamicResource RegularCompositeEntry}"
 										 EntryData="{Binding StringValue, Mode=TwoWay}"
 										 Keyboard="Text"
-										 Placeholder="{Binding Guide}"
+										 Placeholder="{Binding Placeholder}"
+										 MaxLength="{Binding MaxLength}"
 										 VerticalOptions="Center"
-										 LabelText="{Binding Label}"
-											 IsValid="{Binding IsValid}"
-											 ValidationText="{Binding ValidationText}" />
-				<controls:ParameterProtectionIndicator IsTransient="{Binding IsTransient}"
-													   IsEncrypted="{Binding IsEncrypted}"
-													   IsVisible="{Binding IsProtected}" />
-				<controls:TemplatedButton Command="{Binding ShowErrorCommand}"
-										  IsVisible="{Binding CanShowError}"
-										  HeightRequest="24"
-										  WidthRequest="24"
-										  HorizontalOptions="End">
-					<controls:SvgView Source="help.svg"
-									  TintColor="{DynamicResource InputFieldsContentDangerv500}" />
-				</controls:TemplatedButton>
-			</VerticalStackLayout>
-		</Border>
-	</DataTemplate>
-
-	<!-- Read-only StringParameterTemplate -->
-	<DataTemplate x:Key="StringParameterReadOnlyTemplate"
-				  x:DataType="objectModel:ObservableStringParameter">
-		<Border Style="{DynamicResource BorderSet}"
-				Margin="{DynamicResource MediumLeftRightMargins}">
-			<VerticalStackLayout>
-				<Label Text="{Binding Label}"
-					   Style="{DynamicResource ParameterItemTitleLabel}" />
-				<Label Text="{Binding StringValue}" />
-				<controls:ParameterProtectionIndicator IsTransient="{Binding IsTransient}"
-													   IsEncrypted="{Binding IsEncrypted}"
-													   IsVisible="{Binding IsProtected}" />
+										 IsValid="{Binding IsValid}"
+										 ValidationText="{Binding ValidationText}" />
+				<Grid ColumnDefinitions="*, Auto"
+					  IsVisible="{Binding HasHintOrCounter}">
+					<Label Grid.Column="0"
+						   Text="{Binding Hint}"
+						   IsVisible="{Binding HasHint}"
+						   Style="{DynamicResource ParameterHintLabel}" />
+					<!-- How long the text is, when the contract limits its length -->
+					<Label Grid.Column="1"
+						   Text="{Binding LengthCounter}"
+						   IsVisible="{Binding HasLengthCounter}"
+						   Style="{DynamicResource ParameterHintLabel}" />
+				</Grid>
+				<!-- The contract's own sentences that use the value, as filled in so far -->
+				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  MarkOf="{Binding DetailMarkOf}"
+											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
 	</DataTemplate>
@@ -263,11 +234,15 @@
 				  x:DataType="objectModel:ObservableTimeParameter">
 		<Border Style="{DynamicResource BorderSet}"
 				Margin="{DynamicResource MediumLeftRightMargins}">
-			<VerticalStackLayout>
+			<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
+				<controls:ParameterHeader Text="{Binding Label}"
+										  ShowsInfo="{Binding HasLongDescription}"
+										  InfoCommand="{Binding ShowDescriptionCommand}"
+										  IsEncrypted="{Binding IsEncrypted}"
+										  IsTransient="{Binding IsTransient}" />
 				<controls:CompositeInputView Style="{DynamicResource BaseCompositeInputView}"
 											 IsValid="{Binding IsValid}"
-											 ValidationText="{Binding ValidationText}"
-											 LabelText="{Binding Label}">
+											 ValidationText="{Binding ValidationText}">
 					<controls:CompositeInputView.CenterView>
 						<TimePicker Time="{Binding TimeSpanValue, Mode=TwoWay}"
 									BackgroundColor="Transparent"
@@ -277,40 +252,16 @@
 									FontSize="{StaticResource FontSizeXl}" />
 					</controls:CompositeInputView.CenterView>
 				</controls:CompositeInputView>
-				<controls:ParameterProtectionIndicator IsTransient="{Binding IsTransient}"
-													   IsEncrypted="{Binding IsEncrypted}"
-													   IsVisible="{Binding IsProtected}" />
-				<controls:TemplatedButton Command="{Binding ShowErrorCommand}"
-										  IsVisible="{Binding CanShowError}"
-										  HeightRequest="24"
-										  WidthRequest="24"
-										  HorizontalOptions="End">
-					<controls:SvgView Source="help.svg"
-									  TintColor="{DynamicResource InputFieldsContentDangerv500}" />
-				</controls:TemplatedButton>
-			</VerticalStackLayout>
-		</Border>
-	</DataTemplate>
-
-	<!-- Read-only TimeParameterTemplate -->
-	<DataTemplate x:Key="TimeParameterReadOnlyTemplate"
-				  x:DataType="objectModel:ObservableTimeParameter">
-		<Border Style="{DynamicResource BorderSet}"
-				Margin="{DynamicResource MediumLeftRightMargins}">
-			<VerticalStackLayout>
-				<Grid RowDefinitions="*,*"
-					  ColumnSpacing="{DynamicResource SmallSpacing}">
-					<Label Grid.Row="0"
-						   Text="{Binding Label}"
-						   Style="{DynamicResource ParameterItemTitleLabel}"
-						   HorizontalTextAlignment="Start" />
-					<Label Grid.Row="1"
-						   Text="{Binding TimeSpanValue, StringFormat='{}{0:hh\\:mm\\:ss}'}"
-						   Style="{DynamicResource ParameterItemValueLabel}" />
-				</Grid>
-				<controls:ParameterProtectionIndicator IsTransient="{Binding IsTransient}"
-													   IsEncrypted="{Binding IsEncrypted}"
-													   IsVisible="{Binding IsProtected}" />
+				<Label Text="{l:Localize ParameterNotSet}"
+					   IsVisible="{Binding IsValueMissing}"
+					   Style="{DynamicResource ParameterHintLabel}" />
+				<Label Text="{Binding Hint}"
+					   IsVisible="{Binding HasHint}"
+					   Style="{DynamicResource ParameterHintLabel}" />
+				<!-- The contract's own sentences that use the value, as filled in so far -->
+				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  MarkOf="{Binding DetailMarkOf}"
+											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
 	</DataTemplate>
@@ -320,68 +271,26 @@
 				  x:DataType="objectModel:ObservableDurationParameter">
 		<Border Style="{DynamicResource BorderSet}"
 				Margin="{DynamicResource MediumLeftRightMargins}">
-			<VerticalStackLayout>
-				<controls:CompositeDurationPicker	TitleLabelText="{Binding Label}"
-													TitleLabelStyle="{DynamicResource DurationLabel}"
-													DurationValue="{Binding DurationValue, Mode=TwoWay}"
-													IsValid="{Binding IsValid}" />
-				<controls:ParameterProtectionIndicator IsTransient="{Binding IsTransient}"
-													   IsEncrypted="{Binding IsEncrypted}"
-													   IsVisible="{Binding IsProtected}" />
-				<controls:TemplatedButton Command="{Binding ShowErrorCommand}"
-										  IsVisible="{Binding CanShowError}"
-										  HeightRequest="24"
-										  WidthRequest="24"
-										  HorizontalOptions="End">
-					<controls:SvgView Source="help.svg"
-									  TintColor="{DynamicResource InputFieldsContentDangerv500}" />
-				</controls:TemplatedButton>
+			<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
+				<controls:ParameterHeader Text="{Binding Label}"
+										  ShowsInfo="{Binding HasLongDescription}"
+										  InfoCommand="{Binding ShowDescriptionCommand}"
+										  IsEncrypted="{Binding IsEncrypted}"
+										  IsTransient="{Binding IsTransient}" />
+				<controls:DurationInput DurationValue="{Binding NullableDurationValue, Mode=TwoWay}"
+										AllowNegative="{Binding AllowsNegative}"
+										IsValid="{Binding IsValid}" />
+				<Label Text="{Binding ValidationText}"
+					   IsVisible="{Binding CanShowError}"
+					   Style="{DynamicResource ParameterErrorLabel}" />
+				<Label Text="{Binding Hint}"
+					   IsVisible="{Binding HasHint}"
+					   Style="{DynamicResource ParameterHintLabel}" />
+				<!-- The contract's own sentences that use the value, as filled in so far -->
+				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  MarkOf="{Binding DetailMarkOf}"
+											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
-		</Border>
-	</DataTemplate>
-
-	<!-- Read-only DurationParameterTemplate -->
-	<DataTemplate x:Key="DurationParameterReadOnlyTemplate"
-				  x:DataType="objectModel:ObservableDurationParameter">
-		<Border Style="{DynamicResource BorderSet}"
-				Margin="{DynamicResource MediumLeftRightMargins}">
-			<VerticalStackLayout>
-				<Grid RowDefinitions="*,*"
-					  ColumnSpacing="{DynamicResource SmallSpacing}">
-					<Label Grid.Row="0"
-						   Text="{Binding Label}"
-						   Style="{DynamicResource ParameterItemTitleLabel}"
-						   HorizontalTextAlignment="Start" />
-					<Label Grid.Row="1"
-						   Text="{Binding DurationValue, Converter={StaticResource DurationToStringConverter}}"
-						   Style="{DynamicResource ParameterItemValueLabel}" />
-				</Grid>
-				<controls:ParameterProtectionIndicator IsTransient="{Binding IsTransient}"
-													   IsEncrypted="{Binding IsEncrypted}"
-													   IsVisible="{Binding IsProtected}" />
-			</VerticalStackLayout>
-		</Border>
-	</DataTemplate>
-
-	<!-- Unreadable Protected Template -->
-	<!-- This one already shows the indicator in a specialized Grid layout,
-         so you can leave it or adjust it similarly if you want a consistent layout. -->
-	<DataTemplate x:Key="ProtectedParameterTemplate"
-				  x:DataType="objectModel:ObservableParameter">
-		<Border Style="{DynamicResource BorderSet}"
-				Margin="{DynamicResource MediumLeftRightMargins}">
-			<Grid RowDefinitions="Auto,Auto"
-				  ColumnSpacing="{DynamicResource SmallSpacing}">
-				<Label Grid.Row="0"
-					   Text="{Binding Label}"
-					   Style="{DynamicResource ParameterItemTitleLabel}"
-					   HorizontalTextAlignment="Start" />
-				<controls:ParameterProtectionIndicator Grid.Row="1"
-													   IsTransient="{Binding IsTransient}"
-													   IsEncrypted="{Binding IsEncrypted}"
-													   TransientText="{l:Localize NotAvailable}"
-													   IsVisible="{Binding IsProtected}" />
-			</Grid>
 		</Border>
 	</DataTemplate>
 
@@ -390,50 +299,21 @@
 				  x:DataType="objectModel:ObservableParameter">
 		<Border Style="{DynamicResource BorderSet}"
 				Margin="{DynamicResource MediumLeftRightMargins}">
-			<VerticalStackLayout>
-				<Grid RowDefinitions="Auto, Auto">
-					<Label Text="{Binding Name}"
-						   Grid.Row="0"
-						   Style="{DynamicResource ParameterItemTitleLabel}"
-						   VerticalOptions="Center"
-						   VerticalTextAlignment="Center" />
-					<Label Text="{Binding Value}"
-						   Grid.Row="1" />
-				</Grid>
-				<controls:ParameterProtectionIndicator IsTransient="{Binding IsTransient}"
-													   IsEncrypted="{Binding IsEncrypted}"
-													   IsVisible="{Binding IsProtected}" />
-				<controls:TemplatedButton Command="{Binding ShowErrorCommand}"
-										  IsVisible="{Binding CanShowError}"
-										  HeightRequest="24"
-										  WidthRequest="24"
-										  HorizontalOptions="End">
-					<controls:SvgView Source="help.svg"
-									  TintColor="{DynamicResource InputFieldsContentDangerv500}" />
-				</controls:TemplatedButton>
-			</VerticalStackLayout>
-		</Border>
-	</DataTemplate>
-
-	<!-- Read-only DefaultParameterTemplate -->
-	<DataTemplate x:Key="DefaultParameterReadOnlyTemplate"
-				  x:DataType="objectModel:ObservableParameter">
-		<Border Style="{DynamicResource BorderSet}"
-				Margin="{DynamicResource MediumLeftRightMargins}">
-			<VerticalStackLayout>
-				<Grid RowDefinitions="*,*"
-					  ColumnSpacing="{DynamicResource SmallSpacing}">
-					<Label Grid.Row="0"
-						   Text="{Binding Label}"
-						   Style="{DynamicResource ParameterItemTitleLabel}"
-						   HorizontalTextAlignment="Start" />
-					<Label Grid.Row="1"
-						   Text="{Binding Value, Converter={StaticResource HyphenIfEmptyConverter }}"
-						   Style="{DynamicResource ParameterItemValueLabel}" />
-				</Grid>
-				<controls:ParameterProtectionIndicator IsTransient="{Binding IsTransient}"
-													   IsEncrypted="{Binding IsEncrypted}"
-													   IsVisible="{Binding IsProtected}" />
+			<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
+				<controls:ParameterHeader Text="{Binding Label}"
+										  ShowsInfo="{Binding HasLongDescription}"
+										  InfoCommand="{Binding ShowDescriptionCommand}"
+										  IsEncrypted="{Binding IsEncrypted}"
+										  IsTransient="{Binding IsTransient}" />
+				<Label Text="{Binding Value, Converter={StaticResource HyphenIfEmptyConverter}}"
+					   Style="{DynamicResource ParameterItemValueLabel}" />
+				<Label Text="{Binding ValidationText}"
+					   IsVisible="{Binding CanShowError}"
+					   Style="{DynamicResource ParameterErrorLabel}" />
+				<!-- The contract's own sentences that use the value, as filled in so far -->
+				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  MarkOf="{Binding DetailMarkOf}"
+											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
 	</DataTemplate>
@@ -444,21 +324,26 @@
 		<Border Style="{DynamicResource BorderSet}"
 				Margin="{DynamicResource MediumLeftRightMargins}">
 			<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-				<Grid RowDefinitions="*,*"
-					  RowSpacing="{DynamicResource SmallSpacing}">
-					<controls:CompositeDatePicker Grid.Row="0"
+				<controls:ParameterHeader Text="{Binding Label}"
+										  ShowsInfo="{Binding HasLongDescription}"
+										  InfoCommand="{Binding ShowDescriptionCommand}"
+										  IsEncrypted="{Binding IsEncrypted}"
+										  IsTransient="{Binding IsTransient}" />
+				<!-- Date and time side by side -->
+				<Grid ColumnDefinitions="3*,2*"
+					  ColumnSpacing="{DynamicResource SmallSpacing}">
+					<controls:CompositeDatePicker Grid.Column="0"
 												  Style="{DynamicResource RegularCompositeDatePicker}"
 												  IsValid="{Binding IsValid}"
-											  ValidationText="{Binding ValidationText}"
-												  LabelText="{Binding Label}"
+												  ValidationText="{Binding ValidationText}"
 												  NullableDate="{Binding SelectedDate}"
-												  Placeholder="{Binding Guide}"
-												  VerticalOptions="Center" />
+												  Placeholder="{Binding Placeholder}"
+												  VerticalOptions="Start" />
 
-					<controls:CompositeInputView Grid.Row="1"
+					<controls:CompositeInputView Grid.Column="1"
 												 Style="{DynamicResource BaseCompositeInputView}"
-											 IsValid="{Binding IsValid}"
-											 ValidationText="{Binding ValidationText}">
+												 IsValid="{Binding IsValid}"
+												 VerticalOptions="Start">
 						<controls:CompositeInputView.CenterView>
 							<TimePicker Time="{Binding SelectedTime, Mode=TwoWay}"
 										BackgroundColor="Transparent"
@@ -472,208 +357,577 @@
 												 Value="False">
 										<Setter Property="TextColor"
 												Value="{DynamicResource InputFieldsContentDangerv500}" />
-
 									</DataTrigger>
 								</TimePicker.Triggers>
 							</TimePicker>
 						</controls:CompositeInputView.CenterView>
 					</controls:CompositeInputView>
 				</Grid>
-				<controls:ParameterProtectionIndicator IsTransient="{Binding IsTransient}"
-													   IsEncrypted="{Binding IsEncrypted}"
-													   IsVisible="{Binding IsProtected}" />
-				<controls:TemplatedButton Command="{Binding ShowErrorCommand}"
-										  IsVisible="{Binding CanShowError}"
-										  HeightRequest="24"
-										  WidthRequest="24"
-										  HorizontalOptions="End">
-					<controls:SvgView Source="help.svg"
-									  TintColor="{DynamicResource InputFieldsContentDangerv500}" />
-				</controls:TemplatedButton>
+				<Label Text="{l:Localize ParameterNotSet}"
+					   IsVisible="{Binding IsValueMissing}"
+					   Style="{DynamicResource ParameterHintLabel}" />
+				<Label Text="{Binding Hint}"
+					   IsVisible="{Binding HasHint}"
+					   Style="{DynamicResource ParameterHintLabel}" />
+				<!-- The contract's own sentences that use the value, as filled in so far -->
+				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  MarkOf="{Binding DetailMarkOf}"
+											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
 	</DataTemplate>
 
-	<!-- DateTimeParameterReadOnlyTemplate -->
-	<DataTemplate x:Key="DateTimeParameterReadOnlyTemplate"
-				  x:DataType="objectModel:ObservableDateTimeParameter">
+	<!-- AttachmentParameterTemplate: a file the contract holds. The user chooses it on the phone; it is added to the contract
+		 once the contract is created, before anyone signs. A chosen file shows its type, name and size, and what doesn't fit,
+		 under it the type and sizes the contract takes. -->
+	<DataTemplate x:Key="AttachmentParameterTemplate"
+				  x:DataType="objectModel:ObservableAttachmentParameter">
 		<Border Style="{DynamicResource BorderSet}"
 				Margin="{DynamicResource MediumLeftRightMargins}">
 			<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-				<Grid RowDefinitions="*,*"
-					  ColumnSpacing="{DynamicResource SmallSpacing}">
-					<Label Grid.Row="0"
-						   Text="{Binding Label}"
-						   Style="{DynamicResource ParameterItemTitleLabel}"
-						   HorizontalTextAlignment="Start" />
-					<Label Grid.Row="1"
-						   Text="{Binding DateTimeValue, Converter={converters:DateTimeToStringConverter}}"
-						   Style="{DynamicResource ParameterItemValueLabel}" />
-				</Grid>
-				<controls:ParameterProtectionIndicator IsTransient="{Binding IsTransient}"
-													   IsEncrypted="{Binding IsEncrypted}"
-													   IsVisible="{Binding IsProtected}" />
-			</VerticalStackLayout>
-		</Border>
-	</DataTemplate>
-
-	<!-- CalcParameterTemplate -->
-	<DataTemplate x:Key="CalcParameterTemplate"
-				  x:DataType="objectModel:ObservableCalcParameter">
-		<Border Style="{DynamicResource BorderSet}"
-				Margin="{DynamicResource MediumLeftRightMargins}">
-			<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-				<controls:CompositeEntry Style="{DynamicResource RegularCompositeEntry}"
-										 EntryData="{Binding CalcString, Mode=TwoWay}"
-										 Keyboard="Text"
-										 Placeholder="{Binding Guide}"
+				<controls:ParameterHeader Text="{Binding Label}"
+										  ShowsInfo="{Binding HasLongDescription}"
+										  InfoCommand="{Binding ShowDescriptionCommand}"
+										  IsEncrypted="{Binding IsEncrypted}"
+										  IsTransient="{Binding IsTransient}" />
+				<!-- The chosen file: its type on a tile, its name and size, and Change -->
+				<Grid ColumnDefinitions="Auto,*,Auto"
+					  ColumnSpacing="12"
+					  IsVisible="{Binding HasChosenFile}"
+					  SemanticProperties.Description="{Binding ChosenFileSpokenText}">
+					<kit:Avatar Grid.Column="0"
+								AutomationProperties.IsInAccessibleTree="False"
+								Initials="{Binding ChosenFileTypeText}"
+								IsTile="True"
+								Size="Large"
+								Tint="Blue" />
+					<VerticalStackLayout Grid.Column="1"
 										 VerticalOptions="Center"
-										 LabelText="{Binding Label}"
-										 IsValid="{Binding IsValid}" />
-				<controls:ParameterProtectionIndicator IsTransient="{Binding IsTransient}"
-													   IsEncrypted="{Binding IsEncrypted}"
-													   IsVisible="{Binding IsProtected}" />
-				<controls:TemplatedButton Command="{Binding ShowErrorCommand}"
-										  IsVisible="{Binding CanShowError}"
-										  HeightRequest="24"
-										  WidthRequest="24"
-										  HorizontalOptions="End">
-					<controls:SvgView Source="help.svg"
-									  TintColor="{DynamicResource InputFieldsContentDangerv500}" />
-				</controls:TemplatedButton>
-			</VerticalStackLayout>
-		</Border>
-	</DataTemplate>
-
-	<!-- Read-only CalcParameterTemplate -->
-	<DataTemplate x:Key="CalcParameterReadOnlyTemplate"
-				  x:DataType="objectModel:ObservableCalcParameter">
-		<Border Style="{DynamicResource BorderSet}"
-				Margin="{DynamicResource MediumLeftRightMargins}">
-			<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-				<Grid RowDefinitions="*,*"
-					  ColumnSpacing="{DynamicResource SmallSpacing}">
-					<Label Grid.Row="0"
-						   Text="{Binding Label}"
-						   Style="{DynamicResource ParameterItemTitleLabel}"
-						   HorizontalTextAlignment="Start" />
-					<Label Grid.Row="1"
-						   Text="{Binding CalcValue,Converter={converters:MoneyToString}}"
-						   Style="{DynamicResource ParameterItemValueLabel}" />
+										 Spacing="2">
+						<Label Text="{Binding ChosenFileName}"
+							   Style="{DynamicResource ParameterItemValueLabel}"
+							   LineBreakMode="MiddleTruncation" />
+						<Label Text="{Binding ChosenFileSizeText}"
+							   FontSize="{StaticResource FontSizeSm}"
+							   TextColor="{DynamicResource ContentSecondaryWL}" />
+					</VerticalStackLayout>
+					<controls:TextButton Grid.Column="2"
+										 AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ButtonContractsNewFile}}}"
+										 LabelData="{l:Localize Change}"
+										 Style="{DynamicResource SecondaryButton}"
+										 VerticalOptions="Center"
+										 Command="{Binding ChooseFileCommand}" />
 				</Grid>
-				<controls:ParameterProtectionIndicator IsTransient="{Binding IsTransient}"
-													   IsEncrypted="{Binding IsEncrypted}"
-													   IsVisible="{Binding IsProtected}" />
+				<!-- No file yet -->
+				<controls:TextButton IsVisible="{Binding HasChosenFile, Converter={mct:InvertedBoolConverter}}"
+									 AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ButtonContractsNewFile}}}"
+									 LabelData="{l:Localize ContractFileChoose}"
+									 Style="{DynamicResource SecondaryButton}"
+									 Command="{Binding ChooseFileCommand}" />
+				<Label Text="{Binding FitText}"
+					   IsVisible="{Binding HasFitProblem}"
+					   Style="{DynamicResource ParameterErrorLabel}" />
+				<Label Text="{Binding ValidationText}"
+					   IsVisible="{Binding CanShowError}"
+					   Style="{DynamicResource ParameterErrorLabel}" />
+				<Label Text="{Binding LimitsText}"
+					   IsVisible="{Binding HasLimitsText}"
+					   Style="{DynamicResource ParameterHintLabel}" />
+				<!-- The contract's own sentences that use the value, as filled in so far -->
+				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  MarkOf="{Binding DetailMarkOf}"
+											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
 	</DataTemplate>
 
-	<!-- ContractReferenceParameterTemplate -->
+	<!-- ContractReferenceParameterTemplate: a contract the new one refers to, shown as a small card -->
 	<DataTemplate x:Key="ContractReferenceParameterTemplate"
 				  x:DataType="objectModel:ObservableContractReferenceParameter">
 		<Border Style="{DynamicResource BorderSet}"
 				Margin="{DynamicResource MediumLeftRightMargins}">
 			<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-				<controls:ContractSelector EntryData="{Binding ContractReferenceValue, Mode=TwoWay}"
-										   EntryPlaceholderText="{Binding Guide}"
-										   EntryStyle="{DynamicResource RegularCompositeEntry}"
-										   TopText="{l:Localize SelectContractEntryDescription}"
-										   TopTextStyle="{DynamicResource ParameterItemTitleLabel}"
-										   VerticalOptions="Center"
-										   TitleLabelText="{Binding Label}"
-										   TitleLabelStyle="{DynamicResource RegularCompositeEntryLabel}"
-										   IsValid="{Binding IsValid}"
-										   ButtonCommand="{Binding PickContractReferenceCommand}"
-										   ButtonText="{l:Localize SelectContract}" />
-				<controls:ParameterProtectionIndicator IsTransient="{Binding IsTransient}"
-													   IsEncrypted="{Binding IsEncrypted}"
-													   IsVisible="{Binding IsProtected}" />
-				<controls:TemplatedButton Command="{Binding ShowErrorCommand}"
-										  IsVisible="{Binding CanShowError}"
-										  HeightRequest="24"
-										  WidthRequest="24"
-										  HorizontalOptions="End">
-					<controls:SvgView Source="help.svg"
-									  HeightRequest="24"
-									  WidthRequest="24"
-									  TintColor="{DynamicResource InputFieldsContentDangerv500}" />
-				</controls:TemplatedButton>
+				<controls:ParameterHeader Text="{Binding Label}"
+										  ShowsInfo="{Binding HasLongDescription}"
+										  InfoCommand="{Binding ShowDescriptionCommand}"
+										  IsEncrypted="{Binding IsEncrypted}"
+										  IsTransient="{Binding IsTransient}" />
+
+				<!-- The chosen contract -->
+				<Border StrokeShape="RoundRectangle 12"
+						StrokeThickness="1"
+						Stroke="{DynamicResource SurfaceDividerWL}"
+						Padding="12,10"
+						IsVisible="{Binding HasContract}">
+					<Grid ColumnDefinitions="Auto,*,Auto"
+						  ColumnSpacing="12">
+						<Border Grid.Column="0"
+								WidthRequest="40"
+								HeightRequest="40"
+								StrokeShape="RoundRectangle 10"
+								StrokeThickness="0"
+								BackgroundColor="{DynamicResource TnPSuccessbgWL}"
+								VerticalOptions="Center">
+							<Path Data="{x:Static ui:Geometries.ContractPath}"
+								  Fill="{DynamicResource TnPSuccessContentWL}"
+								  Aspect="Uniform"
+								  WidthRequest="20"
+								  HeightRequest="20"
+								  HorizontalOptions="Center"
+								  VerticalOptions="Center" />
+						</Border>
+						<VerticalStackLayout Grid.Column="1"
+											 Spacing="2"
+											 VerticalOptions="Center">
+							<Label Text="{Binding ContractTitle}"
+								   Style="{DynamicResource ParameterItemValueLabel}"
+								   LineBreakMode="TailTruncation"
+								   MaxLines="1" />
+							<Label Text="{Binding ContractSubtitle}"
+								   FontSize="{StaticResource FontSizeXs}"
+								   TextColor="{DynamicResource ContentSecondaryWL}"
+								   LineBreakMode="TailTruncation"
+								   MaxLines="1" />
+						</VerticalStackLayout>
+						<Label controls:ButtonRole.IsButton="True" Grid.Column="2"
+							   Text="{l:Localize Change}"
+							   FontFamily="HaasGroteskMedium"
+							   FontSize="{StaticResource FontSizeSm}"
+							   TextColor="{DynamicResource ContentAccessWL}"
+							   MinimumWidthRequest="48"
+							   MinimumHeightRequest="48"
+							   HorizontalTextAlignment="End"
+							   VerticalTextAlignment="Center"
+							   VerticalOptions="Center">
+							<Label.GestureRecognizers>
+								<TapGestureRecognizer Command="{Binding PickContractReferenceCommand}" />
+							</Label.GestureRecognizers>
+						</Label>
+					</Grid>
+				</Border>
+
+				<!-- Nothing chosen yet: a dashed row to choose one -->
+				<Border Padding="12,0"
+						MinimumHeightRequest="48"
+						MinimumWidthRequest="48"
+						IsVisible="{Binding HasContract, Converter={mct:InvertedBoolConverter}}"
+						Stroke="{DynamicResource InputFieldsSurfaceStroke}"
+						StrokeDashArray="4,3"
+						StrokeShape="RoundRectangle 12"
+						StrokeThickness="1"
+						controls:ButtonRole.IsButton="True">
+					<Border.GestureRecognizers>
+						<TapGestureRecognizer Command="{Binding PickContractReferenceCommand}" />
+					</Border.GestureRecognizers>
+					<Grid ColumnDefinitions="Auto,*"
+						  VerticalOptions="Center"
+						  ColumnSpacing="10">
+						<Path Data="{x:Static ui:Geometries.ContractPath}"
+							  Fill="{DynamicResource ContentAccessWL}"
+							  Aspect="Uniform"
+							  WidthRequest="18"
+							  HeightRequest="18"
+							  VerticalOptions="Center" />
+						<Label Grid.Column="1"
+							   Text="{l:Localize SelectContract}"
+							   FontFamily="HaasGroteskMedium"
+							   FontSize="{StaticResource FontSizeMd}"
+							   TextColor="{DynamicResource ContentAccessWL}"
+							   VerticalOptions="Center" />
+					</Grid>
+				</Border>
+
+				<!-- "Optional", and a link to paste the contract's ID -->
+				<HorizontalStackLayout Spacing="16">
+					<Label Text="{l:Localize Optional}"
+						   Style="{DynamicResource ParameterHintLabel}"
+						   VerticalOptions="Center"
+						   IsVisible="{Binding IsOptional}" />
+					<Label controls:ButtonRole.IsButton="True" Text="{l:Localize ParameterPasteId}"
+						   FontFamily="HaasGroteskMedium"
+						   FontSize="{StaticResource FontSizeSm}"
+						   TextColor="{DynamicResource ContentAccessWL}"
+						   MinimumWidthRequest="48"
+						   MinimumHeightRequest="48"
+						   VerticalTextAlignment="Center"
+						   IsVisible="{Binding CanPasteId}">
+						<Label.GestureRecognizers>
+							<TapGestureRecognizer Command="{Binding PasteIdCommand}" />
+						</Label.GestureRecognizers>
+					</Label>
+				</HorizontalStackLayout>
+				<controls:CompositeEntry Style="{DynamicResource RegularCompositeEntry}"
+										 EntryData="{Binding ContractReferenceValue, Mode=TwoWay}"
+										 Placeholder="{Binding Placeholder}"
+										 IsValid="{Binding IsValid}"
+										 IsVisible="{Binding IsPastingId}" />
+
+				<Label Text="{Binding ValidationText}"
+					   IsVisible="{Binding CanShowError}"
+					   Style="{DynamicResource ParameterErrorLabel}" />
+				<!-- The contract's own sentences that use the value, as filled in so far -->
+				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  MarkOf="{Binding DetailMarkOf}"
+											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
 	</DataTemplate>
 
-	<!-- Read-only ContractReferenceParameterTemplate -->
-	<DataTemplate x:Key="ContractReferenceParameterReadOnlyTemplate"
-				  x:DataType="objectModel:ObservableContractReferenceParameter">
-		<Border Style="{DynamicResource BorderSet}"
-				Margin="{DynamicResource MediumLeftRightMargins}">
-			<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-				<Label Text="{Binding ContractReferenceValue}"/>
-				<controls:TextButton Style="{DynamicResource SecondaryButton}" Command="{Binding OpenContractCommand}" LabelData="{l:Localize Open}" />
-				<controls:ParameterProtectionIndicator IsTransient="{Binding IsTransient}"
-													   IsEncrypted="{Binding IsEncrypted}"
-													   IsVisible="{Binding IsProtected}" />
-			</VerticalStackLayout>
-		</Border>
-	</DataTemplate>
-
-	<!-- CoordinatesParameterTemplate -->
+	<!-- GeoParameterTemplate: a place, picked on a map or from the phone's location, never typed -->
 	<DataTemplate x:Key="GeoParameterTemplate"
 				  x:DataType="objectModel:ObservableGeoParameter">
 		<Border Style="{DynamicResource BorderSet}"
 				Margin="{DynamicResource MediumLeftRightMargins}">
-			<VerticalStackLayout>
-				<controls:CompositeEntry Style="{DynamicResource RegularCompositeEntry}"
-										 EntryData="{Binding GeoString, Mode=TwoWay}"
-										 Placeholder="{Binding Guide}"
-										 LabelText="{Binding Label}"
-										 IsValid="{Binding IsValid}"/>
-
-				<controls:ConditionView Condition="{Binding IsCheckinglocation}" Margin="{DynamicResource SmallTopMargins}">
-					<controls:ConditionView.True>
-						<ActivityIndicator IsRunning="True"
-										   VerticalOptions="Center"
-										   HorizontalOptions="Center"/>
-					</controls:ConditionView.True>
-					<controls:ConditionView.False>
-						<controls:TextButton LabelData="{l:Localize UseCurrentLocation}"
-											 Style="{DynamicResource PrimaryButton}"
-											 Command="{Binding SetCurrentLocationCommand}"/>
-					</controls:ConditionView.False>
-				</controls:ConditionView>
-
-				<controls:ParameterProtectionIndicator IsTransient="{Binding IsTransient}"
-													   IsEncrypted="{Binding IsEncrypted}"
-													   IsVisible="{Binding IsProtected}" />
-
-				<controls:TemplatedButton Command="{Binding ShowErrorCommand}"
-										  IsVisible="{Binding CanShowError}"
-										  HeightRequest="24"
-										  WidthRequest="24"
-										  HorizontalOptions="End">
-					<controls:SvgView Source="help.svg"
-									  HeightRequest="24"
-									  WidthRequest="24"
-									  TintColor="{DynamicResource InputFieldsContentDangerv500}" />
-				</controls:TemplatedButton>
-				
-			</VerticalStackLayout>
-		</Border>
-	</DataTemplate>
-
-	<!-- Read-only GeoParameterTemplate -->
-	<DataTemplate x:Key="GeoParameterReadOnlyTemplate"
-				  x:DataType="objectModel:ObservableGeoParameter">
-		<Border Style="{DynamicResource BorderSet}"
-				Margin="{DynamicResource MediumLeftRightMargins}">
 			<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
-				<Label Text="Coordinates:" Style="{DynamicResource ParameterItemTitleLabel}"/>
-				<Label Text="{Binding GeoString}" Style="{DynamicResource ParameterItemValueLabel}"/>
-				<controls:ParameterProtectionIndicator IsTransient="{Binding IsTransient}"
-													   IsEncrypted="{Binding IsEncrypted}"
-													   IsVisible="{Binding IsProtected}" />
+				<controls:ParameterHeader Text="{Binding Label}"
+										  ShowsInfo="{Binding HasLongDescription}"
+										  InfoCommand="{Binding ShowDescriptionCommand}"
+										  IsEncrypted="{Binding IsEncrypted}"
+										  IsTransient="{Binding IsTransient}" />
+
+				<!-- The place on a map, with the allowed area dashed. Tapping it opens the map to pick the place. -->
+				<Border controls:ButtonRole.IsButton="True" StrokeShape="RoundRectangle 12"
+						StrokeThickness="0"
+						HeightRequest="170"
+						IsVisible="{Binding HasMap}">
+					<Border.GestureRecognizers>
+						<TapGestureRecognizer Command="{Binding PickOnMapCommand}" />
+					</Border.GestureRecognizers>
+					<controls:GeoMapPreview Position="{Binding GeoValue}"
+											AreaMin="{Binding AreaMin}"
+											AreaMax="{Binding AreaMax}" />
+				</Border>
+
+				<Label Text="{Binding GeoText}"
+					   FontFamily="SpaceGroteskSemiBold"
+					   FontSize="{StaticResource FontSizeLg}"
+					   TextColor="{DynamicResource ContentPrimaryWL}">
+					<Label.Triggers>
+						<DataTrigger TargetType="Label"
+									 Binding="{Binding HasGeoValue}"
+									 Value="False">
+							<Setter Property="TextColor"
+									Value="{DynamicResource ContentSecondaryWL}" />
+							<Setter Property="FontFamily"
+									Value="HaasGroteskRegular" />
+						</DataTrigger>
+					</Label.Triggers>
+				</Label>
+				<Label Text="{Binding Hint}"
+					   IsVisible="{Binding HasHint}"
+					   Style="{DynamicResource ParameterHintLabel}" />
+				<Border Style="{StaticResource ParameterSourceChip}"
+						IsVisible="{Binding IsContractLocation}">
+					<Label Text="{l:Localize ParameterContractPlace}"
+						   FontSize="{StaticResource FontSizeSm}"
+						   TextColor="{DynamicResource TnPInfoContentWL}" />
+				</Border>
+
+				<Grid ColumnDefinitions="*,*"
+					  ColumnSpacing="{DynamicResource SmallSpacing}">
+					<controls:TextButton Grid.Column="0"
+										 LabelData="{l:Localize ParameterPickOnMap}"
+										 Style="{DynamicResource SecondaryButton}"
+										 Command="{Binding PickOnMapCommand}" />
+					<controls:ConditionView Grid.Column="1"
+											Condition="{Binding IsCheckinglocation}">
+						<controls:ConditionView.True>
+							<ActivityIndicator IsRunning="True"
+											   VerticalOptions="Center"
+											   HorizontalOptions="Center" />
+						</controls:ConditionView.True>
+						<controls:ConditionView.False>
+							<controls:TextButton LabelData="{l:Localize UseCurrentLocation}"
+												 Style="{DynamicResource SecondaryButton}"
+												 Command="{Binding SetCurrentLocationCommand}" />
+						</controls:ConditionView.False>
+					</controls:ConditionView>
+				</Grid>
+
+				<Label Text="{Binding ValidationText}"
+					   IsVisible="{Binding CanShowError}"
+					   Style="{DynamicResource ParameterErrorLabel}" />
+				<!-- The contract's own sentences that use the value, as filled in so far -->
+				<controls:ContractPassageView AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContractsNewIncontract}}}"
+											  MarkOf="{Binding DetailMarkOf}"
+											  Passage="{Binding InContract}" />
 			</VerticalStackLayout>
 		</Border>
 	</DataTemplate>
+
+	<!-- A value a contract takes from a signer's ID: what it is, whose ID it comes from, and a warning when the user's
+		 ID lacks it and the role requires it. Rows after the first have a line above them. Used on Fill in and on Check. -->
+	<DataTemplate x:Key="RoleReferenceRowTemplate"
+				  x:DataType="objectModel:ObservableRoleParameter">
+		<VerticalStackLayout>
+			<!-- A line above every row but the first -->
+			<BoxView HeightRequest="{StaticResource ThinStrokeThickness}"
+					 IsVisible="{Binding ShowsReferenceDivider}"
+					 Color="{DynamicResource SurfaceDividerWL}" />
+			<Grid ColumnDefinitions="Auto,*"
+				  Padding="0,8"
+				  ColumnSpacing="12"
+				  MinimumHeightRequest="56"
+				  AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemContractsNewRolereference}}}"
+				  SemanticProperties.Description="{Binding ReferenceSpokenText}">
+				<kit:Avatar Grid.Column="0"
+							VerticalOptions="Center"
+							Icon="{x:Static kit:KitIcons.Person}"
+							IsTile="True"
+							Size="Small"
+							Tint="Blue" />
+				<VerticalStackLayout Grid.Column="1"
+									 VerticalOptions="Center"
+									 Spacing="2">
+					<Label AutomationProperties.IsInAccessibleTree="False"
+						   FontFamily="HaasGroteskMedium"
+						   FontSize="{StaticResource FontSizeMd}"
+						   LineBreakMode="WordWrap"
+						   Text="{Binding ReferenceTitle}"
+						   TextColor="{DynamicResource ContentPrimaryWL}" />
+					<Label Style="{DynamicResource KitQuietLabel}"
+						   AutomationProperties.IsInAccessibleTree="False"
+						   FontSize="{StaticResource FontSizeSm}"
+						   Text="{Binding ReferenceSourceText}" />
+					<!-- The user's ID lacks a value the role requires -->
+					<Label IsVisible="{Binding IsMissingFromMyId}"
+						   AutomationProperties.IsInAccessibleTree="False"
+						   FontSize="{StaticResource FontSizeSm}"
+						   LineBreakMode="WordWrap"
+						   Text="{Binding MissingFromMyIdText}"
+						   TextColor="{DynamicResource TnPDangerContentWL}" />
+				</VerticalStackLayout>
+			</Grid>
+		</VerticalStackLayout>
+	</DataTemplate>
+
+	<!-- One value: what it is on the left, the value on the right. Notes such as "Hidden from you" are dimmed, and a
+		 value that opens a contract or a place is a link. -->
+	<DataTemplate x:Key="ParameterRowTemplate"
+				  x:DataType="objectModel:ObservableParameter">
+		<Grid controls:ButtonRole.IsButton="True" ColumnDefinitions="4*,6*"
+			  ColumnSpacing="12"
+			  Padding="16,12"
+			  MinimumHeightRequest="48"
+			  BackgroundColor="{DynamicResource SurfaceElevation1WL}">
+			<Grid.GestureRecognizers>
+				<TapGestureRecognizer Command="{Binding RowCommand}" />
+			</Grid.GestureRecognizers>
+			<Label Grid.Column="0"
+				   Text="{Binding Label}"
+				   FontSize="{StaticResource FontSizeSm}"
+				   TextColor="{DynamicResource ContentSecondaryWL}"
+				   LineBreakMode="WordWrap"
+				   VerticalOptions="Center" />
+			<!-- A hidden value: a lock and a short note -->
+			<HorizontalStackLayout Grid.Column="1"
+								   Spacing="5"
+								   HorizontalOptions="End"
+								   VerticalOptions="Center"
+								   IsVisible="{Binding RowShowsLock}">
+				<Path Data="{x:Static ui:Geometries.LockPath}"
+					  Fill="{DynamicResource ContentSecondaryWL}"
+					  Aspect="Uniform"
+					  WidthRequest="14"
+					  HeightRequest="14"
+					  VerticalOptions="Center" />
+				<Label Text="{Binding RowValue}"
+					   FontSize="13"
+					   TextColor="{DynamicResource ContentSecondaryWL}"
+					   VerticalOptions="Center" />
+			</HorizontalStackLayout>
+			<!-- A value, which wraps when it is long -->
+			<Grid Grid.Column="1"
+				  ColumnDefinitions="*,Auto"
+				  ColumnSpacing="4"
+				  VerticalOptions="Center"
+				  IsVisible="{Binding RowShowsLock, Converter={mct:InvertedBoolConverter}}">
+				<Label Grid.Column="0"
+					   Text="{Binding RowValue}"
+					   FontFamily="SpaceGroteskSemiBold"
+					   FontSize="{StaticResource FontSizeMd}"
+					   TextColor="{DynamicResource ContentPrimaryWL}"
+					   HorizontalTextAlignment="End"
+					   LineBreakMode="WordWrap"
+					   VerticalOptions="Center">
+					<Label.Triggers>
+						<DataTrigger TargetType="Label"
+									 Binding="{Binding RowIsMuted}"
+									 Value="True">
+							<Setter Property="FontFamily"
+									Value="HaasGroteskRegular" />
+							<Setter Property="FontSize"
+									Value="{StaticResource FontSizeSm}" />
+							<Setter Property="TextColor"
+									Value="{DynamicResource ContentSecondaryWL}" />
+						</DataTrigger>
+						<DataTrigger TargetType="Label"
+									 Binding="{Binding RowIsLink}"
+									 Value="True">
+							<Setter Property="TextColor"
+									Value="{DynamicResource ContentAccessWL}" />
+						</DataTrigger>
+					</Label.Triggers>
+				</Label>
+				<Label Grid.Column="1"
+					   Text="›"
+					   FontFamily="SpaceGroteskSemiBold"
+					   FontSize="{StaticResource FontSizeXl}"
+					   TextColor="{DynamicResource ContentAccessWL}"
+					   VerticalOptions="Center"
+					   IsVisible="{Binding RowIsLink}" />
+			</Grid>
+		</Grid>
+	</DataTemplate>
+
+	<!-- A place: what it is on the left; a pin, the coordinates and a chevron on the right, as a link. A tap opens the
+		 place on a map. A place nobody has filled in shows a dimmed note, and a tap does nothing. -->
+	<DataTemplate x:Key="GeoParameterRowTemplate"
+				  x:DataType="objectModel:ObservableGeoParameter">
+		<Grid ColumnDefinitions="4*,6*"
+			  Padding="16,12"
+			  ColumnSpacing="12"
+			  MinimumHeightRequest="48"
+			  AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemContractsValuesGeo}}}"
+			  BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+			  SemanticProperties.Description="{Binding GeoRowSpokenText}"
+			  controls:ButtonRole.IsButton="{Binding RowIsLink}">
+			<Grid.GestureRecognizers>
+				<TapGestureRecognizer Command="{Binding OpenMapCommand}" />
+			</Grid.GestureRecognizers>
+			<VerticalStackLayout Grid.Column="0"
+								 VerticalOptions="Center"
+								 Spacing="2">
+				<Label AutomationProperties.IsInAccessibleTree="False"
+					   FontSize="{StaticResource FontSizeSm}"
+					   LineBreakMode="WordWrap"
+					   Text="{Binding Label}"
+					   TextColor="{DynamicResource ContentSecondaryWL}" />
+				<!-- The place where the contract applies -->
+				<Label IsVisible="{Binding IsContractLocation}"
+					   AutomationProperties.IsInAccessibleTree="False"
+					   FontFamily="HaasGroteskMedium"
+					   FontSize="{StaticResource FontSizeCaption}"
+					   LineBreakMode="WordWrap"
+					   Text="{l:Localize ParameterContractPlace}"
+					   TextColor="{DynamicResource ContentAccessWL}" />
+			</VerticalStackLayout>
+			<!-- The coordinates wrap when they are long. The pin and the chevron show while a tap opens the map. -->
+			<Grid Grid.Column="1"
+				  ColumnDefinitions="Auto,*,Auto"
+				  VerticalOptions="Center"
+				  HorizontalOptions="End"
+				  ColumnSpacing="4">
+				<Path Grid.Column="0"
+					  VerticalOptions="Center"
+					  IsVisible="{Binding RowIsLink}"
+					  Style="{StaticResource KitLineIcon}"
+					  Data="{x:Static kit:KitIcons.Place}"
+					  Stroke="{DynamicResource ContentAccessWL}"
+					  kit:LineIcon.Size="16" />
+				<Label Grid.Column="1"
+					   VerticalOptions="Center"
+					   HorizontalTextAlignment="End"
+					   AutomationProperties.IsInAccessibleTree="False"
+					   FontFamily="SpaceGroteskSemiBold"
+					   FontSize="{StaticResource FontSizeMd}"
+					   LineBreakMode="WordWrap"
+					   Text="{Binding RowValue}"
+					   TextColor="{DynamicResource ContentPrimaryWL}">
+					<Label.Triggers>
+						<DataTrigger TargetType="Label"
+									 Binding="{Binding RowIsMuted}"
+									 Value="True">
+							<Setter Property="FontFamily"
+									Value="HaasGroteskRegular" />
+							<Setter Property="FontSize"
+									Value="{StaticResource FontSizeSm}" />
+							<Setter Property="TextColor"
+									Value="{DynamicResource ContentSecondaryWL}" />
+						</DataTrigger>
+						<DataTrigger TargetType="Label"
+									 Binding="{Binding RowIsLink}"
+									 Value="True">
+							<Setter Property="TextColor"
+									Value="{DynamicResource ContentAccessWL}" />
+						</DataTrigger>
+					</Label.Triggers>
+				</Label>
+				<Path Grid.Column="2"
+					  VerticalOptions="Center"
+					  IsVisible="{Binding RowIsLink}"
+					  Style="{StaticResource KitLineIcon}"
+					  Data="{x:Static kit:KitIcons.Chevron}"
+					  Stroke="{DynamicResource ContentAccessWL}"
+					  kit:LineIcon.Size="16" />
+			</Grid>
+		</Grid>
+	</DataTemplate>
+
+	<!-- A file a signer's ID added when they signed, such as a photo: what it is, with a line for a file that opens in
+		 another app; the picture, or a tile with the file's type; and a chevron, or an arrow out of a box for another app.
+		 The whole row opens the file. -->
+	<DataTemplate x:Key="FileParameterRowTemplate"
+				  x:DataType="objectModel:ObservableRoleParameter">
+		<Grid ColumnDefinitions="*,Auto,Auto"
+			  Padding="16,8,8,8"
+			  ColumnSpacing="12"
+			  MinimumHeightRequest="64"
+			  AutomationId="{Binding Name, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemContractsValuesFile}}}"
+			  BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+			  SemanticProperties.Description="{Binding FileSpokenText}"
+			  controls:ButtonRole.IsButton="True">
+			<Grid.GestureRecognizers>
+				<TapGestureRecognizer Command="{Binding OpenFileCommand}" />
+			</Grid.GestureRecognizers>
+			<VerticalStackLayout Grid.Column="0"
+								 VerticalOptions="Center"
+								 Spacing="2">
+				<Label AutomationProperties.IsInAccessibleTree="False"
+					   FontSize="{StaticResource FontSizeSm}"
+					   LineBreakMode="WordWrap"
+					   Text="{Binding ReferenceTitle}"
+					   TextColor="{DynamicResource ContentSecondaryWL}" />
+				<!-- A file the app doesn't show itself -->
+				<Label IsVisible="{Binding IsOtherFile}"
+					   AutomationProperties.IsInAccessibleTree="False"
+					   FontSize="{StaticResource FontSizeCaption}"
+					   LineBreakMode="WordWrap"
+					   Text="{Binding FileOpensText}"
+					   TextColor="{DynamicResource ContentSecondaryWL}" />
+			</VerticalStackLayout>
+			<!-- The picture, or the file's type on a tile -->
+			<kit:Avatar Grid.Column="1"
+						Initials="{Binding FileTypeText}"
+						IsTile="True"
+						Photo="{Binding FileThumbnail}"
+						Size="Large"
+						Tint="Blue" />
+			<Path Grid.Column="2"
+				  VerticalOptions="Center"
+				  Margin="8,0"
+				  IsVisible="{Binding IsImageFile}"
+				  Style="{StaticResource KitLineIcon}"
+				  Data="{x:Static kit:KitIcons.Chevron}"
+				  Stroke="{DynamicResource ContentSecondaryWL}"
+				  kit:LineIcon.Size="16" />
+			<Path Grid.Column="2"
+				  VerticalOptions="Center"
+				  Margin="8,0"
+				  IsVisible="{Binding IsOtherFile}"
+				  Style="{StaticResource KitLineIcon}"
+				  Data="{x:Static kit:KitIcons.OpenExternal}"
+				  Stroke="{DynamicResource ContentSecondaryWL}"
+				  kit:LineIcon.Size="18" />
+		</Grid>
+	</DataTemplate>
+
+	<!-- Places get a row that opens a map, and files from IDs a row that opens the file; everything else, and a place that
+		 is hidden, gets a plain row -->
+	<objectModel:ParameterTemplateSelector x:Key="ParameterRowSelector"
+										   GeoTemplate="{StaticResource GeoParameterRowTemplate}"
+										   FileTemplate="{StaticResource FileParameterRowTemplate}"
+										   ProtectedTemplate="{StaticResource ParameterRowTemplate}"
+										   DefaultTemplate="{StaticResource ParameterRowTemplate}" />
 
 </ResourceDictionary>

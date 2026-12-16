@@ -1,373 +1,245 @@
 # AGENTS.md
 
+Guidance for AI coding agents working in this repository. People should start with [README.md](README.md) and [docs/contributing.md](docs/contributing.md).
+
 ## Project
 
-NeuroAccessMaui is a cross-platform .NET MAUI application for Android, iOS, and Windows. It provides secure digital identity management, KYC processing, and contract management features backed by distributed ledger technology.
+Neuro-Access is a .NET MAUI app by Trust Anchor Group for Android and iOS, plus Windows when built on Windows. It gives users digital identities, KYC, smart contracts, tokens and eDaler wallets on top of XMPP.
 
-This file is the always-on steering guide for Codex users and other agents working in this repository. Follow it for every code, planning, review, and refactoring task.
+- C# `latest`. The app targets .NET 11. `NeuroAccess.Nfc` targets `net8.0` and `IdApp.Cv` targets `netstandard2.0`, so some newer APIs and language features are not available there.
+- `global.json` sets the SDK version and only allows newer patches of it (`rollForward: latestPatch`).
+- `Directory.Build.props` turns on nullable reference types for every project.
+- `.editorconfig` holds the formatting, naming and analyzer rules, and `XamlStyler.config` holds the XAML formatting rules. Both are part of the code style below.
 
-## Codex Workflow
+## Commands
 
-Use a plan-first workflow for non-trivial feature work, behavioral changes, architecture changes, security-sensitive changes, or broad refactors.
+Run these from the repository root.
 
-Plans live in:
+```sh
+# Style check on the C# files you changed. Fix everything it reports.
+# It does not check naming, because those .editorconfig rules are only suggestions.
+# Check names by hand against the Naming table under Code style.
+dotnet format style NeuroAccessMaui.sln --verify-no-changes --include path/to/First.cs path/to/Second.cs
 
-```text
-plans/<feature-slug>/
+# Whitespace check (tabs, CRLF, final newline) on the files you changed.
+dotnet format whitespace . --folder --verify-no-changes --include path/to/First.cs path/to/Second.cs
+
+# Build the app for Android, to check that a change compiles.
+dotnet build NeuroAccessMaui/NeuroAccessMaui.csproj -f net11.0-android
+
+# Unit tests.
+dotnet test NeuroAccess.Nfc.Test/NeuroAccess.Nfc.Test.csproj
+dotnet test IdApp.Cv.Test/IdApp.Cv.Test.csproj
+dotnet test tests/NeuroAccessMaui.UnitTests/NeuroAccessMaui.UnitTests.csproj
+
+# Automation id contract check. Windows PowerShell works too: powershell -ExecutionPolicy Bypass -File ...
+pwsh -File tests/scripts/validate-automation-contract.ps1
 ```
 
-Use these files:
+## Where things live
 
-- `requirements.md`
-- `design.md`
-- `tasks.md`
-- `decisions.md` when architectural or product decisions need to be recorded
+| Path | What it holds |
+| --- | --- |
+| `NeuroAccessMaui/Services/` | App services, reached through `ServiceRef` (for example `ServiceRef.NavigationService`, `ServiceRef.LogService`, `ServiceRef.Localizer`) |
+| `NeuroAccessMaui/UI/Pages/<Area>/<Feature>/` | A page's XAML, its view model, navigation args and sub-views, side by side |
+| `NeuroAccessMaui/UI/Controls/`, `NeuroAccessMaui/UI/Popups/` | Reusable controls and popups |
+| `NeuroAccessMaui/UI/MVVM/` | Shared MVVM infrastructure, including `ObservableTask` and `[ObservableTaskCommand]` |
+| `NeuroAccessMaui/Resources/Languages/` | `AppResources.resx` (English), its translations, and the checked-in `AppResources.Designer.cs` |
+| `NeuroAccessMaui/Resources/Styles/` | Shared XAML styles |
+| `NeuroAccessMaui/Platforms/` | Android, iOS and Windows specific code |
+| `NeuroAccess.Nfc/`, `IdApp.Cv/` | Plain .NET libraries for NFC and image processing |
+| `NeuroAccessMaui.Camera/`, `NeuroAccessMaui.OCR/` | Camera and OCR libraries |
+| `NeuroAccessMaui.Generator/` | Source generator behind `[ObservableTaskCommand]` |
+| `NeuroAccess.Nfc.Test/`, `IdApp.Cv.Test/` | MSTest projects for the libraries |
+| `NeuroAccessMaui/UI/Automation/` | `AutomationIds.cs`, the single catalog of automation ids, and the markup extensions that set them |
+| `tests/` | App unit tests, UI tests, shared test support and test scripts. See `tests/README.md` |
+| `docs/` | Developer docs |
 
-Keep `plans/<feature-slug>/` as the source of truth for the work. Do not create parallel `.specs/` or `.kiro/` folders unless the user explicitly asks.
+Before working in an area, read the relevant parts of its guide in `docs/`: `architecture.md`, `services.md`, `navigation.md`, `animations.md`, `notifications.md`, `onboarding.md`, `kyc.md` or `branding.md`.
 
-### Phase Order
+## Code style
 
-Move through phases in this order:
+These rules are mandatory for every line you write or change. Several of them differ from common .NET defaults (PascalCase locals and parameters, no `var`, no `_` on fields), so do not fall back on habits from other codebases. Where existing code breaks a rule, follow the rule in the lines you touch and leave untouched code as it is.
 
-1. Requirements
-2. Design
-3. Tasks
-4. Implementation
-5. Verification
+One exception keeps merges from the test-suite work clean: files under `tests/` and `DevTestPlatform/`, and the automation files in `NeuroAccessMaui/UI/Automation/` and `NeuroAccessMaui/UiAutomation/`, keep the style they arrived in, and additions to those files follow that file's own style. Everything else follows the rules below.
 
-For user-requested planning work, stop at the end of each planning phase and ask for approval before moving to the next phase. If the user explicitly asks to continue through multiple phases in one turn, still keep the phase sections separate and call out assumptions clearly.
+### Naming
 
-For small, obvious fixes, a full plan is not required. Still read the relevant code first and keep the change scoped.
+| Symbol | Style | Example |
+| --- | --- | --- |
+| Classes, structs, enums, interfaces, methods, properties, events | PascalCase. Interfaces start with `I`. | `KycReference`, `IKycService`, `IsValid` |
+| Local variables | PascalCase | `string UserName = "Alice";` |
+| Parameters, including primary constructor parameters | PascalCase | `LoadUserAsync(string UserId)` |
+| Exception variables | PascalCase, like other locals | `catch (Exception Ex)` |
+| Private fields, including `private const` and `private static readonly` | camelCase with no `_` prefix | `currentUser`, `defaultEndpoint`, `requestTimeout` |
+| Loop counters and math variables | Short lowercase names are allowed | `i`, `j`, `x`, `y`, `z` |
+| Async methods, including `[RelayCommand]` methods | End in `Async`. The generated command drops the suffix, so `RefreshAsync` still gives `RefreshCommand`. | `LoadUserAsync` |
 
-### Requirements Phase
+### Types and expressions
 
-Create or update `requirements.md`.
+- Declare every local with its explicit type. Do not use `var`, except for anonymous types or a type that cannot be named. Target-typed `new()` is fine: `List<string> Names = new();`.
+- Prefix every instance member with `this.`, for fields, properties, methods and events alike. Use `base.` when you mean the base class member.
+- Check for null with `is null` and `is not null`, never `== null` or `!= null`.
+- Await every task, or discard it on purpose with `_ = this.SaveAsync();`. An unawaited call is a build error here (CS4014).
+- Use `async` and `await` for asynchronous work. Never block on a task with `.Result` or `.Wait()`.
+- Nullable reference types are on. Fix nullable warnings instead of suppressing them.
 
-Include:
+### Layout
 
-- Purpose or problem
-- Goals
-- Non-goals
-- User stories or scenarios
-- Requirements with stable IDs such as `R1`, `R2`, `R3`
-- Acceptance criteria
-- Edge cases
-- Security and privacy considerations
-- Compatibility and migration notes
-- Assumptions
-- Open questions
+- Indent with tabs, use CRLF line endings, and end every file with a newline.
+- Use block-scoped namespaces (`namespace X { ... }`), never file-scoped ones. The namespace matches the folder path.
+- Put `using` directives at the top of the file, outside the namespace, with `System` namespaces first.
+- Order modifiers as `.editorconfig` does: access modifier, `static`, `new`, `virtual`/`abstract`/`sealed`/`override`, `readonly`, `async`.
+- Put one primary type in each file and name the file after it.
+- Format XAML by `XamlStyler.config`: tabs, one attribute per line, and attributes in the order it defines.
 
-Acceptance criteria must be testable. Prefer:
+### Documentation comments
 
-```text
-WHEN <event or condition>
-THEN <expected behavior>
-```
+- Every class, struct, record, enum and interface, and every public member, has a `/// <summary>` that says what it is for.
+- Document each parameter with `<param>` and each non-void return value with `<returns>`. Primary constructor parameters are documented on the type.
+- Document `[ObservableProperty]` fields. The summary is copied to the generated property.
+- Document internal and private members when their logic is not obvious. Use `<remarks>` for extra context and `<see cref="..."/>` to point at other code.
 
-Do not design implementation details during this phase unless they are needed to clarify scope.
+### Comments and structure
 
-### Design Phase
+- Use clear, descriptive names and keep methods short, with one responsibility each.
+- Comment only where the logic is complex or the reason is not obvious.
+- Comments must make sense from the code alone. Do not mention requirement or task IDs, plan documents, tickets or chat context.
 
-Create or update `design.md` only after requirements are approved.
+### Example
 
-Include:
-
-- Current system analysis
-- Proposed architecture
-- Data model changes
-- API, service, and interface changes
-- UI and UX changes when relevant
-- Error handling
-- Security and privacy considerations
-- Migration and backwards compatibility
-- Test strategy
-- Alternatives considered
-
-Designs must fit the existing .NET MAUI, MVVM, service, navigation, localization, and safe-area conventions in this repository.
-
-### Tasks Phase
-
-Create or update `tasks.md` only after design is approved.
-
-Tasks must be small, ordered, and independently reviewable. Use checkboxes and stable IDs that trace back to requirements.
-
-Use this shape:
-
-```md
-- [ ] R1-T1 Add focused task title
-  - Covers: R1, R2
-  - Files: NeuroAccessMaui/Services/ExampleService.cs
-  - Validate: Source review, or an exact command if the user explicitly requested running validation
-  - Done when: Concrete completion criteria
-```
-
-Do not add tests to the task list unless tests were explicitly requested or the user approved them during planning.
-
-### Implementation Phase
-
-Implement one task at a time unless the user explicitly asks for a larger batch.
-
-Before editing code:
-
-- Read `requirements.md`, `design.md`, and `tasks.md`.
-- Identify the exact task being implemented.
-- Check the worktree for existing changes and preserve user work.
-- Do not silently expand scope.
-
-During implementation:
-
-- Follow the approved design.
-- Keep changes minimal and maintainable.
-- If the design is wrong or incomplete, stop and propose a design or task update.
-- Do not add dependencies without explicit approval.
-- Do not create tests, documentation files, or new plans unless explicitly requested by the user or required by the approved task.
-
-After implementation:
-
-- Update `tasks.md` only for the task actually completed.
-- Add a short note under the task when useful.
-- Run validation only when the user explicitly asked for it or the task specifically authorizes it. Otherwise, provide the exact validation command the user can run.
-- Summarize changed files, validation status, and remaining risks.
-
-### Review Phase
-
-When asked to review a plan or code change, prioritize findings first:
-
-- Bugs or behavioral regressions
-- Security, privacy, or data-loss risks
-- Missing requirements coverage
-- Design contradictions
-- Incomplete or unsafe task sequencing
-- Missing validation that materially affects confidence
-
-Keep summaries brief and secondary to findings.
-
-### Codex Skills
-
-Repo-local Codex skills live in:
-
-```text
-.agents/skills/
-```
-
-Use them for repeatable workflows:
-
-- `$create-plan` for requirements, design, and task planning
-- `$implement-plan-task` for implementing exactly one approved task
-- `$review-plan` for reviewing plan completeness and consistency
-
-If a skill conflicts with this file, this file wins.
-
-## Coding Standards
-
-### General Guidelines
-
-- Use clear, descriptive names for variables, methods, and classes.
-- Write self-documenting code; use comments only where logic is complex or non-obvious.
-- Keep methods short and focused on a single responsibility.
-- Use `async` and `await` for asynchronous operations.
-- Async methods must use the `Async` suffix, such as `LoadUserAsync`.
-- Avoid blocking calls on the UI thread.
-- Keep code testable even when explicit tests are not written.
-- Ensure all classes, structs, enums, and public functions/properties include XML documentation comments.
-- Each XML documentation summary must clearly describe the purpose of the member.
-- Parameters and return values must be documented with `<param>` and `<returns>` tags where applicable.
-
-Example:
+The names below are illustrative. The shape is what matters.
 
 ```csharp
-/// <summary>
-/// Loads user data asynchronously.
-/// </summary>
-/// <param name="UserId">The unique identifier for the user.</param>
-/// <returns>A task representing the asynchronous operation.</returns>
-public async Task LoadUserAsync(string UserId)
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using NeuroAccessMaui.Resources.Languages;
+using NeuroAccessMaui.Services;
+
+namespace NeuroAccessMaui.UI.Pages.Kyc.References
 {
-}
-```
+ /// <summary>
+ /// View model for the page that lists the user's KYC references.
+ /// </summary>
+ public partial class ReferencesViewModel : BaseViewModel
+ {
+  private const int maxReferences = 50;
+  private static readonly TimeSpan requestTimeout = TimeSpan.FromSeconds(30);
+  private readonly string? userId;
 
-### .NET And C# Conventions
+  /// <summary>
+  /// Creates the view model for the KYC references page.
+  /// </summary>
+  /// <param name="Args">Navigation arguments, if any.</param>
+  public ReferencesViewModel(ReferencesNavigationArgs? Args)
+  {
+   this.userId = Args?.UserId;
+  }
 
-Use PascalCase for:
+  /// <summary>
+  /// Number of references that are still valid.
+  /// </summary>
+  [ObservableProperty]
+  private int validCount;
 
-- Classes, structs, and enums
-- Methods
-- Properties
-- Local variables
-- Arguments
+  /// <summary>
+  /// Reloads the references and counts the valid ones.
+  /// </summary>
+  [RelayCommand]
+  private async Task RefreshAsync()
+  {
+   if (this.userId is null)
+    return;
 
-Use camelCase without an underscore prefix for all private fields, including:
+   try
+   {
+    KycReference[] References = await ServiceRef.KycService.LoadReferencesAsync(this.userId, requestTimeout);
+    int Count = 0;
 
-- Private instance fields
-- `private const` fields
-- `private static readonly` fields
-
-Use camelCase for local variables only in short-term loop or mathematical cases, such as `x`, `y`, `z`, `i`, and `j`.
-
-Prefer explicitly typed variables for all local variables and object instantiations. Use `var` only for anonymous types or when the type is truly unnameable.
-
-Use modern null checks:
-
-```csharp
-if (Value is null)
-{
-}
-```
-
-Always use `this.` for instance members. Use `base.` when explicitly referencing base class members.
-
-Example:
-
-```csharp
-KycReference Reference = new KycReference();
-string UserName = "Alice";
-int Index = 0;
-
-private const string defaultEndpoint = "https://api.example.com";
-private static readonly TimeSpan requestTimeout = TimeSpan.FromSeconds(30);
-private string currentUser;
-
-for (int i = 0; i < 10; i++)
-{
-}
-```
-
-### MAUI And XAML Guidelines
-
-- Use the MVVM pattern for UI logic separation.
-- Place UI logic in ViewModels, not in code-behind.
-- Use data binding and commands for user interactions.
-- Use `ObservableObject` and `RelayCommand` from `CommunityToolkit.Mvvm`.
-- ViewModels should inherit from the shared `BaseViewModel`.
-- Avoid inline event handlers in XAML; use commands and bindings.
-- Purely visual animations may be implemented in code-behind when needed for reliability or simplicity, as long as business logic and state remain in the ViewModel.
-- Ensure all user-facing text supports localization.
-- All UI updates must occur on the main thread by using `MainThread.BeginInvokeOnMainThread()` or `Dispatcher.Dispatch()`.
-
-### Navigation And Insets
-
-- Use `NavigationService`, backed by `CustomShell`, from view models to change screens.
-- Avoid directly pushing MAUI navigation pages.
-- Pages should derive from `BaseContentPage`.
-- Section views should derive from `BaseContentView`.
-- Keyboard insets are opt-out. Set `KeyboardInsets.Mode="Manual"` or implement `IKeyboardInsetAware` only when a view must manage that padding itself.
-- Never hard-code safe-area margins.
-- Use `SafeArea` attached properties on pages or bind to `SafeInsetsExtension` in XAML when a literal `Thickness` is needed.
-- Popups and toasts already adjust to inset updates. Override that behavior only with a clear reason.
-
-### File Organization
-
-Group related files into appropriate folders, including:
-
-- `Services`
-- `UI/Pages`
-- `UI/Controls`
-- `Models`
-- `ViewModels`
-
-Each file must be named after its primary class or component.
-
-## Testing
-
-Do not auto-generate or commit tests unless explicitly requested.
-
-Code must remain testable:
-
-- Use dependency injection where appropriate.
-- Keep logic modular.
-- Avoid static coupling and global state.
-- Separate platform-dependent code from plain .NET logic when possible.
-
-Test project rules, when tests are explicitly requested:
-
-- Framework: MSTest via the `MSTest` NuGet package.
-- Test projects: `NeuroAccess.Nfc.Test` and `NeuroAccessMaui.Test`.
-- Target framework: `net10.0` with no MAUI TFMs.
-- Test projects may include source files under test through `<Compile Include="..." Link="..." />` when the source has no MAUI platform dependencies.
-
-Test method rules:
-
-- Use `[TestMethod]`.
-- Use `public void` or `public async Task`.
-- Follow `Test_N_Description`, where `N` is a two-digit sequence within the test class.
-- Use suffixes such as `Test_03a_...` when inserting between existing tests.
-
-Example:
-
-```csharp
-[TestMethod]
-public void Test_01_BuildStableKeyName_DatabaseKey_NormalizesPath()
-{
-}
-```
-
-Test class rules:
-
-- Use `[TestClass]`.
-- End class names with `Tests`.
-- Use one test class per logical area.
-
-Mock rules:
-
-- Place mocks in a `Mocks/` subfolder within the test project.
-- Prefix mock names with `Mock`.
-- Prefer simple dictionary-backed or in-memory implementations.
-- Avoid mocking frameworks unless complexity demands them.
-
-Test helper rules:
-
-- Do not create separate helper classes for test utilities.
-- Keep helper methods as `private static` methods inside the test class that uses them.
-- Duplicate small helper logic across test classes when that improves locality.
-
-Comment rules:
-
-- Do not reference requirement IDs, task IDs, or spec document numbers in code comments.
-- Comments should describe what and why in terms future developers can understand without external documents.
-
-## Documentation Requirements
-
-- All public members must include XML documentation.
-- Internal or private members may include XML docs if they expose significant internal logic.
-- Summaries should be concise and descriptive.
-- Use `<remarks>` when additional context or implementation notes are helpful.
-
-Example:
-
-```csharp
-/// <summary>
-/// Represents a user identity record for KYC processing.
-/// </summary>
-/// <remarks>
-/// Instances of this class are immutable once created.
-/// </remarks>
-public class KycReference
-{
-    /// <summary>
-    /// Gets the unique identifier for this reference.
-    /// </summary>
-    public string Id { get; }
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="KycReference"/> class.
-    /// </summary>
-    /// <param name="Id">The unique identifier.</param>
-    public KycReference(string Id)
+    for (int i = 0; i < References.Length && i < maxReferences; i++)
     {
-        this.Id = Id;
+     if (References[i].IsValid)
+      Count++;
     }
+
+    this.ValidCount = Count;
+    await ServiceRef.ToastService.ShowDoneAsync(ServiceRef.Localizer[nameof(AppResources.ReferencesRefreshed)]);
+   }
+   catch (Exception Ex)
+   {
+    ServiceRef.LogService.LogException(Ex);
+    await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.ReferencesNotLoadedTitle)]);
+   }
+  }
+ }
 }
 ```
 
-## Agent Summary
+## App patterns
 
-When generating or editing code:
+- **MVVM.** Logic and state live in view models that derive from `BaseViewModel`. Pages derive from `BaseContentPage` and section views from `BaseContentView`. Code-behind holds only purely visual work, such as animations.
+- **Bindings.** Use `[ObservableProperty]` and `[RelayCommand]` from CommunityToolkit.Mvvm, and bind commands in XAML instead of adding event handlers.
+- **Navigation.** Change screens with `ServiceRef.NavigationService`, which is backed by `CustomShell`. Never push MAUI pages directly. Show popups with `ServiceRef.PopupService` and toasts with `ServiceRef.ToastService`. See `docs/navigation.md`.
+- **Localization.** All user-facing text is localized: `ServiceRef.Localizer[nameof(AppResources.Key)]` in C# and `{l:Localize Key}` in XAML. For every new or changed key, update `AppResources.resx` (English), `AppResources.sv.resx`, `AppResources.es.resx` and `AppResources.pt.resx` by hand so the four keep the same keys, and add the matching property to `AppResources.Designer.cs`, which only Visual Studio regenerates. The other eight languages (da, de, fi, fr, no, ro, ru, sr) are filled in by `Translation/TranslateResources.bat`; leave them to it.
+- **Main thread.** Update bound properties and UI on the main thread, with `MainThread.BeginInvokeOnMainThread()` or `Dispatcher.Dispatch()`, whenever the code can run off it, such as in service events, timers and `Task.Run`. Use `MainThread.InvokeOnMainThreadAsync()` when the caller must wait for the UI update.
+- **Errors.** Catch, log with `ServiceRef.LogService.LogException(Ex)`, and show with `ServiceRef.AlertService.ShowExceptionAsync(Ex, Title)` when the user should know, with a title that names what failed.
+- **Alerts.** Questions, confirms, notices, errors and prompts go through `ServiceRef.AlertService`. Titles say what happened or what is asked, and buttons are verbs, never Yes, No or OK. A short note that something was done or copied is a toast, with `ServiceRef.ToastService.ShowDoneAsync`.
+- **Safe areas and keyboard.** Never hard-code safe-area margins. Use the `SafeArea` attached properties on pages, or bind to `SafeInsetsExtension` when a literal `Thickness` is needed. Keyboard insets are applied automatically; opt out with `KeyboardInsets.Mode="Manual"` or `IKeyboardInsetAware` only when a view must manage that padding itself. Popups and toasts already adjust to inset changes, so override that only with a clear reason.
+- **Testability.** Inject dependencies where you can, avoid new static state, and keep plain .NET logic apart from platform code.
 
-- Follow the plan-first workflow for non-trivial work.
-- Follow all naming, typing, and documentation conventions.
-- Respect the existing folder structure and MVVM architecture.
-- Include XML documentation comments for all classes, structs, enums, and public members.
-- Preserve user changes in the worktree.
-- Avoid creating, building, or running the project unless explicitly instructed.
-- Do not add tests, documentation files, or dependencies without a direct request or approved plan task.
-- Ensure generated code is intended to compile cleanly under these conventions.
+## UI and product rules
+
+- **Separators.** Never use the middle dot (·, U+00B7) as a separator in user-facing text. Use separate labels, a line break or a comma.
+- **Buttons and tap targets.** Keep padding and margins modest. Every tappable element keeps a hit area of at least 48x48, set with `MinimumHeightRequest` and `MinimumWidthRequest` rather than extra padding. Never give a control a fixed height that clips its text; it must grow with large system text sizes.
+- **Maps.** Maps and geo features use OpenStreetMap through Mapsui, as the controls in `NeuroAccessMaui/UI/Controls/Geo/` do. Do not add Google Maps, Apple Maps or other map SDKs.
+- **Contracts.** Contract screens are generic and built from the template's data: roles, parts and parameters. Never special-case a particular contract or template. The Trust provider role is normally added automatically, so do not ask the user to pick it.
+
+## Tests
+
+Add unit tests wherever they help verify a change. They do not need asking first. When you add them:
+
+- Use MSTest (the `MSTest` package) in `NeuroAccess.Nfc.Test` or `IdApp.Cv.Test` for the libraries, and in `tests/NeuroAccessMaui.UnitTests` for the app. They target `net11.0` without MAUI. A source file with no MAUI dependencies can be linked in with `<Compile Include="..." Link="..." />`.
+- `tests/NeuroAccessMaui.UITests` holds the UI tests. `tests/NeuroAccessMaui.Testing` is shared test support, not a runnable suite or an app dependency. `tests/README.md` describes how the tests are organized and run.
+- Test classes have `[TestClass]`, end in `Tests`, and cover one logical area each.
+- Test methods have `[TestMethod]`, are `public void` or `public async Task`, and are named `Test_NN_Description`, with a two-digit number in the class. Insert between existing tests with a letter, as in `Test_03a_...`. Example: `Test_01_BuildStableKeyName_DatabaseKey_NormalizesPath`.
+- Mocks go in a `Mocks/` folder, start with `Mock`, and are simple in-memory or dictionary-backed implementations. Avoid mocking frameworks unless the complexity demands one.
+- Helpers are `private static` methods in the test class that uses them, not shared helper classes. Duplicate small helpers when that keeps tests self-contained.
+- Exception: `tests/NeuroAccessMaui.UITests` uses page objects. `Screens/` wraps the controls of one area of the app, `Workflows/` composes screens into multi-screen journeys, and `Infrastructure/` holds the driver session, `MobileUi` and the per-platform classes.
+- Give every control a UI test needs an automation id from `NeuroAccessMaui/UI/Automation/AutomationIds.cs`, following `tests/contracts/automation-ids.md`, and run the contract check.
+
+## Git and pull requests
+
+- Branch from `dev` and open PRs against `dev` (Git Flow, see `docs/contributing.md`).
+- Fill in `.github/pull_request_template.md`, including the Changelog section with one-line entries under Added, Changed, Fixed or Removed. A workflow copies them into `CHANGELOG.md` when the PR merges.
+- Do not edit `CHANGELOG.md` by hand; that workflow keeps it up to date.
+
+## Boundaries
+
+Always:
+
+- Read the code around a change before editing it, and match its structure and patterns. Where it breaks the code style rules, the rules still win in the lines you write.
+- Keep changes to what the task needs.
+- Preserve other uncommitted work. The working tree often holds several tasks in progress, so never revert, reset, stash, check out or reformat files you were not asked to change.
+- Ignore `.worktrees/`. It holds checkouts of other branches; never edit files there unless your task is in that worktree.
+- Build the app, run the checks, add and run unit tests, and run the app on a device or emulator whenever that helps verify a change. None of these need asking first.
+
+Ask first:
+
+- Adding or upgrading packages, or changing a `.csproj`, `Directory.Build.props`, `global.json`, `.editorconfig` or `XamlStyler.config`. Linking a source file into a test project is fine without asking.
+- Adding Markdown docs (XML doc comments are always required, see Code style), plan or design files, or new projects.
+- Committing, pushing or opening a PR.
+
+Never:
+
+- Silence a style or analyzer rule to get code through, whether with `#pragma warning disable`, `[SuppressMessage]` or an `.editorconfig` override. Fix the code.
+- Commit secrets or the Firebase config files (`google-services.json`, `GoogleService-Info.plist`). They are git-ignored on purpose.
+- Edit anything under `bin/` or `obj/`.
+
+## Before you finish
+
+1. Go through your diff against the code style rules: naming, explicit types, `this.`, `is null`, `Async` suffixes, tabs and CRLF, block-scoped namespaces, and XML docs on every new type and public member.
+2. Run the style and whitespace checks on the files you changed and fix what they report. If you could not run them, say so.
+3. If you changed C# or XAML in the app, build it for Android and fix any errors. If you changed a library that has tests, run them.
+4. Make sure every new or changed user-facing string is in `AppResources.resx`, `AppResources.sv.resx`, `AppResources.es.resx` and `AppResources.pt.resx`, and has its property in `AppResources.Designer.cs`.
+5. Make sure no unrelated files changed.
+6. Report what you changed, what you ran and its result, and anything left open.

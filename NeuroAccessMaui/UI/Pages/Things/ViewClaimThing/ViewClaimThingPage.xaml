@@ -1,66 +1,93 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <base:BaseContentPage x:Name="ThisPage"
-							 x:Class="NeuroAccessMaui.UI.Pages.Things.ViewClaimThing.ViewClaimThingPage"
-							 x:DataType="viewmodel:ViewClaimThingViewModel"
-							 xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-							 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-							 xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-							 xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
-							 xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-							 xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
-							 xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-							 xmlns:converters="clr-namespace:NeuroAccessMaui.UI.Converters"
-							 xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Things.ViewClaimThing"
-							 xmlns:things="clr-namespace:NeuroAccessMaui.UI.Pages.Things">
-	<Grid BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+					  x:Class="NeuroAccessMaui.UI.Pages.Things.ViewClaimThing.ViewClaimThingPage"
+					  x:DataType="viewmodel:ViewClaimThingViewModel"
+					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Things.ViewClaimThing"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  xmlns:qr="clr-namespace:NeuroAccessMaui.UI.Pages.Main.QR"
+					  xmlns:thing="clr-namespace:NeuroAccessMaui.UI.Pages.Things.ViewThing"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenThingsClaim}">
 
-		<controls:Background/>
+	<Grid RowDefinitions="Auto,*,Auto"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
 
-		<ScrollView>
-			<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}" Margin="{DynamicResource MediumSpacing}">
-				<controls:ImageButton HorizontalOptions="Start" Command="{Binding GoBackCommand}"
-											 Style="{DynamicResource ImageOnlyButton}" PathData="{x:Static ui:Geometries.BackButtonPath}" />
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonThingsClaimBack}"
+						BackCommand="{Binding GoBackCommand}"
+						IsCompact="True"
+						Title="{l:Localize ThingsAddThing}" />
 
-				<Label Text="{l:Localize ClaimThing}" Style="{DynamicResource PageTitleLabel}"/>
+		<ScrollView Grid.Row="1">
+			<VerticalStackLayout Padding="16,0,16,24"
+								 Spacing="16">
 
-				<Border Style="{DynamicResource BorderSet}">
-					<VerticalStackLayout Spacing="{DynamicResource LargeSpacing}">
-						<Label Text="{l:Localize InformationAboutThing}" Margin="{DynamicResource SmallTopMargins}" VerticalOptions="Start"/>
-						<Label Text="{l:Localize InformationAboutClaimedThingText}" Style="{DynamicResource InfoLabel}" VerticalOptions="Start"/>
-						<Border Style="{DynamicResource BorderSubSet}" Margin="0" Padding="0">
-							<VerticalStackLayout x:Name="TagLayout" BindableLayout.ItemsSource="{Binding Path=Tags}" VerticalOptions="Start" Margin="{DynamicResource SmallMargins}">
-								<BindableLayout.ItemTemplate>
-									<DataTemplate x:DataType="things:HumanReadableTag">
-										<Grid ColumnDefinitions="120, *">
-											<Label Grid.Column="0"
-													Text="{Binding Path=LocalizedName}"
-													Style="{DynamicResource KeyLabel}"
-													LineBreakMode="WordWrap"/>
-											<Label Grid.Column="1"
-													Style="{DynamicResource ClickableValueLabel}"
-													LineBreakMode="TailTruncation"
-													Text="{Binding Path=LocalizedValue}">
-												<Label.GestureRecognizers>
-													<TapGestureRecognizer Command="{Binding ClickCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ViewClaimThingViewModel}}, x:DataType=viewmodel:ViewClaimThingViewModel}"
-													  CommandParameter="{Binding}" />
-												</Label.GestureRecognizers>
-											</Label>
-										</Grid>
-									</DataTemplate>
-								</BindableLayout.ItemTemplate>
-							</VerticalStackLayout>
-						</Border>
-						<Grid ColumnDefinitions="auto,*" RowDefinitions="auto" Margin="{DynamicResource SmallTopBottomMargins}">
-							<CheckBox Grid.Column="0" Grid.Row="0" IsChecked="{Binding Path=MakePublic, Mode=TwoWay}" VerticalOptions="Center"/>
-							<Label Grid.Column="1" Grid.Row="0" Text="{l:Localize MakeThingPublic}" VerticalOptions="Center" Margin="{DynamicResource SmallLeftMargins}"/>
-						</Grid>
-						<!-- BUTTONS -->
-						<controls:TextButton LabelData="{l:Localize ClaimThing}" Command="{Binding Path=ClaimThingCommand}"
-													IsEnabled="{Binding Path=CanClaimThing}" Margin="{DynamicResource SmallBottomMargins}"
-													Style="{DynamicResource FilledTextButton}"/>
-					</VerticalStackLayout>
-				</Border>
+				<!-- The code belongs to a thing, which the user can make theirs -->
+				<Grid ColumnDefinitions="Auto,*"
+					  Padding="4,0"
+					  ColumnSpacing="16">
+					<qr:QrCodeSymbolView Grid.Column="0"
+										 VerticalOptions="Start"
+										 Kind="Thing"
+										 SymbolSize="56" />
+					<Label Grid.Column="1"
+						   VerticalOptions="Center"
+						   Style="{StaticResource KitQuietLabel}"
+						   Text="{l:Localize ThingClaimIntro}" />
+				</Grid>
+
+				<!-- What the code says about the thing. A tap opens a link, or copies the value. -->
+				<VerticalStackLayout Spacing="8"
+									 IsVisible="{Binding HasDetails}">
+					<kit:SectionHeader Title="{l:Localize Details}" />
+					<Border Padding="16,0"
+							Style="{StaticResource KitCard}">
+						<VerticalStackLayout AutomationId="{x:Static automation:AutomationIds.ControlThingsClaimDetails}"
+											 BindableLayout.ItemsSource="{Binding Details}">
+							<BindableLayout.ItemTemplate>
+								<DataTemplate x:DataType="thing:ThingDetailItem">
+									<controls:TemplatedButton Command="{Binding OpenDetailCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ViewClaimThingViewModel}}, x:DataType=viewmodel:ViewClaimThingViewModel}"
+															  CommandParameter="{Binding .}"
+															  SemanticProperties.Description="{Binding Title}"
+															  SemanticProperties.Hint="{Binding Value}">
+										<kit:DetailRow InputTransparent="True"
+													   ShowsDivider="{Binding ShowsDivider}"
+													   Title="{Binding Title}"
+													   Value="{Binding Value}" />
+									</controls:TemplatedButton>
+								</DataTemplate>
+							</BindableLayout.ItemTemplate>
+						</VerticalStackLayout>
+					</Border>
+				</VerticalStackLayout>
+
+				<!-- Whether others can find the thing in the directory. It can only be chosen now. -->
+				<kit:ListRow Accessory="Switch"
+							 AutomationId="{x:Static automation:AutomationIds.InputThingsClaimFindable}"
+							 CardPosition="Only"
+							 DividerInset="16"
+							 IsToggled="{Binding MakePublic, Mode=TwoWay}"
+							 Subtitle="{l:Localize ThingClaimFindableHint}"
+							 Title="{l:Localize ThingClaimFindable}" />
 			</VerticalStackLayout>
 		</ScrollView>
+
+		<!-- Make the thing the user's own, with the PIN -->
+		<VerticalStackLayout Grid.Row="2"
+							 BackgroundColor="{DynamicResource SurfaceElevation1WL}">
+			<BoxView HeightRequest="{StaticResource ThinStrokeThickness}"
+					 Color="{DynamicResource SurfaceDividerWL}" />
+			<VerticalStackLayout Padding="16,12,16,16">
+				<controls:TextButton Command="{Binding ClaimThingCommand}"
+									 Style="{DynamicResource FilledTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonThingsClaimAdd}"
+									 LabelData="{l:Localize ThingMenuAdd}" />
+			</VerticalStackLayout>
+		</VerticalStackLayout>
 	</Grid>
 </base:BaseContentPage>

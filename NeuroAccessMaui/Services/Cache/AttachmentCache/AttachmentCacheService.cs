@@ -32,6 +32,12 @@ namespace NeuroAccessMaui.Services.Cache.AttachmentCache
 		}
 
 		/// <inheritdoc/>
+		public Task MigrateLegacyEntriesAsync()
+		{
+			return this.cacheManager.MigrateLegacyFilesAsync();
+		}
+
+		/// <inheritdoc/>
 		public Task<(byte[]? Data, string ContentType)> TryGet(string Url)
 		{
 			return this.cacheManager.TryGet(Url);
@@ -41,12 +47,6 @@ namespace NeuroAccessMaui.Services.Cache.AttachmentCache
 		public Task Add(string Url, string ParentId, bool Permanent, byte[] Data, string ContentType)
 		{
 			return this.cacheManager.AddOrUpdate(Url, ParentId, Permanent, Data, ContentType);
-		}
-
-		/// <inheritdoc/>
-		public Task<bool> Remove(string Url)
-		{
-			return this.cacheManager.Remove(Url);
 		}
 
 		/// <inheritdoc/>
@@ -72,13 +72,13 @@ namespace NeuroAccessMaui.Services.Cache.AttachmentCache
 		/// <inheritdoc/>
 		public Task MakeTemporary(string ParentId)
 		{
-			return this.cacheManager.MakeTemporary(ParentId);
+			return this.cacheManager.SetPermanentAsync(ParentId, false);
 		}
 
 		/// <inheritdoc/>
 		public Task MakePermanent(string ParentId)
 		{
-			return this.cacheManager.MakePermanent(ParentId);
+			return this.cacheManager.SetPermanentAsync(ParentId, true);
 		}
 	}
 }

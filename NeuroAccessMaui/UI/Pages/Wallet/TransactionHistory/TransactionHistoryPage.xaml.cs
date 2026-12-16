@@ -5,7 +5,6 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TransactionHistory
 	/// <summary>
 	/// Page presenting the user's transaction history.
 	/// </summary>
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	public partial class TransactionHistoryPage
 	{
 		/// <summary>

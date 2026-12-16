@@ -1,6 +1,6 @@
 ﻿using System;
-using System.Threading;
 using System.Collections.Generic;
+using System.Threading;
 using NeuroAccessMaui.Services.Identity;
 using NeuroAccessMaui.Services.Kyc.Domain;
 using NeuroAccessMaui.Services.Kyc.Models;
@@ -39,12 +39,6 @@ namespace NeuroAccessMaui.Services.Kyc
 		/// <param name="IdentityId">The identity identifier to match.</param>
 		/// <returns>The matching KYC reference, or null if no match is found.</returns>
 		Task<KycReference?> FindReferenceByIdentityIdAsync(string? IdentityId);
-
-		/// <summary>
-		/// Loads available KYC processes from server, falling back to bundled test KYC.
-		/// </summary>
-		/// <param name="Lang">Optional language code.</param>
-		Task<IReadOnlyList<KycReference>> LoadAvailableKycReferencesAsync(string? Lang = null);
 
 		/// <summary>
 		/// Loads a page of KYC application templates using PubSub pagination, with bundled fallback when remote data is unavailable.
@@ -141,11 +135,25 @@ namespace NeuroAccessMaui.Services.Kyc
 		Task ApplyFinalSubmissionAsync(KycReference Reference, LegalIdentity Identity);
 
 		/// <summary>
-		/// Updates stored submission state without clearing any existing application review.
+		/// Updates stored submission state without clearing any existing application review. The server obsoletes a preview
+		/// just before it removes it, and that update ends the application only when the preview was not finished: its final
+		/// application was not sent, and it had not ended already.
 		/// </summary>
 		/// <param name="Reference">Reference to update.</param>
 		/// <param name="Identity">Latest identity state.</param>
-		Task UpdateSubmissionStateAsync(KycReference Reference, LegalIdentity Identity);
+		/// <returns>If the update ended the application because its preview ran out of time.</returns>
+		Task<bool> UpdateSubmissionStateAsync(KycReference Reference, LegalIdentity Identity);
+
+		/// <summary>
+		/// Ends an application whose preview the server no longer has. The server removes a preview some days after it was
+		/// made, and says first that it is obsoleted. When that update was missed, reading the preview finds nothing, and the
+		/// application is ended as if the update had come: it ran out of time. An application whose final application was
+		/// sent goes on without its preview, and one whose preview had already ended keeps that end.
+		/// </summary>
+		/// <param name="Reference">The application.</param>
+		/// <param name="PreviewIdentityId">The identifier of its preview, which the server no longer has.</param>
+		/// <returns>If the application ran out of time now, as <see cref="UpdateSubmissionStateAsync"/> says.</returns>
+		Task<bool> EndRemovedPreviewAsync(KycReference Reference, string PreviewIdentityId);
 
 		/// <summary>
 		/// Clears stored submission details for revoked or reset applications.
@@ -153,9 +161,93 @@ namespace NeuroAccessMaui.Services.Kyc
 		Task ClearSubmissionAsync(KycReference Reference);
 
 		/// <summary>
+		/// Clears stored submission details for a withdrawn application. The chip check is always cleared, since it is tied to
+		/// the application it was made for.
+		/// </summary>
+		/// <param name="Reference">Reference to update. Its copy follows the saved one.</param>
+		/// <param name="KeepScannedDocument">If the scanned document stays, so the next application sends the user to read
+		/// the chip again before it is sent, and a replacement carries the same document.</param>
+		Task ClearSubmissionAsync(KycReference Reference, bool KeepScannedDocument);
+
+		/// <summary>
+		/// Clears the chip check of an application and keeps the scanned document and everything else, so the chip is read
+		/// again before the next application is sent. A chip check is read with a key made from the application it was read
+		/// for, so it never goes with another one.
+		/// </summary>
+		/// <param name="Reference">Reference to update. Its copy follows the saved one.</param>
+		Task ClearChipCheckAsync(KycReference Reference);
+
+		/// <summary>
+		/// Gets the record of the applications the user withdrew on this phone, so the server's update that ends them is not
+		/// taken for news.
+		/// </summary>
+		KycUserWithdrawals UserWithdrawals { get; }
+
+		/// <summary>
+		/// Finds the stored application that follows an identity: by the identity's identifier, or, for a final application
+		/// made from a preview, by its link to that preview.
+		/// </summary>
+		/// <param name="Identity">The identity.</param>
+		/// <returns>The stored application, or null when none follows the identity.</returns>
+		Task<KycReference?> FindReferenceForIdentityAsync(LegalIdentity Identity);
+
+		/// <summary>
+		/// Lets a stored application take over an identity that already waits for review on the server and that nothing on the
+		/// phone follows. Earlier preview identifiers, the scanned document and its chip check are cleared, so the application
+		/// never claims anything the server doesn't hold.
+		/// </summary>
+		/// <param name="Reference">Reference to update. Its copy follows the saved one.</param>
+		/// <param name="Identity">The identity that waits for review.</param>
+		Task AdoptApplicationAsync(KycReference Reference, LegalIdentity Identity);
+
+		/// <summary>
+		/// Remembers an identity application the user cancelled while it could not be obsoleted on the server, so it is never
+		/// adopted and is obsoleted once the server can be reached.
+		/// </summary>
+		/// <param name="IdentityId">The identity identifier.</param>
+		Task AddAbandonedApplicationIdentityIdAsync(string IdentityId);
+
+		/// <summary>
+		/// Gets the identity applications the user cancelled that have not yet been confirmed obsoleted on the server.
+		/// </summary>
+		/// <returns>The abandoned identity identifiers.</returns>
+		Task<IReadOnlyList<string>> GetAbandonedApplicationIdentityIdsAsync();
+
+		/// <summary>
+		/// Stops tracking an abandoned identity application, once it is obsoleted or no longer exists on the server.
+		/// </summary>
+		/// <param name="IdentityId">The identity identifier.</param>
+		Task RemoveAbandonedApplicationIdentityIdAsync(string IdentityId);
+
+		/// <summary>
 		/// Persists review metadata from the provider.
 		/// </summary>
 		Task ApplyApplicationReviewAsync(KycReference Reference, ApplicationReview Review);
+
+		/// <summary>
+		/// Gets the requests the user sent to people and review services to confirm the details of the application, and the
+		/// address a review service pushed while it works.
+		/// </summary>
+		KycReviewRequestStore ReviewRequests { get; }
+
+		/// <summary>
+		/// Gets the applications the user withdrew on this phone, the latest ones, so the list of the user's applications can
+		/// say they were withdrawn rather than replaced.
+		/// </summary>
+		/// <returns>Their identifiers.</returns>
+		Task<IReadOnlyList<string>> GetWithdrawnApplicationIdsAsync();
+
+		/// <summary>
+		/// Receives a review message from the server, and decides what it is (<see cref="KycReviewRouting"/>): the automatic
+		/// result of an application, sent by the provider's legal component, stored with it or held until the app records the
+		/// application as sent; or the answer of the review service that works on the application, sent from the address that
+		/// holds the service's legal ID, which never replaces the automatic result. Anything else is only logged.
+		/// </summary>
+		/// <param name="Review">The review, naming the application it is for.</param>
+		/// <param name="SenderBareJid">The bare address the message came from.</param>
+		/// <param name="FromLegalComponent">If the message came from the provider's legal component.</param>
+		/// <returns>What the message was taken for.</returns>
+		Task<KycReviewRoute> ReceiveApplicationReviewAsync(ApplicationReview Review, string? SenderBareJid, bool FromLegalComponent);
 
 		/// <summary>
 		/// Resets reference state and seeds optional field values for a fresh application session.

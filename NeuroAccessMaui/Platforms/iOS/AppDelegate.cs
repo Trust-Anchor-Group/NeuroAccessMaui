@@ -1,8 +1,6 @@
 using Firebase.CloudMessaging;
 using Foundation;
 using NeuroAccessMaui.Services;
-using NeuroAccessMaui.Services.Intents;
-using NeuroAccessMaui.Services.Tag;
 using NeuroAccessMaui.UI;
 using Plugin.Firebase.Core.Platforms.iOS;
 using UIKit;
@@ -27,12 +25,21 @@ namespace NeuroAccessMaui
 			return app;
 		}
 
+		/// <summary>
+		/// Stores a push that iOS hands to the app: any push while the app is in the foreground, and a push without an alert
+		/// also while it is in the background.
+		/// </summary>
+		/// <remarks>
+		/// An instance method, because iOS calls the application delegate object. <see cref="MauiUIApplicationDelegate"/>
+		/// does not declare this selector, so it is exported here.
+		/// </remarks>
+		/// <param name="Application">The application.</param>
+		/// <param name="UserInfo">The push payload.</param>
+		/// <param name="CompletionHandler">Tells iOS when the push has been handled.</param>
 		[Export("application:didReceiveRemoteNotification:fetchCompletionHandler:")]
-		public static void DidReceiveRemoteNotification(UIApplication application, NSDictionary userInfo, Action<UIBackgroundFetchResult> completionHandler)
+		public void DidReceiveRemoteNotification(UIApplication Application, NSDictionary UserInfo, Action<UIBackgroundFetchResult> CompletionHandler)
 		{
-			Console.WriteLine("Silent data notification received: " + userInfo);
-
-			_ = ProcessSilentNotificationAsync(userInfo, completionHandler);
+			_ = ProcessSilentNotificationAsync(UserInfo, CompletionHandler);
 		}
 
 		/// <summary>
@@ -70,88 +77,62 @@ namespace NeuroAccessMaui
 			}
 		}
 
-		[Export("application:didRegisterForRemoteNotificationsWithDeviceToken:")]
-		public static void RegisteredForRemoteNotifications(UIApplication application, NSData deviceToken)
-		{
-			Messaging.SharedInstance.ApnsToken = deviceToken;
-		}
-
 		/// <summary>
-		/// Method is called when an URL with a registered schema is being opened.
+		/// Passes the APNs device token on to Firebase, which needs it to give the app a push token.
 		/// </summary>
-		/// <param name="app">Application</param>
-		/// <param name="url">URL</param>
-		/// <param name="options">Options</param>
-		/// <returns>If URL is handled.</returns>
-		public override bool OpenUrl(UIApplication Application, NSUrl Url, NSDictionary Options)
+		/// <remarks>
+		/// Info.plist turns off Firebase's own handling of this callback (FirebaseAppDelegateProxyEnabled), so this is the only
+		/// way Firebase gets the token. An instance method, because iOS calls the application delegate object.
+		/// <see cref="MauiUIApplicationDelegate"/> does not declare this selector, so it is exported here.
+		/// </remarks>
+		/// <param name="Application">The application.</param>
+		/// <param name="DeviceToken">The APNs device token.</param>
+		[Export("application:didRegisterForRemoteNotificationsWithDeviceToken:")]
+		public void RegisteredForRemoteNotifications(UIApplication Application, NSData DeviceToken)
 		{
-			if (string.IsNullOrEmpty(Url.AbsoluteString))
-				return false;
-
 			try
 			{
-				// Create a deep link intent.
-				AppIntent AppIntent = new()
-				{
-					Action = Constants.IntentActions.OpenUrl,
-					Data = Url.AbsoluteString
-				};
-
-				// Retrieve the shared intent service and queue the intent.
-				IIntentService IntentService = ServiceRef.IntentService;
-				if (ServiceRef.TagProfile.Step == RegistrationStep.GetStarted)
-					IntentService.ProcessIntentAsync(AppIntent).ConfigureAwait(false);
-				else
-					IntentService.QueueIntent(AppIntent);
+				Messaging.SharedInstance.ApnsToken = DeviceToken;
 			}
 			catch (Exception Ex)
 			{
-				ServiceRef.LogService.LogException(Ex);
-				return false;
+				LogException(Ex);
 			}
-			return true;
 		}
 
-
-		// At the time of writing 8/4/2024
-		// There is a bug with the MAUI/Mopups library that causes the app to crash because some of the apps lifecycle events are not forwarded properly
-		// https://github.com/LuckyDucko/Mopups/issues/95
-		// https://github.com/dotnet/maui/issues/20408
-		// Might not be needed in future versions of MAUI/Mopups
-		// By ensuring we have a KeyWindow when the app is activated or resigns solves this issue.
-		public override void OnActivated(UIApplication application)
+		/// <summary>
+		/// Logs why iOS could not register the app for remote notifications, for example a missing push entitlement.
+		/// </summary>
+		/// <param name="Application">The application.</param>
+		/// <param name="Error">The error.</param>
+		[Export("application:didFailToRegisterForRemoteNotificationsWithError:")]
+		public void FailedToRegisterForRemoteNotifications(UIApplication Application, NSError Error)
 		{
-			EnsureKeyWindow();
-			base.OnActivated(application);
-		}
-
-		public override void OnResignActivation(UIApplication application)
-		{
-			EnsureKeyWindow();
-			base.OnResignActivation(application);
-		}
-
-		private static void EnsureKeyWindow()
-		{
-			if (GetKeyWindow() is null)
-				return;
-
-			UIWindow? Window = null;
-			if (UIDevice.CurrentDevice.CheckSystemVersion(13, 0))
+			try
 			{
-				Window = UIApplication.SharedApplication.ConnectedScenes
-					 .OfType<UIWindowScene>()
-					 .SelectMany(s => s.Windows)
-					 .FirstOrDefault();
+				ServiceRef.LogService.LogWarning("Registration for remote notifications failed.",
+					new KeyValuePair<string, object?>("error", Error.LocalizedDescription));
 			}
-			else
-				Window = UIApplication.SharedApplication.Windows.FirstOrDefault();
+			catch (Exception LoggingError)
+			{
+				Console.WriteLine(LoggingError);
+			}
+		}
 
-			if (Window is null)
-				return;
-			if (!Window!.IsKeyWindow)
-				Window!.MakeKeyWindow();
-
+		/// <summary>
+		/// Logs an exception, also when logging is not ready yet.
+		/// </summary>
+		/// <param name="Ex">The exception.</param>
+		private static void LogException(Exception Ex)
+		{
+			try
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+			catch (Exception LoggingError)
+			{
+				Console.WriteLine(LoggingError);
+			}
 		}
 
 		/// <summary>

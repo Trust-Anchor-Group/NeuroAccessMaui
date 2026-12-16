@@ -1,6 +1,7 @@
 using System;
 using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Services.Identity;
+using NeuroAccessMaui.Services.Identity.Card;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Security;
 
@@ -74,7 +75,12 @@ namespace NeuroAccessMaui.Services.Kyc
 		/// <summary>
 		/// The approved identity has expired.
 		/// </summary>
-		Expired
+		Expired,
+
+		/// <summary>
+		/// The application ran out of time: the server removed its preview before it was finished.
+		/// </summary>
+		RanOutOfTime
 	}
 
 	/// <summary>
@@ -117,7 +123,8 @@ namespace NeuroAccessMaui.Services.Kyc
 		public bool IsRejectedOrInvalid => this.Kind is KycApplicationStatusKind.PreviewRejected or
 			KycApplicationStatusKind.Rejected or
 			KycApplicationStatusKind.Obsoleted or
-			KycApplicationStatusKind.Compromised;
+			KycApplicationStatusKind.Compromised or
+			KycApplicationStatusKind.RanOutOfTime;
 
 		/// <summary>
 		/// Gets a value indicating whether the application completed with an approved identity.
@@ -147,7 +154,7 @@ namespace NeuroAccessMaui.Services.Kyc
 			IdentityState? EffectiveApplicationState = Reference?.GetEffectiveApplicationIdentityState() ??
 				(IsUnsubmittedReservedPreviewApplication ? null : IdentityApplication?.State);
 			if ((EffectiveApplicationState == IdentityState.Created || EffectiveApplicationState is null) &&
-				IsTerminalApplicationReview(Reference?.ApplicationReview))
+				IsTerminalApplicationReview(Reference))
 			{
 				EffectiveApplicationState = IdentityState.Rejected;
 			}
@@ -229,6 +236,10 @@ namespace NeuroAccessMaui.Services.Kyc
 							IdentityState.Rejected => KycApplicationStatusKind.Rejected,
 							IdentityState.Compromised => KycApplicationStatusKind.Compromised,
 							IdentityState.Obsoleted => KycApplicationStatusKind.Obsoleted,
+							// The automatic check of the final application left details open, so a person reviews it: it waits
+							// for review, as an application sent without a preview does, rather than being finished.
+							_ when IdCardStateMapper.FinalWaitsForReview(Reference.ApplicationReview, Reference.FinalIdentityId) =>
+								KycApplicationStatusKind.PendingReview,
 							_ => KycApplicationStatusKind.FinalPendingApproval
 						};
 
@@ -241,7 +252,8 @@ namespace NeuroAccessMaui.Services.Kyc
 							IdentityState.Approved => KycApplicationStatusKind.FinalizationInProgress,
 							IdentityState.Rejected => KycApplicationStatusKind.PreviewRejected,
 							IdentityState.Compromised => KycApplicationStatusKind.Compromised,
-							IdentityState.Obsoleted => KycApplicationStatusKind.Obsoleted,
+							// The user never obsoletes a waiting preview, so the server removed it before it was finished.
+							IdentityState.Obsoleted => KycApplicationStatusKind.RanOutOfTime,
 							_ => KycApplicationStatusKind.PreviewPendingReview
 						};
 				}
@@ -263,11 +275,21 @@ namespace NeuroAccessMaui.Services.Kyc
 			};
 		}
 
-		private static bool IsTerminalApplicationReview(ApplicationReview? Review)
+		/// <summary>
+		/// Checks if the review stored with an application turns it down: the review is for that application, and it lists
+		/// details or photos that must be changed, or reports a mistake in what the user sent. A review that leaves details
+		/// open, or that reports a service or server error, never does, whatever its code says. A review service that could
+		/// not confirm the user is never stored as the application's review.
+		/// </summary>
+		/// <param name="Reference">The application on the phone, if any.</param>
+		/// <returns>If the review turns the application down.</returns>
+		private static bool IsTerminalApplicationReview(KycReference? Reference)
 		{
-			return Review is not null &&
-				!string.IsNullOrWhiteSpace(Review.Code) &&
-				!string.Equals(Review.Code, "ManualReview", StringComparison.OrdinalIgnoreCase);
+			if (Reference is null)
+				return false;
+
+			ApplicationReview? Review = Reference.ApplicationReview;
+			return IdCardStateMapper.IsInvalid(Review) && IdCardStateMapper.IsFor(Review, Reference.GetActiveApplicationIdentityId());
 		}
 	}
 }

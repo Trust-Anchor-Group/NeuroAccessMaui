@@ -121,7 +121,7 @@
 	<Color x:Key="ContentPay">#a84700</Color>
 	<Color x:Key="ContentPrimaryWL">#181f25</Color>
 	<Color x:Key="ContentPrimaryInverted">#f5f6f7</Color>
-	<Color x:Key="ContentSecondaryWL">#9e181f25</Color>
+	<Color x:Key="ContentSecondaryWL">#5d6266</Color>
 	<Color x:Key="ContentWhitefixed">#f5f6f7</Color>
 	<Color x:Key="InputFieldsAccentContentAccessWL">#0a715f</Color>
 	<Color x:Key="InputFieldsAccentContentAssets">#2756a6</Color>
@@ -151,6 +151,7 @@
 	<Color x:Key="SurfaceShadowColorWL">#0f181f25</Color>
 	<Color x:Key="SurfaceStrokeWL">#00dfe1e3</Color>
 	<Color x:Key="SurfaceSpecialScrim">#33181f25</Color>
+	<Color x:Key="SurfaceSpecialDim">#000000</Color>
 	<Color x:Key="TnPAccent2ContentWL">#722fad</Color>
 	<Color x:Key="TnPAccent2FigureWL">#8f40d4</Color>
 	<Color x:Key="TnPAccent2bgWL">#268f40d4</Color>
@@ -171,4 +172,42 @@
 	<Color x:Key="TnPWarningContentWL">#a84700</Color>
 	<Color x:Key="TnPWarningFigureWL">#f18334</Color>
 	<Color x:Key="TnPWarningbgWL">#33f18334</Color>
+	<!-- Inline code, code blocks and table headers in markdown text -->
+	<Color x:Key="MarkdownChipWL">#e8ebed</Color>
+	<!-- Chat bubbles of messages the user sent -->
+	<Color x:Key="ChatBubbleSentWL">#dcebe7</Color>
+	<!-- Tints: a light background with a darker colour on it, for avatars, icon tiles, chips and banners -->
+	<Color x:Key="TintTealbgWL">#d5e6e2</Color>
+	<Color x:Key="TintTealContentWL">#085e50</Color>
+	<Color x:Key="TintBluebgWL">#dce5f1</Color>
+	<Color x:Key="TintBlueContentWL">#24519c</Color>
+	<Color x:Key="TintOrangebgWL">#fbe3d2</Color>
+	<Color x:Key="TintOrangeContentWL">#a84700</Color>
+	<Color x:Key="TintPurplebgWL">#ecdff7</Color>
+	<Color x:Key="TintPurpleContentWL">#722fad</Color>
+	<Color x:Key="TintGreybgWL">#e6e8ea</Color>
+	<Color x:Key="TintGreyContentWL">#444a4f</Color>
+	<Color x:Key="TintRedbgWL">#fbe3e6</Color>
+	<Color x:Key="TintRedContentWL">#a81123</Color>
+	<!-- IDs, as the symbol of ID codes: the same colours as red for now, kept apart from the colour of errors -->
+	<Color x:Key="TintIdentitybgWL">#fbe3e6</Color>
+	<Color x:Key="TintIdentityContentWL">#a81123</Color>
+	<!-- Credits, as the symbol of payment codes -->
+	<Color x:Key="TintGoldbgWL">#f6ecd2</Color>
+	<Color x:Key="TintGoldContentWL">#7a5a00</Color>
+	<!-- The XML view: element names and brackets, attribute names, attribute values, text, comments and line numbers; the
+		 tint and bar of a marked line or row; and search matches, with the current one stronger -->
+	<Color x:Key="XmlElementWL">#1d4280</Color>
+	<Color x:Key="XmlAttributeNameWL">#a84700</Color>
+	<Color x:Key="XmlAttributeValueWL">#085e50</Color>
+	<Color x:Key="XmlTextWL">#181f25</Color>
+	<Color x:Key="XmlCommentWL">#5d6266</Color>
+	<Color x:Key="XmlLineNumberWL">#5d6266</Color>
+	<Color x:Key="XmlLineHighlightWL">#dcebe8</Color>
+	<Color x:Key="XmlLineMarkWL">#0a715f</Color>
+	<Color x:Key="XmlSearchMarkWL">#ffe17a</Color>
+	<Color x:Key="XmlSearchCurrentWL">#ffb938</Color>
+	<!-- Plates behind service logos: dark for a mostly light logo, light for a mostly dark one, in both themes -->
+	<Color x:Key="LogoPlateDarkWL">#181f25</Color>
+	<Color x:Key="LogoPlateLightWL">#eef0f1</Color>
 </ResourceDictionary>

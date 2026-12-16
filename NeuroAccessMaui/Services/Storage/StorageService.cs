@@ -15,7 +15,9 @@ namespace NeuroAccessMaui.Services.Storage
 	{
         private readonly SemaphoreSlim lifecycleSemaphore = new SemaphoreSlim(1, 1);
         private readonly SemaphoreSlim keySemaphore = new SemaphoreSlim(1, 1);
+		private readonly SemaphoreSlim noteSemaphore = new SemaphoreSlim(1, 1);
         private readonly string dataFolder;
+		private readonly string sessionNoteFile;
         private FilesProvider? databaseProvider;
         private PersistedEventLog? persistedEventLog;
         private Task? initialization;
@@ -34,6 +36,9 @@ namespace NeuroAccessMaui.Services.Storage
             string name = Environment.GetEnvironmentVariable("NEUROACCESS_DATA_PROFILE") ?? "";
             this.dataFolder = Path.Combine(AppDataFolder, "Data" + name);
 #endif
+
+			// Beside the data folder, not in it, so it never counts as stored data.
+			this.sessionNoteFile = this.dataFolder + ".Session.txt";
 		}
 
 		/// <summary>
@@ -87,6 +92,7 @@ namespace NeuroAccessMaui.Services.Storage
                         Encoding.UTF8, (int)Constants.Timeouts.Database.TotalMilliseconds,
                         FileName => this.GetDatabaseKeyAsync(FileName, ExistingFiles));
                     this.ownsProvider = true;
+					await this.RepairIfNeededAsync(this.databaseProvider);
                     await this.databaseProvider.Start();
                     if (Database.HasProvider)
                         throw new InvalidOperationException("Another database provider was registered during initialization.");
@@ -120,6 +126,110 @@ namespace NeuroAccessMaui.Services.Storage
             }
             finally { this.keySemaphore.Release(); }
         }
+
+		/// <summary>
+		/// Repairs the database before it starts, when <see cref="StorageSessionRules"/> says the app stopped while using it. A
+		/// repair that fails is logged, and the database is opened as it is.
+		/// </summary>
+		/// <param name="Provider">The database, not started yet.</param>
+		/// <returns>A task that completes when the database is checked.</returns>
+		private async Task RepairIfNeededAsync(FilesProvider Provider)
+		{
+			StorageRepair Repair = StorageSessionRules.ChooseRepair(await this.ReadSessionNoteAsync());
+			if (Repair == StorageRepair.None)
+				return;
+
+			Stopwatch Watch = Stopwatch.StartNew();
+
+			try
+			{
+				string[] Repaired = Repair == StorageRepair.Full
+					? await Provider.Repair(string.Empty, (string[]?)null)
+					: await Provider.RepairIfInproperShutdown(string.Empty);
+
+				ServiceRef.LogService.LogInformational("DatabaseChecked",
+					new KeyValuePair<string, object?>("Check", Repair.ToString()),
+					new KeyValuePair<string, object?>("Repaired", string.Join(", ", Repaired)),
+					new KeyValuePair<string, object?>("Milliseconds", Watch.ElapsedMilliseconds));
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
+		/// <inheritdoc />
+		public async Task BeginUseAsync()
+		{
+			if (!this.ownsProvider || this.databaseProvider is null)
+				return;
+
+			await this.WriteSessionNoteAsync(StorageSessionRules.OpenNote);
+		}
+
+		/// <inheritdoc />
+		public async Task EndUseAsync()
+		{
+			FilesProvider? Provider = this.databaseProvider;
+			if (!this.ownsProvider || Provider is null)
+				return;
+
+			try
+			{
+				await Provider.Flush();
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return;
+			}
+
+			if (StorageSessionRules.MayClose(Database.GetFlaggedCollectionNames().Length))
+				await this.WriteSessionNoteAsync(StorageSessionRules.ClosedNote);
+		}
+
+		/// <summary>
+		/// Reads the note on the app's use of the database.
+		/// </summary>
+		/// <returns>The note, or null when there is none. A note that cannot be read counts as open.</returns>
+		private async Task<string?> ReadSessionNoteAsync()
+		{
+			try
+			{
+				if (!File.Exists(this.sessionNoteFile))
+					return null;
+
+				return await File.ReadAllTextAsync(this.sessionNoteFile);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return StorageSessionRules.OpenNote;
+			}
+		}
+
+		/// <summary>
+		/// Writes the note on the app's use of the database. A failure is logged.
+		/// </summary>
+		/// <param name="Note">The note.</param>
+		/// <returns>A task that completes when the note is written.</returns>
+		private async Task WriteSessionNoteAsync(string Note)
+		{
+			// One write at a time, in the order asked, so a quick switch to the background ends with the right note.
+			await this.noteSemaphore.WaitAsync();
+			try
+			{
+				await File.WriteAllTextAsync(this.sessionNoteFile, Note);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+			finally
+			{
+				this.noteSemaphore.Release();
+			}
+		}
 
         /// <inheritdoc />
         public Task WaitForInitializationAsync() => this.initialization
@@ -171,7 +281,14 @@ namespace NeuroAccessMaui.Services.Storage
                         Database.Register(new NullDatabaseProvider(), false);
                 }
                 catch (Exception Ex) { Errors.Add(Ex); }
-                try { await Provider.DisposeAsync(); }
+				try
+				{
+					await Provider.DisposeAsync();
+
+					// A clean stop after everything was saved leaves the database consistent.
+					if (Flush && Errors.Count == 0 && StorageSessionRules.MayClose(Database.GetFlaggedCollectionNames().Length))
+						await this.WriteSessionNoteAsync(StorageSessionRules.ClosedNote);
+				}
                 catch (Exception Ex) { Errors.Add(Ex); }
             }
             this.databaseProvider = null;

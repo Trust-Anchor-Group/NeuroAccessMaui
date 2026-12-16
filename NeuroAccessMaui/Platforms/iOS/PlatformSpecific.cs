@@ -1,16 +1,17 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Text;
+using CommunityToolkit.Mvvm.Messaging;
 using Foundation;
 using LocalAuthentication;
+using NeuroAccessMaui.Platforms.iOS.Security;
+using NeuroAccessMaui.Services.Authentication.Policy;
 using NeuroAccessMaui.Services.Push;
 using ObjCRuntime;
-using System.Diagnostics.CodeAnalysis;
+using Plugin.Firebase.CloudMessaging;
+using Security;
 using UIKit;
 using Waher.Events;
 using Waher.Networking.XMPP.Push;
-using Security;
-using System.Text;
-using CommunityToolkit.Mvvm.Messaging;
-using Plugin.Firebase.CloudMessaging;
-using UserNotifications;
 
 namespace NeuroAccessMaui.Services
 {
@@ -247,6 +248,51 @@ namespace NeuroAccessMaui.Services
 		}
 
 		/// <summary>
+		/// If the device can authenticate the user with a strong biometric that is set up now. Touch ID and Face ID are both
+		/// strong, and the device passcode does not count.
+		/// </summary>
+		public bool SupportsStrongBiometricAuthentication => this.SupportsFingerprintAuthentication;
+
+		/// <inheritdoc/>
+		public bool HasStrongBiometricHardware
+		{
+			get
+			{
+				if (!this.HasLocalAuthenticationContext)
+					return false;
+
+				try
+				{
+					if (this.localAuthenticationContext.CanEvaluatePolicy(LAPolicy.DeviceOwnerAuthenticationWithBiometrics, out NSError? Error))
+						return true;
+
+					return Error is not null &&
+						(Error.Code == (long)LAStatus.BiometryNotEnrolled || Error.Code == (long)LAStatus.BiometryLockout);
+				}
+				catch (Exception Ex)
+				{
+					ServiceRef.LogService.LogException(Ex);
+					return false;
+				}
+			}
+		}
+
+		/// <summary>
+		/// Authenticates the user with Touch ID or Face ID only, with no fallback to the device passcode.
+		/// </summary>
+		/// <param name="Title">Title of authentication dialog.</param>
+		/// <param name="Subtitle">Optional Subtitle.</param>
+		/// <param name="Description">Description text to display to user in authentication dialog.</param>
+		/// <param name="Cancel">Label for Cancel button.</param>
+		/// <param name="CancellationToken">Optional cancellation token, to cancel process.</param>
+		/// <returns>If the user was authenticated with a strong biometric.</returns>
+		public Task<bool> AuthenticateUserStrongBiometricAsync(string Title, string? Subtitle, string Description, string Cancel,
+			CancellationToken? CancellationToken)
+		{
+			return this.AuthenticateUserFingerprint(Title, Subtitle, Description, Cancel, CancellationToken);
+		}
+
+		/// <summary>
 		/// Gets the biometric method supported by the device.
 		/// Can return Face, Fingerprint, Unknown, or None.
 		/// </summary>
@@ -336,33 +382,149 @@ namespace NeuroAccessMaui.Services
 			if (!this.HasLocalAuthenticationContext)
 				return false;
 
-			CancellationTokenRegistration? Registration = null;
+			try
+			{
+				// Each prompt has its own context, so closing one never touches another prompt, or the context that tells which
+				// biometrics the phone has.
+				using LAContext Context = new();
+
+				return await EvaluateBiometricsAsync(Context, Subtitle, Description, Cancel, CancellationToken);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return false;
+			}
+		}
+
+		/// <inheritdoc/>
+		/// <remarks>
+		/// The binding is a digest of the state of Touch ID or Face ID, see <see cref="BiometricDomainState"/>. Touch ID and Face
+		/// ID are both strong.
+		/// </remarks>
+		public Task<string?> CreateBiometricBindingAsync()
+		{
+			using LAContext Context = new();
+
+			if (!Context.CanEvaluatePolicy(LAPolicy.DeviceOwnerAuthenticationWithBiometrics, out _))
+				return Task.FromResult<string?>(null);
+
+			return Task.FromResult(BiometricDomainState.ToBinding(Context));
+		}
+
+		/// <inheritdoc/>
+		/// <remarks>
+		/// The binding is kept in the Keychain for the stored profile. Without it, nothing was bound for this profile.
+		/// </remarks>
+		public Task<BiometricBindingCheck> CheckBiometricBindingAsync(string? Binding)
+		{
+			if (Binding is null)
+				return Task.FromResult(BiometricBindingCheck.NotBound);
 
 			try
 			{
-				if (this.localAuthenticationContext.RespondsToSelector(new Selector("localizedFallbackTitle")))
-					this.localAuthenticationContext.LocalizedFallbackTitle = Title;
+				using LAContext Context = new();
 
-				if (this.localAuthenticationContext.RespondsToSelector(new Selector("localizedCancelTitle")))
-					this.localAuthenticationContext.LocalizedCancelTitle = Cancel;
+				if (!Context.CanEvaluatePolicy(LAPolicy.DeviceOwnerAuthenticationWithBiometrics, out _))
+					return Task.FromResult(BiometricBindingCheck.Unavailable);
 
-				Registration = CancellationToken?.Register(this.DisposeLocalAuthenticationContext);
+				BiometricBindingCheck Check = BiometricDomainState.Matches(Binding, Context) switch
+				{
+					true => BiometricBindingCheck.Valid,
+					false => BiometricBindingCheck.Changed,
+					null => BiometricBindingCheck.Unavailable
+				};
 
-				(bool Success, NSError _) = await this.localAuthenticationContext.EvaluatePolicyAsync(LAPolicy.DeviceOwnerAuthenticationWithBiometrics, Description);
-
-				this.DisposeLocalAuthenticationContext();
-
-				return Success;
+				return Task.FromResult(Check);
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				ServiceRef.LogService.LogException(ex);
-				return false;
+				ServiceRef.LogService.LogException(Ex);
+				return Task.FromResult(BiometricBindingCheck.Unavailable);
 			}
-			finally
+		}
+
+		/// <inheritdoc/>
+		/// <remarks>
+		/// Only the state of Touch ID or Face ID seen by the context that checked the user is trusted, so a finger or face
+		/// added before the check, even a moment before, makes it count as changed. Without a binding, nothing can be trusted,
+		/// so it counts as changed too.
+		/// </remarks>
+		public async Task<BoundBiometricResult> AuthenticateUserBoundBiometricAsync(string? Binding, string Title, string? Subtitle,
+			string Description, string Cancel, CancellationToken? CancellationToken)
+		{
+			if (Binding is null)
+				return BoundBiometricResult.EnrolmentChanged;
+
+			if (!this.HasLocalAuthenticationContext)
+				return BoundBiometricResult.Failed;
+
+			try
 			{
-				if (Registration.HasValue)
-					Registration.Value.Dispose();
+				using LAContext Context = new();
+
+				if (!await EvaluateBiometricsAsync(Context, Subtitle, Description, Cancel, CancellationToken))
+					return BoundBiometricResult.Failed;
+
+				return BiometricDomainState.Matches(Binding, Context) switch
+				{
+					true => BoundBiometricResult.Verified,
+					false => BoundBiometricResult.EnrolmentChanged,
+					null => BoundBiometricResult.Failed
+				};
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return BoundBiometricResult.Failed;
+			}
+		}
+
+		/// <summary>
+		/// Shows the Touch ID or Face ID prompt for a context, without the device passcode as a fallback. iOS shows one text, the
+		/// reason, so a line that says what the user confirms comes first in it.
+		/// </summary>
+		/// <param name="Context">The prompt's own context.</param>
+		/// <param name="Subtitle">Optional line that says what the user confirms.</param>
+		/// <param name="Description">Description text to display to user in authentication dialog.</param>
+		/// <param name="Cancel">Label for Cancel button.</param>
+		/// <param name="CancellationToken">Optional cancellation token, to cancel process.</param>
+		/// <returns>If the user has been successfully authenticated.</returns>
+		private static async Task<bool> EvaluateBiometricsAsync(LAContext Context, string? Subtitle, string Description, string Cancel,
+			CancellationToken? CancellationToken)
+		{
+			string Reason = string.IsNullOrWhiteSpace(Subtitle) ? Description : Subtitle + "\n" + Description;
+
+			if (Context.RespondsToSelector(new Selector("localizedFallbackTitle")))
+				Context.LocalizedFallbackTitle = string.Empty; // No fallback button: the app offers its own PIN.
+
+			if (Context.RespondsToSelector(new Selector("localizedCancelTitle")))
+				Context.LocalizedCancelTitle = Cancel;
+
+			// The token can be cancelled on a timer thread, so the prompt is closed on the main thread. The registration is
+			// disposed before the context.
+			using CancellationTokenRegistration Registration = CancellationToken?.Register(
+				() => MainThread.BeginInvokeOnMainThread(() => CloseBiometricPrompt(Context))) ?? default;
+
+			(bool Success, NSError _) = await Context.EvaluatePolicyAsync(LAPolicy.DeviceOwnerAuthenticationWithBiometrics, Reason);
+
+			return Success;
+		}
+
+		/// <summary>
+		/// Closes a fingerprint or face prompt that is still open. Runs on the main thread.
+		/// </summary>
+		/// <param name="Context">The prompt's context. Nothing is done once it has been disposed.</param>
+		private static void CloseBiometricPrompt(LAContext Context)
+		{
+			try
+			{
+				if (Context.Handle != NativeHandle.Zero && Context.RespondsToSelector(new Selector("invalidate")))
+					Context.Invalidate();
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
 			}
 		}
 
@@ -403,6 +565,12 @@ namespace NeuroAccessMaui.Services
 		/// <summary>
 		/// Force hide the keyboard
 		/// </summary>
+		/// <inheritdoc/>
+		public void SetScreenRotation(bool CanRotate)
+		{
+			// The app's supported orientations on iOS are set in Info.plist.
+		}
+
 		public void HideKeyboard()
 		{
 			AppDelegate.GetKeyWindow()?.EndEditing(true);
@@ -426,96 +594,6 @@ namespace NeuroAccessMaui.Services
 		}
 
 
-		#endregion
-
-		#region Notifications
-        /// <summary>
-        /// Helper method to schedule a local notification after checking the authorization status.
-        /// </summary>
-        /// <param name="title">Notification title.</param>
-        /// <param name="body">Notification body.</param>
-        /// <param name="data">Additional data as key-value pairs.</param>
-        private async void ShowLocalNotification(string title, string body, IDictionary<string, string> data)
-        {
-			try
-			{
-				// Check current notification settings without prompting the user
-				UNNotificationSettings Settings = await UNUserNotificationCenter.Current.GetNotificationSettingsAsync();
-				if (Settings.AuthorizationStatus != UNAuthorizationStatus.Authorized)
-					return;
-
-				// Create the notification content
-				UNMutableNotificationContent Content = new UNMutableNotificationContent
-				{
-					Title = title,
-					Body = body,
-					Sound = UNNotificationSound.Default
-				};
-
-				// Add any additional data as UserInfo
-				if (data is not null)
-				{
-					NSMutableDictionary UserInfo = new();
-					foreach (KeyValuePair<string, string> Pair in data)
-					{
-						UserInfo.SetValueForKey(new NSString(Pair.Value), new NSString(Pair.Key));
-					}
-					Content.UserInfo = UserInfo;
-				}
-
-				// Schedule the notification after a short delay
-				UNTimeIntervalNotificationTrigger Trigger = UNTimeIntervalNotificationTrigger.CreateTrigger(1, false);
-				UNNotificationRequest Request = UNNotificationRequest.FromIdentifier(Guid.NewGuid().ToString(), Content, Trigger);
-				UNUserNotificationCenter.Current.AddNotificationRequest(Request, error =>
-				{
-					if (error is not null)
-					{
-						ServiceRef.LogService.LogWarning($"Error scheduling notification: {error.LocalizedDescription}");
-					}
-				});
-
-			}
-			catch (Exception ex)
-			{
-				return;
-			}
-        }
-
-        // The following methods use the helper above.
-        public void ShowMessageNotification(string Title, string MessageBody, IDictionary<string, string> Data)
-        {
-			this.ShowLocalNotification(Title, MessageBody, Data);
-        }
-
-        public void ShowIdentitiesNotification(string Title, string MessageBody, IDictionary<string, string> Data)
-        {
-			this.ShowLocalNotification(Title, MessageBody, Data);
-        }
-
-        public void ShowPetitionNotification(string Title, string MessageBody, IDictionary<string, string> Data)
-        {
-			this.ShowLocalNotification(Title, MessageBody, Data);
-        }
-
-        public void ShowContractsNotification(string Title, string MessageBody, IDictionary<string, string> Data)
-        {
-			this.ShowLocalNotification(Title, MessageBody, Data);
-        }
-
-        public void ShowEDalerNotification(string Title, string MessageBody, IDictionary<string, string> Data)
-        {
-			this.ShowLocalNotification(Title, MessageBody, Data);
-        }
-
-        public void ShowTokenNotification(string Title, string MessageBody, IDictionary<string, string> Data)
-        {
-			this.ShowLocalNotification(Title, MessageBody, Data);
-        }
-
-        public void ShowProvisioningNotification(string Title, string MessageBody, IDictionary<string, string> Data)
-        {
-			this.ShowLocalNotification(Title, MessageBody, Data);
-        }
 		#endregion
 
 		public Thickness GetInsets()

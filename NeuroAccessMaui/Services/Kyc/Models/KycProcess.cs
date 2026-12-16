@@ -1,18 +1,17 @@
 ﻿using System.Collections.ObjectModel;
-using System.Globalization;
 using NeuroAccessMaui.Services.Kyc.ViewModels;
 
 namespace NeuroAccessMaui.Services.Kyc.Models
 {
-    /// <summary>
-    /// Represents a parsed KYC process with pages, fields, and current values.
-    /// </summary>
-    public partial class KycProcess
-    {
-        /// <summary>
-        /// Optional process-level localized name for display.
-        /// </summary>
-        public KycLocalizedText? Name { get; set; }
+	/// <summary>
+	/// Represents a parsed KYC process with pages, fields, and current values.
+	/// </summary>
+	public partial class KycProcess
+	{
+		/// <summary>
+		/// Optional process-level localized name for display.
+		/// </summary>
+		public KycLocalizedText? Name { get; set; }
 
 		/// <summary>
 		/// Gets or sets the identity application policy for the process.
@@ -37,6 +36,11 @@ namespace NeuroAccessMaui.Services.Kyc.Models
 		public ObservableCollection<KycPage> Pages { get; } = new();
 
 		/// <summary>
+		/// Enumerates every field in page order, including fields in sections and hidden fields.
+		/// </summary>
+		internal IEnumerable<ObservableKycField> Fields => this.Pages.SelectMany(Page => Page.FieldsIncludingSections);
+
+		/// <summary>
 		/// Initializes page value-change notifications.
 		/// </summary>
 		public void Initialize()
@@ -52,27 +56,13 @@ namespace NeuroAccessMaui.Services.Kyc.Models
 		/// </summary>
 		public void ClearValidation()
 		{
-			foreach (KycPage Page in this.Pages)
+			foreach (ObservableKycField Field in this.Fields)
 			{
-				foreach (ObservableKycField Field in Page.AllFields)
-				{
-					if (Field is not null)
-					{
-						Field.ValidationText = null;
-						Field.IsValid = true;
-					}
-				}
-				foreach (KycSection Section in Page.AllSections)
-				{
-					foreach (ObservableKycField Field in Section.AllFields)
-					{
-						if (Field is not null)
-						{
-							Field.ValidationText = null;
-							Field.IsValid = true;
-						}
-					}
-				}
+				if (Field is null)
+					continue;
+
+				Field.ValidationText = null;
+				Field.IsValid = true;
 			}
 		}
 
@@ -80,20 +70,20 @@ namespace NeuroAccessMaui.Services.Kyc.Models
 		/// Determines if the process contains a mapping for a specific identity property.
 		/// </summary>
 		/// <param name="Mapping">Mapping key, e.g., "EMAIL" or "BDATE".</param>
-		/// <returns>True if at least one visible field maps to the key.</returns>
+		/// <returns>True if a field maps to the key, even when hidden.</returns>
 		public bool HasMapping(string Mapping)
 		{
 			if (Mapping.Equals("BDATE", StringComparison.OrdinalIgnoreCase))
 			{
 				string[] DateMappings = ["BDAY", "BMONTH", "BYEAR"];
 
-				return DateMappings.Select(f => this.FindMapping(f)).Any(f => f);
+				return DateMappings.Any(this.FindMapping);
 			}
 			else if (Mapping.Equals("ORGREPBDATE", StringComparison.OrdinalIgnoreCase))
 			{
 				string[] DateMappings = ["ORGREPBDAY", "ORGREPBMONTH", "ORGREPBYEAR"];
 
-				return DateMappings.Select(f => this.FindMapping(f)).Any(f => f);
+				return DateMappings.Any(this.FindMapping);
 			}
 			else
 			{
@@ -116,9 +106,7 @@ namespace NeuroAccessMaui.Services.Kyc.Models
 				if (!Page.IsVisible(this.values))
 					continue;
 
-				IEnumerable<ObservableKycField> Fields = Page.AllFields.Concat(
-					Page.AllSections.SelectMany(Section => Section.AllFields));
-				foreach (ObservableKycField Field in Fields)
+				foreach (ObservableKycField Field in Page.FieldsIncludingSections)
 				{
 					if (Field.IsVisible && FieldMatchesMapping(Field, Mapping))
 						return Field.IsEditable;
@@ -128,41 +116,20 @@ namespace NeuroAccessMaui.Services.Kyc.Models
 			return false;
 		}
 
-		private static bool FieldMatchesMapping(ObservableKycField Field, string Mapping)
+		/// <summary>
+		/// Gets if a field holds the detail a mapping names, with the one matcher the pages also use (<see cref="KycMappingMatcher"/>).
+		/// </summary>
+		/// <param name="Field">The field.</param>
+		/// <param name="Mapping">The mapping that names the detail.</param>
+		/// <returns>If the field holds the detail.</returns>
+		internal static bool FieldMatchesMapping(ObservableKycField Field, string Mapping)
 		{
-			foreach (KycMapping Map in Field.Mappings)
-			{
-				if (string.Equals(Map.Key, Mapping, StringComparison.OrdinalIgnoreCase))
-					return true;
-
-				if (Mapping.Equals(Constants.CustomXmppProperties.BirthDate, StringComparison.OrdinalIgnoreCase) &&
-					(string.Equals(Map.Key, Constants.XmppProperties.BirthDay, StringComparison.OrdinalIgnoreCase) ||
-					 string.Equals(Map.Key, Constants.XmppProperties.BirthMonth, StringComparison.OrdinalIgnoreCase) ||
-					 string.Equals(Map.Key, Constants.XmppProperties.BirthYear, StringComparison.OrdinalIgnoreCase)))
-				{
-					return true;
-				}
-
-				if (Mapping.StartsWith("ORGREP", StringComparison.OrdinalIgnoreCase) &&
-					Map.Key.StartsWith("ORGREP", StringComparison.OrdinalIgnoreCase))
-				{
-					return true;
-				}
-			}
-
-			return false;
+			return Field.Mappings.Any(Map => KycMappingMatcher.Matches(Mapping, Map.Key));
 		}
 
 		private bool FindMapping(string Mapping)
 		{
-			foreach (KycPage Page in this.Pages)
-			{
-				if (Page.AllFields.Any(f => f.Mappings.Any(m => m.Key == Mapping)) ||
-					Page.AllSections.Any(s => s.AllFields.Any(f => f.Mappings.Any(m => m.Key == Mapping))))
-					return true;
-			}
-
-			return false;
+			return this.Fields.Any(Field => Field.Mappings.Any(Map => Map.Key == Mapping));
 		}
 	}
 }

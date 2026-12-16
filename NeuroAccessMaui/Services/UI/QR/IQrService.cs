@@ -12,7 +12,7 @@ namespace NeuroAccessMaui.Services.UI.QR
 		/// </summary>
 		/// <param name="Title">The localization key of the scanner title.</param>
 		/// <param name="AllowedSchemes">The permitted schemes, or an empty array to accept any text.</param>
-		/// <returns>The scanned text, or <c>null</c> if the scan was cancelled or the camera may not be used.</returns>
+		/// <returns>The scanned text, or <c>null</c> if the scan was cancelled.</returns>
 		Task<string?> ScanAsync(string? Title, string[] AllowedSchemes);
 
 		/// <summary>
@@ -25,7 +25,7 @@ namespace NeuroAccessMaui.Services.UI.QR
 		/// <param name="Title">The localization key of the scanner title.</param>
 		/// <param name="AllowedSchemes">The permitted schemes, or an empty array to accept any text.</param>
 		/// <param name="PrepareAsync">Validates scanned text and prepares the value, without executing any action.</param>
-		/// <returns>The prepared value, or <c>null</c> if the scan was cancelled or the camera may not be used.</returns>
+		/// <returns>The prepared value, or <c>null</c> if the scan was cancelled.</returns>
 		Task<T?> ScanAsync<T>(string? Title, string[] AllowedSchemes,
 			Func<string, CancellationToken, Task<PreparationResult<T>>> PrepareAsync) where T : class;
 

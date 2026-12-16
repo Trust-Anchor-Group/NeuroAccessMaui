@@ -63,7 +63,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Slides the new page, the ID contents step, or the summary in from the direction of travel when the visible step changes.
+		/// Slides the new page or the summary in from the direction of travel when the visible step changes.
 		/// </summary>
 		private void PresentCurrentStep()
 		{
@@ -86,7 +86,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Gets the position of the visible step in the flow: form pages by index, then the ID contents step, then the summary.
+		/// Gets the position of the visible step in the flow: form pages by index, then the step that chooses what the ID
+		/// shows, then the summary.
 		/// </summary>
 		/// <returns>A value that grows in the direction of travel.</returns>
 		private int GetStepPosition()
@@ -146,9 +147,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			// Dispatch so the scroll happens after the view model has finished switching between form and summary.
 			this.Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(16), () =>
 			{
-				ScrollView Target = this.viewModel.IsInSummary
-					? this.SummaryScroll
-					: this.viewModel.IsInIdContents ? this.IdContentsScroll : this.FormScroll;
+				ScrollView Target = this.viewModel.IsInSummary ? this.SummaryScroll
+					: this.viewModel.IsInIdContents ? this.IdContentsScroll
+					: this.FormScroll;
 				_ = ScrollToTopAsync(Target);
 			});
 		}

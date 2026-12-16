@@ -6,6 +6,7 @@ using Microsoft.Maui.ApplicationModel;
 using NeuroAccess.Nfc;
 using NeuroAccess.Nfc.TravelDocuments;
 using NeuroAccessMaui.OCR.Models;
+using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Data;
 using NeuroAccessMaui.Services.Data.PersonalNumbers;
@@ -80,6 +81,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			nameof(HasMrz),
 			nameof(CanStartNfc),
 			nameof(ShowIntro),
+			nameof(ShowNoChipAction),
 			nameof(ShowGuideStepper),
 			nameof(ShowMrzGuide),
 			nameof(ShowMrzGuideNotice),
@@ -111,7 +113,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		private readonly ITravelDocumentReadoutService readoutService = ServiceRef.Provider.GetRequiredService<ITravelDocumentReadoutService>();
 		private readonly TravelDocumentReadProgress readProgress = new TravelDocumentReadProgress();
 		private readonly KycProcessNavigationArgs? navigationArguments;
+		private readonly bool readChip;
 		private KycReference? reference;
+		private LegalIdentity? boundPreviewIdentity;
 		private Guid? activeSessionId;
 		private Guid? finalizingSessionId;
 		private Guid? reportedTelemetrySessionId;
@@ -123,6 +127,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		private bool wasNfcSessionInterrupted;
 		private bool isMrzScanPending;
 		private bool hasReachedChipStep;
+		private bool continueToFormOnAppearing;
+		private bool chipRequired;
 		private bool disposedValue;
 
 		/// <summary>
@@ -206,12 +212,18 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// <summary>
 		/// Gets a value indicating whether the NFC readout can be started.
 		/// </summary>
-		public bool CanStartNfc => this.HasMrz && !this.IsNfcBusy && !this.HasReadout;
+		public bool CanStartNfc => this.readChip && this.HasMrz && !this.IsNfcBusy && !this.HasReadout;
 
 		/// <summary>
 		/// Gets a value indicating whether the introductory chip-symbol check should be shown.
 		/// </summary>
 		public bool ShowIntro => !this.ShowSuccess && this.FlowState == KycTravelDocumentFlowState.Intro;
+
+		/// <summary>
+		/// Gets a value indicating whether the introduction offers to go on without the chip, for a document without one. It
+		/// doesn't when the provider requires the chip (<see cref="KycDocumentRules.MayGoOnWithoutChip"/>).
+		/// </summary>
+		public bool ShowNoChipAction => this.ShowIntro && KycDocumentRules.MayGoOnWithoutChip(this.chipRequired);
 
 		/// <summary>
 		/// Gets a value indicating whether the step guide should be shown. It appears once the user has chosen the chip
@@ -283,12 +295,12 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// <summary>
 		/// Gets a value indicating whether the main recovery action should be shown.
 		/// </summary>
-		public bool ShowPrimaryRecoveryAction => this.ShowRecoveryActions && this.PrimaryRecoveryAction != TravelDocumentRecoveryAction.None;
+		public bool ShowPrimaryRecoveryAction => this.ShowRecoveryActions && this.MayOfferRecoveryAction(this.PrimaryRecoveryAction);
 
 		/// <summary>
 		/// Gets a value indicating whether the alternative recovery action should be shown.
 		/// </summary>
-		public bool ShowSecondaryRecoveryAction => this.ShowRecoveryActions && this.SecondaryRecoveryAction != TravelDocumentRecoveryAction.None;
+		public bool ShowSecondaryRecoveryAction => this.ShowRecoveryActions && this.MayOfferRecoveryAction(this.SecondaryRecoveryAction);
 
 		/// <summary>
 		/// Gets the label of the main recovery action.
@@ -301,9 +313,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		public string SecondaryRecoveryText => this.GetRecoveryActionText(this.SecondaryRecoveryAction);
 
 		/// <summary>
-		/// Gets a value indicating whether the manual fallback action should be shown.
+		/// Gets a value indicating whether the action that goes on without the chip should be shown. It isn't when the provider
+		/// requires the chip (<see cref="KycDocumentRules.MayGoOnWithoutChip"/>).
 		/// </summary>
 		public bool ShowManualFallback => !this.ShowIntro && !this.HasReadout && !this.IsNfcBusy &&
+			KycDocumentRules.MayGoOnWithoutChip(this.chipRequired) &&
 			!(this.ShowPrimaryRecoveryAction && this.PrimaryRecoveryAction == TravelDocumentRecoveryAction.CloseFlow);
 
 		/// <summary>
@@ -456,6 +470,20 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				this.OnPropertyChanged(PropertyName);
 		}
 
+		/// <summary>
+		/// Gets if a recovery action may be offered. Every action may, except going on without the chip when the provider
+		/// requires it.
+		/// </summary>
+		/// <param name="Action">The recovery action.</param>
+		/// <returns>If the action may be offered.</returns>
+		private bool MayOfferRecoveryAction(TravelDocumentRecoveryAction Action)
+		{
+			if (Action == TravelDocumentRecoveryAction.None)
+				return false;
+
+			return Action != TravelDocumentRecoveryAction.CloseFlow || KycDocumentRules.MayGoOnWithoutChip(this.chipRequired);
+		}
+
 		private string GetRecoveryActionText(TravelDocumentRecoveryAction Action)
 		{
 			string ResourceKey = TravelDocumentPresentationMapper.GetActionResourceKey(Action);
@@ -469,6 +497,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		{
 			this.navigationArguments = ServiceRef.NavigationService.PopLatestArgs<KycProcessNavigationArgs>();
 			this.reference = this.navigationArguments?.Reference;
+			this.readChip = this.navigationArguments?.ReadChip == true;
 		}
 
 		/// <inheritdoc/>
@@ -483,6 +512,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			if (!IsFirstAppearance && !this.wasNfcSessionInterrupted)
 			{
 				this.LogFlowEvent("AppearingStateKept");
+				if (this.continueToFormOnAppearing)
+					await this.ContinueToFormAfterScanAsync();
+
 				return;
 			}
 
@@ -519,6 +551,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				this.StatusText = this.ResolveInitialStatusText(HasInsufficientSavedMrz);
 				this.HasStatusText = !string.IsNullOrWhiteSpace(this.StatusText);
 				this.HasErrorState = HasInsufficientSavedMrz && !this.HasReadout;
+
+				// Whether the provider requires the chip is known only now, and the flow state may not have changed.
+				this.NotifyPresentationChanged();
 				this.LogFlowEvent("AppearingStateResolved");
 			}
 			finally
@@ -706,7 +741,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		}
 
 		/// <summary>
-		/// Saves the scanned document details and starts reading the chip.
+		/// Saves the scanned document details, and either starts reading the chip or returns to the form.
 		/// </summary>
 		/// <param name="Result">The accepted scanner result.</param>
 		/// <param name="ScannedMrz">The normalized machine-readable lines.</param>
@@ -736,8 +771,36 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				"ScanMrzEvidenceReady",
 				new KeyValuePair<string, object?>("EvidenceMrzLength", Evidence.MrzText.Length),
 				new KeyValuePair<string, object?>("HasApplicationIdentityId", !string.IsNullOrWhiteSpace(Evidence.ApplicationIdentityId)));
+			if (!this.readChip)
+			{
+				await this.ContinueToFormAfterScanAsync();
+				return;
+			}
+
 			await this.SetStatusAsync("KycTravelDocumentSaved", false, false, false, KycTravelDocumentFlowState.MrzCaptured);
 			await this.StartNfcReadoutFromEvidenceAsync(Evidence);
+		}
+
+		/// <summary>
+		/// Opens the form with the scanned document details, keeping them for the chip read at the end of the form.
+		/// </summary>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private async Task ContinueToFormAfterScanAsync()
+		{
+			// The scanner closes itself while its result is handled, and closing it after this navigation would remove the form
+			// instead, so an open scanner defers the navigation until this page appears again.
+			bool IsScannerOpen = await MainThread.InvokeOnMainThreadAsync(() =>
+			{
+				this.continueToFormOnAppearing = ServiceRef.NavigationService.CurrentPage is KycDocumentMrzScannerPage;
+				return this.continueToFormOnAppearing;
+			});
+			if (IsScannerOpen || this.reference is null)
+				return;
+
+			await ServiceRef.NavigationService.GoToAsync(nameof(KycProcessPage), new KycProcessNavigationArgs(this.reference)
+			{
+				ForceFormResume = true
+			}, BackMethod.Pop2);
 		}
 
 		[RelayCommand]
@@ -869,7 +932,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		[RelayCommand]
 		private async Task ReturnToApplicationAsync()
 		{
-			await this.ContinueToApplicationAsync(BackMethod.Pop);
+			await this.ContinueToApplicationAsync(this.readChip ? BackMethod.Pop2 : BackMethod.Pop);
 		}
 
 		[RelayCommand]
@@ -908,7 +971,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					break;
 
 				case TravelDocumentRecoveryAction.CloseFlow:
-					await this.ContinueToApplicationAsync(BackMethod.Pop);
+					await this.ContinueToApplicationAsync(this.readChip ? BackMethod.Pop2 : BackMethod.Pop);
 					break;
 
 				case TravelDocumentRecoveryAction.ContactSupport:
@@ -919,6 +982,14 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			}
 		}
 
+		/// <summary>
+		/// Goes on with the form, with the chip read or without it, as <see cref="KycDocumentRules.WithoutChip"/> decides.
+		/// Without the chip, a kept scan stays, with its details locked, when the provider allows sending without the chip,
+		/// and with nothing scanned the details are typed in. When the provider requires the chip, the page stays and keeps
+		/// the scan, since the application can't go on without the chip.
+		/// </summary>
+		/// <param name="BackMethod">How the navigation leaves this page.</param>
+		/// <returns>A task representing the asynchronous operation.</returns>
 		private async Task ContinueToApplicationAsync(BackMethod BackMethod)
 		{
 			await this.StopActiveNfcSessionAsync();
@@ -927,14 +998,42 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			if (Reference is not null)
 			{
 				bool HasCompletedReadout = !string.IsNullOrWhiteSpace(Reference.NfcReadoutXml) || this.HasReadout;
+				KycWithoutChip Outcome = KycDocumentRules.WithoutChip(this.chipRequired, HasCompletedReadout, Reference.HasFullTravelDocumentMrz);
+				this.LogFlowEvent(
+					"ContinueToApplication",
+					new KeyValuePair<string, object?>("Outcome", Outcome.ToString()));
+
+				if (Outcome == KycWithoutChip.Blocked)
+					return;
+
+				if (Outcome == KycWithoutChip.KeepScan)
+					await this.SkipChipAsync(Reference);
+
 				await ServiceRef.NavigationService.GoToAsync(nameof(KycProcessPage), new KycProcessNavigationArgs(Reference)
 				{
-					ForceFormResume = !HasCompletedReadout,
-					AbandonTravelDocumentAttempt = !HasCompletedReadout
+					ForceFormResume = Outcome != KycWithoutChip.Continue,
+					AbandonTravelDocumentAttempt = Outcome == KycWithoutChip.StartOver
 				}, BackMethod);
 			}
 			else
 				await ServiceRef.NavigationService.GoBackAsync();
+		}
+
+		/// <summary>
+		/// Keeps the scanned document without its chip: the scanned details stay locked, the preview application the chip read
+		/// would have completed is let go, and the form asks for what the provider wants instead of the chip, such as photos
+		/// of the document.
+		/// </summary>
+		/// <param name="Reference">The application.</param>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		private async Task SkipChipAsync(KycReference Reference)
+		{
+			await this.ForgetReservedPreviewIdentityAsync("ChipSkippedReservationForgotten");
+
+			Reference.TravelDocumentChipSkipped = true;
+			Reference.Version++;
+			Reference.UpdatedUtc = DateTime.UtcNow;
+			await ServiceRef.KycService.SaveKycReferenceAsync(Reference);
 		}
 
 		/// <inheritdoc/>
@@ -944,14 +1043,23 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			await base.GoBack();
 		}
 
+		/// <summary>
+		/// Gets if the chip can be read for the application: the phone reads chips, and the provider's form offers the chip
+		/// read. It also learns if the provider requires the chip, which decides if the page offers to go on without it.
+		/// </summary>
+		/// <returns>If the chip can be read.</returns>
 		private async Task<bool> IsNfcFlowAvailableAsync()
 		{
 			if (!this.nfcIsoDepSessionService.IsPlatformSupported || this.reference is null)
 				return false;
 
 			KycProcess? Process = await this.reference.GetProcess(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
-			return Process is not null &&
-				Process.ApplicationPolicy.Mode == KycApplicationMode.Preview &&
+			if (Process is null)
+				return false;
+
+			// The chip blocks sending only when it is offered and required, as the check before sending decides.
+			this.chipRequired = Process.EvidencePolicy.TravelDocument.Nfc.Enabled && Process.EvidencePolicy.TravelDocument.Nfc.Required;
+			return Process.ApplicationPolicy.Mode == KycApplicationMode.Preview &&
 				Process.EvidencePolicy.TravelDocument.Nfc.Enabled;
 		}
 
@@ -992,9 +1100,17 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					new KeyValuePair<string, object?>("IsSuccess", Result.IsSuccess),
 					new KeyValuePair<string, object?>("XmlLength", Result.Xml?.Length ?? 0));
 
-				if (Result.IsSuccess && await this.SaveReadoutAsync(Result, FlowCancellationToken))
+				if (Result.IsSuccess && await this.SaveReadoutAsync(Result, Evidence.ApplicationIdentityId, FlowCancellationToken))
 				{
 					this.TrackTerminalNfcSession(SessionId, "Succeeded", string.Empty);
+					if (await this.DiscardReadoutIfReservationIsStaleAsync(FlowCancellationToken))
+					{
+						await this.SetStatusAsync("KycTravelDocumentNfcReadAgain", false, false, false, KycTravelDocumentFlowState.MrzCaptured, SessionId);
+						Announce(ServiceRef.Localizer["KycTravelDocumentNfcReadAgain"]);
+						await this.CompleteNfcSessionAsync(SessionId, null);
+						return;
+					}
+
 					await this.UpdateNativeNfcAlertAsync(SessionId, "TravelDocumentScan_IosNfcSuccess");
 					await this.SetStatusAsync("KycTravelDocumentNfcSuccess", true, false, true, KycTravelDocumentFlowState.Success, SessionId);
 					await this.ProvideOutcomeFeedbackAsync(true);
@@ -1018,6 +1134,45 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				if (IsFinalizing || await this.TryBeginNfcFinalizationAsync(SessionId, Evidence.ApplicationIdentityId))
 					await this.FinishFailedNfcSessionAsync(SessionId, TravelDocumentFailureFactory.CreateUnexpectedFailure());
 			}
+		}
+
+		/// <summary>
+		/// Discards the chip read when the values it put in the form differ from the reserved preview identity, such as a name the
+		/// camera misread. The chip values stay in the form, so the next read reserves a new preview identity that holds them.
+		/// </summary>
+		/// <param name="CancellationToken">The token that cancels the chip read.</param>
+		/// <returns><c>true</c> if the chip has to be read again; otherwise, <c>false</c>.</returns>
+		private async Task<bool> DiscardReadoutIfReservationIsStaleAsync(CancellationToken CancellationToken)
+		{
+			if (this.reference is null)
+				return false;
+
+			bool IsStale;
+			try
+			{
+				IReadOnlyList<Property> ReservationProperties = await ServiceRef.KycService
+					.PreparePreviewReservationPropertiesAsync(this.reference, CancellationToken);
+				IsStale = this.boundPreviewIdentity is null || !ReservedIdentityMatches(this.boundPreviewIdentity, ReservationProperties);
+			}
+			catch (Exception Ex)
+			{
+				// Without the comparison the reservation cannot be trusted, and another read costs less than a rejected final identity.
+				ServiceRef.LogService.LogException(Ex);
+				IsStale = true;
+			}
+
+			if (!IsStale)
+				return false;
+
+			this.reference.NfcReadoutXml = null;
+			this.reference.NfcReadoutUpdatedUtc = null;
+			this.reference.NfcVerifiedFieldIds = null;
+			this.reference.ReservedFieldFingerprints = null;
+			this.reference.Version++;
+			this.reference.UpdatedUtc = DateTime.UtcNow;
+			await ServiceRef.KycService.SaveKycReferenceAsync(this.reference);
+			await this.ForgetReservedPreviewIdentityAsync("PreviewReservationChipDetailsChangedForgotten");
+			return true;
 		}
 
 		private Task<bool> TryBeginNfcFinalizationAsync(Guid SessionId, string? PreviewIdentityId)
@@ -1307,7 +1462,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 			if (this.reference is not null)
 			{
-				await this.SaveReferenceEvidenceAsync(NormalizedMrz, null, DocumentInformation);
+				// The form was filled from these details when they were scanned, so applying them again would undo what the user
+				// corrected since then.
+				await this.SaveReferenceEvidenceAsync(NormalizedMrz, null);
 				return new TravelDocumentMrzEvidence(
 					NormalizedMrz,
 					DocumentInformation,
@@ -1358,20 +1515,20 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			if (this.reference is null)
 				return string.IsNullOrWhiteSpace(Evidence.ApplicationIdentityId) ? null : Evidence;
 
-			LegalIdentity? ExistingIdentity = await this.TryLoadUsableReservedPreviewIdentityAsync(this.reference, CancellationToken);
+			IReadOnlyList<Property> ReservationProperties = await ServiceRef.KycService
+				.PreparePreviewReservationPropertiesAsync(this.reference, CancellationToken);
+			LegalIdentity? ExistingIdentity = await this.TryLoadUsableReservedPreviewIdentityAsync(this.reference, ReservationProperties, CancellationToken);
 			if (ExistingIdentity is not null)
 			{
-				await this.ClearMatchingReservedProfileApplicationAsync(ExistingIdentity.Id).ConfigureAwait(false);
+				this.boundPreviewIdentity = ExistingIdentity;
+				await this.ClearMatchingReservedProfileApplicationAsync(ExistingIdentity.Id);
 				return new TravelDocumentMrzEvidence(
 					Evidence.MrzText,
 					Evidence.DocumentInformation,
 					ExistingIdentity.Id);
 			}
 
-			IReadOnlyList<Property> ReservationProperties = await ServiceRef.KycService
-				.PreparePreviewReservationPropertiesAsync(this.reference, CancellationToken)
-				.ConfigureAwait(false);
-			bool GenerateNewKeys = !await this.HasExistingSigningKeyAsync().ConfigureAwait(false);
+			bool GenerateNewKeys = !await this.HasExistingSigningKeyAsync();
 			(bool Succeeded, LegalIdentity? ReservedIdentity) = await ServiceRef.NetworkService.TryRequest(
 				() => ServiceRef.XmppService.ApplyPreviewLegalIdentity(ReservationProperties.ToArray(), GenerateNewKeys));
 
@@ -1385,8 +1542,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			if (!Succeeded || ReservedIdentity is null || string.IsNullOrWhiteSpace(ReservedIdentity.Id))
 				return null;
 
-			await ServiceRef.KycService.SetReservedPreviewIdentityAsync(this.reference, ReservedIdentity).ConfigureAwait(false);
-			await this.ClearMatchingReservedProfileApplicationAsync(ReservedIdentity.Id).ConfigureAwait(false);
+			this.boundPreviewIdentity = ReservedIdentity;
+			await ServiceRef.KycService.SetReservedPreviewIdentityAsync(this.reference, ReservedIdentity);
+			await this.ClearMatchingReservedProfileApplicationAsync(ReservedIdentity.Id);
 			return new TravelDocumentMrzEvidence(
 				Evidence.MrzText,
 				Evidence.DocumentInformation,
@@ -1395,6 +1553,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 		private async Task<LegalIdentity?> TryLoadUsableReservedPreviewIdentityAsync(
 			KycReference Reference,
+			IReadOnlyList<Property> ReservationProperties,
 			CancellationToken CancellationToken)
 		{
 			CancellationToken.ThrowIfCancellationRequested();
@@ -1404,42 +1563,74 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 			(bool Succeeded, LegalIdentity? Identity) = await ServiceRef.NetworkService.TryRequest(
 				() => ServiceRef.XmppService.GetLegalIdentity(ReservedPreviewIdentityId));
-			bool CanSignWithCurrentKeys = Identity is not null && await this.CanSignForIdentityAsync(Identity).ConfigureAwait(false);
+			bool CanSignWithCurrentKeys = Identity is not null && await this.CanSignForIdentityAsync(Identity);
+			bool MatchesReservationProperties = Identity is not null && ReservedIdentityMatches(Identity, ReservationProperties);
 			this.LogFlowEvent(
 				"PreviewReservationReuseChecked",
 				new KeyValuePair<string, object?>("Succeeded", Succeeded),
 				new KeyValuePair<string, object?>("HasIdentity", Identity is not null),
-				new KeyValuePair<string, object?>("CanSignWithCurrentKeys", CanSignWithCurrentKeys));
+				new KeyValuePair<string, object?>("CanSignWithCurrentKeys", CanSignWithCurrentKeys),
+				new KeyValuePair<string, object?>("MatchesReservationProperties", MatchesReservationProperties));
 
 			if (!Succeeded || Identity is null || !CanSignWithCurrentKeys)
 				return null;
 
-			await ServiceRef.KycService.SetReservedPreviewIdentityAsync(Reference, Identity).ConfigureAwait(false);
+			// A reservation fixes the preview's properties and can outlive the scan that made it, for example when the app closes during
+			// the chip read. Reusing it after another document is scanned would apply with the earlier details.
+			if (!MatchesReservationProperties)
+			{
+				await this.ForgetReservedPreviewIdentityAsync("PreviewReservationDetailsChangedForgotten");
+				return null;
+			}
+
+			await ServiceRef.KycService.SetReservedPreviewIdentityAsync(Reference, Identity);
 			return Identity;
+		}
+
+		/// <summary>
+		/// Checks whether a reserved preview identity holds the values that would be reserved now.
+		/// </summary>
+		/// <param name="Identity">The reserved preview identity.</param>
+		/// <param name="ReservationProperties">The reservation properties prepared from the current form.</param>
+		/// <returns><c>true</c> if every property has the value the identity holds; otherwise, <c>false</c>.</returns>
+		internal static bool ReservedIdentityMatches(LegalIdentity Identity, IReadOnlyList<Property> ReservationProperties)
+		{
+			foreach (Property Property in ReservationProperties)
+			{
+				if (string.Equals(Property.Name, Constants.XmppProperties.DeviceId, StringComparison.OrdinalIgnoreCase))
+					continue;
+
+				string ReservedValue = Identity[Property.Name]?.Trim() ?? string.Empty;
+				string CurrentValue = Property.Value?.Trim() ?? string.Empty;
+				if (!string.Equals(ReservedValue, CurrentValue, StringComparison.OrdinalIgnoreCase))
+					return false;
+			}
+
+			return true;
 		}
 
 		private async Task<bool> HasExistingSigningKeyAsync()
 		{
-			if (await ServiceRef.XmppService.HasSigningKeysAsync().ConfigureAwait(false))
+			if (await ServiceRef.XmppService.HasSigningKeysAsync())
 				return true;
 
 			string IdentityId = ServiceRef.TagProfile.LegalIdentity?.Id?.Trim() ?? string.Empty;
 			if (!string.IsNullOrWhiteSpace(IdentityId) &&
-				await ServiceRef.XmppService.HasPrivateKey(IdentityId).ConfigureAwait(false))
+				await ServiceRef.XmppService.HasPrivateKey(IdentityId))
 			{
 				return true;
 			}
 
 			string? ApplicationIdentityId = this.reference?.GetActiveApplicationIdentityId();
 			return !string.IsNullOrWhiteSpace(ApplicationIdentityId) &&
-				await ServiceRef.XmppService.HasPrivateKey(ApplicationIdentityId).ConfigureAwait(false);
+				await ServiceRef.XmppService.HasPrivateKey(ApplicationIdentityId);
 		}
 
 		private async Task<bool> CanSignForIdentityAsync(LegalIdentity Identity)
 		{
 			try
 			{
-				return await ServiceRef.XmppService.CanSignWithCurrentKeysAsync(Identity).ConfigureAwait(false);
+				return await ServiceRef.XmppService.CanSignWithCurrentKeysAsync(Identity);
 			}
 			catch (Exception Ex)
 			{
@@ -1450,7 +1641,14 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			}
 		}
 
-		private async Task<bool> SaveReadoutAsync(TravelDocumentReadoutResult Result, CancellationToken CancellationToken)
+		/// <summary>
+		/// Saves a successful chip readout, with the identifier of the reserved preview it was read for.
+		/// </summary>
+		/// <param name="Result">The readout.</param>
+		/// <param name="SeedId">The identifier of the reserved preview whose keys the chip was read with, or null when none.</param>
+		/// <param name="CancellationToken">The token that cancels the chip read.</param>
+		/// <returns>If the readout was saved.</returns>
+		private async Task<bool> SaveReadoutAsync(TravelDocumentReadoutResult Result, string? SeedId, CancellationToken CancellationToken)
 		{
 			CancellationToken.ThrowIfCancellationRequested();
 			if (string.IsNullOrWhiteSpace(Result.Xml))
@@ -1458,11 +1656,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 			if (this.reference is not null)
 			{
-				await this.SaveReferenceEvidenceAsync(null, Result.Xml, null, Result.DocumentData);
+				await this.SaveReferenceEvidenceAsync(null, Result.Xml, null, Result.DocumentData, SeedId);
 				return true;
 			}
 
-			return await this.evidenceService.SaveReadoutXmlAsync(Result.Xml, CancellationToken);
+			return await this.evidenceService.SaveReadoutXmlAsync(Result.Xml, SeedId, CancellationToken);
 		}
 
 		private async Task UploadFailedReservedPreviewReadoutAsync(TravelDocumentReadoutResult Result, string? ReservedPreviewIdentityId)
@@ -1478,7 +1676,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 			try
 			{
-				KycNfcEvidencePolicy NfcPolicy = await this.ResolveNfcEvidencePolicyAsync().ConfigureAwait(false);
+				KycNfcEvidencePolicy NfcPolicy = await this.ResolveNfcEvidencePolicyAsync();
 				string AttachmentName = string.IsNullOrWhiteSpace(NfcPolicy.AttachmentName)
 					? KycNfcEvidencePolicy.DefaultAttachmentName
 					: NfcPolicy.AttachmentName;
@@ -1512,7 +1710,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 			try
 			{
-				KycProcess? Process = await this.reference.ToProcess(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName).ConfigureAwait(false);
+				KycProcess? Process = await this.reference.ToProcess(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
 				return Process?.EvidencePolicy.TravelDocument.Nfc ?? new KycNfcEvidencePolicy();
 			}
 			catch (Exception Ex)
@@ -1531,9 +1729,9 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			if (string.IsNullOrWhiteSpace(ReservedPreviewIdentityId))
 				return;
 
-			await this.ClearMatchingReservedProfileApplicationAsync(ReservedPreviewIdentityId).ConfigureAwait(false);
+			await this.ClearMatchingReservedProfileApplicationAsync(ReservedPreviewIdentityId);
 
-			await ServiceRef.KycService.ForgetReservedPreviewIdentityAsync(this.reference, ReservedPreviewIdentityId).ConfigureAwait(false);
+			await ServiceRef.KycService.ForgetReservedPreviewIdentityAsync(this.reference, ReservedPreviewIdentityId);
 			this.LogFlowEvent(
 				EventName,
 				new KeyValuePair<string, object?>("HasReservedPreviewIdentityId", true));
@@ -1544,7 +1742,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			if (this.reference?.IsUnsubmittedReservedPreviewIdentity(PreviewIdentityId) == true &&
 				string.Equals(ServiceRef.TagProfile.IdentityApplication?.Id, PreviewIdentityId, StringComparison.OrdinalIgnoreCase))
 			{
-				await ServiceRef.TagProfile.SetIdentityApplication(null, true).ConfigureAwait(false);
+				await ServiceRef.TagProfile.SetIdentityApplication(null, true);
 			}
 		}
 
@@ -1552,7 +1750,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			string? MrzText,
 			string? ReadoutXml,
 			DocumentInformation? DocumentInformation = null,
-			TravelDocumentData? DocumentData = null)
+			TravelDocumentData? DocumentData = null,
+			string? ReadoutSeedId = null)
 		{
 			if (this.reference is null)
 				return;
@@ -1567,16 +1766,31 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			{
 				this.reference.NfcReadoutXml = ReadoutXml;
 				this.reference.NfcReadoutUpdatedUtc = DateTime.UtcNow;
+				// The readout can only be replayed with the keys of the preview it was read for, so it is sent only with it.
+				this.reference.NfcReadoutSeedId = string.IsNullOrWhiteSpace(ReadoutSeedId) ? null : ReadoutSeedId.Trim();
 				this.reference.NfcVerifiedFieldIds = null;
+				this.reference.TravelDocumentChipSkipped = false;
 			}
 
+			// A new scan fills in the details it holds, which are locked from then on, and its chip is still to be read.
 			if (DocumentInformation is not null)
-				await this.ApplyMrzFieldsAsync(DocumentInformation);
+			{
+				this.reference.ScannedFieldIds = await this.ApplyMrzFieldsAsync(DocumentInformation);
+				this.reference.TravelDocumentChipSkipped = false;
+			}
 
 			if (DocumentData is not null && !string.IsNullOrWhiteSpace(ReadoutXml))
 				this.reference.NfcVerifiedFieldIds = await this.ApplyNfcFieldsAsync(DocumentData);
 
+			// The reservation holds the form's values as they are now. Their fingerprints tell later if a value the user typed
+			// has changed, which outdates the reservation; the fields themselves stay editable.
 			KycProcess? Process = await this.reference.GetProcess(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+			if (Process is not null && DocumentData is not null && !string.IsNullOrWhiteSpace(ReadoutXml))
+			{
+				this.reference.ReservedFieldIds = null;
+				this.reference.ReservedFieldFingerprints = KycReviewFingerprints.Take(KycReference.GetReservableFieldValues(Process));
+			}
+
 			this.reference.ApplyEvidenceStateToProcess(Process);
 			this.reference.Version++;
 			this.reference.UpdatedUtc = DateTime.UtcNow;
@@ -1590,7 +1804,12 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				new KeyValuePair<string, object?>("ReferenceHasReadout", !string.IsNullOrWhiteSpace(this.reference.NfcReadoutXml)));
 		}
 
-		private async Task ApplyMrzFieldsAsync(DocumentInformation DocumentInformation)
+		/// <summary>
+		/// Fills in the fields that map to the details the machine-readable lines hold.
+		/// </summary>
+		/// <param name="DocumentInformation">The details read from the lines.</param>
+		/// <returns>The identifiers of the fields that were filled in, which stay locked while the scan is kept.</returns>
+		private async Task<string[]> ApplyMrzFieldsAsync(DocumentInformation DocumentInformation)
 		{
 			Dictionary<string, string> Values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
 			{
@@ -1612,7 +1831,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			if (TryParseMrzBirthDate(DocumentInformation.DateOfBirth, out string DateOfBirth))
 				AddBirthDateMappings(Values, DateOfBirth);
 
-			await this.ApplyMappedFieldsAsync(Values, false);
+			return await this.ApplyMappedFieldsAsync(Values, true) ?? Array.Empty<string>();
 		}
 
 		private async Task<string[]?> ApplyNfcFieldsAsync(TravelDocumentData DocumentData)
@@ -1628,11 +1847,16 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			if (TryResolveGenderCode(DocumentData.Gender, out string GenderCode))
 				Values[Constants.XmppProperties.Gender] = GenderCode;
 
+			string CountryCode = ResolvePersonalNumberCountryCode(DocumentData.IssuingState, DocumentData.Nationality);
 			string PersonalNumber = DocumentData.PersonalNumber?.Replace("<", string.Empty).Trim() ?? string.Empty;
 			if (string.IsNullOrWhiteSpace(PersonalNumber))
-			{
-				string CountryCode = ResolvePersonalNumberCountryCode(DocumentData.IssuingState, DocumentData.Nationality);
 				PersonalNumber = await ResolvePersonalNumberAsync(DocumentData.OptionalData, CountryCode);
+			else
+			{
+				// Stored in the format the scanned details use, so the chip read does not make a reserved value differ.
+				string NormalizedPersonalNumber = await ResolvePersonalNumberAsync(PersonalNumber, CountryCode);
+				if (!string.IsNullOrWhiteSpace(NormalizedPersonalNumber))
+					PersonalNumber = NormalizedPersonalNumber;
 			}
 
 			if (!string.IsNullOrWhiteSpace(PersonalNumber))
@@ -1805,7 +2029,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				return KycTravelDocumentFlowState.MrzGuide;
 
 			if (this.reference?.HasFullTravelDocumentMrz == true)
-				return KycTravelDocumentFlowState.NfcReady;
+				return this.readChip ? KycTravelDocumentFlowState.NfcReady : KycTravelDocumentFlowState.MrzGuide;
 
 			return KycTravelDocumentFlowState.Intro;
 		}
@@ -1899,7 +2123,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			if (HasInsufficientSavedMrz)
 				return ServiceRef.Localizer["KycTravelDocumentInvalidMrz"];
 
-			if (this.reference?.HasFullTravelDocumentMrz == true)
+			if (this.readChip && this.reference?.HasFullTravelDocumentMrz == true)
 				return ServiceRef.Localizer["KycTravelDocumentSaved"];
 
 			return string.Empty;

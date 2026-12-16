@@ -1,0 +1,87 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<base:BasePopup x:Class="NeuroAccessMaui.UI.Popups.Tokens.NoteCommand.NoteCommandPopup"
+                x:DataType="viewmodel:NoteCommandViewModel"
+                xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+                xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+                xmlns:base="clr-namespace:NeuroAccessMaui.UI.Popups"
+                xmlns:objectModel="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.ObjectModel"
+                xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Popups.Tokens.NoteCommand"
+                Placement="Bottom"
+                PopupMargin="0"
+                CardWidthFraction="1"
+                CardMaxHeightFraction="0.9"
+                CardPadding="16,20,16,24"
+                CardStyle="{DynamicResource NoteCommandSheetBorder}">
+    <base:BasePopup.Resources>
+        <!-- A sheet that rises from the bottom edge, named after the command. It is as tall as its content, and the shell
+             keeps it above the keyboard. -->
+        <Style x:Key="NoteCommandSheetBorder"
+               TargetType="Border">
+            <Setter Property="BackgroundColor"
+                    Value="{DynamicResource SurfaceBackgroundWL}" />
+            <Setter Property="StrokeThickness"
+                    Value="0" />
+            <Setter Property="StrokeShape"
+                    Value="RoundRectangle 20,20,0,0" />
+        </Style>
+
+        <!-- The same editors as in contracts, for the seven parameter types a note command can have -->
+        <objectModel:ParameterTemplateSelector x:Key="ParameterTemplateSelector"
+                                               BooleanTemplate="{StaticResource BooleanParameterTemplate}"
+                                               DateTemplate="{StaticResource DateParameterTemplate}"
+                                               DateTimeTemplate="{StaticResource DateTimeParameterTemplate}"
+                                               NumericalTemplate="{StaticResource NumericalParameterTemplate}"
+                                               StringTemplate="{StaticResource StringParameterTemplate}"
+                                               TimeTemplate="{StaticResource TimeParameterTemplate}"
+                                               DurationTemplate="{StaticResource DurationParameterTemplate}"
+                                               DefaultTemplate="{StaticResource DefaultParameterTemplate}" />
+    </base:BasePopup.Resources>
+
+    <!-- Like the other popups, the scroll view is centered, so it is as tall as its content instead of the sheet's
+         highest. -->
+    <!-- The shell keeps the sheet clear of the system bars, so the scroll view adds no room for them. Without this, it
+         adds room for the status bar while the sheet slides in, which pushes the button out of the sheet. -->
+    <ScrollView VerticalOptions="Center"
+                SafeAreaEdges="None">
+        <VerticalStackLayout Spacing="18">
+            <!-- The command's name and what it does, with a close button -->
+			<Grid ColumnDefinitions="*,Auto"
+                  ColumnSpacing="12">
+                <VerticalStackLayout Grid.Column="0"
+                                     Spacing="4">
+                    <Label Text="{Binding Title}"
+                           FontFamily="SpaceGroteskBold"
+                           FontSize="{StaticResource FontSize4xl}"
+                           TextColor="{DynamicResource ContentPrimaryWL}"
+                           LineBreakMode="WordWrap"
+                           SemanticProperties.HeadingLevel="Level1" />
+                    <Label Text="{Binding ToolTip}"
+                           IsVisible="{Binding HasToolTip}"
+                           FontSize="{StaticResource FontSizeMd}"
+                           TextColor="{DynamicResource ContentSecondaryWL}"
+                           LineBreakMode="WordWrap" />
+                </VerticalStackLayout>
+				<controls:SvgButton Grid.Column="1"
+									VerticalOptions="Start"
+									Command="{Binding CancelCommand}"
+									Style="{DynamicResource IconButton}"
+									SvgSource="close.svg"
+									SemanticProperties.Description="{l:Localize Cancel}" />
+            </Grid>
+
+            <!-- Parameters. Their editors come with their own side margins, so the stack makes up for them, and the cards
+                 line up with the title and the button. -->
+            <VerticalStackLayout Spacing="{DynamicResource SmallSpacing}"
+                                 Margin="-16,0"
+                                 BindableLayout.ItemsSource="{Binding Parameters}"
+                                 BindableLayout.ItemTemplateSelector="{StaticResource ParameterTemplateSelector}" />
+
+            <!-- The button runs the command, so it carries the command's name -->
+            <controls:TextButton Command="{Binding SendCommand}"
+                                 Style="{DynamicResource FilledTextButton}"
+                                 LabelData="{Binding Title}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</base:BasePopup>

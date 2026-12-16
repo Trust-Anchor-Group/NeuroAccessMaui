@@ -3,10 +3,8 @@ using System.IO;
 using System.IO.Compression;
 using System.Threading;
 using System.Threading.Tasks;
-using Waher.Runtime.Inventory;
-using Waher.Persistence;
-using Waher.Persistence.Filters;
 using Waher.Content;
+using Waher.Runtime.Inventory;
 
 namespace NeuroAccessMaui.Services.Cache.InternetCache
 {
@@ -16,13 +14,7 @@ namespace NeuroAccessMaui.Services.Cache.InternetCache
 	[Singleton]
 	internal sealed class InternetCacheService : LoadableService, IInternetCacheService
 	{
-		private static readonly TimeSpan defaultExpiry = Constants.Cache.DefaultImageCache; // 7d
-		private readonly FileCacheManager cacheManager;
-
-		public InternetCacheService()
-		{
-			this.cacheManager = new FileCacheManager("InternetCache", defaultExpiry);
-		}
+		private readonly FileCacheManager cacheManager = new("InternetCache", Constants.Cache.DefaultImageCache);
 
 		/// <inheritdoc/>
 		public override Task Load(bool IsResuming, CancellationToken CancellationToken)
@@ -33,8 +25,9 @@ namespace NeuroAccessMaui.Services.Cache.InternetCache
 			return Task.CompletedTask;
 		}
 
-		public Task<(byte[]? Data, string ContentType)> TryGet(Uri Uri)
-			=> this.cacheManager.TryGet(Uri.AbsoluteUri);
+		/// <inheritdoc/>
+		public Task MigrateLegacyEntriesAsync()
+			=> this.cacheManager.MigrateLegacyFilesAsync();
 
 		public async Task<(byte[]? Data, string ContentType)> GetOrFetch(Uri Uri, string ParentId, bool Permanent)
 		{
@@ -48,8 +41,7 @@ namespace NeuroAccessMaui.Services.Cache.InternetCache
 			if (Cached is not null && !IsExpired)
 				return (Cached, CachedType);
 
-			double TimeoutMsDouble = Math.Min(Math.Max(Timeout.TotalMilliseconds, 1d), int.MaxValue);
-			int TimeoutMs = (int)TimeoutMsDouble;
+			int TimeoutMs = (int)Math.Clamp(Timeout.TotalMilliseconds, 1d, int.MaxValue);
 			ContentResponse Response = await InternetContent.GetAsync(
 				Uri,
 				null,
@@ -64,68 +56,36 @@ namespace NeuroAccessMaui.Services.Cache.InternetCache
 				return (null, string.Empty);
 			}
 
-            byte[] Bytes = Response.Encoded;
-            string Type = Response.ContentType;
-
-			// 🔽 NEW: Transparent decompression
-			Bytes = TryDecompress(Bytes);
-
-			await this.cacheManager.AddOrUpdate(Uri.AbsoluteUri, ParentId, Permanent, Bytes, Type);
-			return (Bytes, Type);
+			byte[] Bytes = TryDecompress(Response.Encoded);
+			await this.cacheManager.AddOrUpdate(Uri.AbsoluteUri, ParentId, Permanent, Bytes, Response.ContentType);
+			return (Bytes, Response.ContentType);
 		}
 
-		public Task<bool> Remove(Uri Uri)
-			=> this.cacheManager.Remove(Uri.AbsoluteUri);
+		/// <summary>Removes the cached response for a URL.</summary>
+		/// <param name="Uri">The cache key.</param>
+		/// <returns>Whether an entry was removed.</returns>
+		public Task<bool> Remove(Uri Uri) => this.cacheManager.Remove(Uri.AbsoluteUri);
 
-		public Task MakeTemporary(string ParentId)
-			=> this.cacheManager.MakeTemporary(ParentId);
-
-		public Task MakePermanent(string ParentId)
-			=> this.cacheManager.MakePermanent(ParentId);
-
-		public Task<int> RemoveByParentId(string ParentId)
-			=> this.cacheManager.RemoveByParentId(ParentId);
-
-		#region 🔧 Decompression Helpers
-
-		private static bool IsGzip(byte[] data)
-			=> data.Length > 2 && data[0] == 0x1F && data[1] == 0x8B;
-
-		private static byte[] TryDecompress(byte[] data)
+		/// <summary>Tries gzip for a gzip header and Brotli otherwise, keeping the original bytes on failure.</summary>
+		/// <param name="Data">The downloaded content.</param>
+		/// <returns>The decoded content, or the input if decoding failed.</returns>
+		private static byte[] TryDecompress(byte[] Data)
 		{
 			try
 			{
-				if (IsGzip(data))
-				{
-					using var input = new MemoryStream(data);
-					using var gzip = new GZipStream(input, CompressionMode.Decompress);
-					using var output = new MemoryStream();
-					gzip.CopyTo(output);
-					return output.ToArray();
-				}
-
-				// Try Brotli
-				try
-				{
-					using var input = new MemoryStream(data);
-					using var br = new BrotliStream(input, CompressionMode.Decompress);
-					using var output = new MemoryStream();
-					br.CopyTo(output);
-					return output.ToArray();
-				}
-				catch
-				{
-					// Not Brotli — return original
-					return data;
-				}
+				using MemoryStream Input = new(Data);
+				using Stream Decoder = Data.Length > 2 && Data[0] == 0x1F && Data[1] == 0x8B
+					? new GZipStream(Input, CompressionMode.Decompress)
+					: new BrotliStream(Input, CompressionMode.Decompress);
+				using MemoryStream Output = new();
+				Decoder.CopyTo(Output);
+				return Output.ToArray();
 			}
 			catch
 			{
-				// Failed decompression — return original
-				return data;
+				// Responses can also be uncompressed.
+				return Data;
 			}
 		}
-
-		#endregion
 	}
 }

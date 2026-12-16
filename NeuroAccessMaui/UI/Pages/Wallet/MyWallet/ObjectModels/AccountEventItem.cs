@@ -1,21 +1,19 @@
-﻿using NeuroAccessMaui.Resources.Languages;
-using NeuroAccessMaui.Services;
+﻿using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Notification;
-using NeuroAccessMaui.UI.Converters;
 
 namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels
 {
 	/// <summary>
-	/// Encapsulates a <see cref="AccountEvent"/> object.
+	/// Encapsulates an <see cref="EDaler.AccountEvent"/>: a change of the wallet's balance, with the name of the other party.
 	/// </summary>
 	/// <param name="AccountEvent">Account event.</param>
-	/// <param name="ViewModel">Current view model</param>
+	/// <param name="Currency">Currency of the wallet, or null if it is not known.</param>
 	/// <param name="FriendlyName">Friendly name of remote entity.</param>
-	/// <param name="NotificationEvents">Notification events.</param>
-	public class AccountEventItem(EDaler.AccountEvent AccountEvent, MyWalletViewModel ViewModel, string FriendlyName, NotificationEvent[] NotificationEvents) : IUniqueItem
+	/// <param name="NotificationEvents">Notification events about the account event.</param>
+	public class AccountEventItem(EDaler.AccountEvent AccountEvent, string? Currency, string FriendlyName, NotificationEvent[] NotificationEvents) : IUniqueItem
 	{
 		private readonly EDaler.AccountEvent accountEvent = AccountEvent;
-		private readonly MyWalletViewModel viewModel = ViewModel;
+		private readonly string? currency = Currency;
 		private readonly string friendlyName = FriendlyName;
 		private bool? @new;
 		private NotificationEvent[] notificationEvents = NotificationEvents;
@@ -71,7 +69,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels
 		/// <summary>
 		/// Currency used for event.
 		/// </summary>
-		public string? Currency => this.viewModel.Currency;
+		public string? Currency => this.currency;
 
 		/// <summary>
 		/// Associated notification events
@@ -79,7 +77,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels
 		public NotificationEvent[] NotificationEvents => this.notificationEvents;
 
 		/// <summary>
-		/// If the event item is new or not.
+		/// If the event item is new or not. Reading it the first time marks the event's notifications as seen.
 		/// </summary>
 		public bool New
 		{
@@ -94,57 +92,11 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels
 
 						this.notificationEvents = [];
 
-						Task.Run(() => ServiceRef.NotificationService.DeleteEvents(ToDelete));
+						_ = Task.Run(() => ServiceRef.NotificationService.DeleteEvents(ToDelete));
 					}
 				}
 
 				return this.@new.Value;
-			}
-		}
-
-		/// <summary>
-		/// Color to use when displaying change.
-		/// </summary>
-		public Color? TextColor
-		{
-			get
-			{
-				if (this.Change >= 0)
-					return AppColors.PrimaryForeground;
-				else
-					return AppColors.Alert;
-			}
-		}
-
-		/// <summary>
-		/// String representation of timestamp
-		/// </summary>
-		public string TimestampStr
-		{
-			get
-			{
-				DateTime Today = DateTime.Today;
-
-				if (this.Timestamp.Date == Today)
-					return this.Timestamp.ToLongTimeString();
-				else if (this.Timestamp.Date == Today.AddDays(-1))
-					return ServiceRef.Localizer[nameof(AppResources.Yesterday)] + ", " + this.Timestamp.ToLongTimeString();
-				else
-					return this.Timestamp.ToShortDateString() + ", " + this.Timestamp.ToLongTimeString();
-			}
-		}
-
-		/// <summary>
-		/// Formatted string of any amount being reserved.
-		/// </summary>
-		public string ReservedSuffix
-		{
-			get
-			{
-				if (this.accountEvent.Reserved == 0)
-					return string.Empty;
-
-				return "+" + MoneyToString.ToString(this.accountEvent.Reserved);
 			}
 		}
 	}

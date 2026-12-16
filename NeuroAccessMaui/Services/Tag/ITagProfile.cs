@@ -282,6 +282,27 @@ namespace NeuroAccessMaui.Services.Tag
 		DateTime? LastEDalerBalanceUpdate { get; set; }
 
 		/// <summary>
+		/// The account, as account@domain, that the stored eDaler balance belongs to, or null when none is stored. The
+		/// stored balance is only shown for that account.
+		/// </summary>
+		string? LastEDalerBalanceAccount { get; set; }
+
+		/// <summary>
+		/// The currency of the stored eDaler balance, or null when none is stored.
+		/// </summary>
+		string? LastEDalerBalanceCurrency { get; set; }
+
+		/// <summary>
+		/// The amount of the stored eDaler balance that the server reserves.
+		/// </summary>
+		decimal LastEDalerBalanceReserved { get; set; }
+
+		/// <summary>
+		/// The server timestamp of the stored eDaler balance, or null when none is stored.
+		/// </summary>
+		DateTime? LastEDalerBalanceTimestamp { get; set; }
+
+		/// <summary>
 		/// Returns <c>true</c> if the current <see cref="ITagProfile"/> has changed values and need saving, <c>false</c> otherwise.
 		/// </summary>
 		bool IsDirty { get; }
@@ -338,6 +359,17 @@ namespace NeuroAccessMaui.Services.Tag
 		/// Sets the local flag for if xmpp password needs updating.
 		/// </summary>
 		public void SetXmppPasswordNeedsUpdating(bool Value);
+
+		/// <summary>
+		/// A new XMPP password that was sent, or is about to be sent, before the server's answer settled it, or null.
+		/// </summary>
+		string? XmppPasswordCandidate { get; }
+
+		/// <summary>
+		/// Sets the new XMPP password whose change is unsettled.
+		/// </summary>
+		/// <param name="Candidate">The new password, or null.</param>
+		void SetXmppPasswordCandidate(string? Candidate);
 
 		/// <summary>
 		/// Returns <c>true</c> if the registration process for this <see cref="ITagProfile"/> has an account but not a legal id,
@@ -433,6 +465,12 @@ namespace NeuroAccessMaui.Services.Tag
 		/// Revert the Set Account
 		/// </summary>
 		void ClearAccount();
+
+		/// <summary>
+		/// Forgets the phone number, and whether a temporary code confirmed it, as when the sign-up it was confirmed for is set
+		/// aside. The country stays.
+		/// </summary>
+		void ClearPhoneNumber();
 
 		/// <summary>
 		/// Revert the Set LegalIdentity

@@ -7,41 +7,54 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using Microsoft.Maui;
 using Microsoft.Maui.Controls.Internals;
+using NeuroAccess.Nfc.TravelDocuments.PACE;
 using NeuroAccessMaui.Animations;
 using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
-using NeuroAccessMaui.Services.Localization;
-using NeuroAccessMaui.Services.Storage;
+using NeuroAccessMaui.Services.Contacts;
 using NeuroAccessMaui.Services.Crypto;
 using NeuroAccessMaui.Services.EventLog;
+using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.Services.Startup;
-using NeuroAccessMaui.Services.Theme;
-using NeuroAccessMaui.Services.Xmpp;
+using NeuroAccessMaui.Services.Storage;
 using NeuroAccessMaui.Services.Tag;
+using NeuroAccessMaui.Services.Theme;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.QR;
 using NeuroAccessMaui.Services.Xml;
+using NeuroAccessMaui.Services.Xmpp;
 using NeuroAccessMaui.UI;
 using NeuroAccessMaui.UI.Pages;
 using NeuroAccessMaui.UI.Pages.Applications.Applications;
 using NeuroAccessMaui.UI.Pages.Contacts.Chat;
+using NeuroAccessMaui.UI.Pages.Contacts.ContactCard;
+using NeuroAccessMaui.UI.Pages.Contacts.ContactsBackup;
+using NeuroAccessMaui.UI.Pages.Contacts.EditContact;
+using NeuroAccessMaui.UI.Pages.Contacts.Export;
+using NeuroAccessMaui.UI.Pages.Contacts.Import;
+using NeuroAccessMaui.UI.Pages.Contacts.MyCard;
 using NeuroAccessMaui.UI.Pages.Contacts.MyContacts;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts;
 using NeuroAccessMaui.UI.Pages.Contracts.NewContract;
 using NeuroAccessMaui.UI.Pages.Contracts.ViewContract;
+using NeuroAccessMaui.UI.Pages.Forms;
+using NeuroAccessMaui.UI.Pages.Groups.GroupInfo;
+using NeuroAccessMaui.UI.Pages.Groups.NewGroup;
+using NeuroAccessMaui.UI.Pages.Identity.ChangeContact;
+using NeuroAccessMaui.UI.Pages.Identity.ShowId;
 using NeuroAccessMaui.UI.Pages.Identity.TransferIdentity;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
 using NeuroAccessMaui.UI.Pages.Kyc;
 using NeuroAccessMaui.UI.Pages.Main;
-using NeuroAccessMaui.UI.Pages.Main.Apps;
 using NeuroAccessMaui.UI.Pages.Main.Calculator;
 using NeuroAccessMaui.UI.Pages.Main.ChangePassword;
 using NeuroAccessMaui.UI.Pages.Main.Duration;
 using NeuroAccessMaui.UI.Pages.Main.NfcTester;
 using NeuroAccessMaui.UI.Pages.Main.QR;
 using NeuroAccessMaui.UI.Pages.Main.Settings;
+using NeuroAccessMaui.UI.Pages.Main.Settings.FreeSpace;
 using NeuroAccessMaui.UI.Pages.Main.VerifyCode;
 using NeuroAccessMaui.UI.Pages.Main.XmppForm;
 using NeuroAccessMaui.UI.Pages.Notifications;
@@ -50,22 +63,27 @@ using NeuroAccessMaui.UI.Pages.Petitions.PetitionContract;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionPeerReview;
 using NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature;
+using NeuroAccessMaui.UI.Pages.Security.ForgotPin;
 using NeuroAccessMaui.UI.Pages.Signatures.ClientSignature;
 using NeuroAccessMaui.UI.Pages.Signatures.ServerSignature;
+using NeuroAccessMaui.UI.Pages.Signatures.SignIn;
 using NeuroAccessMaui.UI.Pages.Startup;
 using NeuroAccessMaui.UI.Pages.Things.CanControl;
 using NeuroAccessMaui.UI.Pages.Things.CanRead;
 using NeuroAccessMaui.UI.Pages.Things.IsFriend;
 using NeuroAccessMaui.UI.Pages.Things.MyThings;
 using NeuroAccessMaui.UI.Pages.Things.ReadSensor;
+using NeuroAccessMaui.UI.Pages.Things.ThingAccess;
 using NeuroAccessMaui.UI.Pages.Things.ViewClaimThing;
 using NeuroAccessMaui.UI.Pages.Things.ViewThing;
 using NeuroAccessMaui.UI.Pages.Utility;
 using NeuroAccessMaui.UI.Pages.Utility.Images;
 using NeuroAccessMaui.UI.Pages.Wallet.AccountEvent;
+using NeuroAccessMaui.UI.Pages.Wallet.AddMoney;
 using NeuroAccessMaui.UI.Pages.Wallet.BuyEDaler;
 using NeuroAccessMaui.UI.Pages.Wallet.EDalerReceived;
 using NeuroAccessMaui.UI.Pages.Wallet.EmbeddedLayout;
+using NeuroAccessMaui.UI.Pages.Wallet.Flow;
 using NeuroAccessMaui.UI.Pages.Wallet.IssueEDaler;
 using NeuroAccessMaui.UI.Pages.Wallet.MachineReport;
 using NeuroAccessMaui.UI.Pages.Wallet.MachineVariables;
@@ -73,6 +91,7 @@ using NeuroAccessMaui.UI.Pages.Wallet.MyTokens;
 using NeuroAccessMaui.UI.Pages.Wallet.MyWallet;
 using NeuroAccessMaui.UI.Pages.Wallet.Payment;
 using NeuroAccessMaui.UI.Pages.Wallet.PaymentAcceptance;
+using NeuroAccessMaui.UI.Pages.Wallet.PaymentReceipt;
 using NeuroAccessMaui.UI.Pages.Wallet.PendingPayment;
 using NeuroAccessMaui.UI.Pages.Wallet.RequestPayment;
 using NeuroAccessMaui.UI.Pages.Wallet.SellEDaler;
@@ -81,18 +100,18 @@ using NeuroAccessMaui.UI.Pages.Wallet.ServiceProviders;
 using NeuroAccessMaui.UI.Pages.Wallet.TokenDetails;
 using NeuroAccessMaui.UI.Pages.Wallet.TokenEvents;
 using NeuroAccessMaui.UI.Pages.Wallet.TransactionHistory;
+using NeuroAccessMaui.UI.Pages.Wallet.XmlViewer;
 using Waher.Content;
 using Waher.Events;
+using Waher.Layout;
 using Waher.Networking.XMPP.P2P;
 using Waher.Persistence;
 using Waher.Runtime.Text;
-using Waher.Security.LoginMonitor;
-using Waher.Layout;
-using NeuroAccess.Nfc.TravelDocuments.PACE;
 using Waher.Security;
+using Waher.Security.E2EE;
 using Waher.Security.EllipticCurves;
 using Waher.Security.EllipticCurves.E2EE;
-using Waher.Security.E2EE;
+using Waher.Security.LoginMonitor;
 
 namespace NeuroAccessMaui
 {
@@ -116,6 +135,7 @@ namespace NeuroAccessMaui
         private static CancellationTokenSource? deferredCancellation;
         private static volatile bool previousRunReported;
         private static volatile bool providerThemeRefreshed;
+        private static volatile bool legacyCacheMigrated;
         private static TaskCompletionSource<bool> servicesReady = CreateServicesReadySignal();
         private static CancellationTokenSource? activationCancellation;
         private static LifecycleState lifecycleState;
@@ -180,7 +200,7 @@ namespace NeuroAccessMaui
 				string? LanguageName = null;
 				try
 				{
-					LanguageName = Preferences.Get("user_selected_language", null);
+					LanguageName = Preferences.Get(LanguageSwitchRules.SelectedLanguagePreference, null);
 				}
 				catch (Exception ex)
 				{
@@ -205,7 +225,7 @@ namespace NeuroAccessMaui
                     }
 
                     // Save the selected language for next time
-                    Preferences.Set("user_selected_language", SelectedLanguage.TwoLetterISOLanguageName);
+                    Preferences.Set(LanguageSwitchRules.SelectedLanguagePreference, SelectedLanguage.TwoLetterISOLanguageName);
                 }
                 else
                 {
@@ -216,7 +236,7 @@ namespace NeuroAccessMaui
                     // Ensure stored value matches a real supported language
                     if (!string.Equals(SelectedLanguage.TwoLetterISOLanguageName, LanguageName, StringComparison.OrdinalIgnoreCase))
                     {
-                        Preferences.Set("user_selected_language", SelectedLanguage.TwoLetterISOLanguageName);
+                        Preferences.Set(LanguageSwitchRules.SelectedLanguagePreference, SelectedLanguage.TwoLetterISOLanguageName);
                     }
                 }
 
@@ -240,20 +260,21 @@ namespace NeuroAccessMaui
 
         #region Constructor
 
-        /// <summary>Creates the application UI and starts process startup.</summary>
-        /// <remarks>
-        /// MAUI creates the application on every process start, including starts for a push message or another background
-        /// component. Core initialization (local storage, profile and theme) and the session (network, XMPP, contracts) both
-        /// start here, so a process started in the background keeps its session. Foreground work starts when a window is
-        /// created or resumed, see <see cref="AppWindow"/>. The Waher type inventory is already being built in the background,
-        /// see <see cref="RuntimeTypeInventory"/>.
-        /// </remarks>
-        public App()
-        {
-            appInstance = this;
-            this.InitializeComponent();
-            _ = ObserveLifecycleAsync(() => this.ResumeAsync(isBackground: true));
-        }
+		/// <summary>Creates the application UI and starts process startup.</summary>
+		/// <remarks>
+		/// MAUI creates the application on every process start, including starts for a push message or another background
+		/// component. Only core initialization (local storage, profile and theme) starts here, which is all that storing a
+		/// push needs. The session (network, XMPP, contracts) starts when a window is created or resumed, see
+		/// <see cref="AppWindow"/>. A process that Android or iOS start only to deliver a push therefore stays offline, so the
+		/// broker keeps sending pushes instead of messages to a session nobody sees. The Waher type inventory is already being
+		/// built in the background, see <see cref="RuntimeTypeInventory"/>.
+		/// </remarks>
+		public App()
+		{
+			appInstance = this;
+			this.InitializeComponent();
+			_ = ObserveLifecycleAsync(() => WaitForCoreAsync());
+		}
 
         /// <summary>
         /// Override default window creation to use CustomShell as root page.
@@ -332,7 +353,6 @@ namespace NeuroAccessMaui
 				E2eEndpoint.SetCiphers([typeof(Edwards448Endpoint)], false);
 
                 IXmlSchemaValidationService Xml = ServiceRef.Provider.GetRequiredService<IXmlSchemaValidationService>();
-                Xml.RegisterSchema(Constants.Schemes.NeuroAccessBrandingV1, Constants.Schemes.BrandingDescriptorV1File);
                 Xml.RegisterSchema(Constants.Schemes.NeuroAccessBrandingV2Url, Constants.Schemes.BrandingDescriptorV2File);
                 Xml.RegisterSchema(Constants.Schemes.NeuroAccessBrandingV2, Constants.Schemes.BrandingDescriptorV2File);
                 Xml.RegisterSchema(Constants.Schemes.NeuroAccessKycProcessUrl, Constants.Schemes.NeuroAccessKycProcessFile);
@@ -345,7 +365,8 @@ namespace NeuroAccessMaui
                 await logging.Load(false, CancellationToken.None);
                 storage = ServiceRef.StorageService;
                 await storage.Init(CancellationToken.None);
-                await CreateOrRestoreConfigurationAsync();
+				await CreateOrRestoreConfigurationAsync();
+				await ContactStore.MigrateAsync();
                 // The theme only needs the local profile, so it is applied before the session starts. Applying it again
                 // later does nothing unless it changed.
                 ServiceRef.ThemeService.SetTheme(ServiceRef.TagProfile.Theme);
@@ -492,6 +513,12 @@ namespace NeuroAccessMaui
         {
             // Does nothing unless the theme changed, for example when it follows the system theme.
             ServiceRef.ThemeService.SetTheme(ServiceRef.TagProfile.Theme);
+
+			// The user is in the app now, so a crash or a kill before it goes to the background repairs the database at the
+			// next start. A process started only for a push does not count, or every start after one would repair.
+			if (storage is not null)
+				_ = storage.BeginUseAsync();
+
             Window? Window = this.Windows.FirstOrDefault();
             if (Window?.Page is BootstrapErrorPage)
                 Window.Page = ServiceRef.Provider.GetRequiredService<CustomShell>();
@@ -612,6 +639,15 @@ namespace NeuroAccessMaui
             }
         }
 
+        /// <summary>
+        /// Moves cache entries that older versions stored as plain files on disk into the encrypted database.
+        /// </summary>
+        private static async Task MigrateLegacyCacheFilesAsync()
+        {
+            await ServiceRef.AttachmentCacheService.MigrateLegacyEntriesAsync();
+            await ServiceRef.InternetCacheService.MigrateLegacyEntriesAsync();
+        }
+
         private static async Task ObserveOptionalAsync(Func<Task> Callback)
         {
             try { await Callback(); }
@@ -627,7 +663,8 @@ namespace NeuroAccessMaui
         /// Schedules startup work that the first page does not need, to run a few seconds after it has been shown.
         /// </summary>
         /// <remarks>
-        /// Runs the crash report of the previous run and the background refresh of provider branding. Each step runs to
+        /// Runs the crash report of the previous run, the move of plain cache files from older versions into the encrypted
+        /// database, and the background refresh of provider branding. Each step runs to
         /// completion once per process, except that a branding refresh that failed for a transient reason is tried again at
         /// the next foreground activation. Going to the background cancels pending work, and the next foreground activation
         /// schedules the remaining steps again. Safe to call from any thread and any number of times.
@@ -642,7 +679,7 @@ namespace NeuroAccessMaui
 
             if (lifecycleState != LifecycleState.Active)
                 return;
-            if (previousRunReported && providerThemeRefreshed)
+            if (previousRunReported && legacyCacheMigrated && providerThemeRefreshed)
                 return;
 
             Task? Previous = deferredWork;
@@ -676,6 +713,14 @@ namespace NeuroAccessMaui
                 {
                     await ObserveOptionalAsync(SendErrorReportFromPreviousRunAsync);
                     previousRunReported = true;
+                }
+
+                Token.ThrowIfCancellationRequested();
+
+                if (!legacyCacheMigrated)
+                {
+                    await ObserveOptionalAsync(MigrateLegacyCacheFilesAsync);
+                    legacyCacheMigrated = true;
                 }
 
                 Token.ThrowIfCancellationRequested();
@@ -714,30 +759,47 @@ namespace NeuroAccessMaui
 			Routing.RegisterRoute(nameof(KycProcessPage), typeof(KycProcessPage));
 			Routing.RegisterRoute(nameof(KycDocumentMrzScannerPage), typeof(KycDocumentMrzScannerPage));
 			Routing.RegisterRoute(nameof(KycProfilePhotoCameraPage), typeof(KycProfilePhotoCameraPage));
+			Routing.RegisterRoute(nameof(KycConfirmContactPage), typeof(KycConfirmContactPage));
+			Routing.RegisterRoute(nameof(ChangeContactPage), typeof(ChangeContactPage));
 			Routing.RegisterRoute(nameof(KycTravelDocumentPage), typeof(KycTravelDocumentPage));
 
 			// Contacts
 			Routing.RegisterRoute(nameof(ChatPage), typeof(ChatPage));
 			Routing.RegisterRoute(nameof(MyContactsPage), typeof(MyContactsPage));
+			Routing.RegisterRoute(nameof(ContactCardPage), typeof(ContactCardPage));
+			Routing.RegisterRoute(nameof(EditContactPage), typeof(EditContactPage));
+			Routing.RegisterRoute(nameof(ImportContactsPage), typeof(ImportContactsPage));
+			Routing.RegisterRoute(nameof(ExportContactsPage), typeof(ExportContactsPage));
 
 			// Contracts
 			Routing.RegisterRoute(nameof(MyContractsPage), typeof(MyContractsPage));
 			Routing.RegisterRoute(nameof(NewContractPage), typeof(NewContractPage));
 			Routing.RegisterRoute(nameof(ViewContractPage), typeof(ViewContractPage));
 
+			// Groups
+			Routing.RegisterRoute(nameof(NewGroupPage), typeof(NewGroupPage));
+			Routing.RegisterRoute(nameof(GroupInfoPage), typeof(GroupInfoPage));
+
+			// Your card and the contacts backup
+			Routing.RegisterRoute(nameof(MyCardPage), typeof(MyCardPage));
+			Routing.RegisterRoute(nameof(BackupPage), typeof(BackupPage));
+
 			// Identity
 			Routing.RegisterRoute(nameof(TransferIdentityPage), typeof(TransferIdentityPage));
 			Routing.RegisterRoute(nameof(ViewIdentityPage), typeof(ViewIdentityPage));
+			Routing.RegisterRoute(nameof(ShowIdPage), typeof(ShowIdPage));
 
 			// Main
 			Routing.RegisterRoute(nameof(CalculatorPage), typeof(CalculatorPage));
 			Routing.RegisterRoute(nameof(ChangePasswordPage), typeof(ChangePasswordPage));
+			Routing.RegisterRoute(nameof(ForgotPinPage), typeof(ForgotPinPage));
 			Routing.RegisterRoute(nameof(DurationPage), typeof(DurationPage));
 			Routing.RegisterRoute(nameof(ScanQrCodePage), typeof(ScanQrCodePage));
 			Routing.RegisterRoute(nameof(SettingsPage), typeof(SettingsPage));
+			Routing.RegisterRoute(nameof(FreeSpacePage), typeof(FreeSpacePage));
 			Routing.RegisterRoute(nameof(VerifyCodePage), typeof(VerifyCodePage));
 			Routing.RegisterRoute(nameof(XmppFormPage), typeof(XmppFormPage));
-			Routing.RegisterRoute(nameof(AppsPage), typeof(AppsPage));
+			Routing.RegisterRoute(nameof(FormPage), typeof(FormPage));
             Routing.RegisterRoute(nameof(NfcTesterPage), typeof(NfcTesterPage));
 
 			//Notifications
@@ -747,6 +809,7 @@ namespace NeuroAccessMaui
 			Routing.RegisterRoute(nameof(PetitionContractPage), typeof(PetitionContractPage));
 			Routing.RegisterRoute(nameof(PetitionIdentityPage), typeof(PetitionIdentityPage));
 			Routing.RegisterRoute(nameof(PetitionPeerReviewPage), typeof(PetitionPeerReviewPage));
+			Routing.RegisterRoute(nameof(SignInPage), typeof(SignInPage));
 			Routing.RegisterRoute(nameof(PetitionSignaturePage), typeof(PetitionSignaturePage));
 
 			// Signatures
@@ -757,6 +820,7 @@ namespace NeuroAccessMaui
 			Routing.RegisterRoute(nameof(CanControlPage), typeof(CanControlPage));
 			Routing.RegisterRoute(nameof(CanReadPage), typeof(CanReadPage));
 			Routing.RegisterRoute(nameof(IsFriendPage), typeof(IsFriendPage));
+			Routing.RegisterRoute(nameof(ThingAccessPage), typeof(ThingAccessPage));
 			Routing.RegisterRoute(nameof(MyThingsPage), typeof(MyThingsPage));
 			Routing.RegisterRoute(nameof(ReadSensorPage), typeof(ReadSensorPage));
 			Routing.RegisterRoute(nameof(ViewClaimThingPage), typeof(ViewClaimThingPage));
@@ -764,16 +828,16 @@ namespace NeuroAccessMaui
 
 			// Wallet
 			Routing.RegisterRoute(nameof(AccountEventPage), typeof(AccountEventPage));
+			Routing.RegisterRoute(nameof(AddMoneyPage), typeof(AddMoneyPage));
 			Routing.RegisterRoute(nameof(BuyEDalerPage), typeof(BuyEDalerPage));
 			Routing.RegisterRoute(nameof(EDalerReceivedPage), typeof(EDalerReceivedPage));
 			Routing.RegisterRoute(nameof(IssueEDalerPage), typeof(IssueEDalerPage));
 			Routing.RegisterRoute(nameof(MachineReportPage), typeof(MachineReportPage));
 			Routing.RegisterRoute(nameof(MachineVariablesPage), typeof(MachineVariablesPage));
 			Routing.RegisterRoute(nameof(MyTokensPage), typeof(MyTokensPage));
-			Routing.RegisterRoute(nameof(MyEDalerWalletPage), typeof(MyEDalerWalletPage));
-			Routing.RegisterRoute(nameof(MyTokensPage), typeof(MyTokensPage));
 			Routing.RegisterRoute(nameof(PaymentPage), typeof(PaymentPage));
 			Routing.RegisterRoute(nameof(PaymentAcceptancePage), typeof(PaymentAcceptancePage));
+			Routing.RegisterRoute(nameof(PaymentReceiptPage), typeof(PaymentReceiptPage));
 			Routing.RegisterRoute(nameof(PendingPaymentPage), typeof(PendingPaymentPage));
 			Routing.RegisterRoute(nameof(RequestPaymentPage), typeof(RequestPaymentPage));
 			Routing.RegisterRoute(nameof(SellEDalerPage), typeof(SellEDalerPage));
@@ -781,9 +845,11 @@ namespace NeuroAccessMaui
 			Routing.RegisterRoute(nameof(ServiceProvidersPage), typeof(ServiceProvidersPage));
 			Routing.RegisterRoute(nameof(TokenDetailsPage), typeof(TokenDetailsPage));
 			Routing.RegisterRoute(nameof(TokenEventsPage), typeof(TokenEventsPage));
+			Routing.RegisterRoute(nameof(TokenFlowPage), typeof(TokenFlowPage));
 			Routing.RegisterRoute(nameof(WalletPage), typeof(WalletPage));
 			Routing.RegisterRoute(nameof(TransactionHistoryPage), typeof(TransactionHistoryPage));
 			Routing.RegisterRoute(nameof(EmbeddedLayoutPage), typeof(EmbeddedLayoutPage));
+			Routing.RegisterRoute(nameof(XmlViewerPage), typeof(XmlViewerPage));
 
 			// Utility
 			Routing.RegisterRoute(nameof(ImageCroppingPage), typeof(ImageCroppingPage));
@@ -844,7 +910,13 @@ namespace NeuroAccessMaui
                 if (Terminate)
                     await TryCleanupAsync(CleanupProcessAsync, Errors);
                 else
-                    await TryCleanupAsync(() => SaveConfigurationAsync(null, false), Errors);
+				{
+					await TryCleanupAsync(() => SaveConfigurationAsync(null, false), Errors);
+
+					// Everything is saved, so a kill in the background needs no repair at the next start.
+					if (storage is not null)
+						await TryCleanupAsync(storage.EndUseAsync, Errors);
+				}
                 await MainThread.InvokeOnMainThreadAsync(() =>
                 {
                     if (Errors.Count > 0)
@@ -1095,7 +1167,7 @@ namespace NeuroAccessMaui
                 {
                     Page? AlertPage = Current?.Windows.FirstOrDefault()?.Page;
                     if (AlertPage is not null)
-                        await AlertPage.DisplayAlert(title, ex?.ToString(), ServiceRef.Localizer[nameof(AppResources.Ok)]);
+                        await AlertPage.DisplayAlertAsync(title, ex?.ToString(), ServiceRef.Localizer[nameof(AppResources.Ok)]);
                 });
 #endif
         }
@@ -1104,7 +1176,13 @@ namespace NeuroAccessMaui
         {
             Window? Window = Current?.Windows.FirstOrDefault();
             if (Window is not null && Window.Page is not BootstrapErrorPage)
+			{
+				// Nobody could answer an alert on the shell once it is off the window, and the alerts after it would wait for it.
+				if (Window.Page is CustomShell Shell)
+					Shell.CancelAlert();
+
                 Window.Page = new BootstrapErrorPage(Title, StackTrace);
+			}
         }
 
         private static async Task SendErrorReportFromPreviousRunAsync()
@@ -1221,9 +1299,9 @@ namespace NeuroAccessMaui
             {
                 if (!ServiceRef.TagProfile.IsComplete() && !url.StartsWith("obinfo", StringComparison.OrdinalIgnoreCase))
                 {
-                    await ServiceRef.UiService.DisplayAlert(
-                        ServiceRef.Localizer[nameof(AppResources.SomethingWentWrong)],
-                        ServiceRef.Localizer[nameof(AppResources.NotCompletedOnboardingError)]);
+                    await ServiceRef.AlertService.ShowErrorAsync(
+                        ServiceRef.Localizer[nameof(AppResources.AlertAppLinkNotOpenedTitle)],
+                        ServiceRef.Localizer[nameof(AppResources.AlertAppFinishSignUpBody)]);
                     return;
                 }
 

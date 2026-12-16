@@ -114,7 +114,10 @@ namespace NeuroAccessMaui.Services.TravelDocuments
 				TravelDocumentRecoveryAction.ContactSupport => TravelDocumentRecoveryAction.ContactSupport,
 				TravelDocumentRecoveryAction.UseAnotherDocument or
 				TravelDocumentRecoveryAction.CloseFlow => TravelDocumentRecoveryAction.None,
-				_ => TravelDocumentRecoveryAction.RestartFlow
+
+				// A new scan only helps when the chip refused the key from the scan, and that failure already offers it first.
+				// After a timeout, a lost connection or a server error the saved scan is still good, so only a retry is offered.
+				_ => TravelDocumentRecoveryAction.None
 			};
 		}
 

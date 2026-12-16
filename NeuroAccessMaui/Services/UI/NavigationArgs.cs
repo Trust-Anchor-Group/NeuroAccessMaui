@@ -34,46 +34,21 @@
 		}
 
 		/// <summary>
-		/// Get the route used for the <see cref="IUiService.GoBackAsync"/> method.
+		/// Follows inherited back settings to the first explicit route.
 		/// </summary>
+		/// <returns>The relative route, defaulting to a single pop.</returns>
 		public string GetBackRoute()
 		{
-			BackMethod BackMethod = this.backMethod;
-			string BackRoute = "..";
-			NavigationArgs? ParentArgs = this.parentArgs;
+			NavigationArgs Current = this;
+			while (Current.backMethod == BackMethod.Inherited && Current.parentArgs is not null)
+				Current = Current.parentArgs;
 
-			if (BackMethod == BackMethod.Inherited)
+			return Current.backMethod switch
 			{
-				while (ParentArgs is not null && ParentArgs.backMethod == BackMethod.Inherited)
-				{
-					ParentArgs = ParentArgs.parentArgs;
-					BackRoute += "/..";
-				}
-
-				if (ParentArgs is null)
-					return ".."; // Pop is inherited by default
-
-				BackMethod = ParentArgs.backMethod;
-			}
-
-			switch (BackMethod)
-			{
-				case BackMethod.Pop:
-				default:
-					return "..";
-
-				case BackMethod.Pop2:
-					return "../..";
-
-				case BackMethod.Pop3:
-					return "../../..";
-
-				case BackMethod.CurrentPage:
-					if (BackMethod == BackMethod.Inherited)
-						return BackRoute + "/..";
-					else
-						return "..";
-			}
+				BackMethod.Pop2 => "../..",
+				BackMethod.Pop3 => "../../..",
+				_ => ".."
+			};
 		}
 
 		/// <summary>

@@ -1,34 +1,113 @@
-<?xml version="1.0" encoding="UTF-8" ?>
-<viewmodel:BasePopup x:Class="NeuroAccessMaui.UI.Popups.SelectPhoneCodePopup"
-                     x:DataType="viewmodel:SelectPhoneCodePopup"
-                     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-                     xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-                     xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Popups"
-					 xmlns:data="clr-namespace:NeuroAccessMaui.Services.Data">
-    <Grid RowDefinitions="Auto,*" ColumnDefinitions="*"
-          Style="{DynamicResource PopupGrid}">
-        <SearchBar x:Name="InnerSearchBar"
-                   Margin="{DynamicResource MediumSpacing}"
-                   TextChanged="SearchBar_TextChanged"
-                   Placeholder="{l:Localize Search}" />
-        <CollectionView x:Name="InnerListView"
-                        Grid.Row="1"
-                        Margin="{DynamicResource MediumSpacing}"
-                        ItemsSource="{x:Static viewmodel:SelectPhoneCodePopup.Countries}"
-                        SelectionMode="Single"
-                        SelectionChanged="InnerListView_SelectionChanged">
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="data:ISO_3166_Country">
-                    <Grid ColumnDefinitions="Auto,*" Padding="{DynamicResource SmallSpacing}" ColumnSpacing="8">
-                        <Label Text="{Binding DialCode}"
-                               VerticalOptions="Center" />
-                        <Label Grid.Column="1"
-                               Text="{Binding Name}"
-                               VerticalOptions="Center" />
-                    </Grid>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
-    </Grid>
-</viewmodel:BasePopup>
+<?xml version="1.0" encoding="utf-8" ?>
+<popups:BottomSheetPopup x:Class="NeuroAccessMaui.UI.Popups.SelectPhoneCodePopup"
+						 x:DataType="popups:SelectPhoneCodeViewModel"
+						 xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+						 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+						 xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+						 xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+						 xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+						 xmlns:fields="clr-namespace:NeuroAccessMaui.UI.Pages.Forms.Fields"
+						 xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+						 xmlns:popups="clr-namespace:NeuroAccessMaui.UI.Popups"
+						 AutomationId="{x:Static automation:AutomationIds.PopupSharedPhonecountry}">
+	<popups:BottomSheetPopup.ScrollingBody>
+		<Grid RowDefinitions="Auto,*"
+			  RowSpacing="14">
+			<fields:FormInputBox>
+				<Grid ColumnDefinitions="Auto,*"
+					  ColumnSpacing="8">
+					<Path VerticalOptions="Center"
+						  Style="{StaticResource KitLineIcon}"
+						  AutomationProperties.IsInAccessibleTree="False"
+						  Data="{x:Static kit:KitIcons.Search}"
+						  Stroke="{DynamicResource ContentSecondaryWL}"
+						  kit:LineIcon.Size="20" />
+					<Entry x:Name="Search"
+						   Grid.Column="1"
+						   MinimumHeightRequest="48"
+						   MinimumWidthRequest="48"
+						   AutomationId="{x:Static automation:AutomationIds.InputSharedPhonecountrySearch}"
+						   ClearButtonVisibility="WhileEditing"
+						   FontFamily="HaasGroteskRegular"
+						   FontSize="{StaticResource FontSizeLg}"
+						   IsSpellCheckEnabled="False"
+						   IsTextPredictionEnabled="False"
+						   Placeholder="{l:Localize Search}"
+						   PlaceholderColor="{DynamicResource ContentSecondaryWL}"
+						   ReturnType="Search"
+						   Text="{Binding Query}"
+						   TextColor="{DynamicResource ContentPrimaryWL}"
+						   SemanticProperties.Description="{l:Localize Search}" />
+				</Grid>
+			</fields:FormInputBox>
+
+			<Border Grid.Row="1"
+					Padding="0"
+					Style="{StaticResource KitCard}"
+					BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+				<CollectionView ItemSizingStrategy="MeasureAllItems"
+								ItemsSource="{Binding Matches}"
+								SelectionMode="None">
+					<CollectionView.EmptyView>
+						<Label Margin="16"
+							   Style="{StaticResource KitQuietLabel}"
+							   Text="{l:Localize FormNoOptionsMatch}"
+							   controls:ScreenReader.AnnouncesChanges="True" />
+					</CollectionView.EmptyView>
+					<CollectionView.ItemTemplate>
+						<DataTemplate x:DataType="popups:PhoneCountryOption">
+							<controls:TemplatedButton WidthRequest="{Binding Width, Source={RelativeSource AncestorType={x:Type CollectionView}}, x:DataType=CollectionView}"
+													  Command="{Binding ChooseCommand, Source={RelativeSource AncestorType={x:Type popups:SelectPhoneCodeViewModel}}, x:DataType=popups:SelectPhoneCodeViewModel}"
+													  CommandParameter="{Binding Country}"
+													  AutomationId="{Binding Country.Alpha2, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemSharedPhonecountryOption}}}"
+													  SemanticProperties.Description="{Binding SpokenName}">
+								<Grid RowDefinitions="*,Auto"
+									  MinimumHeightRequest="56"
+									  InputTransparent="True">
+									<Grid.Triggers>
+										<DataTrigger Binding="{Binding IsSelected}"
+													 TargetType="Grid"
+													 Value="True">
+											<Setter Property="BackgroundColor"
+													Value="{DynamicResource TintTealbgWL}" />
+										</DataTrigger>
+									</Grid.Triggers>
+									<Grid ColumnDefinitions="Auto,*,Auto,Auto"
+										  Padding="16,10"
+										  ColumnSpacing="10">
+										<Label VerticalOptions="Center"
+											   FontSize="{StaticResource FontSizeXl}"
+											   Text="{Binding Country.EmojiInfo.Unicode}" />
+										<Label Grid.Column="1"
+											   VerticalOptions="Center"
+											   FontFamily="HaasGroteskMedium"
+											   FontSize="{StaticResource FontSizeLg}"
+											   LineBreakMode="WordWrap"
+											   Text="{Binding Country.Name}"
+											   TextColor="{DynamicResource ContentPrimaryWL}" />
+										<Path Grid.Column="2"
+											  VerticalOptions="Center"
+											  IsVisible="{Binding IsSelected}"
+											  Style="{StaticResource KitLineIcon}"
+											  Data="{x:Static kit:KitIcons.Check}"
+											  Stroke="{DynamicResource ContentAccessWL}"
+											  kit:LineIcon.Size="20" />
+										<Label Grid.Column="3"
+											   VerticalOptions="Center"
+											   FontFamily="HaasGroteskRegular"
+											   FontSize="{StaticResource FontSizeLg}"
+											   Text="{Binding Country.DialCode, StringFormat='+{0}'}"
+											   TextColor="{DynamicResource ContentSecondaryWL}" />
+									</Grid>
+									<BoxView Grid.Row="1"
+											 HeightRequest="{StaticResource ThinStrokeThickness}"
+											 Color="{DynamicResource SurfaceDividerWL}" />
+								</Grid>
+							</controls:TemplatedButton>
+						</DataTemplate>
+					</CollectionView.ItemTemplate>
+				</CollectionView>
+			</Border>
+		</Grid>
+	</popups:BottomSheetPopup.ScrollingBody>
+</popups:BottomSheetPopup>

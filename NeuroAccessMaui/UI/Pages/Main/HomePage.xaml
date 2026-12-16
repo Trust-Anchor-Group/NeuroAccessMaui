@@ -5,232 +5,401 @@
 					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
 					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
 					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-					  xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-					  xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
 					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
 					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Main"
-					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls">
-	<!--
-	<Shell.TitleView>
-		<Grid Padding="10">
-			<controls:TemplatedButton Padding="{DynamicResource SmallSpacing}" Margin="0" Command="{Binding OpenNotificationsCommand}"
-											  HorizontalOptions="End"
-											  VerticalOptions="Center">
-				<Border
-						Style="{DynamicResource BorderSet}" Margin="0"
-						  WidthRequest="38" HeightRequest="38" Padding="4">
-					<Path Data="{x:Static ui:Geometries.ContractEditPath}" Fill="Black"
-							Style="{DynamicResource FilledTemplateButtonPath}" Aspect="Uniform"/>
-				</Border>		
-			</controls:TemplatedButton>
-			<controls:Badge Text="1"
-									 InputTransparent="True"
-									 TextMargin="4,2"
-									 Stroke="White"
-								 FontFamily="SpaceGroteskBold"
-								 IsIndicator="False"
-								 HorizontalOptions="End"
-								 VerticalOptions="Start"
-								 TranslationY="-7" Scale=".9"/>
-		</Grid>
-	</Shell.TitleView> -->
-	<Grid x:Name="TheMainGrid"
-		  RowDefinitions="auto, *, auto, auto"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:home="clr-namespace:NeuroAccessMaui.UI.Pages.Main.Home"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit">
+
+	<Grid AutomationId="{x:Static automation:AutomationIds.ScreenMainHome}"
 		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+		<ScrollView AutomationId="{x:Static automation:AutomationIds.ControlMainHomeScroll}">
+			<VerticalStackLayout Padding="16,16,16,24"
+								 Spacing="16">
 
-		<controls:Background Grid.RowSpan="4" />
+				<Grid ColumnDefinitions="*,Auto"
+					  ColumnSpacing="12">
+					<Label VerticalOptions="Center"
+						   FontFamily="SpaceGroteskBold"
+						   FontSize="{StaticResource FontSize6xl}"
+						   LineBreakMode="WordWrap"
+						   SemanticProperties.HeadingLevel="Level1"
+						   Text="{l:Localize Home}"
+						   TextColor="{DynamicResource ContentPrimaryWL}" />
 
-		<!-- Top Buttons -->
-		<Grid Grid.Row="0"
-			  Margin="16,8,16,0"
-			  RowSpacing="{DynamicResource MediumSpacing}"
-			  RowDefinitions="auto,auto"
-			  ColumnDefinitions="auto, *,auto">
+					<HorizontalStackLayout Grid.Column="1"
+										   VerticalOptions="Center"
+										   Spacing="8">
+						<kit:HeaderButton Command="{Binding ShowSettingsCommand}"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeSettings}"
+										  Icon="{x:Static kit:KitIcons.Settings}"
+										  SemanticProperties.Description="{l:Localize HomeProfileAndSettings}" />
 
-			<controls:SvgButton Command="{Binding ShowSettingsCommand}"
-								SvgSource="cog.svg"
-								Style="{DynamicResource IconButton}" />
-
-			<Grid Grid.Column="2"
-				  HorizontalOptions="End">
-				<controls:SvgButton Command="{Binding OpenNotificationsCommand}"
-									SvgSource="notifications.svg"
-									Style="{DynamicResource IconButton}" />
-				<controls:Badge Text="{Binding UnreadNotificationCount}"
-								IsVisible="{Binding HasUnreadNotifications}"
-								BackgroundColor="{DynamicResource TnPDangerFigureWL}"
-								TextColor="{DynamicResource TnPNeutralv750ContentWL}"
-								FontFamily="HaasGroteskRegular"
-								FontSize="{StaticResource FontSizeSm}"
-								TextMargin="4,2"
-								Stroke="{DynamicResource SurfaceElevation2WL}"
-								InputTransparent="True"
-								HorizontalOptions="End"
-								VerticalOptions="Start"
-								TranslationX="10"
-								TranslationY="-6" />
-			</Grid>
-
-			<!-- TODO: Enable when implemented
-			<controls:ImageButton
-				Grid.Row="0"
-				Grid.Column="1"
-				HorizontalOptions="End"
-				PathData="{x:Static ui:Geometries.NotificationIconPath}"
-				Style="{DynamicResource IconButton}"/>
-
-			<controls:ImageButton
-				Grid.Row="1"
-				Grid.Column="1"
-				HorizontalOptions="End"
-				PathData="{x:Static ui:Geometries.HistoryIconPath}"
-				Style="{DynamicResource IconButton}"/>
-			-->
-		</Grid>
-
-		<!-- Logo and Missing ID Box-->
-		<Grid Grid.Row="1"
-			  RowDefinitions="*, *">
-
-			<!-- <Image Source="{AppThemeBinding Light=neuro_access_logo_light.png, Dark=neuro_access_logo_dark.png}"
-				   Grid.Row="0"
-				   HeightRequest="230"
-				   WidthRequest="230" Aspect="AspectFit"/>
--->
-			<controls:ConditionView Condition="{Binding ThemeLoaded}"
-									VerticalOptions="End">
-				<controls:ConditionView.True>
-					<controls:UriImage Source="{Binding BannerUri}"
-									   ErrorPlaceholder="{AppThemeBinding Light=neuro_access_logo_light.png, Dark=neuro_access_logo_dark.png}"
-									   Grid.Row="0"
-									   HeightRequest="230"
-									   WidthRequest="230"
-									   Aspect="AspectFit"
-									   VerticalOptions="Center" />
-				</controls:ConditionView.True>
-				<controls:ConditionView.False>
-					<ActivityIndicator IsRunning="True"
-									   VerticalOptions="Center" />
-				</controls:ConditionView.False>
-			</controls:ConditionView>
-
-			<Grid Grid.Row="1" RowDefinitions="auto" VerticalOptions="Center">
-				<controls:TemplatedButton Command="{Binding GoToApplyIdentityCommand}"
-										  IsVisible="{Binding ShowInfoBubble}">
-					<!-- Missing Neuro ID Box-->
-					<Grid RowDefinitions="auto, auto"
-						  x:Name="NoIDPopup"
-						  VerticalOptions="Center"
-						  Margin="{DynamicResource LargeLeftRightMargins}">
-						<controls:InfoBubble BackgroundColor="{DynamicResource TnPInfobgWL}"
-											 ContentColor="{DynamicResource TnPInfoContentWL}"
-											 SvgSource="info.svg"
-											 LabelText="{l:Localize ApplyIdInfoMainPage}"
-											 IsVisible="{Binding ShowApplyIdBox}" />
-
-						<controls:InfoBubble BackgroundColor="{DynamicResource TnPInfobgWL}"
-											 ContentColor="{DynamicResource TnPInfoContentWL}"
-											 SvgSource="hourglass.svg"
-											 LabelText="{l:Localize ApplicationUnderReviewDescription}"
-											 IsVisible="{Binding ShowPendingIdBox}" />
-
-						<controls:InfoBubble BackgroundColor="{DynamicResource TnPDangerbgWL}"
-											 ContentColor="{DynamicResource TnPDangerContentWL}"
-											 SvgSource="info.svg"
-											 LabelText="{l:Localize IdentityRejected}"
-											 IsVisible="{Binding ShowRejectedIdBox}" />
-
-						<Grid Padding="{DynamicResource MediumMargins}"
-							  ColumnDefinitions="*, auto"
-							  Grid.Row="1">
-							<Label Grid.Column="0"
-								   Text="{l:Localize GoToApplications}"
-								   Style="{DynamicResource SecondaryButtonActiveLabel}" />
-							<Path Grid.Column="1"
-								  Data="{x:Static ui:Geometries.DropDownArrowPath}"
-								  Rotation="270"
-								  Fill="{DynamicResource ButtonAccessTertiaryContentWL}" />
+						<Grid>
+							<kit:HeaderButton Command="{Binding OpenNotificationsCommand}"
+											  AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeNotifications}"
+											  Icon="{x:Static kit:KitIcons.Notifications}"
+											  SemanticProperties.Description="{Binding NotificationsDescription}" />
+							<!-- The button's spoken name says the count, so screen readers skip the badge -->
+							<controls:Badge VerticalOptions="Start"
+											HorizontalOptions="End"
+											Margin="0,-4,-4,0"
+											IsVisible="{Binding HasUnreadNotifications}"
+											Style="{StaticResource KitCountBadge}"
+											AutomationProperties.IsInAccessibleTree="False"
+											BackgroundColor="{DynamicResource TnPDangerFigureWL}"
+											Stroke="{DynamicResource SurfaceBackgroundWL}"
+											StrokeThickness="{StaticResource MediumStrokeThickness}"
+											Text="{Binding UnreadNotificationCount}"
+											TextColor="{DynamicResource TnPNeutralv750ContentWL}" />
 						</Grid>
-					</Grid>
-				</controls:TemplatedButton>
-			</Grid>
+					</HorizontalStackLayout>
+				</Grid>
 
-			<!-- Info Toast for missing wallet -->
-			<!-- TODO Remove this once wallet functionality is improved-->
-			<controls:InfoBubble x:Name="NoWalletPopup"
-								 Grid.Row="1"
-								 BackgroundColor="{DynamicResource TnPNeutralv750bgWL}"
-								 ContentColor="{DynamicResource TnPNeutralv750ContentWL}"
-								 Margin="{DynamicResource LargeLeftRightMargins}"
-								 IsVisible="False"
-								 SvgSource="wallet.svg"
-								 LabelText="{l:Localize BetaFeatureMainPage}" />
+				<!-- When the ID card or the requests could not be read. Needs you then does not claim that nothing needs the user. -->
+				<kit:InfoBanner IsVisible="{Binding HasLoadError}"
+								ActionAutomationId="{x:Static automation:AutomationIds.ButtonMainHomeRetry}"
+								ActionCommand="{Binding RetryCommand}"
+								ActionText="{l:Localize TryAgain}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.ControlMainHomeError}"
+								Icon="{x:Static kit:KitIcons.Warning}"
+								Text="{l:Localize HomeLoadFailed}"
+								Tint="Red" />
 
-		</Grid>
+				<!-- While the ID card and the requests are read the first time -->
+				<ActivityIndicator HorizontalOptions="Center"
+								   Margin="0,24"
+								   IsVisible="{Binding IsLoading}"
+								   AutomationId="{x:Static automation:AutomationIds.ControlMainHomeLoading}"
+								   Color="{DynamicResource ContentAccessWL}"
+								   IsRunning="{Binding IsLoading}"
+								   SemanticProperties.Description="{l:Localize HomeLoading}" />
 
-		<controls:SvgView Source="banner.svg"
-						  HorizontalOptions="Center"
-						  VerticalOptions="End"
-						  Grid.Row="2"
-						  WidthRequest="88"
-						  HeightRequest="35"
-						  TintColor="{DynamicResource BrandColorsGreyScalesGreyv250}"
-						  Margin="{DynamicResource MediumBottomMargins}"
-						  IsVisible="False" />
-		<!-- TODO: Bind to HasBranding-->
+				<!-- The ID card: the ID the user has now, its state in words, and what to do next. The user's ID applications are
+					 one row at the bottom of this card, never a card of their own. The card's automation id is keyed by the
+					 state. -->
+				<Border IsVisible="{Binding HasCard}"
+						Style="{StaticResource KitCard}"
+						AutomationId="{Binding Card.StateKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ControlMainHomeIdcard}}}">
+					<Border.Triggers>
+						<!-- The row for applications at the bottom brings its own padding and reaches the card's bottom edge -->
+						<DataTrigger Binding="{Binding Card.ShowsApplications}"
+									 TargetType="Border"
+									 Value="True">
+							<Setter Property="Padding" Value="16,16,16,0" />
+						</DataTrigger>
+					</Border.Triggers>
+					<VerticalStackLayout Spacing="12">
+						<!-- The card is the ID, so tapping it shows the ID on Show my ID, after the PIN, as the code symbol on its right
+							 says. The symbol is centred against the picture and name, or the title, also when large text makes them taller.
+							 When there is no ID to show, the tap does what the card's button does. -->
+						<controls:TemplatedButton Command="{Binding OpenIdCardCommand}"
+												  AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeIdcard}"
+												  SemanticProperties.Hint="{Binding Card.TapHint}">
+							<Grid ColumnDefinitions="*,Auto"
+								  ColumnSpacing="12"
+								  InputTransparent="True">
+								<VerticalStackLayout Grid.Column="0"
+													 Spacing="12">
+									<!-- For a Personal ID, the person's picture and name. Then the state, and how long the ID is valid. Each part
+										 has its own line and wraps, so nothing is cut off with large text. -->
+									<Grid RowDefinitions="Auto,Auto,Auto"
+										  ColumnDefinitions="Auto,*">
+										<kit:Avatar Grid.RowSpan="3"
+													VerticalOptions="Center"
+													Margin="0,0,16,0"
+													IsVisible="{Binding Card.ShowsPerson}"
+													ColorKey="{Binding ProfileColorKey}"
+													Name="{Binding Card.Name}"
+													Size="ExtraLarge"
+													Tint="{Binding Card.AvatarTint}" />
+										<Label Grid.Row="0"
+											   Grid.Column="1"
+											   Margin="0,0,0,4"
+											   IsVisible="{Binding Card.ShowsPerson}"
+											   FontFamily="SpaceGroteskSemiBold"
+											   FontSize="{StaticResource FontSizeXl}"
+											   LineBreakMode="WordWrap"
+											   SemanticProperties.HeadingLevel="Level2"
+											   Text="{Binding Card.Name}"
+											   TextColor="{DynamicResource ContentPrimaryWL}" />
+										<kit:StatusChip Grid.Row="1"
+														Grid.Column="1"
+														AutomationId="{x:Static automation:AutomationIds.LabelMainHomeIdcardStatus}"
+														Icon="{Binding Card.ChipIcon}"
+														Text="{Binding Card.ChipText}"
+														Tint="{Binding Card.ChipTint}" />
+										<Label Grid.Row="2"
+											   Grid.Column="1"
+											   Margin="0,4,0,0"
+											   IsVisible="{Binding Card.HasValidUntil}"
+											   AutomationId="{x:Static automation:AutomationIds.LabelMainHomeIdcardValiduntil}"
+											   FontFamily="HaasGroteskRegular"
+											   FontSize="{StaticResource FontSizeCaption}"
+											   LineBreakMode="WordWrap"
+											   Text="{Binding Card.ValidUntilText}"
+											   TextColor="{DynamicResource ContentSecondaryWL}" />
+									</Grid>
 
-		<Grid HorizontalOptions="Fill"
-			  ColumnDefinitions="*, *"
-			  Grid.Row="3"
-			  Margin="{DynamicResource SmallMargins}">
+									<!-- Otherwise a title that says which ID the user has, or that there is none -->
+									<Label IsVisible="{Binding Card.ShowsTitle}"
+										   AutomationId="{x:Static automation:AutomationIds.LabelMainHomeIdcardTitle}"
+										   FontFamily="SpaceGroteskSemiBold"
+										   FontSize="{StaticResource FontSizeXl}"
+										   LineBreakMode="WordWrap"
+										   SemanticProperties.HeadingLevel="Level2"
+										   Text="{Binding Card.Title}"
+										   TextColor="{DynamicResource ContentPrimaryWL}" />
 
-			<!-- Scan QR Button -->
-			<controls:TemplatedButton Command="{x:Binding ScanQrCodeCommand}">
-				<Border Style="{DynamicResource TransparentTemplateButtonBorder}"
-						InputTransparent="True"
-						HorizontalOptions="Fill"
-						HeightRequest="48">
-					<Grid ColumnDefinitions="Auto,*"
-						  HorizontalOptions="Center"
-						  VerticalOptions="Center">
-						<Path VerticalOptions="Center"
-							  HeightRequest="24"
-							  WidthRequest="24"
-							  Aspect="Uniform"
-							  Data="{x:Static ui:Geometries.ScanQrIconPath}"
-							  Style="{DynamicResource TransparentTemplateButtonPath}" />
-						<Label Grid.Column="1"
-							   Style="{DynamicResource TransparentTemplateButtonLabel}"
-							   Margin="{DynamicResource SmallLeftMargins}"
-							   Text="{l:Localize ScanQRShort}" />
-					</Grid>
+									<Label IsVisible="{Binding Card.HasBody}"
+										   AutomationId="{x:Static automation:AutomationIds.LabelMainHomeIdcardBody}"
+										   FontFamily="HaasGroteskRegular"
+										   FontSize="{StaticResource FontSizeSm}"
+										   LineBreakMode="WordWrap"
+										   Text="{Binding Card.Body}"
+										   TextColor="{DynamicResource ContentSecondaryWL}" />
+								</VerticalStackLayout>
+								<Path Grid.Column="1"
+									  VerticalOptions="Center"
+									  IsVisible="{Binding Card.CanShowId}"
+									  Style="{StaticResource KitLineIcon}"
+									  Data="{x:Static kit:KitIcons.QrCode}"
+									  Stroke="{DynamicResource ContentSecondaryWL}"
+									  kit:LineIcon.Size="24" />
+							</Grid>
+						</controls:TemplatedButton>
+
+						<!-- The one button, only when there is something to do: get a Personal ID, renew it, confirm the phone number
+							 and email address, or apply again -->
+						<controls:TextButton HorizontalOptions="Start"
+											 MinimumHeightRequest="48"
+											 MinimumWidthRequest="48"
+											 IsVisible="{Binding Card.HasApplicationAction}"
+											 Command="{Binding IdCardActionCommand}"
+											 Style="{DynamicResource FilledTextButton}"
+											 AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeApplyidentity}"
+											 LabelData="{Binding Card.ApplicationActionText}" />
+
+						<!-- The user's ID applications, as one row at the bottom of the card, always there once the user has an ID. Under
+							 its name, the state of the latest sent application in a word or two, when one is under way, in the danger
+							 colour only when the words say something is wrong. An application that is not sent shows no line here. The
+							 row reaches the card's sides, under a line, and is one button that opens the list of applications, newest
+							 first. The card drops its bottom padding for it (see the card's trigger), as a negative bottom margin here
+							 would make the row's space shorter than its text and cut off the state. Its automation id is keyed by the
+							 latest application's state. -->
+						<VerticalStackLayout Margin="-16,0,-16,0"
+											 IsVisible="{Binding Card.ShowsApplications}"
+											 AutomationId="{Binding ApplicationsRowStateKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ControlMainHomeApplicationrow}}}">
+							<BoxView HeightRequest="{StaticResource ThinStrokeThickness}"
+									 Color="{DynamicResource SurfaceDividerWL}" />
+							<controls:TemplatedButton Padding="16,8"
+													  MinimumHeightRequest="56"
+													  Command="{Binding OpenApplicationsCommand}"
+													  AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeApplicationrow}"
+													  SemanticProperties.Description="{Binding ApplicationsRowDescription}">
+								<Grid ColumnDefinitions="*,Auto"
+									  ColumnSpacing="12"
+									  InputTransparent="True">
+									<VerticalStackLayout VerticalOptions="Center">
+										<Label FontFamily="HaasGroteskMedium"
+											   FontSize="{StaticResource FontSizeMd}"
+											   LineBreakMode="WordWrap"
+											   Text="{l:Localize IdApplications}"
+											   TextColor="{DynamicResource ContentPrimaryWL}" />
+										<Label IsVisible="{Binding HasApplicationRow}"
+											   AutomationId="{x:Static automation:AutomationIds.LabelMainHomeApplicationrowStatus}"
+											   FontFamily="HaasGroteskRegular"
+											   FontSize="{StaticResource FontSizeCaption}"
+											   LineBreakMode="WordWrap"
+											   Text="{Binding ApplicationRow.StatusText}"
+											   TextColor="{DynamicResource ContentSecondaryWL}">
+											<Label.Triggers>
+												<DataTrigger Binding="{Binding ApplicationRow.IsWarning}"
+															 TargetType="Label"
+															 Value="True">
+													<Setter Property="FontFamily" Value="HaasGroteskMedium" />
+													<Setter Property="TextColor" Value="{DynamicResource TnPDangerContentWL}" />
+												</DataTrigger>
+											</Label.Triggers>
+										</Label>
+									</VerticalStackLayout>
+									<Path Grid.Column="1"
+										  VerticalOptions="Center"
+										  Style="{StaticResource KitLineIcon}"
+										  Data="{x:Static kit:KitIcons.Chevron}"
+										  Stroke="{DynamicResource ContentSecondaryWL}"
+										  kit:LineIcon.Size="20" />
+								</Grid>
+							</controls:TemplatedButton>
+						</VerticalStackLayout>
+					</VerticalStackLayout>
 				</Border>
-			</controls:TemplatedButton>
 
-			<!-- Show ID Button -->
-			<controls:TemplatedButton Grid.Column="1"
-									  Command="{x:Binding ViewIdCommand}">
-				<Border Style="{DynamicResource FilledTemplateButtonBorder}"
-						InputTransparent="True"
-						HorizontalOptions="Fill"
-						HeightRequest="48">
-					<Grid ColumnDefinitions="Auto,*"
-						  HorizontalOptions="Center"
-						  VerticalOptions="Center">
-						<Path VerticalOptions="Center"
-							  HeightRequest="24"
-							  WidthRequest="24"
-							  Aspect="Uniform"
-							  Data="{x:Static ui:Geometries.ShowIdIconPath}"
-							  Style="{DynamicResource FilledTemplateButtonPath}"
-							  Grid.Column="0" />
-						<Label Grid.Column="1"
-							   Style="{DynamicResource FilledTemplateButtonLabel}"
-							   Margin="{DynamicResource SmallLeftMargins}"
-							   Text="{Binding ShowIdButtonText}" />
+				<!-- Requests that wait for the user's answer, newest first, at most three. Notifications lists them all. The
+					 section is hidden while nothing needs the user. -->
+				<VerticalStackLayout Spacing="4"
+									 IsVisible="{Binding ShowsNeedsYou}"
+									 AutomationId="{x:Static automation:AutomationIds.ControlMainHomeNeedsyou}">
+					<kit:SectionHeader ActionAutomationId="{x:Static automation:AutomationIds.ButtonMainHomeNeedsyouall}"
+									   ActionCommand="{Binding OpenNotificationsCommand}"
+									   ActionText="{l:Localize SeeAll}"
+									   Count="{Binding NeedsYouCount}"
+									   Title="{l:Localize ContractGroupNeedsAction}" />
+					<VerticalStackLayout BindableLayout.ItemsSource="{Binding NeedsYou}"
+										 controls:ListCard.IsEnabled="True">
+						<BindableLayout.ItemTemplate>
+							<DataTemplate x:DataType="home:NeedsYouItem">
+								<kit:ListRow Command="{Binding OpenNeedsYouCommand, Source={RelativeSource AncestorType={x:Type viewmodel:HomeViewModel}}, x:DataType=viewmodel:HomeViewModel}"
+											 CommandParameter="{Binding .}"
+											 AutomationId="{Binding Id, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemMainHomeNeedsyou}}}"
+											 CardPosition="{Binding CardPosition}"
+											 DividerInset="68"
+											 Subtitle="{Binding Subtitle}"
+											 SubtitleMaxLines="3"
+											 Title="{Binding Title}"
+											 TrailingText="{Binding TimeText}">
+									<kit:ListRow.Leading>
+										<kit:Avatar Icon="{Binding Icon}"
+													IsTile="True"
+													Size="Small"
+													Tint="{Binding Tint}" />
+									</kit:ListRow.Leading>
+								</kit:ListRow>
+							</DataTemplate>
+						</BindableLayout.ItemTemplate>
+					</VerticalStackLayout>
+				</VerticalStackLayout>
+
+				<!-- Four fixed shortcuts, in two columns, or in one with large text. Money needs a connection, so those two are
+					 dimmed while the app is offline, and the notice below says why. -->
+				<VerticalStackLayout Spacing="8">
+					<kit:SectionHeader Title="{l:Localize HomeShortcuts}" />
+					<Grid x:Name="Shortcuts"
+						  RowDefinitions="Auto,Auto"
+						  ColumnDefinitions="*,*"
+						  RowSpacing="8"
+						  ColumnSpacing="8">
+						<kit:ShortcutTile Grid.Row="0"
+										  Grid.Column="0"
+										  Command="{Binding SendMoneyCommand}"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeSendmoney}"
+										  Icon="{x:Static kit:KitIcons.SendMoney}"
+										  Text="{l:Localize HomeSendMoney}" />
+						<kit:ShortcutTile Grid.Row="0"
+										  Grid.Column="1"
+										  Command="{Binding RequestMoneyCommand}"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeRequestmoney}"
+										  Icon="{x:Static kit:KitIcons.RequestMoney}"
+										  Text="{l:Localize HomeRequestMoney}" />
+						<kit:ShortcutTile Grid.Row="1"
+										  Grid.Column="0"
+										  Command="{Binding NewContractCommand}"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeNewcontract}"
+										  Icon="{x:Static kit:KitIcons.NewContract}"
+										  Text="{l:Localize HomeNewContract}" />
+						<kit:ShortcutTile Grid.Row="1"
+										  Grid.Column="1"
+										  Command="{Binding AddContactCommand}"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeAddcontact}"
+										  Icon="{x:Static kit:KitIcons.AddContact}"
+										  Text="{l:Localize ContactAddTitle}" />
 					</Grid>
-				</Border>
-			</controls:TemplatedButton>
-		</Grid>
+
+					<kit:InfoBanner IsVisible="{Binding ShowsOffline}"
+									AutomationId="{x:Static automation:AutomationIds.ControlMainHomeOffline}"
+									Icon="{x:Static kit:KitIcons.Offline}"
+									Text="{l:Localize HomeMoneyNeedsConnection}" />
+				</VerticalStackLayout>
+
+				<!-- Everything in the app that has no tab, each with one line that says what it is. Contracts comes first, with
+					 the number of contracts that need the user; the row says it in words to screen readers. -->
+				<VerticalStackLayout Spacing="8">
+					<kit:SectionHeader Title="{l:Localize HomeMoreInApp}" />
+					<VerticalStackLayout>
+						<kit:ListRow Command="{Binding OpenContractsCommand}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeContracts}"
+									 CardPosition="First"
+									 DividerInset="68"
+									 Subtitle="{l:Localize HomeContractsHint}"
+									 Title="{l:Localize Contracts}"
+									 TrailingDescription="{Binding ContractsNeedYouDescription}">
+							<kit:ListRow.Leading>
+								<kit:Avatar Icon="{x:Static kit:KitIcons.ContractSymbol}"
+											IsTile="True"
+											Size="Small"
+											Tint="Blue" />
+							</kit:ListRow.Leading>
+							<kit:ListRow.TrailingContent>
+								<controls:Badge IsVisible="{Binding HasContractsNeedYou}"
+												Style="{StaticResource KitCountBadge}"
+												AutomationId="{x:Static automation:AutomationIds.LabelMainHomeContractscount}"
+												Text="{Binding ContractsNeedYouText}" />
+							</kit:ListRow.TrailingContent>
+						</kit:ListRow>
+
+						<kit:ListRow Command="{Binding OpenTokensCommand}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeTokens}"
+									 CardPosition="Middle"
+									 DividerInset="68"
+									 Subtitle="{l:Localize HomeTokensHint}"
+									 Title="{l:Localize Tokens}">
+							<kit:ListRow.Leading>
+								<kit:Avatar Icon="{x:Static kit:KitIcons.Token}"
+											IsTile="True"
+											Size="Small"
+											Tint="Teal" />
+							</kit:ListRow.Leading>
+						</kit:ListRow>
+
+						<!-- Smart things is a preview, so it says so in words, and asks for beta features before it opens -->
+						<kit:ListRow Command="{Binding OpenThingsCommand}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonMainHomeThings}"
+									 CardPosition="Last"
+									 DividerInset="68"
+									 Subtitle="{l:Localize HomeSmartThingsHint}"
+									 Title="{l:Localize HomeSmartThings}"
+									 TrailingDescription="{l:Localize HomePreview}">
+							<kit:ListRow.Leading>
+								<kit:Avatar Icon="{x:Static kit:KitIcons.Thing}"
+											IsTile="True"
+											Size="Small"
+											Tint="Purple" />
+							</kit:ListRow.Leading>
+							<kit:ListRow.TrailingContent>
+								<kit:StatusChip AutomationProperties.IsInAccessibleTree="False"
+												Text="{l:Localize HomePreview}"
+												Tint="Blue" />
+							</kit:ListRow.TrailingContent>
+						</kit:ListRow>
+					</VerticalStackLayout>
+				</VerticalStackLayout>
+
+				<!-- The banner of the provider of the user's ID. A spinner holds its place until branding has loaded. -->
+				<VerticalStackLayout HorizontalOptions="Center"
+									 Padding="0,8,0,0">
+					<controls:ConditionView HorizontalOptions="Center"
+											Condition="{Binding ThemeLoaded}">
+						<controls:ConditionView.True>
+							<controls:UriImage HeightRequest="120"
+											   WidthRequest="120"
+											   AutomationId="{x:Static automation:AutomationIds.ImageMainHomeBanner}"
+											   Aspect="AspectFit"
+											   ErrorPlaceholder="{AppThemeBinding Light=neuro_access_logo_light.png, Dark=neuro_access_logo_dark.png}"
+											   Source="{Binding BannerUri}"
+											   SemanticProperties.Description="{Binding ProviderDomain}" />
+						</controls:ConditionView.True>
+						<controls:ConditionView.False>
+							<ActivityIndicator VerticalOptions="Center"
+											   AutomationId="{x:Static automation:AutomationIds.ControlMainHomeBannerloading}"
+											   Color="{DynamicResource ContentSecondaryWL}"
+											   IsRunning="True"
+											   SemanticProperties.Description="{l:Localize HomeLoading}" />
+						</controls:ConditionView.False>
+					</controls:ConditionView>
+				</VerticalStackLayout>
+			</VerticalStackLayout>
+		</ScrollView>
 	</Grid>
 </base:BaseContentPage>

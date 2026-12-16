@@ -11,7 +11,6 @@ namespace NeuroAccessMaui.Services.Kyc.Models
 	{
 		private readonly Dictionary<string, string> byLang = new(StringComparer.OrdinalIgnoreCase);
 		private string? primaryText;
-		private string? primaryLanguage;
 
 		/// <summary>
 		/// Gets a value indicating whether any localized strings have been added.
@@ -28,7 +27,6 @@ namespace NeuroAccessMaui.Services.Kyc.Models
 			if (this.primaryText is null && !string.IsNullOrWhiteSpace(Value) && !this.byLang.ContainsKey(Lang))
 			{
 				this.primaryText = Value;
-				this.primaryLanguage = Lang;
 			}
 			this.byLang[Lang] = Value;
 			this.OnPropertyChanged(nameof(this.Text));
@@ -63,11 +61,6 @@ namespace NeuroAccessMaui.Services.Kyc.Models
 		/// Gets the first localized text that was added, regardless of current culture.
 		/// </summary>
 		public string? PrimaryText => this.primaryText ?? this.byLang.Values.FirstOrDefault();
-
-		/// <summary>
-		/// Gets the language code associated with <see cref="PrimaryText"/>, if available.
-		/// </summary>
-		public string? PrimaryLanguage => this.primaryLanguage;
 
 		public event PropertyChangedEventHandler? PropertyChanged;
 		/// <summary>

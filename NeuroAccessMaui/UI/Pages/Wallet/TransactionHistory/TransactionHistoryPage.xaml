@@ -6,14 +6,15 @@
                       xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
                       xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
                       xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+                      xmlns:theme="clr-namespace:NeuroAccessMaui.Services.Theme"
                       xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet.TransactionHistory">
 
     <Grid RowDefinitions="auto,*" BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
         <!-- Top bar -->
         <Grid ColumnDefinitions="auto,*,auto" Margin="16,8,16,8">
-            <controls:SvgButton SvgSource="close.svg" Style="{DynamicResource IconButton}" Command="{Binding BackCommand}" />
+            <controls:SvgButton SemanticProperties.Description="{l:Localize Close}" SvgSource="close.svg" Style="{DynamicResource IconButton}" Command="{Binding BackCommand}" />
             <Label Grid.Column="1" Text="{l:Localize History}" Style="{DynamicResource PageTitleLabel}" HorizontalTextAlignment="Center" />
-            <controls:SvgButton Grid.Column="2" SvgSource="refresh.svg" Style="{DynamicResource IconButton}" Command="{Binding RefreshCommand}" />
+            <controls:SvgButton SemanticProperties.Description="{l:Localize Refresh}" Grid.Column="2" SvgSource="refresh.svg" Style="{DynamicResource IconButton}" Command="{Binding RefreshCommand}" />
         </Grid>
 
         <!-- Content -->
@@ -53,7 +54,7 @@
 												<Label Grid.Column="0" Text="{Binding TransactionType}" Style="{DynamicResource Brand2LabelSSecondary}"/>
 												<Label Grid.Column="1" Grid.Row="0" Text="{Binding FriendlyName}" Style="{DynamicResource Brand2LabelS}" FontAttributes="Bold" LineBreakMode="TailTruncation" HorizontalOptions="End" />
 												<Label Grid.Column="0" Grid.Row="1" Text="{Binding TimestampStr}" Style="{DynamicResource Brand2LabelSSecondary}"/>
-												<Label Grid.Column="1" Grid.Row="1" HorizontalTextAlignment="End" TextColor="{Binding ChangeColor}" LineBreakMode="TailTruncation" >
+												<Label Grid.Column="1" Grid.Row="1" HorizontalTextAlignment="End" theme:ThemeColor.Text="{Binding ChangeColorKey}" LineBreakMode="TailTruncation" >
 													<Label.FormattedText>
 														<FormattedString>
 															<Span Text="{Binding Change}" FontSize="{StaticResource FontSizeXl}" FontAttributes="Bold" />

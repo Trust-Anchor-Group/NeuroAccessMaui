@@ -20,7 +20,7 @@
 			<Keep key="BMONTH" optional="true" />
 			<Keep key="BYEAR" optional="true" />
 			<Keep key="AGEABOVE" optional="true" />
-			<Keep key="PNR" />
+			<Keep key="PNR" optional="true" />
 			<Keep key="COUNTRY" />
 			<Keep key="NATIONALITY" optional="true" default="false" />
 			<Keep key="GENDER" optional="true" />

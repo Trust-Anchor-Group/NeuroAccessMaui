@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<pages:BaseContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+ xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation;assembly=NeuroAccessMaui" xmlns:pages="clr-namespace:NeuroAccessMaui.UI.Pages;assembly=NeuroAccessMaui"
+ xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls;assembly=NeuroAccessMaui"
+ xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit;assembly=NeuroAccessMaui"
+ xmlns:vm="clr-namespace:DevTestPlatform.UI.ViewModels" xmlns:local="clr-namespace:DevTestPlatform.Resources"
+ x:Class="DevTestPlatform.UI.Pages.PreviewPage" x:DataType="vm:PreviewViewModel">
+ <Grid RowDefinitions="Auto,Auto,*" BackgroundColor="{DynamicResource SurfaceBackgroundWL}" AutomationId="{x:Static automation:AutomationIds.DevScreenPlatformPreview}">
+  <VerticalStackLayout Padding="16" Spacing="8" IsVisible="{Binding ShowChrome}">
+   <Label Text="{Binding Title}" FontFamily="SpaceGroteskBold" />
+   <Label Text="{Binding Details}" FontSize="12" />
+   <Label Text="{Binding Diagnostics}" IsVisible="{Binding HasDiagnostics}" AutomationId="{x:Static automation:AutomationIds.DevLabelPlatformPreviewDiagnostics}" />
+   <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+    <controls:TextButton MinimumHeightRequest="48" MinimumWidthRequest="48" Style="{DynamicResource FilledTextButton}" LabelData="{local:DevLocalize Fullscreen}" Command="{Binding ToggleFullscreenCommand}" AutomationId="{x:Static automation:AutomationIds.DevButtonPlatformPreviewFullscreen}" />
+    <controls:TextButton Grid.Column="1" MinimumHeightRequest="48" MinimumWidthRequest="48" Style="{DynamicResource SecondTextButton}" LabelData="{local:DevLocalize Simulate}" Command="{Binding SimulateCommand}" AutomationId="{x:Static automation:AutomationIds.DevButtonPlatformPreviewSimulate}" />
+   </Grid>
+  </VerticalStackLayout>
+  <kit:PageHeader Grid.Row="1" IsCompact="True"
+                  BackCommand="{Binding BackCommand}" BackDescription="{local:DevLocalize Back}"
+                  BackAutomationId="{x:Static automation:AutomationIds.DevButtonPlatformPreviewBack}"
+                  StepCount="{Binding Position.Count}" StepIndex="{Binding Position.Index}"
+                  Caption="{Binding HeaderCaption}" Title="{Binding HeaderTitle}" />
+  <ContentView Grid.Row="2" Content="{Binding Preview}" AutomationId="{x:Static automation:AutomationIds.DevControlPlatformPreviewContent}" />
+ </Grid>
+</pages:BaseContentPage>

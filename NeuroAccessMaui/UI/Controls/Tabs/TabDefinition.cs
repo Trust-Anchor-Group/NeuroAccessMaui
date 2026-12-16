@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Microsoft.Maui.Controls.Shapes;
 
 namespace NeuroAccessMaui.UI.Controls
 {
@@ -8,13 +10,22 @@ namespace NeuroAccessMaui.UI.Controls
 	/// </summary>
 	public class TabDefinition : ObservableObject
 	{
+		/// <summary>
+		/// The largest count a badge shows as a number. Larger counts show as this number followed by a plus.
+		/// </summary>
+		private const int maxBadgeCount = 99;
+
 		private string key = string.Empty;
 		private string title = string.Empty;
 		private string? icon;
+		private Geometry? iconData;
 		private int? badgeCount;
 		private bool isEnabled = true;
 		private bool isProminent;
 		private bool isSelected;
+		private bool isAction;
+		private string? spokenName;
+		private string? automationId;
 		private ICommand? command;
 		private object? commandParameter;
 		private object? tag;
@@ -47,13 +58,51 @@ namespace NeuroAccessMaui.UI.Controls
 		}
 
 		/// <summary>
+		/// Gets or sets the tab's line icon, as a path on a 24 by 24 grid.
+		/// </summary>
+		public Geometry? IconData
+		{
+			get => this.iconData;
+			set => this.SetProperty(ref this.iconData, value);
+		}
+
+		/// <summary>
 		/// Gets or sets the badge count displayed for the tab, if any.
 		/// </summary>
 		public int? BadgeCount
 		{
 			get => this.badgeCount;
-			set => this.SetProperty(ref this.badgeCount, value);
+			set
+			{
+				if (this.SetProperty(ref this.badgeCount, value))
+				{
+					this.OnPropertyChanged(nameof(this.BadgeText));
+					this.OnPropertyChanged(nameof(this.HasBadge));
+				}
+			}
 		}
+
+		/// <summary>
+		/// Gets the badge count as the text the badge shows, or null when there is nothing to count. Counts above 99 show
+		/// as "99+", so the badge stays small.
+		/// </summary>
+		public string? BadgeText
+		{
+			get
+			{
+				if (this.badgeCount is not int Count || Count <= 0)
+					return null;
+
+				return Count > maxBadgeCount
+					? maxBadgeCount.ToString(CultureInfo.CurrentCulture) + "+"
+					: Count.ToString(CultureInfo.CurrentCulture);
+			}
+		}
+
+		/// <summary>
+		/// Gets a value indicating whether the tab shows a count.
+		/// </summary>
+		public bool HasBadge => this.BadgeText is not null;
 
 		/// <summary>
 		/// Gets or sets a value indicating whether the tab can be interacted with.
@@ -83,6 +132,35 @@ namespace NeuroAccessMaui.UI.Controls
 		{
 			get => this.isSelected;
 			set => this.SetProperty(ref this.isSelected, value);
+		}
+
+		/// <summary>
+		/// Gets or sets a value indicating whether tapping the tab only runs <see cref="Command"/>, without selecting the
+		/// tab. A Scan tab that opens the scanner is such a tab.
+		/// </summary>
+		public bool IsAction
+		{
+			get => this.isAction;
+			set => this.SetProperty(ref this.isAction, value);
+		}
+
+		/// <summary>
+		/// Gets or sets what screen readers say for the tab, such as its title, its count and whether it is selected. The
+		/// title is said when this is not set.
+		/// </summary>
+		public string? SpokenName
+		{
+			get => this.spokenName;
+			set => this.SetProperty(ref this.spokenName, value);
+		}
+
+		/// <summary>
+		/// Gets or sets the automation id of the tab's button, from <c>AutomationIds</c>.
+		/// </summary>
+		public string? AutomationId
+		{
+			get => this.automationId;
+			set => this.SetProperty(ref this.automationId, value);
 		}
 
 		/// <summary>

@@ -15,22 +15,14 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MachineReport.Reports
 		/// <returns>Title</returns>
 		public override Task<string> GetTitle() => Task.FromResult<string>(ServiceRef.Localizer[nameof(AppResources.Profiling)]);
 
-		/// <summary>
-		/// Gets the XAML for the report.
-		/// </summary>
-		/// <returns>String-representation of XAML of report.</returns>
-		public override Task<string> GetReportXaml()
-		{
-			return ServiceRef.XmppService.GenerateNeuroFeatureProfilingReport(this.TokenId);
-		}
 
 		/// <summary>
-		/// Gets the MAUI representation of the report.
+		/// Gets the report as markdown.
 		/// </summary>
-		/// <returns>MAUI representation of the report.</returns>
-		public override Task<VerticalStackLayout> GetReportMaui()
+		/// <returns>Markdown of the report.</returns>
+		public override Task<string> GetReportMarkdown()
 		{
-			return ServiceRef.XmppService.GenerateNeuroFeatureProfilingReportMaui(this.TokenId);
+			return ServiceRef.XmppService.GenerateNeuroFeatureProfilingReportMarkdown(this.TokenId);
 		}
 	}
 }

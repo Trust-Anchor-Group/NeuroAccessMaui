@@ -2,6 +2,7 @@
 using System.Runtime.CompilerServices;
 using System.Text;
 using NeuroAccessMaui.Resources.Languages;
+using NeuroAccessMaui.Services.UI.Alerts;
 using Waher.Events;
 using Waher.Events.Files;
 using Waher.Events.Filter;
@@ -181,9 +182,13 @@ namespace NeuroAccessMaui.Services.EventLog
 		{
 			ServiceRef.StorageService.FlagForRepair();
 
-			await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-				ServiceRef.Localizer[nameof(AppResources.RepairRestart)],
-				ServiceRef.Localizer[nameof(AppResources.Ok)]);
+			AlertRequest Request = new(AlertKind.Error, ServiceRef.Localizer[nameof(AppResources.AlertAppRepairRestartTitle)],
+				ServiceRef.Localizer[nameof(AppResources.AlertAppRepairRestartBody)])
+			{
+				CancelText = ServiceRef.Localizer[nameof(AppResources.AlertAppCloseAppAction)]
+			};
+
+			await ServiceRef.AlertService.ShowAsync(Request);
 
 			try
 			{

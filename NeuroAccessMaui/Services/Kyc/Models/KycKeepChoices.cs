@@ -1,35 +1,17 @@
-using System;
 using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
 
 namespace NeuroAccessMaui.Services.Kyc.Models
 {
-	/// <summary>
-	/// A set of optional retained identity properties that the user keeps or leaves out of the final identity together.
-	/// </summary>
-	/// <param name="Id">The group identifier. This is the summary mapping of the group, such as <c>BDATE</c> for the birth date parts.</param>
-	/// <param name="PropertyKeys">The identity property keys in the group.</param>
-	public sealed record KycKeepChoiceGroup(string Id, IReadOnlyList<string> PropertyKeys);
-
 	/// <summary>
 	/// Reads and writes the user's choices about which optional retained properties stay on the final identity.
 	/// </summary>
 	/// <remarks>
 	/// Choices are stored as reserved values in <see cref="KycProcess.Values"/>, so they are saved and restored with the other
-	/// process values. A property without a stored choice uses the default from the process content policy.
+	/// process values. A property without a stored choice uses the default from the process content policy. The rules live in
+	/// <see cref="KycKeepRules"/>, which this class applies to a process.
 	/// </remarks>
 	public static class KycKeepChoices
 	{
-		private const string valueKeyPrefix = "application.keep.";
-
-		private static readonly string[] birthDateKeys =
-		[
-			Constants.XmppProperties.BirthDay,
-			Constants.XmppProperties.BirthMonth,
-			Constants.XmppProperties.BirthYear
-		];
-
 		/// <summary>
 		/// Determines whether a process value key holds a keep choice rather than a field value.
 		/// </summary>
@@ -37,7 +19,7 @@ namespace NeuroAccessMaui.Services.Kyc.Models
 		/// <returns><c>true</c> if the key holds a keep choice; otherwise, <c>false</c>.</returns>
 		public static bool IsChoiceValueKey(string? ValueKey)
 		{
-			return ValueKey?.StartsWith(valueKeyPrefix, StringComparison.OrdinalIgnoreCase) == true;
+			return KycKeepRules.IsChoiceValueKey(ValueKey);
 		}
 
 		/// <summary>
@@ -48,7 +30,7 @@ namespace NeuroAccessMaui.Services.Kyc.Models
 		/// <returns><c>true</c> if the property is an optional retained property; otherwise, <c>false</c>.</returns>
 		public static bool IsOptional(KycProcess Process, string PropertyKey)
 		{
-			return Process.ApplicationPolicy.Content.OptionalKeepDefaults.ContainsKey(PropertyKey);
+			return KycKeepRules.IsOptional(Process.ApplicationPolicy.Content, PropertyKey);
 		}
 
 		/// <summary>
@@ -59,7 +41,7 @@ namespace NeuroAccessMaui.Services.Kyc.Models
 		/// <returns><c>true</c> if the property is optional and left out by default; otherwise, <c>false</c>.</returns>
 		public static bool IsLeftOutByDefault(KycProcess Process, string PropertyKey)
 		{
-			return Process.ApplicationPolicy.Content.OptionalKeepDefaults.TryGetValue(PropertyKey, out bool DefaultKept) && !DefaultKept;
+			return KycKeepRules.IsLeftOutByDefault(Process.ApplicationPolicy.Content, PropertyKey);
 		}
 
 		/// <summary>
@@ -70,16 +52,7 @@ namespace NeuroAccessMaui.Services.Kyc.Models
 		/// <returns><c>true</c> unless the property is optional and the user, or its default, leaves it out.</returns>
 		public static bool IsKept(KycProcess Process, string PropertyKey)
 		{
-			if (!Process.ApplicationPolicy.Content.OptionalKeepDefaults.TryGetValue(PropertyKey, out bool DefaultKept))
-				return true;
-
-			if (Process.Values.TryGetValue(GetValueKey(PropertyKey), out string? Stored) &&
-				bool.TryParse(Stored, out bool Kept))
-			{
-				return Kept;
-			}
-
-			return DefaultKept;
+			return KycKeepRules.IsKept(Process.ApplicationPolicy.Content, Process.Values, PropertyKey);
 		}
 
 		/// <summary>
@@ -90,11 +63,7 @@ namespace NeuroAccessMaui.Services.Kyc.Models
 		/// <param name="Kept">Whether the properties should be kept.</param>
 		public static void SetKept(KycProcess Process, IEnumerable<string> PropertyKeys, bool Kept)
 		{
-			foreach (string PropertyKey in PropertyKeys)
-			{
-				if (IsOptional(Process, PropertyKey))
-					Process.Values[GetValueKey(PropertyKey)] = Kept.ToString(CultureInfo.InvariantCulture);
-			}
+			KycKeepRules.SetKept(Process.ApplicationPolicy.Content, Process.Values, PropertyKeys, Kept);
 		}
 
 		/// <summary>
@@ -104,9 +73,7 @@ namespace NeuroAccessMaui.Services.Kyc.Models
 		/// <returns>The property keys to leave out.</returns>
 		public static IReadOnlyList<string> GetExcludedPropertyKeys(KycProcess Process)
 		{
-			return Process.ApplicationPolicy.Content.OptionalKeepDefaults.Keys
-				.Where(Key => !IsKept(Process, Key))
-				.ToList();
+			return KycKeepRules.ExcludedPropertyKeys(Process.ApplicationPolicy.Content, Process.Values);
 		}
 
 		/// <summary>
@@ -119,34 +86,17 @@ namespace NeuroAccessMaui.Services.Kyc.Models
 		/// <returns>The choice groups.</returns>
 		public static IReadOnlyList<KycKeepChoiceGroup> GetChoiceGroups(KycProcess Process)
 		{
-			List<KycKeepChoiceGroup> Groups = new List<KycKeepChoiceGroup>();
-			bool BirthDateAdded = false;
-
-			foreach (string Key in Process.ApplicationPolicy.Content.KeepPropertyKeys)
-			{
-				if (!IsOptional(Process, Key))
-					continue;
-
-				if (birthDateKeys.Contains(Key, StringComparer.OrdinalIgnoreCase))
-				{
-					if (BirthDateAdded)
-						continue;
-
-					BirthDateAdded = true;
-					string[] OptionalBirthDateKeys = birthDateKeys.Where(BirthDateKey => IsOptional(Process, BirthDateKey)).ToArray();
-					Groups.Add(new KycKeepChoiceGroup(Constants.CustomXmppProperties.BirthDate, OptionalBirthDateKeys));
-					continue;
-				}
-
-				Groups.Add(new KycKeepChoiceGroup(Key, [Key]));
-			}
-
-			return Groups;
+			return KycKeepRules.ChoiceGroups(Process.ApplicationPolicy.Content);
 		}
 
-		private static string GetValueKey(string PropertyKey)
+		/// <summary>
+		/// Gets the summary mappings of the retained details the user cannot leave out, in policy order.
+		/// </summary>
+		/// <param name="Process">The KYC process.</param>
+		/// <returns>The mappings of the details every final identity holds.</returns>
+		public static IReadOnlyList<string> GetAlwaysKeptMappings(KycProcess Process)
 		{
-			return valueKeyPrefix + PropertyKey.Trim().ToUpperInvariant();
+			return KycKeepRules.AlwaysKeptMappings(Process.ApplicationPolicy.Content);
 		}
 	}
 }

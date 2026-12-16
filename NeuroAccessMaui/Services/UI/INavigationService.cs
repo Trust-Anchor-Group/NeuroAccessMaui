@@ -1,5 +1,5 @@
-using Waher.Runtime.Inventory;
 using NeuroAccessMaui.UI.Pages;
+using Waher.Runtime.Inventory;
 
 namespace NeuroAccessMaui.Services.UI
 {
@@ -69,6 +69,75 @@ namespace NeuroAccessMaui.Services.UI
         /// </summary>
         /// <param name="Page">The page instance to set as the new root.</param>
         Task SetRootAsync(BaseContentPage Page);
+
+		/// <summary>
+		/// Replaces the entire navigation stack with the given new pages, and shows the top one. The pages that are replaced
+		/// are disposed, as on any change of the root.
+		/// </summary>
+		/// <remarks>
+		/// An implementation may show the top page at once, without a transition, and only initialize the pages under it,
+		/// so going back finds them ready. This default sets the first page as the root and goes to the others in turn, with
+		/// the transitions those calls use. The pages are checked with <see cref="CheckNewStack"/> before anything changes.
+		/// </remarks>
+		/// <param name="Pages">The new pages: the root first, and the page to show last. At least one.</param>
+		/// <returns>A task that completes when the new stack is in place.</returns>
+		/// <exception cref="ArgumentNullException">The list is null.</exception>
+		/// <exception cref="ArgumentException">The list is empty, holds a null page or a page twice, or holds a page that is
+		/// already on the stack.</exception>
+		Task ReplaceStackAsync(IReadOnlyList<BaseContentPage> Pages)
+		{
+			// The default knows only the page shown, not the rest of the stack.
+			CheckNewStack(Pages, new BaseContentPage?[] { this.CurrentPage });
+			BaseContentPage[] NewPages = Pages.ToArray();
+
+			return ReplaceInTurnAsync(this, NewPages);
+
+			static async Task ReplaceInTurnAsync(INavigationService Navigation, BaseContentPage[] InOrder)
+			{
+				await Navigation.SetRootAsync(InOrder[0]);
+
+				for (int i = 1; i < InOrder.Length; i++)
+					await Navigation.GoToAsync(InOrder[i]);
+			}
+		}
+
+		/// <summary>
+		/// Checks the pages for <see cref="ReplaceStackAsync"/>, and throws at once when they cannot make a new stack.
+		/// </summary>
+		/// <remarks>
+		/// A page that is already on the stack would be disposed as a replaced page while it is shown again, so the new
+		/// stack takes only new pages.
+		/// </remarks>
+		/// <param name="Pages">The new pages.</param>
+		/// <param name="StackPages">The pages on the stack now, as far as the caller knows them.</param>
+		/// <exception cref="ArgumentNullException">The list is null.</exception>
+		/// <exception cref="ArgumentException">The list is empty, holds a null page or a page twice, or holds a page that is
+		/// on the stack now.</exception>
+		internal static void CheckNewStack(IReadOnlyList<BaseContentPage> Pages, IEnumerable<BaseContentPage?> StackPages)
+		{
+			ArgumentNullException.ThrowIfNull(Pages);
+			ArgumentNullException.ThrowIfNull(StackPages);
+
+			if (Pages.Count == 0)
+				throw new ArgumentException("The new stack needs at least one page.", nameof(Pages));
+
+			HashSet<BaseContentPage> NewPages = new(ReferenceEqualityComparer.Instance);
+
+			foreach (BaseContentPage? Page in Pages)
+			{
+				if (Page is null)
+					throw new ArgumentException("The new stack cannot hold a null page.", nameof(Pages));
+
+				if (!NewPages.Add(Page))
+					throw new ArgumentException("The new stack cannot hold the same page twice.", nameof(Pages));
+			}
+
+			foreach (BaseContentPage? Page in StackPages)
+			{
+				if (Page is not null && NewPages.Contains(Page))
+					throw new ArgumentException("The new stack cannot hold a page that is already on the stack.", nameof(Pages));
+			}
+		}
 
         /// <summary>
         /// Pops the current page from the navigation stack and displays the previous page.

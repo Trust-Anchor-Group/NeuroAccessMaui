@@ -1,14 +1,17 @@
-﻿using NeuroAccessMaui.UI.Pages.Wallet.TokenEvents.Events;
-using NeuroFeatures.Events;
+﻿using System.Globalization;
 using System.Text;
 using System.Windows.Input;
-using Waher.Content;
-using Waher.Networking.XMPP.HttpFileUpload;
+using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contacts;
-using NeuroAccessMaui.UI.Pages.Contacts.Chat;
-using NeuroAccessMaui.Resources.Languages;
+using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.Services.UI.Toasts;
+using NeuroAccessMaui.UI.Pages.Contacts.Chat;
+using NeuroAccessMaui.UI.Pages.Wallet.TokenEvents.Events;
+using NeuroAccessMaui.UI.Pages.Wallet.XmlViewer;
+using NeuroFeatures.Events;
+using Waher.Content;
 
 namespace NeuroAccessMaui.UI.Pages.Wallet.TokenEvents
 {
@@ -61,6 +64,11 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenEvents
 		/// Statemachine killed.
 		/// </summary>
 		Killed,
+
+		/// <summary>
+		/// The token moved to a step, seen live in the app.
+		/// </summary>
+		Step,
 	}
 
 	/// <summary>
@@ -82,7 +90,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenEvents
 			this.ViewContractCommand = new Command(async P => await ViewContract((string)P));
 			this.ViewSourceCommand = new Command(async P => await this.ViewSource((string)P));
 			this.CopyToClipboardCommand = new Command(async P => await CopyToClipboard((string)P));
-			this.ViewXmlInBrowserCommand = new Command(async P => await ViewXmlInBrowser((string)P));
+			this.ViewXmlCommand = new Command(async P => await this.ViewXml((string)P));
 		}
 
 		/// <summary>
@@ -99,6 +107,16 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenEvents
 		/// Timestamp
 		/// </summary>
 		public DateTime Timestamp => this.@event.Timestamp;
+
+		/// <summary>
+		/// The token's name, when the page knows it, for the line under the title of an XML note.
+		/// </summary>
+		public string? TokenName { get; set; }
+
+		/// <summary>
+		/// The time of day the event happened, such as "9:13 PM". The day is the heading above the first event of each day.
+		/// </summary>
+		public string TimeText => this.Timestamp.ToString("t", LocalizationManager.Current.CurrentCulture);
 
 		/// <summary>
 		/// When event expires
@@ -121,6 +139,21 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenEvents
 		public abstract EventType Type { get; }
 
 		/// <summary>
+		/// The day heading shown above the event when it is the first event of its day, such as "Today", or an empty string.
+		/// </summary>
+		public string DayText { get; set; } = string.Empty;
+
+		/// <summary>
+		/// If the day heading is shown above the event.
+		/// </summary>
+		public bool ShowsDay => !string.IsNullOrEmpty(this.DayText);
+
+		/// <summary>
+		/// The event as a list of one, so the template that adds the day heading can show the event with its own template.
+		/// </summary>
+		public IReadOnlyList<EventItem> Self => [this];
+
+		/// <summary>
 		/// Command executed when the user wants to view an ID
 		/// </summary>
 		public ICommand ViewIdCommand { get; }
@@ -141,9 +174,9 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenEvents
 		public ICommand CopyToClipboardCommand { get; }
 
 		/// <summary>
-		/// Command executed when the user wants to view an XML note in the browser
+		/// Command executed when the user wants to view an XML note
 		/// </summary>
-		public ICommand ViewXmlInBrowserCommand { get; }
+		public ICommand ViewXmlCommand { get; }
 
 		/// <summary>
 		/// Creates an Event Item view model for a token event.
@@ -208,7 +241,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenEvents
 		/// <param name="ContractId">Contract ID</param>
 		public static Task ViewContract(string ContractId)
 		{
-			return ServiceRef.ContractOrchestratorService.OpenContract(ContractId, ServiceRef.Localizer[nameof(AppResources.PurposeReviewToken)], null);
+			return ServiceRef.ContractOrchestratorService.OpenContractAsync(ContractId, null);
 		}
 
 		/// <summary>
@@ -218,32 +251,27 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenEvents
 		public static async Task CopyToClipboard(string Text)
 		{
 			await Clipboard.SetTextAsync(Text);
-			await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.SuccessTitle)],
-				ServiceRef.Localizer[nameof(AppResources.NoteCopiedToClipboard)]);
+			await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.NoteCopiedToClipboard)]);
 		}
 
 		/// <summary>
-		/// Displays XML in a browser.
+		/// Shows the XML of a note in the app, with the token's name and the note's time under the title.
 		/// </summary>
-		/// <param name="Xml">XML to display.</param>
-		public static async Task ViewXmlInBrowser(string Xml)
+		/// <param name="Xml">XML to show.</param>
+		public async Task ViewXml(string Xml)
 		{
 			try
 			{
-				byte[] Bin = Encoding.UTF8.GetBytes(Xml);
-				HttpFileUploadEventArgs e = await ServiceRef.XmppService.RequestUploadSlotAsync("Note.xml", "text/xml; charset=utf-8", Bin.Length);
+				CultureInfo Culture = LocalizationManager.Current.CurrentCulture;
+				string When = this.Timestamp.ToString("d MMM yyyy", Culture) + ", " + this.Timestamp.ToString("t", Culture);
+				string Subtitle = string.IsNullOrEmpty(this.TokenName) ? When : this.TokenName + ", " + When;
 
-				if (e.Ok)
-				{
-					await e.PUT(Bin, "text/xml", (int)Constants.Timeouts.UploadFile.TotalMilliseconds);
-					await App.OpenUrlAsync(e.GetUrl);
-				}
-				else
-					await ServiceRef.UiService.DisplayException(e.StanzaError ?? new Exception(e.ErrorText));
+				XmlViewerNavigationArgs Args = new(ServiceRef.Localizer[nameof(AppResources.XmlNote)], Subtitle, Xml);
+				await ServiceRef.NavigationService.GoToAsync(nameof(XmlViewerPage), Args, BackMethod.Pop);
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				await ServiceRef.UiService.DisplayException(ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletXmlNotShownTitle)]);
 			}
 		}
 
@@ -279,9 +307,9 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TokenEvents
 
 				await App.OpenUrlAsync(Source);
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				await ServiceRef.UiService.DisplayException(ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertTokenNoteSourceNotOpenedTitle)]);
 			}
 		}
 	}

@@ -1,10 +1,13 @@
 ﻿using System.Xml;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Kyc.ViewModels;
-using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.Services.Wallet.Tokens;
+using NeuroAccessMaui.UI.Controls;
+using NeuroAccessMaui.UI.Converters;
 using NeuroAccessMaui.UI.Pages.Wallet.TokenDetails;
 using NeuroFeatures;
 using NeuroFeatures.Tags;
@@ -18,21 +21,19 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels
 	/// <summary>
 	/// Encapsulates a <see cref="Token"/> object.
 	/// </summary>
-	public partial class TokenItem : ObservableObject, IUniqueItem
+	public partial class TokenItem : ObservableObject, IUniqueItem, IListCardItem
 	{
 		private readonly Token token;
 		private readonly TaskCompletionSource<TokenItem?>? selected;
-		private bool? @new;
-		private int nrEvents;
-		private NotificationEvent[] notificationEvents;
+		private readonly TokenExpiryStatus expiryStatus;
+		private readonly int expiresInDays;
 
 		/// <summary>
 		/// Encapsulates a <see cref="Token"/> object.
 		/// </summary>
 		/// <param name="Token">Token</param>
-		/// <param name="NotificationEvents">Notification events.</param>
-		public TokenItem(Token Token, NotificationEvent[] NotificationEvents)
-			: this(Token, null, NotificationEvents)
+		public TokenItem(Token Token)
+			: this(Token, null)
 		{
 		}
 
@@ -41,36 +42,13 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels
 		/// </summary>
 		/// <param name="Token">Token</param>
 		/// <param name="Selected">Asynchronous task completion source, waiting for the user to select a token.</param>
-		/// <param name="NotificationEvents">Notification events.</param>
-		public TokenItem(Token Token, TaskCompletionSource<TokenItem?>? Selected, NotificationEvent[] NotificationEvents)
+		public TokenItem(Token Token, TaskCompletionSource<TokenItem?>? Selected)
 		{
 			this.token = Token;
 			this.selected = Selected;
-			this.notificationEvents = NotificationEvents;
-
-			if (this.Glyph is not null && this.GlyphContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
-			{
-				this.GlyphImage = ImageSource.FromStream(() => new MemoryStream(this.Glyph));
-				this.HasGlyphImage = true;
-
-				double s = 32.0 / this.token.GlyphWidth;
-				double s2 = 32.0 / this.token.GlyphHeight;
-
-				if (s2 < s)
-					s = s2;
-				else if (s > 1)
-					s = 1;
-
-				this.GlyphWidth = (int)(this.token.GlyphWidth * s + 0.5);
-				this.GlyphHeight = (int)(this.token.GlyphHeight * s + 0.5);
-			}
-			else
-			{
-				this.GlyphImage = null;
-				this.HasGlyphImage = false;
-				this.GlyphWidth = 0;
-				this.GlyphHeight = 0;
-			}
+			this.GlyphWidth = TokenGlyph.ListBoxSize;
+			this.GlyphHeight = TokenGlyph.ListBoxSize;
+			this.expiryStatus = TokenExpiry.GetStatus(Token.Expires, DateTime.UtcNow, out this.expiresInDays);
 		}
 
 		/// <summary>
@@ -80,6 +58,12 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels
 
 		/// <inheritdoc/>
 		public string UniqueName => this.token.TokenId;
+
+		/// <summary>
+		/// Opens the token when it is tapped. When null, a tap opens token details with this copy of the token, or
+		/// completes the selection the item was created for.
+		/// </summary>
+		public Func<TokenItem, Task>? Open { get; init; }
 
 		/// <summary>
 		/// When token was created.
@@ -95,6 +79,40 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels
 		/// When token expires.
 		/// </summary>
 		public DateTime Expires => this.token.Expires;
+
+		/// <summary>
+		/// How soon the token expires, as of when the item was created.
+		/// </summary>
+		public TokenExpiryStatus ExpiryStatus => this.expiryStatus;
+
+		/// <summary>
+		/// If the token has expired.
+		/// </summary>
+		public bool IsExpired => this.expiryStatus == TokenExpiryStatus.Expired;
+
+		/// <summary>
+		/// If the token expires today or within the next few days.
+		/// </summary>
+		public bool IsExpiringSoon => this.expiryStatus == TokenExpiryStatus.Today || this.expiryStatus == TokenExpiryStatus.Soon;
+
+		/// <summary>
+		/// Calendar days left until the token expires, or null when it has expired or doesn't expire.
+		/// </summary>
+		public int? ExpiresInDays => this.expiryStatus switch
+		{
+			TokenExpiryStatus.Later or TokenExpiryStatus.Soon or TokenExpiryStatus.Today => this.expiresInDays,
+			_ => null
+		};
+
+		/// <summary>
+		/// A short text saying that the token has expired or expires soon, or null otherwise.
+		/// </summary>
+		public string? ExpiryText => TokenExpiry.GetText(this.expiryStatus, this.expiresInDays);
+
+		/// <summary>
+		/// If <see cref="ExpiryText"/> has a text to show.
+		/// </summary>
+		public bool HasExpiryText => this.IsExpired || this.IsExpiringSoon;
 
 		/// <summary>
 		/// Required archiving time after token expires.
@@ -155,6 +173,11 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels
 		/// Category of token.
 		/// </summary>
 		public string Category => this.token.Category;
+
+		/// <summary>
+		/// If the token has a category.
+		/// </summary>
+		public bool HasCategory => !string.IsNullOrWhiteSpace(this.token.Category);
 
 		/// <summary>
 		/// Description engraved into the token.
@@ -312,10 +335,25 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels
 		public XmlElement EmbeddedLayoutDefinition => this.token.EmbeddedLayoutDefinition;
 
 		/// <summary>
-		/// Gets or sets the image representing the glyph.
+		/// The image of the token's glyph, or null until it has been drawn. Drawing starts the first time a row shows it, so
+		/// tokens that are never shown, such as those folded into a family's row, aren't drawn.
 		/// </summary>
-		[ObservableProperty]
+		public ImageSource? GlyphImage
+		{
+			get
+			{
+				this.StartLoadingGlyph();
+				return this.glyphImage;
+			}
+			set => this.SetProperty(ref this.glyphImage, value);
+		}
+
 		private ImageSource? glyphImage;
+
+		/// <summary>
+		/// 1 once the glyph has started loading, so it loads only once.
+		/// </summary>
+		private int glyphLoadStarted;
 
 		/// <summary>
 		/// Gets or sets the value representing of a glyph is available or not.
@@ -324,77 +362,120 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels
 		private bool hasGlyphImage;
 
 		/// <summary>
-		/// Gets or sets the value representing the width of the glyph.
+		/// If the token placeholder is shown, because the token has no glyph, or its glyph can't be read.
 		/// </summary>
 		[ObservableProperty]
-		private int glyphWidth;
+		private bool showGlyphPlaceholder;
 
 		/// <summary>
-		/// Gets or sets the value representing the height of the glyph.
+		/// Display width of the glyph.
 		/// </summary>
 		[ObservableProperty]
-		private int glyphHeight;
+		private double glyphWidth;
 
 		/// <summary>
-		/// Associated notification events
+		/// Display height of the glyph.
 		/// </summary>
-		public NotificationEvent[] NotificationEvents => this.notificationEvents;
+		[ObservableProperty]
+		private double glyphHeight;
 
 		/// <summary>
-		/// Number of notification events recorded for the item.
+		/// Where the token's row sits in a list card, so the row draws its part of the card.
 		/// </summary>
-		public int NrEvents
+		[ObservableProperty]
+		private ListCardPosition cardPosition;
+
+		/// <summary>
+		/// Number of unread notifications about the token.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HasUnread))]
+		[NotifyPropertyChangedFor(nameof(UnreadText))]
+		[NotifyPropertyChangedFor(nameof(AccessibleDescription))]
+		private int unreadCount;
+
+		/// <summary>
+		/// If there are unread notifications about the token.
+		/// </summary>
+		public bool HasUnread => this.UnreadCount > 0;
+
+		/// <summary>
+		/// The number of unread notifications, as a phrase a screen reader can announce.
+		/// </summary>
+		public string UnreadText => ServiceRef.Localizer[nameof(AppResources.TokenUnreadCount), this.UnreadCount];
+
+		/// <summary>
+		/// What a screen reader announces for the token's row: its name, category, value, expiry and unread notifications.
+		/// </summary>
+		public string AccessibleDescription
 		{
 			get
 			{
-				this.CheckEvents();
+				List<string> Parts = [this.token.FriendlyName];
 
-				return this.nrEvents;
+				if (this.HasCategory)
+					Parts.Add(this.token.Category);
+
+				Parts.Add(MoneyToString.ToString(this.token.Value) + " " + this.token.Currency);
+
+				if (this.ExpiryText is string Expiry)
+					Parts.Add(Expiry);
+
+				if (this.HasUnread)
+					Parts.Add(this.UnreadText);
+
+				return string.Join(", ", Parts);
 			}
 		}
 
 		/// <summary>
-		/// If the event item is new or not.
+		/// Starts loading the glyph, unless it has already started.
 		/// </summary>
-		public bool New
+		private void StartLoadingGlyph()
 		{
-			get
-			{
-				this.CheckEvents();
-
-				return this.@new ?? false;
-			}
+			if (Interlocked.Exchange(ref this.glyphLoadStarted, 1) == 0)
+				_ = this.LoadGlyphAsync();
 		}
 
-		private void CheckEvents()
+		/// <summary>
+		/// Loads the glyph shown in token lists.
+		/// </summary>
+		private async Task LoadGlyphAsync()
 		{
-			if (!this.@new.HasValue)
+			try
 			{
-				this.nrEvents = this.notificationEvents.Length;
-				this.@new = this.nrEvents > 0;
+				TokenGlyph Glyph = await TokenGlyph.CreateAsync(this.token, TokenGlyph.ListBoxSize);
 
-				if (this.@new.Value)
+				MainThread.BeginInvokeOnMainThread(() =>
 				{
-					NotificationEvent[] ToDelete = this.notificationEvents;
-
-					this.notificationEvents = [];
-
-					Task.Run(() => ServiceRef.NotificationService.DeleteEvents(ToDelete));
-				}
+					this.GlyphImage = Glyph.Image;
+					this.HasGlyphImage = !Glyph.IsPlaceholder;
+					this.ShowGlyphPlaceholder = Glyph.IsPlaceholder;
+					this.GlyphWidth = Glyph.Width;
+					this.GlyphHeight = Glyph.Height;
+				});
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
 			}
 		}
 
-		public async Task<ImageSource?> RenderEmbeddedLayout()
+		/// <summary>
+		/// Renders the token's embedded layout to PNG bytes. Rendering runs off the UI thread.
+		/// </summary>
+		/// <returns>PNG bytes, or null if the token has no embedded layout.</returns>
+		public Task<byte[]?> RenderEmbeddedLayoutPngAsync()
 		{
-			if (!this.Token.HasEmbeddedLayout)
-				return null;
+			if (!this.token.HasEmbeddedLayout)
+				return Task.FromResult<byte[]?>(null);
 
-			SkiaSharp.SKImage Img = await this.Token.RenderEmbeddedLayout();
-
-			return ImageSource.FromStream(() =>
+			return Task.Run(async () =>
 			{
-				SKData Data = Img.Encode(SKEncodedImageFormat.Png, 100);
-				return Data.AsStream();
+				using SKImage Img = await this.token.RenderEmbeddedLayout();
+				using SKData Data = Img.Encode(SKEncodedImageFormat.Png, 100);
+
+				return (byte[]?)Data.ToArray();
 			});
 		}
 
@@ -404,6 +485,12 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels
 		[RelayCommand]
 		private async Task Clicked()
 		{
+			if (this.Open is not null)
+			{
+				await this.Open(this);
+				return;
+			}
+
 			if (this.selected is null)
 			{
 				TokenDetailsNavigationArgs Args = new(this);
@@ -413,7 +500,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels
 			else
 			{
 				this.selected.TrySetResult(this);
-				await ServiceRef.UiService.GoBackAsync();
+				await ServiceRef.NavigationService.GoBackAsync();
 			}
 		}
 	}

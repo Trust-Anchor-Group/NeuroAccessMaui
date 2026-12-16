@@ -5,7 +5,6 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.PendingPayment
 	/// <summary>
 	/// A page that allows the user to view information about a pending payment.
 	/// </summary>
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	public partial class PendingPaymentPage : IShareQrCode
 	{
 		/// <summary>

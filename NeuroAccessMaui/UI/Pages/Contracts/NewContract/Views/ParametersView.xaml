@@ -8,9 +8,12 @@
                            xmlns:views="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.NewContract.Views"
                            xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.NewContract"
                            xmlns:objectModel="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.ObjectModel"
-									xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls" 
+                           xmlns:contracts="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts"
+									xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
 									xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-                           xmlns:ui="clr-namespace:NeuroAccessMaui.UI" >
+                           xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
+									xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+									xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit">
 	<ContentView.Resources>
 		<objectModel:ParameterTemplateSelector x:Key="ParameterTemplateSelector"
 			BooleanTemplate="{StaticResource BooleanParameterTemplate}"
@@ -22,22 +25,154 @@
 			DurationTemplate="{StaticResource DurationParameterTemplate}"
 			ContractReferenceTemplate="{StaticResource ContractReferenceParameterTemplate}"
 			GeoTemplate="{StaticResource GeoParameterTemplate}"
+			AttachmentTemplate="{StaticResource AttachmentParameterTemplate}"
 			DefaultTemplate="{StaticResource DefaultParameterTemplate}" />
 	</ContentView.Resources>
 
 	<!-- Parameters -->
-	<Grid>
-		<CollectionView HorizontalOptions="Center"
-						ItemsSource="{Binding EditableParameters}"
+	<Grid RowDefinitions="Auto,Auto,*">
+		<!-- The payment service's offers when it gave more than one: choosing one fills in its values. It stays above the
+			 list, so it shows even when no field is left to fill in. -->
+		<controls:CompositePicker Grid.Row="0"
+								  Margin="20,0,20,16"
+								  IsVisible="{Binding HasServiceOffers}"
+								  LabelText="{l:Localize ContractServiceOfferLabel}"
+								  Style="{DynamicResource RegularCompositePicker}"
+								  Placeholder="{l:Localize ContractServiceOfferPlaceholder}"
+								  ItemsSource="{Binding ServiceOffers}"
+								  SelectedItem="{Binding SelectedServiceOffer}" />
+
+		<!-- What needs a fix after the user tapped Next: how many fields, or that a file the app can't add is missing, and
+			 under it the field it is about. Show scrolls to that field. -->
+		<kit:InfoBanner Grid.Row="1"
+						Margin="16,0,16,12"
+						Padding="16,12,8,12"
+						IsVisible="{Binding HasParameterFixes}"
+						ActionAutomationId="{x:Static automation:AutomationIds.ButtonContractsNewFixesShow}"
+						ActionCommand="{Binding ShowFirstFixCommand}"
+						ActionText="{l:Localize ParameterFixShow}"
+						AnnouncesChanges="True"
+						AutomationId="{x:Static automation:AutomationIds.LabelContractsNewFixes}"
+						Icon="{x:Static kit:KitIcons.Alert}"
+						Text="{Binding ParameterFixLabel}"
+						Tint="Red"
+						Title="{Binding ParameterFixText}" />
+
+		<CollectionView x:Name="ParametersList"
+						Grid.Row="2"
+						HorizontalOptions="Center"
+						ItemsSource="{Binding InputParameters}"
 						ItemTemplate="{StaticResource ParameterTemplateSelector}"
 						SelectionMode="None" ItemSizingStrategy="MeasureAllItems">
 			<CollectionView.ItemsLayout>
 				<LinearItemsLayout Orientation="Vertical" ItemSpacing="16" />
 			</CollectionView.ItemsLayout>
+			<!-- What this step is for -->
+			<CollectionView.Header>
+				<Label Margin="20,0,20,16"
+					   FontSize="{StaticResource FontSizeMd}"
+					   LineBreakMode="WordWrap"
+					   Text="{l:Localize ContractFillHint}"
+					   TextColor="{DynamicResource ContentSecondaryWL}" />
+			</CollectionView.Header>
+			<!-- With the payment service's offers, the step can have no field of its own, and that is not an error -->
 			<CollectionView.EmptyView>
-				<Label Text="{l:Localize SomethingWentWrong}" />
+				<Label Text="{l:Localize SomethingWentWrong}">
+					<Label.Triggers>
+						<DataTrigger TargetType="Label"
+									 Binding="{Binding HasServiceOffers}"
+									 Value="True">
+							<Setter Property="IsVisible"
+									Value="False" />
+						</DataTrigger>
+					</Label.Triggers>
+				</Label>
 			</CollectionView.EmptyView>
+			<CollectionView.Footer>
+				<VerticalStackLayout Spacing="16"
+									 Padding="0,16,0,16">
+					<!-- Values taken from people's IDs when they sign, in one card: a row for each, with whose ID it comes from -->
+					<Border Margin="{DynamicResource MediumLeftRightMargins}"
+							Padding="16,16,16,8"
+							IsVisible="{Binding HasRoleReferences}"
+							Style="{DynamicResource BorderSet}"
+							AutomationId="{x:Static automation:AutomationIds.ControlContractsNewRolereferences}">
+						<VerticalStackLayout Spacing="4">
+							<Label FontFamily="SpaceGroteskBold"
+								   FontSize="{StaticResource FontSizeLg}"
+								   LineBreakMode="WordWrap"
+								   SemanticProperties.HeadingLevel="Level2"
+								   Text="{l:Localize ContractRoleReferencesTitle}"
+								   TextColor="{DynamicResource ContentPrimaryWL}" />
+							<Label Style="{DynamicResource KitQuietLabel}"
+								   FontSize="{StaticResource FontSizeSm}"
+								   Text="{l:Localize ContractRoleReferencesSubtitle}" />
+							<VerticalStackLayout BindableLayout.ItemTemplate="{StaticResource RoleReferenceRowTemplate}"
+												 BindableLayout.ItemsSource="{Binding RoleReferences}" />
+						</VerticalStackLayout>
+					</Border>
+
+					<!-- The calculated values, worked out as the user fills in -->
+					<Border StrokeShape="RoundRectangle 16"
+							StrokeThickness="0"
+							Padding="14,12"
+							BackgroundColor="{DynamicResource TnPSuccessbgWL}"
+							Margin="{DynamicResource MediumLeftRightMargins}"
+							IsVisible="{Binding HasCalculatedParameters}">
+						<VerticalStackLayout Spacing="6">
+							<HorizontalStackLayout Spacing="6">
+								<Path Data="{x:Static ui:Geometries.CalculatorPath}"
+									  Fill="{DynamicResource TnPSuccessContentWL}"
+									  Aspect="Uniform"
+									  WidthRequest="14"
+									  HeightRequest="14"
+									  VerticalOptions="Center" />
+								<Label Text="{l:Localize ParameterCalculated}"
+									   FontFamily="HaasGroteskMedium"
+									   FontSize="{StaticResource FontSizeXs}"
+									   TextColor="{DynamicResource TnPSuccessContentWL}"
+									   VerticalOptions="Center" />
+							</HorizontalStackLayout>
+							<VerticalStackLayout Spacing="4"
+												 BindableLayout.ItemsSource="{Binding CalculatedParameters}">
+								<BindableLayout.ItemTemplate>
+									<DataTemplate x:DataType="objectModel:ObservableParameter">
+										<Grid ColumnDefinitions="*,Auto"
+											  ColumnSpacing="12">
+											<Label Grid.Column="0"
+												   Text="{Binding Label}"
+												   FontSize="{StaticResource FontSizeSm}"
+												   TextColor="{DynamicResource ContentPrimaryWL}"
+												   VerticalOptions="Center" />
+											<Label Grid.Column="1"
+												   Text="{Binding RowValue}"
+												   FontFamily="SpaceGroteskSemiBold"
+												   FontSize="{StaticResource FontSizeLg}"
+												   TextColor="{DynamicResource ContentPrimaryWL}"
+												   HorizontalTextAlignment="End"
+												   VerticalOptions="Center">
+												<Label.Triggers>
+													<DataTrigger TargetType="Label"
+																 Binding="{Binding RowIsMuted}"
+																 Value="True">
+														<Setter Property="FontFamily"
+																Value="HaasGroteskRegular" />
+														<Setter Property="FontSize"
+																Value="{StaticResource FontSizeSm}" />
+														<Setter Property="TextColor"
+																Value="{DynamicResource ContentSecondaryWL}" />
+													</DataTrigger>
+												</Label.Triggers>
+											</Label>
+										</Grid>
+									</DataTemplate>
+								</BindableLayout.ItemTemplate>
+							</VerticalStackLayout>
+						</VerticalStackLayout>
+					</Border>
+				</VerticalStackLayout>
+			</CollectionView.Footer>
 		</CollectionView>
 	</Grid>
-	
+
 </views:BaseNewContractView>

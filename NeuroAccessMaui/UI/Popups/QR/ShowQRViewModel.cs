@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Pages;
 
 namespace NeuroAccessMaui.UI.Popups.QR
@@ -184,14 +185,12 @@ namespace NeuroAccessMaui.UI.Popups.QR
 				this.SetIsBusy(true);
 
 				await Clipboard.SetTextAsync(this.QrCodeUri);
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.SuccessTitle)],
-					ServiceRef.Localizer[nameof(AppResources.SuccessfullyCopiedToClipboard)]);
+				await ServiceRef.ToastService.ShowDoneAsync(ServiceRef.Localizer[nameof(AppResources.AlertCopied)]);
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertQrCopyFailedTitle)]);
 			}
 			finally
 			{

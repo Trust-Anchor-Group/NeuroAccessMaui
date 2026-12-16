@@ -1,6 +1,7 @@
 using System.Windows.Input;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Controls.Shapes;
+using NeuroAccessMaui.UI.Controls.Inputs;
 using Waher.Events;
 using Path = Microsoft.Maui.Controls.Shapes.Path;
 
@@ -48,6 +49,24 @@ namespace NeuroAccessMaui.UI.Controls
 		{
 			get => (string)this.GetValue(PlaceholderProperty);
 			set => this.SetValue(PlaceholderProperty, value);
+		}
+
+		/// <summary>
+		/// Bindable property for the longest text the entry accepts.
+		/// </summary>
+		public static readonly BindableProperty MaxLengthProperty = BindableProperty.Create(
+			 nameof(MaxLength),
+			 typeof(int),
+			 typeof(CompositeEntry),
+			 int.MaxValue);
+
+		/// <summary>
+		/// Gets or sets the longest text the entry accepts.
+		/// </summary>
+		public int MaxLength
+		{
+			get => (int)this.GetValue(MaxLengthProperty);
+			set => this.SetValue(MaxLengthProperty, value);
 		}
 
 		/// <summary>
@@ -178,6 +197,25 @@ namespace NeuroAccessMaui.UI.Controls
 			set => this.SetValue(IsReadOnlyProperty, value);
 		}
 
+		/// <summary>
+		/// Bindable property indicating whether the entry holds a number that the app reads itself.
+		/// </summary>
+		public static readonly BindableProperty IsNumberProperty = BindableProperty.Create(
+			 nameof(IsNumber),
+			 typeof(bool),
+			 typeof(CompositeEntry),
+			 false);
+
+		/// <summary>
+		/// Gets or sets a value indicating whether the entry holds a number that the app reads itself, strictly in the app's
+		/// culture, such as an amount. The text is then kept as typed or pasted, see <see cref="NumberInput"/>.
+		/// </summary>
+		public bool IsNumber
+		{
+			get => (bool)this.GetValue(IsNumberProperty);
+			set => this.SetValue(IsNumberProperty, value);
+		}
+
 		// Define the new BackgroundColor property
 		public static new readonly BindableProperty BackgroundColorProperty = BindableProperty.Create(
 			 nameof(BackgroundColor),
@@ -248,6 +286,8 @@ namespace NeuroAccessMaui.UI.Controls
 			this.innerEntry.SetBinding(InputView.IsSpellCheckEnabledProperty, new Binding(nameof(this.IsSpellCheckEnabled), source: this));
 			this.innerEntry.SetBinding(InputView.IsTextPredictionEnabledProperty, new Binding(nameof(this.IsTextPredictionEnabled), source: this));
 			this.innerEntry.SetBinding(Entry.IsReadOnlyProperty, new Binding(nameof(this.IsReadOnly), source: this));
+			this.innerEntry.SetBinding(InputView.MaxLengthProperty, new Binding(nameof(this.MaxLength), source: this));
+			this.innerEntry.SetBinding(NumberInput.IsNumberProperty, new Binding(nameof(this.IsNumber), source: this));
 
 			// Handle events
 			this.innerEntry.Completed += this.OnEntryCompleted;

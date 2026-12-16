@@ -1,94 +1,45 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using Microsoft.Maui.Controls;
+using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Data;
 
 namespace NeuroAccessMaui.UI.Popups
 {
-	public partial class SelectPhoneCodePopup : BasePopup, IDisposable
+	/// <summary>
+	/// A searchable sheet of countries and their calling codes.
+	/// </summary>
+	public partial class SelectPhoneCodePopup : BottomSheetPopup
 	{
-		private readonly TaskCompletionSource<ISO_3166_Country?> result = new(TaskCreationOptions.RunContinuationsAsynchronously);
-		private CancellationTokenSource? cancellationTokenSource;
-		private bool isDisposed;
-
-		public Task<ISO_3166_Country?> Result => this.result.Task;
-
-		public static ISO_3166_Country[] Countries => ISO_3166_1.Countries;
-
-		public SelectPhoneCodePopup()
+		private SelectPhoneCodePopup(SelectPhoneCodeViewModel ViewModel)
 		{
 			this.InitializeComponent();
-			this.BindingContext = this;
-			this.InnerSearchBar.Text = string.Empty;
+			this.KeepsOpeningHeight = true;
+			this.BindingContext = ViewModel;
+			this.Add(this.CreateHeader(ServiceRef.Localizer[nameof(AppResources.ChangeContactChooseCountry)], null));
 		}
 
-		private void SearchBar_TextChanged(object? sender, TextChangedEventArgs e)
+		/// <summary>
+		/// Opens the country list with the current country marked.
+		/// </summary>
+		/// <param name="Selected">The current country, if known.</param>
+		/// <returns>The chosen country, or null if the sheet was dismissed.</returns>
+		public static async Task<ISO_3166_Country?> PickAsync(ISO_3166_Country? Selected)
 		{
-			if (string.IsNullOrEmpty(e.NewTextValue))
+			ServiceRef.PlatformSpecific.HideKeyboard();
+			SelectPhoneCodeViewModel ViewModel = new(Selected);
+			await ShowSheetAsync(new SelectPhoneCodePopup(ViewModel));
+			return ViewModel.Picked;
+		}
+
+		/// <inheritdoc/>
+		public override Task OnDisappearingAsync()
+		{
+			if (this.Search.IsFocused)
 			{
-				this.InnerListView.ItemsSource = Countries;
-				return;
+				this.Search.Unfocus();
+				ServiceRef.PlatformSpecific.HideKeyboard();
 			}
 
-			this.cancellationTokenSource?.Cancel();
-			this.cancellationTokenSource = new CancellationTokenSource();
-			CancellationToken token = this.cancellationTokenSource.Token;
-
-			Task.Run(() =>
-			{
-				IEnumerable<ISO_3166_Country> filtered = Countries.Where(country =>
-					country.Name.Contains(e.NewTextValue, StringComparison.OrdinalIgnoreCase)
-					|| string.Equals(country.Alpha2, e.NewTextValue, StringComparison.OrdinalIgnoreCase)
-					|| string.Equals(country.Alpha3, e.NewTextValue, StringComparison.OrdinalIgnoreCase)
-					|| country.DialCode.Contains(e.NewTextValue, StringComparison.OrdinalIgnoreCase));
-
-				this.Dispatcher.Dispatch(() =>
-				{
-					if (!token.IsCancellationRequested)
-					{
-						this.InnerListView.ItemsSource = filtered;
-					}
-				});
-			}, token);
-		}
-
-		private async void InnerListView_SelectionChanged(object? sender, SelectionChangedEventArgs e)
-		{
-			if (this.InnerListView.SelectedItem is ISO_3166_Country selected)
-			{
-				this.result.TrySetResult(selected);
-				await ServiceRef.PopupService.PopAsync();
-			}
-		}
-
-		public override async Task OnDisappearingAsync()
-		{
-			this.result.TrySetResult(null);
-			await base.OnDisappearingAsync();
-		}
-
-		protected virtual void Dispose(bool disposing)
-		{
-			if (!this.isDisposed)
-			{
-				if (disposing)
-				{
-					this.cancellationTokenSource?.Dispose();
-					this.cancellationTokenSource = null;
-				}
-
-				this.isDisposed = true;
-			}
-		}
-
-		public void Dispose()
-		{
-			this.Dispose(true);
-			GC.SuppressFinalize(this);
+			return base.OnDisappearingAsync();
 		}
 	}
 }

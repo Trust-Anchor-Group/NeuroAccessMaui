@@ -1,71 +1,25 @@
-﻿using System;
-using IdApp.Cv;
-using IdApp.Cv.ColorModels;
+﻿using IdApp.Cv.ColorModels;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace IdApp.Cv.Test
 {
+	/// <summary>Checks grayscale conversion and quantization in both pixel formats.</summary>
 	[TestClass]
-	public class ColorModelTests
+	public sealed class ColorModelTests
 	{
+		/// <summary>Green contributes more brightness than red or blue and survives binary quantization.</summary>
 		[TestMethod]
-		public void Test_01_Grayscale()
+		public void Test_01_PrimaryColors()
 		{
-			IMatrix M = Bitmaps.FromBitmapFile("TestData\\100_pass2-uto.jpg", 600, 600);
-			IMatrix G = M.GrayScale();
-			Bitmaps.ToImageFile(G, "Results\\ColorModels\\Test_01_Grayscale.png");
-		}
+			Matrix<uint> Colors = new(3, 1, [0xff0000ff, 0xff00ff00, 0xffff0000]);
+			Matrix<float> Floats = Colors.GrayScale();
+			Matrix<int> Integers = Colors.GrayScaleFixed();
 
-		[TestMethod]
-		public void Test_02_ReduceColors()
-		{
-			IMatrix M = Bitmaps.FromBitmapFile("TestData\\100_pass2-uto.jpg", 600, 600);
-			IMatrix G = M.ReduceColors(4);
-			Bitmaps.ToImageFile(G, "Results\\ColorModels\\Test_02_ReduceColors.png");
-		}
-
-		[TestMethod]
-		public void Test_03_ReduceColorsBW()
-		{
-			IMatrix M = Bitmaps.FromBitmapFile("TestData\\100_pass2-uto.jpg", 600, 600);
-			IMatrix G = M.GrayScale();
-			G = G.ReduceColors(4);
-			Bitmaps.ToImageFile(G, "Results\\ColorModels\\Test_03_ReduceColorsBW.png");
-		}
-
-		[TestMethod]
-		public void Test_04_ReduceColorsBinary()
-		{
-			IMatrix M = Bitmaps.FromBitmapFile("TestData\\100_pass2-uto.jpg", 600, 600);
-			IMatrix G = M.GrayScale();
-			G = G.ReduceColors(2);
-			Bitmaps.ToImageFile(G, "Results\\ColorModels\\Test_04_ReduceColorsBinary.png");
-		}
-
-		[TestMethod]
-		public void Test_05_Grayscale_FP()
-		{
-			IMatrix M = Bitmaps.FromBitmapFile("TestData\\100_pass2-uto.jpg", 600, 600);
-			IMatrix G = M.GrayScaleFixed();
-			Bitmaps.ToImageFile(G, "Results\\ColorModels\\Test_05_Grayscale_FP.png");
-		}
-
-		[TestMethod]
-		public void Test_06_ReduceColorsBW_FP()
-		{
-			IMatrix M = Bitmaps.FromBitmapFile("TestData\\100_pass2-uto.jpg", 600, 600);
-			IMatrix G = M.GrayScaleFixed();
-			G = G.ReduceColors(4);
-			Bitmaps.ToImageFile(G, "Results\\ColorModels\\Test_06_ReduceColorsBW_FP.png");
-		}
-
-		[TestMethod]
-		public void Test_07_ReduceColorsBinary_FP()
-		{
-			IMatrix M = Bitmaps.FromBitmapFile("TestData\\100_pass2-uto.jpg", 600, 600);
-			IMatrix G = M.GrayScaleFixed();
-			G = G.ReduceColors(2);
-			Bitmaps.ToImageFile(G, "Results\\ColorModels\\Test_07_ReduceColorsBinary_FP.png");
+			Assert.AreEqual(0.299f, Floats[0, 0], 1e-6f);
+			Assert.AreEqual(0.587f, Floats[1, 0], 1e-6f);
+			Assert.AreEqual(0.114f, Floats[2, 0], 1e-6f);
+			CollectionAssert.AreEqual(new[] { 0f, 1f, 0f }, Floats.ReduceColors(2).Data);
+			CollectionAssert.AreEqual(new[] { 0, 1 << 24, 0 }, Integers.ReduceColors(2).Data);
 		}
 	}
 }

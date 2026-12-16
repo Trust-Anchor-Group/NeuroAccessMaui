@@ -1,0 +1,460 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<base:BaseContentPage x:Name="ThisPage"
+					  x:Class="NeuroAccessMaui.UI.Pages.Contacts.ContactCard.ContactCardPage"
+					  x:DataType="viewmodel:ContactCardViewModel"
+					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Contacts.ContactCard"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenContactsCard}">
+
+	<VisualElement.Resources>
+		<!-- A card around a group of rows -->
+		<Style x:Key="Card"
+			   TargetType="Border">
+			<Setter Property="StrokeThickness"
+					Value="1" />
+			<Setter Property="Stroke"
+					Value="{DynamicResource SurfaceDividerWL}" />
+			<Setter Property="BackgroundColor"
+					Value="{DynamicResource SurfaceElevation1WL}" />
+			<Setter Property="StrokeShape">
+				<RoundRectangle CornerRadius="{DynamicResource CardCornerRadius}" />
+			</Setter>
+		</Style>
+
+		<!-- One of the four quick actions: an icon over a word, on the second button's colour -->
+		<Style x:Key="ActionTile"
+			   TargetType="Border">
+			<Setter Property="Padding"
+					Value="4,8" />
+			<Setter Property="MinimumHeightRequest"
+					Value="72" />
+			<Setter Property="StrokeThickness"
+					Value="0" />
+			<Setter Property="BackgroundColor"
+					Value="{DynamicResource ButtonAccessSecondarybgWL}" />
+			<Setter Property="StrokeShape">
+				<RoundRectangle CornerRadius="{DynamicResource LargeCornerRadius}" />
+			</Setter>
+		</Style>
+
+		<Style x:Key="ActionLabel"
+			   TargetType="Label">
+			<Setter Property="HorizontalTextAlignment"
+					Value="Center" />
+			<Setter Property="FontFamily"
+					Value="HaasGroteskMedium" />
+			<Setter Property="FontSize"
+					Value="{StaticResource FontSizeSm}" />
+			<Setter Property="TextColor"
+					Value="{DynamicResource ButtonAccessSecondaryContentWL}" />
+		</Style>
+
+		<Style x:Key="DangerButton"
+			   TargetType="Border">
+			<Setter Property="Padding"
+					Value="16,0" />
+			<Setter Property="MinimumHeightRequest"
+					Value="48" />
+			<Setter Property="StrokeThickness"
+					Value="0" />
+			<Setter Property="StrokeShape">
+				<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
+			</Setter>
+		</Style>
+
+		<Style x:Key="DangerLabel"
+			   TargetType="Label">
+			<Setter Property="VerticalOptions"
+					Value="Center" />
+			<Setter Property="HorizontalTextAlignment"
+					Value="Center" />
+			<Setter Property="FontFamily"
+					Value="HaasGroteskMedium" />
+			<Setter Property="FontSize"
+					Value="{StaticResource FontSizeMd}" />
+			<Setter Property="TextColor"
+					Value="{DynamicResource TintRedContentWL}" />
+		</Style>
+	</VisualElement.Resources>
+
+	<Grid RowDefinitions="Auto,*"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+
+		<!-- Back, and Edit. The contact's name below is the page's heading. -->
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonContactsCardBack}"
+						BackCommand="{Binding GoBackCommand}">
+			<kit:PageHeader.TrailingContent>
+				<kit:HeaderButton IsVisible="{Binding IsFound}"
+								  Command="{Binding EditCommand}"
+								  AutomationId="{x:Static automation:AutomationIds.ButtonContactsCardEdit}"
+								  Icon="M4 20h4L19 9l-4-4L4 16v4z M13.5 6.5l4 4"
+								  SemanticProperties.Description="{l:Localize ContactEdit}" />
+			</kit:PageHeader.TrailingContent>
+		</kit:PageHeader>
+
+		<ScrollView Grid.Row="1"
+					AutomationId="{x:Static automation:AutomationIds.ControlContactsCardScroll}">
+			<VerticalStackLayout Padding="16,4,16,32"
+								 Spacing="16"
+								 IsVisible="{Binding IsFound}">
+
+				<!-- Who: photo or initials, name, ID verified and online status, role and organization, and labels -->
+				<VerticalStackLayout Spacing="8">
+					<kit:Avatar HorizontalOptions="Center"
+								ColorKey="{Binding ColorKey}"
+								Name="{Binding Name}"
+								Photo="{Binding Photo}"
+								ShowsStatus="{Binding HasPresence}"
+								Size="Hero"
+								StatusColorKey="{Binding PresenceColorKey}" />
+					<Label HorizontalTextAlignment="Center"
+						   AutomationId="{x:Static automation:AutomationIds.LabelContactsCardName}"
+						   FontFamily="SpaceGroteskBold"
+						   FontSize="{StaticResource FontSize5xl}"
+						   LineBreakMode="WordWrap"
+						   Text="{Binding Name}"
+						   TextColor="{DynamicResource ContentPrimaryWL}"
+						   SemanticProperties.HeadingLevel="Level1" />
+					<!-- Chips in one row that scrolls sideways when it doesn't fit, so large text never clips them. A wrapping
+						 FlexLayout inside another one, filled while the page lays out, makes MAUI throw on Android. -->
+					<ScrollView HorizontalOptions="Center"
+								HorizontalScrollBarVisibility="Never"
+								Orientation="Horizontal">
+						<HorizontalStackLayout Spacing="8">
+							<kit:StatusChip IsVisible="{Binding IsVerified}"
+											AutomationId="{x:Static automation:AutomationIds.LabelContactsCardVerified}"
+											Icon="{x:Static kit:KitIcons.Verified}"
+											Text="{l:Localize ContactIdVerified}"
+											Tint="Teal" />
+							<kit:StatusChip IsVisible="{Binding HasPresence}"
+											AutomationId="{x:Static automation:AutomationIds.LabelContactsCardPresence}"
+											Text="{Binding PresenceText}"
+											Tint="{Binding PresenceTint}" />
+							<kit:StatusChip IsVisible="{Binding IsBlocked}"
+											AutomationId="{x:Static automation:AutomationIds.LabelContactsCardBlocked}"
+											Text="{l:Localize ContactBlocked}"
+											Tint="Red" />
+							<HorizontalStackLayout BindableLayout.ItemsSource="{Binding Labels}"
+												   Spacing="8">
+								<BindableLayout.ItemTemplate>
+									<DataTemplate x:DataType="x:String">
+										<kit:StatusChip Text="{Binding .}"
+														Tint="Grey" />
+									</DataTemplate>
+								</BindableLayout.ItemTemplate>
+							</HorizontalStackLayout>
+						</HorizontalStackLayout>
+					</ScrollView>
+					<Label HorizontalTextAlignment="Center"
+						   IsVisible="{Binding HasSubtitle}"
+						   FontFamily="HaasGroteskRegular"
+						   FontSize="{StaticResource FontSizeSm}"
+						   LineBreakMode="WordWrap"
+						   Text="{Binding Subtitle}"
+						   TextColor="{DynamicResource ContentSecondaryWL}" />
+				</VerticalStackLayout>
+
+				<!-- What can be done: message, pay, contract and share. Four equal columns; a tile that can't be used is dimmed
+					 rather than hidden, so the row keeps its shape. Labels wrap, and the tiles grow with large text. -->
+				<Grid ColumnDefinitions="*,*,*,*"
+					  ColumnSpacing="8">
+					<controls:TemplatedButton Grid.Column="0"
+											  IsEnabled="{Binding CanChat}"
+											  Command="{Binding MessageCommand}"
+											  AutomationId="{x:Static automation:AutomationIds.ButtonContactsCardMessage}"
+											  SemanticProperties.Description="{l:Localize Message}">
+						<Border InputTransparent="True"
+								Style="{StaticResource ActionTile}">
+							<Border.Triggers>
+								<DataTrigger Binding="{Binding CanChat}"
+											 TargetType="Border"
+											 Value="False">
+									<Setter Property="Opacity" Value="0.45" />
+								</DataTrigger>
+							</Border.Triggers>
+							<VerticalStackLayout VerticalOptions="Center"
+												 Spacing="4">
+								<Path Style="{StaticResource KitLineIcon}"
+									  Data="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"
+									  Stroke="{DynamicResource ButtonAccessSecondaryContentWL}"
+									  kit:LineIcon.Size="22" />
+								<Label Text="{l:Localize Message}"
+									   Style="{StaticResource ActionLabel}" />
+							</VerticalStackLayout>
+						</Border>
+					</controls:TemplatedButton>
+					<controls:TemplatedButton Grid.Column="1"
+											  IsEnabled="{Binding CanPay}"
+											  Command="{Binding PayCommand}"
+											  AutomationId="{x:Static automation:AutomationIds.ButtonContactsCardPay}"
+											  SemanticProperties.Description="{l:Localize ContactPay}">
+						<Border InputTransparent="True"
+								Style="{StaticResource ActionTile}">
+							<Border.Triggers>
+								<DataTrigger Binding="{Binding CanPay}"
+											 TargetType="Border"
+											 Value="False">
+									<Setter Property="Opacity" Value="0.45" />
+								</DataTrigger>
+							</Border.Triggers>
+							<VerticalStackLayout VerticalOptions="Center"
+												 Spacing="4">
+								<Path Style="{StaticResource KitLineIcon}"
+									  Data="M6 6h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z M3 10h18"
+									  Stroke="{DynamicResource ButtonAccessSecondaryContentWL}"
+									  kit:LineIcon.Size="22" />
+								<Label Text="{l:Localize ContactPay}"
+									   Style="{StaticResource ActionLabel}" />
+							</VerticalStackLayout>
+						</Border>
+					</controls:TemplatedButton>
+					<controls:TemplatedButton Grid.Column="2"
+											  Command="{Binding ContractCommand}"
+											  AutomationId="{x:Static automation:AutomationIds.ButtonContactsCardContract}"
+											  SemanticProperties.Description="{l:Localize MarkdownContract}">
+						<Border InputTransparent="True"
+								Style="{StaticResource ActionTile}">
+							<VerticalStackLayout VerticalOptions="Center"
+												 Spacing="4">
+								<Path Style="{StaticResource KitLineIcon}"
+									  Data="M7 3h7l5 5v13H7z M14 3v5h5"
+									  Stroke="{DynamicResource ButtonAccessSecondaryContentWL}"
+									  kit:LineIcon.Size="22" />
+								<Label Text="{l:Localize MarkdownContract}"
+									   Style="{StaticResource ActionLabel}" />
+							</VerticalStackLayout>
+						</Border>
+					</controls:TemplatedButton>
+					<controls:TemplatedButton Grid.Column="3"
+											  Command="{Binding ShareCommand}"
+											  AutomationId="{x:Static automation:AutomationIds.ButtonContactsCardShare}"
+											  SemanticProperties.Description="{l:Localize Share}">
+						<Border InputTransparent="True"
+								Style="{StaticResource ActionTile}">
+							<VerticalStackLayout VerticalOptions="Center"
+												 Spacing="4">
+								<Path Style="{StaticResource KitLineIcon}"
+									  Data="M12 15V4 M8 8l4-4 4 4 M5 13v6h14v-6"
+									  Stroke="{DynamicResource ButtonAccessSecondaryContentWL}"
+									  kit:LineIcon.Size="22" />
+								<Label Text="{l:Localize Share}"
+									   Style="{StaticResource ActionLabel}" />
+							</VerticalStackLayout>
+						</Border>
+					</controls:TemplatedButton>
+				</Grid>
+
+				<!-- Contact details: phone numbers, email addresses, addresses, organization and birthday, in one card. A value
+					 that matches the contact's checked ID says so. A tap calls, writes or shows the place on a map. -->
+				<VerticalStackLayout IsVisible="{Binding HasDetails}"
+									 BindableLayout.ItemsSource="{Binding Details}"
+									 controls:ListCard.IsEnabled="True">
+					<BindableLayout.ItemTemplate>
+						<DataTemplate x:DataType="viewmodel:ContactDetailItem">
+							<Grid>
+								<controls:ListCardSegment CornerRadius="{StaticResource CardCornerRadius}"
+														  DividerInset="16"
+														  FillColor="{DynamicResource SurfaceElevation1WL}"
+														  Position="{Binding CardPosition}"
+														  StrokeColor="{DynamicResource SurfaceDividerWL}" />
+								<controls:TemplatedButton IsEnabled="{Binding IsActionable}"
+														  Command="{Binding OpenDetailCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ContactCardViewModel}}, x:DataType=viewmodel:ContactCardViewModel}"
+														  CommandParameter="{Binding .}"
+														  AutomationId="{Binding Key, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemContactsCardDetail}}}"
+														  SemanticProperties.Description="{Binding Label}"
+														  SemanticProperties.Hint="{Binding SpokenHint}">
+									<VerticalStackLayout Padding="16,12"
+														 Spacing="4"
+														 MinimumHeightRequest="56"
+														 InputTransparent="True">
+										<HorizontalStackLayout Spacing="4">
+											<Label VerticalOptions="Center"
+												   FontFamily="HaasGroteskRegular"
+												   FontSize="{StaticResource FontSizeSm}"
+												   Text="{Binding Label}"
+												   TextColor="{DynamicResource ContentSecondaryWL}" />
+											<kit:StatusChip IsVisible="{Binding IsFromId}"
+															Text="{l:Localize ContactFromId}"
+															Tint="Teal" />
+										</HorizontalStackLayout>
+										<Label FontFamily="HaasGroteskRegular"
+											   FontSize="{StaticResource FontSizeLg}"
+											   LineBreakMode="WordWrap"
+											   Text="{Binding Value}"
+											   TextColor="{DynamicResource ContentPrimaryWL}" />
+									</VerticalStackLayout>
+								</controls:TemplatedButton>
+							</Grid>
+						</DataTemplate>
+					</BindableLayout.ItemTemplate>
+				</VerticalStackLayout>
+
+				<!-- Online status: what each of them sees -->
+				<VerticalStackLayout IsVisible="{Binding CanChat}"
+									 Spacing="8">
+					<kit:SectionHeader Title="{l:Localize ContactOnlineStatus}" />
+					<VerticalStackLayout>
+						<kit:ListRow Accessory="Switch"
+									 AutomationId="{x:Static automation:AutomationIds.InputContactsCardSeesonline}"
+									 CardPosition="First"
+									 DividerInset="16"
+									 IsToggled="{Binding SeesOnline, Mode=TwoWay}"
+									 Subtitle="{Binding SeeOnlineHint}"
+									 Title="{Binding SeeOnlineText}" />
+						<kit:ListRow IsEnabled="{Binding CanChangeLetsSeeOnline}"
+									 Accessory="Switch"
+									 AutomationId="{x:Static automation:AutomationIds.InputContactsCardLetsseeonline}"
+									 CardPosition="Last"
+									 DividerInset="16"
+									 IsToggled="{Binding LetsSeeOnline, Mode=TwoWay}"
+									 Subtitle="{Binding LetSeeOnlineHint}"
+									 Title="{Binding LetSeeOnlineText}" />
+					</VerticalStackLayout>
+				</VerticalStackLayout>
+
+				<!-- Together: the groups the user and the contact are both in, the user's own notes, and the technical details,
+					 folded away -->
+				<VerticalStackLayout Spacing="8">
+					<kit:SectionHeader Title="{l:Localize GroupsTogether}" />
+					<Border Style="{StaticResource Card}">
+						<VerticalStackLayout>
+							<VerticalStackLayout IsVisible="{Binding HasSharedGroups}">
+								<kit:ListRow Command="{Binding OpenSharedGroupsCommand}"
+											 Accessory="Chevron"
+											 AutomationId="{x:Static automation:AutomationIds.ButtonContactsCardGroups}"
+											 Title="{Binding SharedGroupsText}" />
+								<BoxView Style="{StaticResource ListCardRowDivider}" />
+							</VerticalStackLayout>
+
+							<VerticalStackLayout IsVisible="{Binding HasNotes}">
+								<VerticalStackLayout Padding="16,12"
+													 Spacing="4"
+													 MinimumHeightRequest="72">
+									<Label FontFamily="HaasGroteskMedium"
+										   FontSize="{StaticResource FontSizeLg}"
+										   Text="{l:Localize ContactNotes}"
+										   TextColor="{DynamicResource ContentPrimaryWL}" />
+									<Label FontFamily="HaasGroteskRegular"
+										   FontSize="{StaticResource FontSizeSm}"
+										   LineBreakMode="WordWrap"
+										   Text="{Binding Notes}"
+										   TextColor="{DynamicResource ContentSecondaryWL}" />
+								</VerticalStackLayout>
+								<BoxView Style="{StaticResource ListCardRowDivider}" />
+							</VerticalStackLayout>
+
+							<kit:ListRow Command="{Binding ToggleTechnicalCommand}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonContactsCardTechnical}"
+										 Subtitle="{l:Localize ContactTechnicalDetailsHint}"
+										 Title="{l:Localize ContactTechnicalDetails}"
+										 TrailingDescription="{Binding TechnicalStateText}">
+								<kit:ListRow.TrailingContent>
+									<Path Style="{StaticResource KitLineIcon}"
+										  Data="M6 9l6 6 6-6"
+										  Stroke="{DynamicResource ContentSecondaryWL}"
+										  kit:LineIcon.Size="20">
+										<Path.Triggers>
+											<DataTrigger Binding="{Binding IsTechnicalExpanded}"
+														 TargetType="Path"
+														 Value="True">
+												<Setter Property="Rotation" Value="180" />
+											</DataTrigger>
+										</Path.Triggers>
+									</Path>
+								</kit:ListRow.TrailingContent>
+							</kit:ListRow>
+
+							<!-- The chat address and ID number, each with Copy -->
+							<VerticalStackLayout Padding="16,0,8,8"
+												 IsVisible="{Binding IsTechnicalExpanded}">
+								<Grid ColumnDefinitions="*,Auto"
+									  MinimumHeightRequest="56"
+									  ColumnSpacing="8"
+									  IsVisible="{Binding HasChatAddress}">
+									<VerticalStackLayout VerticalOptions="Center">
+										<Label FontFamily="HaasGroteskRegular"
+											   FontSize="{StaticResource FontSizeSm}"
+											   Text="{l:Localize ContactChatAddress}"
+											   TextColor="{DynamicResource ContentSecondaryWL}" />
+										<Label AutomationId="{x:Static automation:AutomationIds.LabelContactsCardChataddress}"
+											   FontFamily="HaasGroteskRegular"
+											   FontSize="{StaticResource FontSizeMd}"
+											   LineBreakMode="CharacterWrap"
+											   Text="{Binding ChatAddressText}"
+											   TextColor="{DynamicResource ContentPrimaryWL}" />
+									</VerticalStackLayout>
+									<controls:TemplatedButton Grid.Column="1"
+															  VerticalOptions="Center"
+															  Command="{Binding CopyChatAddressCommand}"
+															  AutomationId="{x:Static automation:AutomationIds.ButtonContactsCardCopyaddress}"
+															  SemanticProperties.Description="{l:Localize ContactCopyChatAddress}">
+										<Path Style="{StaticResource KitLineIcon}"
+											  Data="M11 9h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"
+											  Stroke="{DynamicResource ContentSecondaryWL}" />
+									</controls:TemplatedButton>
+								</Grid>
+								<Grid ColumnDefinitions="*,Auto"
+									  MinimumHeightRequest="56"
+									  ColumnSpacing="8"
+									  IsVisible="{Binding HasLegalId}">
+									<VerticalStackLayout VerticalOptions="Center">
+										<Label FontFamily="HaasGroteskRegular"
+											   FontSize="{StaticResource FontSizeSm}"
+											   Text="{l:Localize ContactIdNumber}"
+											   TextColor="{DynamicResource ContentSecondaryWL}" />
+										<Label AutomationId="{x:Static automation:AutomationIds.LabelContactsCardLegalid}"
+											   FontFamily="HaasGroteskRegular"
+											   FontSize="{StaticResource FontSizeMd}"
+											   LineBreakMode="CharacterWrap"
+											   Text="{Binding LegalIdText}"
+											   TextColor="{DynamicResource ContentPrimaryWL}" />
+									</VerticalStackLayout>
+									<controls:TemplatedButton Grid.Column="1"
+															  VerticalOptions="Center"
+															  Command="{Binding CopyLegalIdCommand}"
+															  AutomationId="{x:Static automation:AutomationIds.ButtonContactsCardCopyid}"
+															  SemanticProperties.Description="{l:Localize ContactCopyIdNumber}">
+										<Path Style="{StaticResource KitLineIcon}"
+											  Data="M11 9h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"
+											  Stroke="{DynamicResource ContentSecondaryWL}" />
+									</controls:TemplatedButton>
+								</Grid>
+							</VerticalStackLayout>
+						</VerticalStackLayout>
+					</Border>
+				</VerticalStackLayout>
+
+				<controls:ActionButtonGroup>
+					<controls:TemplatedButton Command="{Binding ToggleBlockCommand}"
+											  AutomationId="{x:Static automation:AutomationIds.ButtonContactsCardBlock}"
+											  SemanticProperties.Description="{Binding BlockText}">
+						<Border InputTransparent="True"
+								BackgroundColor="{DynamicResource TintRedbgWL}"
+								Style="{StaticResource DangerButton}">
+							<Label LineBreakMode="WordWrap"
+								   Text="{Binding BlockText}"
+								   Style="{StaticResource DangerLabel}" />
+						</Border>
+					</controls:TemplatedButton>
+					<controls:TemplatedButton Command="{Binding RemoveCommand}"
+											  AutomationId="{x:Static automation:AutomationIds.ButtonContactsCardRemove}"
+											  SemanticProperties.Description="{l:Localize ContactRemove}">
+						<Border InputTransparent="True"
+								Style="{StaticResource DangerButton}">
+							<Label LineBreakMode="WordWrap"
+								   Text="{l:Localize ContactRemove}"
+								   Style="{StaticResource DangerLabel}" />
+						</Border>
+					</controls:TemplatedButton>
+				</controls:ActionButtonGroup>
+			</VerticalStackLayout>
+		</ScrollView>
+	</Grid>
+</base:BaseContentPage>

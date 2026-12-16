@@ -1,34 +1,50 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using System.Collections.ObjectModel;
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
-using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.Services.Contacts;
+using NeuroAccessMaui.Services.Notification;
+using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.UI.Photos;
-using System.Collections.ObjectModel;
+using NeuroAccessMaui.Services.UI.Toasts;
+using NeuroAccessMaui.UI.Controls.Kit;
+using NeuroAccessMaui.UI.Pages.Identity;
+using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
 using Waher.Networking.XMPP;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Persistence;
 using Waher.Security;
+using Contact = NeuroAccessMaui.Services.Contacts.Contact;
 
 namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 {
 	/// <summary>
-	/// The view model to bind to when displaying petitioning of an identity in a view or page.
+	/// View model for the page where someone asks to see the user's ID. Sharing gives them the whole ID, never a part of it,
+	/// so the page says so, and "See what you share" lists all that the ID holds. A reason shows only when someone gave
+	/// one, not one their app filled in (<see cref="PetitionPurposeRules"/>). Sharing asks for the PIN or a strong
+	/// fingerprint or face check once, through <see cref="OwnIdActions.ShareAsync"/>, as every way of showing or sending the
+	/// user's ID does. When they also ask to add the user as a contact, sharing says yes to that too, so their contact
+	/// request is accepted without asking.
 	/// </summary>
 	public partial class PetitionIdentityViewModel : BaseViewModel
 	{
-		private readonly IAuthenticationService authenticationService = ServiceRef.Provider.GetRequiredService<IAuthenticationService>();
-
 		private readonly PhotosLoader photosLoader;
 		private readonly string? requestorFullJid;
 		private readonly string? requestedIdentityId;
 		private readonly string? petitionId;
-		private readonly string? bareJid;
+		private string? bareJid;
+		private LegalIdentity? sharedIdentity;
 
 		/// <summary>
-		/// Creates a new instance of the <see cref="PetitionIdentityViewModel"/> class.
+		/// If the user added the one who asks as a contact on this page, which says yes to their contact request once the
+		/// user has shared their ID.
+		/// </summary>
+		private bool addedHere;
+
+		/// <summary>
+		/// Creates the view model for a request to see the user's ID.
 		/// </summary>
 		/// <param name="Args">Navigation arguments.</param>
 		public PetitionIdentityViewModel(PetitionIdentityNavigationArgs? Args)
@@ -41,70 +57,179 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 				this.requestorFullJid = Args.RequestorFullJid;
 				this.requestedIdentityId = Args.RequestedIdentityId;
 				this.petitionId = Args.PetitionId;
-				this.Purpose = Args.Purpose;
-
-				if (!string.IsNullOrEmpty(this.requestorFullJid))
-					this.bareJid = XmppClient.GetBareJID(this.requestorFullJid);
-				else if (Args.RequestorIdentity is not null)
-					this.bareJid = Args.RequestorIdentity.GetJid();
-				else
-					this.bareJid = string.Empty;
+				this.Purpose = PetitionPurposeRules.ShownPurpose(Args.Purpose, FilledInPurposes());
 			}
+
+			this.State = this.RequestorIdentity?.State ?? IdentityState.Compromised;
+			this.RequestorName = this.RequestorIdentity is null ? string.Empty : ContactInfo.GetFriendlyName(this.RequestorIdentity);
 		}
+
+		/// <summary>
+		/// The photos of the one who asks.
+		/// </summary>
+		public ObservableCollection<Photo> Photos { get; } = [];
+
+		/// <summary>
+		/// The ID of the one who asks, if the request carried it.
+		/// </summary>
+		public LegalIdentity? RequestorIdentity { get; }
+
+		/// <summary>
+		/// The name of the one who asks.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(Heading))]
+		[NotifyPropertyChangedFor(nameof(NotInContactsText))]
+		[NotifyPropertyChangedFor(nameof(WhyHeading))]
+		[NotifyPropertyChangedFor(nameof(SharedHeading))]
+		private string requestorName = string.Empty;
+
+		/// <summary>
+		/// A stable key that picks the colour of the avatar of the one who asks.
+		/// </summary>
+		[ObservableProperty]
+		private string? requestorColorKey;
+
+		/// <summary>
+		/// The photo of the one who asks, if their ID has one.
+		/// </summary>
+		[ObservableProperty]
+		private ImageSource? requestorPhoto;
+
+		/// <summary>
+		/// The state of the ID of the one who asks. Its name is shown, so status is not told by colour alone.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(IsRequestorApproved))]
+		[NotifyPropertyChangedFor(nameof(StateTint))]
+		private IdentityState state;
+
+		/// <summary>
+		/// Why the one who asks says they ask, if they said, and not a reason their app filled in.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HasPurpose))]
+		private string? purpose;
+
+		/// <summary>
+		/// If the one who asks is in the user's contacts.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(IsNotInContacts))]
+		[NotifyCanExecuteChangedFor(nameof(RemoveContactCommand))]
+		private bool thirdPartyInContacts = true;
+
+		/// <summary>
+		/// If what the user's ID holds can be listed, so "See what you share" shows.
+		/// </summary>
+		[ObservableProperty]
+		private bool hasSharedDetails;
+
+		/// <summary>
+		/// If the ID the user is asked to share could be read. Share stays off until it is, so the page never shares an ID it
+		/// has not described.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyCanExecuteChangedFor(nameof(AcceptCommand))]
+		private bool hasSharedIdentity;
+
+		/// <summary>
+		/// If an answer is being sent.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyCanExecuteChangedFor(nameof(AcceptCommand))]
+		[NotifyCanExecuteChangedFor(nameof(DeclineCommand))]
+		private bool isAnswering;
+
+		/// <summary>
+		/// If they also ask to add the user as a contact, as when they scanned the user's code to add the user.
+		/// </summary>
+		public bool AddsContact => this.RequestorIdentity is not null && ContactPairingRules.AsksToAddContact(this.petitionId);
+
+		/// <summary>
+		/// The page's heading: "Erik asks to see your ID", and "and add you as a contact" when they ask that too.
+		/// </summary>
+		public string Heading => this.AddsContact
+			? ServiceRef.Localizer[nameof(AppResources.PetitionIdentityAsksAddContact), this.RequestorName]
+			: ServiceRef.Localizer[nameof(AppResources.PetitionIdentityAsks), this.RequestorName];
+
+		/// <summary>
+		/// The text of the button that shares the user's ID: "Share my ID and add" when they also ask to add the user.
+		/// </summary>
+		public string AcceptText => this.AddsContact
+			? ServiceRef.Localizer[nameof(AppResources.PetitionShareMyIdAndAdd)]
+			: ServiceRef.Localizer[nameof(AppResources.PetitionShareMyId)];
+
+		/// <summary>
+		/// The warning shown while the one who asks is not in the user's contacts.
+		/// </summary>
+		public string NotInContactsText => ServiceRef.Localizer[nameof(AppResources.PetitionIdentityNotInContacts), this.RequestorName];
+
+		/// <summary>
+		/// The heading over why they ask.
+		/// </summary>
+		public string WhyHeading => ServiceRef.Localizer[nameof(AppResources.PetitionWhyAsks), this.RequestorName];
+
+		/// <summary>
+		/// The heading over what sharing gives them.
+		/// </summary>
+		public string SharedHeading => ServiceRef.Localizer[nameof(AppResources.PetitionIdentityWhatTheySee), this.RequestorName];
+
+		/// <summary>
+		/// If the one who asks is not in the user's contacts, so the page warns.
+		/// </summary>
+		public bool IsNotInContacts => !this.ThirdPartyInContacts;
+
+		/// <summary>
+		/// If the one who asks gave a reason of their own.
+		/// </summary>
+		public bool HasPurpose => !string.IsNullOrWhiteSpace(this.Purpose);
+
+		/// <summary>
+		/// If the ID of the one who asks is approved.
+		/// </summary>
+		public bool IsRequestorApproved => this.State == IdentityState.Approved;
+
+		/// <summary>
+		/// The colour of the chip with the state of their ID: teal when approved, else orange.
+		/// </summary>
+		public Tint StateTint => this.IsRequestorApproved ? Tint.Teal : Tint.Orange;
+
+		/// <summary>
+		/// If the ID of the one who asks can be opened.
+		/// </summary>
+		public bool HasRequestorIdentity => this.RequestorIdentity is not null;
 
 		/// <inheritdoc/>
 		public override async Task OnInitializeAsync()
 		{
 			await base.OnInitializeAsync();
 
-			if (!string.IsNullOrEmpty(this.bareJid))
-			{
-				ContactInfo Info = await ContactInfo.FindByBareJid(this.bareJid);
-
-				if (this.RequestorIdentity is not null &&
-					Info is not null &&
-					(Info.LegalIdentity is null || (
-					Info.LegalId != this.RequestorIdentity?.Id &&
-					Info.LegalIdentity is not null &&
-					Info.LegalIdentity.Created < this.RequestorIdentity!.Created &&
-					this.RequestorIdentity.State == IdentityState.Approved)))
-				{
-					Info.LegalId = this.LegalId;
-					Info.LegalIdentity = this.RequestorIdentity;
-					Info.FriendlyName = ContactInfo.GetFriendlyName(this.RequestorIdentity);
-
-					await Database.Update(Info);
-					await Database.Provider.Flush();
-				}
-
-				this.ThirdPartyInContacts = Info is not null;
-			}
-
-			this.AssignProperties();
-			EvaluateAllCommands();
-
-			this.ReloadPhotos();
-		}
-
-		private async void ReloadPhotos()
-		{
 			try
 			{
-				this.photosLoader.CancelLoadPhotos();
+				await this.UpdateStoredIdentityAsync();
 
-				Attachment[]? Attachments = this.RequestorIdentity?.Attachments;
+				RequestorInfo Requestor = await RequestorInfo.ResolveAsync(this.RequestorIdentity, this.requestorFullJid);
+				this.bareJid = Requestor.BareJid;
 
-				if (Attachments is not null)
+				LegalIdentity? Shared = await this.GetSharedIdentityAsync();
+
+				MainThread.BeginInvokeOnMainThread(() =>
 				{
-					Photo? First = await this.photosLoader.LoadPhotos(Attachments, SignWith.LatestApprovedId);
+					this.RequestorName = Requestor.Name;
+					this.RequestorColorKey = Requestor.ColorKey;
+					this.ThirdPartyInContacts = Requestor.IsInContacts;
 
-					this.FirstPhotoSource = First?.Source;
-					this.FirstPhotoRotation = First?.Rotation ?? 0;
-				}
+					this.sharedIdentity = Shared;
+					this.HasSharedDetails = IdDetail.SharedBy(Shared).Count > 0;
+					this.HasSharedIdentity = Shared is not null;
+				});
+
+				await this.LoadPhotoAsync();
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				ServiceRef.LogService.LogException(ex);
+				ServiceRef.LogService.LogException(Ex);
 			}
 		}
 
@@ -116,504 +241,137 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 			await base.OnDisposeAsync();
 		}
 
-		private static void EvaluateAllCommands()
-		{
-		}
+		/// <summary>
+		/// If the user can answer.
+		/// </summary>
+		public bool CanAnswer => !this.IsAnswering && !string.IsNullOrEmpty(this.petitionId) && !string.IsNullOrEmpty(this.requestorFullJid);
 
 		/// <summary>
-		/// The list of photos related to the identity being petitioned.
+		/// If the user can share: they can answer, and the ID to share could be read.
 		/// </summary>
-		public ObservableCollection<Photo> Photos { get; } = [];
+		public bool CanShare => this.CanAnswer && this.HasSharedIdentity;
 
 		/// <summary>
-		/// The identity of the requestor.
+		/// Shares the user's ID, once the user has confirmed with the PIN or a strong fingerprint or face check. The check, and
+		/// the line on the PIN sheet that names the one who asked, come from <see cref="OwnIdActions.ShareAsync"/>.
 		/// </summary>
-		public LegalIdentity? RequestorIdentity { get; private set; }
-
-		[RelayCommand]
-		private async Task Accept()
+		/// <remarks>
+		/// When they also ask to add the user as a contact, they are added, and their contact request, which their app sends
+		/// once the ID arrives, is accepted without asking. Otherwise the user is offered to add them, and when the user adds
+		/// them on this page, their contact request is accepted without asking too. Their request may come before or after the
+		/// yes is noted; either way it is accepted.
+		/// </remarks>
+		[RelayCommand(CanExecute = nameof(CanShare))]
+		private async Task AcceptAsync()
 		{
-			if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.PetitionIdentity))
+			if (!await OwnIdActions.ShareAsync(OwnIdShareAct.AnswerRequest, this.RequestorName, () => this.SendAnswerAsync(true)))
 				return;
 
-			bool Succeeded = await ServiceRef.NetworkService.TryRequest(() =>
+			if (this.AddsContact)
 			{
-				return ServiceRef.XmppService.SendPetitionIdentityResponse(this.requestedIdentityId, this.petitionId!,
-					this.requestorFullJid!, true);
-			});
-
-			if (Succeeded)
-			{
-				bool AddContact = false;
-
 				if (!this.ThirdPartyInContacts)
+					await this.AddContactAsync();
+
+				await this.PairAsync();
+
+				if (this.ThirdPartyInContacts)
 				{
-					// If the identity is not in contacts, push a popup asking if you would like to add it.
-					AddContact = await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.AddContact)],
-						ServiceRef.Localizer[nameof(AppResources.WouldYouLikeToAddThisIdentityToYourContacts)],
-						ServiceRef.Localizer[nameof(AppResources.Yes)], ServiceRef.Localizer[nameof(AppResources.No)]);
-
-					if (AddContact)
-					{
-						await this.AddContact();
-					}
-
+					await ServiceRef.ToastService.ShowTextAsync(
+						ServiceRef.Localizer[nameof(AppResources.ContactRequestAccepted), this.RequestorName]);
 				}
-				await ServiceRef.NavigationService.GoBackAsync();
-			}
-		}
-
-		[RelayCommand]
-		private async Task Decline()
-		{
-			bool Succeeded = await ServiceRef.NetworkService.TryRequest(() =>
-			{
-				return ServiceRef.XmppService.SendPetitionIdentityResponse(this.requestedIdentityId, this.petitionId!,
-					this.requestorFullJid!, false);
-			});
-
-			if (Succeeded)
-				await this.GoBack();
-		}
-
-		[RelayCommand]
-		private async Task Ignore()
-		{
-			await this.GoBack();
-		}
-
-		// Full name of requesting entity.
-		public string FullName => ContactInfo.GetFullName(this.FirstName, this.MiddleNames, this.LastNames);
-
-		#region Properties
-
-		/// <summary>
-		/// Created date of the identity
-		/// </summary>
-		[ObservableProperty]
-		private DateTime created;
-
-		/// <summary>
-		/// Updated date of the identity
-		/// </summary>
-		[ObservableProperty]
-		private DateTime? updated;
-
-		/// <summary>
-		/// When the identity expires
-		/// </summary>
-		[ObservableProperty]
-		private DateTime? expires;
-
-		/// <summary>
-		/// Legal id of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? legalId;
-
-		/// <summary>
-		/// Network ID
-		/// </summary>
-		[ObservableProperty]
-		private string? networkId;
-
-		/// <summary>
-		/// Current state of the identity
-		/// </summary>
-		[ObservableProperty]
-		private IdentityState state;
-
-		/// <summary>
-		/// From date (validity range) of the identity
-		/// </summary>
-		[ObservableProperty]
-		private DateTime? from;
-
-		/// <summary>
-		/// To date (validity range) of the identity
-		/// </summary>
-		[ObservableProperty]
-		private DateTime? to;
-
-		/// <summary>
-		/// First name of the identity
-		/// </summary>
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(FullName))]
-		private string? firstName;
-
-		/// <summary>
-		/// Middle name(s) of the identity
-		/// </summary>
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(FullName))]
-		private string? middleNames;
-
-		/// <summary>
-		/// Last name(s) of the identity
-		/// </summary>
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(FullName))]
-		private string? lastNames;
-
-		/// <summary>
-		/// Personal number of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? personalNumber;
-
-		/// <summary>
-		/// Address of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? address;
-
-		/// <summary>
-		/// Address (line 2) of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? address2;
-
-		/// <summary>
-		/// Zip code of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? zipCode;
-
-		/// <summary>
-		/// Area of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? area;
-
-		/// <summary>
-		/// City of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? city;
-
-		/// <summary>
-		/// Region of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? region;
-
-		/// <summary>
-		/// Country code of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? countryCode;
-
-		/// <summary>
-		/// Nationality (ISO code)
-		/// </summary>
-		[ObservableProperty]
-		private string? nationalityCode;
-
-		/// <summary>
-		/// Gender
-		/// </summary>
-		[ObservableProperty]
-		private string? gender;
-
-		/// <summary>
-		/// Birth Date
-		/// </summary>
-		[ObservableProperty]
-		private DateTime? birthDate;
-
-		/// <summary>
-		/// The legal identity's organization name property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgName;
-
-		/// <summary>
-		/// The legal identity's organization number property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgNumber;
-
-		/// <summary>
-		/// The legal identity's organization department property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgDepartment;
-
-		/// <summary>
-		/// The legal identity's organization role property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgRole;
-
-		/// <summary>
-		/// The legal identity's organization address property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgAddress;
-
-		/// <summary>
-		/// The legal identity's organization address line 2 property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgAddress2;
-
-		/// <summary>
-		/// The legal identity's organization zip code property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgZipCode;
-
-		/// <summary>
-		/// The legal identity's organization area property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgArea;
-
-		/// <summary>
-		/// The legal identity's organization city property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgCity;
-
-		/// <summary>
-		/// The legal identity's organization region property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgRegion;
-
-		/// <summary>
-		/// The legal identity's organization country code property
-		/// </summary>
-		[ObservableProperty]
-		private string? orgCountryCode;
-
-		/// <summary>
-		/// If organization information is available.
-		/// </summary>
-		[ObservableProperty]
-		private bool hasOrg;
-
-		/// <summary>
-		/// If photos are available.
-		/// </summary>
-		[ObservableProperty]
-		private bool hasPhotos;
-
-		/// <summary>
-		/// PhoneNr of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? phoneNr;
-
-		/// <summary>
-		/// EMail of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? eMail;
-
-		/// <summary>
-		/// Device-ID of the identity
-		/// </summary>
-		[ObservableProperty]
-		private string? deviceId;
-
-		/// <summary>
-		/// Is the contract approved?
-		/// </summary>
-		[ObservableProperty]
-		private bool isApproved;
-
-		/// <summary>
-		/// What's the purpose of the petition?
-		/// </summary>
-		[ObservableProperty]
-		private string? purpose;
-
-		/// <summary>
-		/// Gets or sets whether the identity is in the contact list or not.
-		/// </summary>
-		[ObservableProperty]
-		[NotifyCanExecuteChangedFor(nameof(AddContactCommand))]
-		[NotifyCanExecuteChangedFor(nameof(RemoveContactCommand))]
-		private bool thirdPartyInContacts;
-
-		/// <summary>
-		/// Image source of the first photo in the identity of the requestor.
-		/// </summary>
-		[ObservableProperty]
-		private ImageSource? firstPhotoSource;
-
-		/// <summary>
-		/// Rotation of the first photo in the identity of the requestor.
-		/// </summary>
-		[ObservableProperty]
-		private int firstPhotoRotation;
-
-		#endregion
-
-		private void AssignProperties()
-		{
-			if (this.RequestorIdentity is not null)
-			{
-				this.Created = this.RequestorIdentity.Created;
-				this.Updated = this.RequestorIdentity.Updated.GetDateOrNullIfMinValue();
-				this.Expires = this.RequestorIdentity.To.GetDateOrNullIfMinValue();
-				this.LegalId = this.RequestorIdentity.Id;
-				this.NetworkId = this.RequestorIdentity.GetJid();
-				this.State = this.RequestorIdentity.State;
-				this.From = this.RequestorIdentity.From.GetDateOrNullIfMinValue();
-				this.To = this.RequestorIdentity.To.GetDateOrNullIfMinValue();
-				this.FirstName = this.RequestorIdentity[Constants.XmppProperties.FirstName];
-				this.MiddleNames = this.RequestorIdentity[Constants.XmppProperties.MiddleNames];
-				this.LastNames = this.RequestorIdentity[Constants.XmppProperties.LastNames];
-				this.PersonalNumber = this.RequestorIdentity[Constants.XmppProperties.PersonalNumber];
-				this.Address = this.RequestorIdentity[Constants.XmppProperties.Address];
-				this.Address2 = this.RequestorIdentity[Constants.XmppProperties.Address2];
-				this.ZipCode = this.RequestorIdentity[Constants.XmppProperties.ZipCode];
-				this.Area = this.RequestorIdentity[Constants.XmppProperties.Area];
-				this.City = this.RequestorIdentity[Constants.XmppProperties.City];
-				this.Region = this.RequestorIdentity[Constants.XmppProperties.Region];
-				this.CountryCode = this.RequestorIdentity[Constants.XmppProperties.Country];
-				this.NationalityCode = this.RequestorIdentity[Constants.XmppProperties.Nationality];
-				this.Gender = this.RequestorIdentity[Constants.XmppProperties.Gender];
-
-				string BirthDayStr = this.RequestorIdentity[Constants.XmppProperties.BirthDay];
-				string BirthMonthStr = this.RequestorIdentity[Constants.XmppProperties.BirthMonth];
-				string BirthYearStr = this.RequestorIdentity[Constants.XmppProperties.BirthYear];
-
-				if (!string.IsNullOrEmpty(BirthDayStr) && int.TryParse(BirthDayStr, out int BirthDay) &&
-					!string.IsNullOrEmpty(BirthMonthStr) && int.TryParse(BirthMonthStr, out int BirthMonth) &&
-					!string.IsNullOrEmpty(BirthYearStr) && int.TryParse(BirthYearStr, out int BirthYear))
-				{
-					try
-					{
-						this.BirthDate = new DateTime(BirthYear, BirthMonth, BirthDay);
-					}
-					catch (Exception ex)
-					{
-						ServiceRef.LogService.LogException(ex);
-						this.BirthDate = null;
-					}
-				}
-
-				this.OrgName = this.RequestorIdentity[Constants.XmppProperties.OrgName];
-				this.OrgNumber = this.RequestorIdentity[Constants.XmppProperties.OrgNumber];
-				this.OrgDepartment = this.RequestorIdentity[Constants.XmppProperties.OrgDepartment];
-				this.OrgRole = this.RequestorIdentity[Constants.XmppProperties.OrgRole];
-				this.OrgAddress = this.RequestorIdentity[Constants.XmppProperties.OrgAddress];
-				this.OrgAddress2 = this.RequestorIdentity[Constants.XmppProperties.OrgAddress2];
-				this.OrgZipCode = this.RequestorIdentity[Constants.XmppProperties.OrgZipCode];
-				this.OrgArea = this.RequestorIdentity[Constants.XmppProperties.OrgArea];
-				this.OrgCity = this.RequestorIdentity[Constants.XmppProperties.OrgCity];
-				this.OrgRegion = this.RequestorIdentity[Constants.XmppProperties.OrgRegion];
-				this.OrgCountryCode = this.RequestorIdentity[Constants.XmppProperties.OrgCountry];
-				this.HasOrg =
-					!string.IsNullOrEmpty(this.OrgName) ||
-					!string.IsNullOrEmpty(this.OrgNumber) ||
-					!string.IsNullOrEmpty(this.OrgDepartment) ||
-					!string.IsNullOrEmpty(this.OrgRole) ||
-					!string.IsNullOrEmpty(this.OrgAddress) ||
-					!string.IsNullOrEmpty(this.OrgAddress2) ||
-					!string.IsNullOrEmpty(this.OrgZipCode) ||
-					!string.IsNullOrEmpty(this.OrgArea) ||
-					!string.IsNullOrEmpty(this.OrgCity) ||
-					!string.IsNullOrEmpty(this.OrgRegion) ||
-					!string.IsNullOrEmpty(this.OrgCountryCode);
-				this.HasPhotos = this.Photos.Count > 0;
-				this.PhoneNr = this.RequestorIdentity[Constants.XmppProperties.Phone];
-				this.EMail = this.RequestorIdentity[Constants.XmppProperties.EMail];
-				this.DeviceId = this.RequestorIdentity[Constants.XmppProperties.DeviceId];
-				this.IsApproved = this.RequestorIdentity.State == IdentityState.Approved;
 			}
 			else
 			{
-				this.Created = DateTime.MinValue;
-				this.Updated = null;
-				this.LegalId = Constants.NotAvailableValue;
-				this.State = IdentityState.Compromised;
-				this.From = null;
-				this.To = null;
-				this.FirstName = Constants.NotAvailableValue;
-				this.MiddleNames = Constants.NotAvailableValue;
-				this.LastNames = Constants.NotAvailableValue;
-				this.PersonalNumber = Constants.NotAvailableValue;
-				this.Address = Constants.NotAvailableValue;
-				this.Address2 = Constants.NotAvailableValue;
-				this.ZipCode = Constants.NotAvailableValue;
-				this.Area = Constants.NotAvailableValue;
-				this.City = Constants.NotAvailableValue;
-				this.Region = Constants.NotAvailableValue;
-				this.CountryCode = Constants.NotAvailableValue;
-				this.NationalityCode = Constants.NotAvailableValue;
-				this.Gender = Constants.NotAvailableValue;
-				this.BirthDate = null;
-				this.OrgName = Constants.NotAvailableValue;
-				this.OrgNumber = Constants.NotAvailableValue;
-				this.OrgDepartment = Constants.NotAvailableValue;
-				this.OrgRole = Constants.NotAvailableValue;
-				this.OrgAddress = Constants.NotAvailableValue;
-				this.OrgAddress2 = Constants.NotAvailableValue;
-				this.OrgZipCode = Constants.NotAvailableValue;
-				this.OrgArea = Constants.NotAvailableValue;
-				this.OrgCity = Constants.NotAvailableValue;
-				this.OrgRegion = Constants.NotAvailableValue;
-				this.OrgCountryCode = Constants.NotAvailableValue;
-				this.HasOrg = false;
-				this.HasPhotos = false;
-				this.PhoneNr = Constants.NotAvailableValue;
-				this.EMail = Constants.NotAvailableValue;
-				this.DeviceId = Constants.NotAvailableValue;
-				this.IsApproved = false;
+				if (!this.ThirdPartyInContacts && this.RequestorIdentity is not null)
+				{
+					bool Add = await ServiceRef.AlertService.AskAsync(
+						ServiceRef.Localizer[nameof(AppResources.AlertPetitionAddContactTitle), this.RequestorName],
+						ServiceRef.Localizer[nameof(AppResources.AlertPetitionAddContactBody)],
+						ServiceRef.Localizer[nameof(AppResources.AlertPetitionAddContactAction)],
+						ServiceRef.Localizer[nameof(AppResources.AlertNotNowAction)]);
+
+					if (Add)
+						await this.AddContactAsync();
+				}
+
+				if (this.addedHere && this.ThirdPartyInContacts)
+					await this.PairAsync();
 			}
+
+			await ServiceRef.NavigationService.GoBackAsync();
 		}
 
 		/// <summary>
-		/// Copies Item to clipboard
+		/// Notes the user's yes to becoming contacts with the one who asks, as the user shares their ID with them, so their
+		/// contact request is accepted without asking (<see cref="ContactRequests.PairAsync"/>). A failure is only logged, as
+		/// their request then waits for the user as any other.
 		/// </summary>
-		[RelayCommand]
-		private async Task Copy(object Item)
+		/// <returns>A task that completes when the yes is noted.</returns>
+		private async Task PairAsync()
 		{
+			if (this.RequestorIdentity is null || string.IsNullOrEmpty(this.requestorFullJid) || string.IsNullOrEmpty(this.requestedIdentityId))
+				return;
+
 			try
 			{
-				if (Item is string Label)
-				{
-					if (Label == this.LegalId)
-					{
-						await Clipboard.SetTextAsync(Constants.UriSchemes.IotId + ":" + this.LegalId);
-						await ServiceRef.UiService.DisplayAlert(
-							ServiceRef.Localizer[nameof(AppResources.SuccessTitle)],
-							ServiceRef.Localizer[nameof(AppResources.IdCopiedSuccessfully)]);
-					}
-					else
-					{
-						await Clipboard.SetTextAsync(Label);
-						await ServiceRef.UiService.DisplayAlert(
-							ServiceRef.Localizer[nameof(AppResources.SuccessTitle)],
-							ServiceRef.Localizer[nameof(AppResources.TagValueCopiedToClipboard)]);
-					}
-				}
+				await ContactRequests.PairAsync(XmppClient.GetBareJID(this.requestorFullJid), this.RequestorIdentity.Id, this.requestedIdentityId);
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				ServiceRef.LogService.LogException(ex);
-				await ServiceRef.UiService.DisplayException(ex);
+				ServiceRef.LogService.LogException(Ex);
 			}
 		}
 
 		/// <summary>
-		/// If <see cref="AddContactCommand"/> can be executed.
+		/// Says no. Nothing is shared and the user's keys are not used, so no PIN is asked for.
 		/// </summary>
-		public bool CanAddContact => !this.ThirdPartyInContacts;
+		[RelayCommand(CanExecute = nameof(CanAnswer))]
+		private async Task DeclineAsync()
+		{
+			if (await this.SendAnswerAsync(false))
+				await ServiceRef.NavigationService.GoBackAsync();
+		}
 
 		/// <summary>
-		/// Adds the remote identity from the list of contacgs.
+		/// Opens the ID of the one who asks, so the user can check who they are before answering.
 		/// </summary>
-		[RelayCommand(CanExecute = nameof(CanAddContact))]
-		private async Task AddContact()
+		[RelayCommand]
+		private async Task SeeTheirIdAsync()
 		{
 			if (this.RequestorIdentity is null)
+				return;
+
+			try
+			{
+				await ServiceRef.NavigationService.GoToAsync(nameof(ViewIdentityPage), new ViewIdentityNavigationArgs(this.RequestorIdentity));
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertPetitionIdNotOpenedTitle)]);
+			}
+		}
+
+		/// <summary>
+		/// Opens the sheet that lists what the user's ID holds: all that sharing gives the one who asks.
+		/// </summary>
+		/// <returns>A task that completes when the sheet has closed.</returns>
+		[RelayCommand]
+		private Task SeeWhatYouShareAsync()
+		{
+			return OwnIdDetailsSheet.ShowAsync(this.sharedIdentity);
+		}
+
+		/// <summary>
+		/// Saves the one who asks as a contact on this phone, when the user shares the ID with them and adds them. Nothing is
+		/// sent to them, so this neither answers the request nor shares anything about the user: the ID is shared only by
+		/// <see cref="AcceptCommand"/>, after the PIN.
+		/// </summary>
+		/// <returns>A task that completes when they have been saved.</returns>
+		private async Task AddContactAsync()
+		{
+			if (this.RequestorIdentity is null || string.IsNullOrEmpty(this.requestorFullJid))
 				return;
 
 			try
@@ -630,6 +388,7 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 				{
 					Info = new ContactInfo()
 					{
+						OwnerBareJid = ContactStore.Owner,
 						BareJid = BareJid,
 						LegalId = this.RequestorIdentity.Id,
 						LegalIdentity = this.RequestorIdentity,
@@ -641,45 +400,57 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 				}
 				else
 				{
-					Info.LegalId = this.requestedIdentityId;
+					Info.LegalId = this.RequestorIdentity.Id;
 					Info.LegalIdentity = this.RequestorIdentity;
 					Info.FriendlyName = FriendlyName;
 
 					await Database.Update(Info);
 				}
 
-				await ServiceRef.AttachmentCacheService.MakePermanent(this.LegalId!);
+				await ServiceRef.AttachmentCacheService.MakePermanent(this.RequestorIdentity.Id);
 				await Database.Provider.Flush();
 
+				// The contact gets a card. A contact request would send the user's ID with it, so none is sent from here.
+				await ContactStore.AddOrUpdateAsync(BareJid, this.RequestorIdentity, FriendlyName);
+
 				this.ThirdPartyInContacts = true;
+				this.addedHere = true;
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				await ServiceRef.UiService.DisplayException(ex);
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertPetitionContactNotAddedTitle), this.RequestorName]);
 			}
 		}
 
 		/// <summary>
 		/// If <see cref="RemoveContactCommand"/> can be executed.
 		/// </summary>
-		public bool CanRemoveContact => this.ThirdPartyInContacts;
+		public bool CanRemoveContact => this.ThirdPartyInContacts && !string.IsNullOrEmpty(this.requestorFullJid);
 
 		/// <summary>
-		/// Removes the remote identity from the list of contacgs.
+		/// Removes the one who asks from the contacts, once the user agrees.
 		/// </summary>
 		[RelayCommand(CanExecute = nameof(CanRemoveContact))]
-		private async Task RemoveContact()
+		private async Task RemoveContactAsync()
 		{
 			try
 			{
-				if (!await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.Confirm)],
-					ServiceRef.Localizer[nameof(AppResources.AreYouSureYouWantToRemoveContact)],
-					ServiceRef.Localizer[nameof(AppResources.Yes)], ServiceRef.Localizer[nameof(AppResources.Cancel)]))
+				if (!await ServiceRef.AlertService.ConfirmAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertPetitionRemoveContactTitle), this.RequestorName],
+					ServiceRef.Localizer[nameof(AppResources.AlertPetitionRemoveContactBody)],
+					ServiceRef.Localizer[nameof(AppResources.ContactRemove)],
+					Mark: AlertMark.Delete))
 				{
 					return;
 				}
 
 				string BareJid = XmppClient.GetBareJID(this.requestorFullJid);
+
+				Contact? Card = await ContactStore.FindAsync(BareJid, this.RequestorIdentity?.Id);
+				if (Card is not null)
+					await ContactStore.DeleteAsync(Card);
 
 				ContactInfo Info = await ContactInfo.FindByBareJid(BareJid);
 				if (Info is not null)
@@ -690,15 +461,151 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionIdentity
 				}
 
 				RosterItem? Item = ServiceRef.XmppService.GetRosterItem(BareJid);
-				if (Item is not null)
+				if (Card is null && Item is not null)
 					ServiceRef.XmppService.RemoveRosterItem(BareJid);
 
 				this.ThirdPartyInContacts = false;
+				this.addedHere = false;
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				await ServiceRef.UiService.DisplayException(ex);
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertPetitionContactNotRemovedTitle), this.RequestorName]);
 			}
+		}
+
+		/// <summary>
+		/// Sends the answer, and marks the request answered so it leaves Needs you everywhere.
+		/// </summary>
+		/// <param name="Share">If the ID is shared.</param>
+		/// <returns>If the answer was sent.</returns>
+		private async Task<bool> SendAnswerAsync(bool Share)
+		{
+			string PetitionId = this.petitionId ?? string.Empty;
+			string RequestorFullJid = this.requestorFullJid ?? string.Empty;
+			string RequestedIdentityId = this.requestedIdentityId ?? string.Empty;
+
+			if (PetitionId.Length == 0 || RequestorFullJid.Length == 0)
+				return false;
+
+			this.IsAnswering = true;
+			try
+			{
+				bool Succeeded = await ServiceRef.NetworkService.TryRequest(() =>
+					ServiceRef.XmppService.SendPetitionIdentityResponse(RequestedIdentityId, PetitionId, RequestorFullJid, Share));
+
+				if (Succeeded)
+					await MarkAnsweredAsync(PetitionId, RequestorFullJid);
+
+				return Succeeded;
+			}
+			finally
+			{
+				this.IsAnswering = false;
+			}
+		}
+
+		/// <summary>
+		/// Marks the request's notification answered.
+		/// </summary>
+		/// <param name="PetitionId">The petition ID.</param>
+		/// <param name="RequestorFullJid">The address of the one who asked.</param>
+		private static async Task MarkAnsweredAsync(string PetitionId, string RequestorFullJid)
+		{
+			try
+			{
+				await ServiceRef.Provider.GetRequiredService<INotificationServiceV2>().MarkAnsweredAsync(NotificationRequestKind.IdRequest,
+					RequestorFullJid, PetitionId, CancellationToken.None);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Gets the ID the user is asked to share: the one in use, or else the one asked for, from the server. When the one
+		/// asked for can't be read, none is returned, so the page never describes another ID than the one shared.
+		/// </summary>
+		/// <returns>The ID, or null if it can't be read.</returns>
+		private async Task<LegalIdentity?> GetSharedIdentityAsync()
+		{
+			LegalIdentity? Own = ServiceRef.TagProfile.LegalIdentity;
+			string RequestedId = this.requestedIdentityId ?? string.Empty;
+
+			if (RequestedId.Length == 0 || string.Equals(Own?.Id, RequestedId, StringComparison.OrdinalIgnoreCase))
+				return Own;
+
+			(bool Succeeded, LegalIdentity? Requested) = await ServiceRef.NetworkService.TryRequest(() =>
+				ServiceRef.XmppService.GetLegalIdentity(RequestedId));
+
+			return Succeeded ? Requested : null;
+		}
+
+		/// <summary>
+		/// Keeps a stored contact's ID up to date with a newer approved ID that came with the request. The request opens this
+		/// page with no tap, and only Waher has checked the ID, so it is stored only when the app's own check finds it authentic
+		/// now, it is valid now, and it is the sender's own ID (<see cref="IdCheckRules.MayStoreOnContact"/>). Otherwise nothing
+		/// is stored, and the page still shows the request.
+		/// </summary>
+		private async Task UpdateStoredIdentityAsync()
+		{
+			LegalIdentity? Requestor = this.RequestorIdentity;
+			if (Requestor is null || string.IsNullOrEmpty(this.requestorFullJid))
+				return;
+
+			string BareJid = XmppClient.GetBareJID(this.requestorFullJid);
+			ContactInfo Info = await ContactInfo.FindByBareJid(BareJid);
+
+			if (Info is not null &&
+				(Info.LegalIdentity is null || (
+				Info.LegalId != Requestor.Id &&
+				Info.LegalIdentity.Created < Requestor.Created &&
+				Requestor.State == IdentityState.Approved)))
+			{
+				(IdCheck Check, DateTime _) = await ReceivedIdCheck.CheckAsync(Requestor);
+
+				if (!IdCheckRules.MayStoreOnContact(Check, ReceivedIdCheck.IsCurrent(Requestor), Requestor[Constants.XmppProperties.Jid],
+					BareJid))
+				{
+					return;
+				}
+
+				Info.LegalId = Requestor.Id;
+				Info.LegalIdentity = Requestor;
+				Info.FriendlyName = ContactInfo.GetFriendlyName(Requestor);
+
+				await Database.Update(Info);
+				await Database.Provider.Flush();
+			}
+		}
+
+		/// <summary>
+		/// Loads the first photo of the one who asks, for their avatar.
+		/// </summary>
+		private async Task LoadPhotoAsync()
+		{
+			LegalIdentity? Requestor = this.RequestorIdentity;
+			if (Requestor?.Attachments is null)
+				return;
+
+			Photo? First = await this.photosLoader.LoadPhotos(Requestor, SignWith.LatestApprovedId);
+			if (First?.Source is not null)
+				MainThread.BeginInvokeOnMainThread(() => this.RequestorPhoto = First.Source);
+		}
+
+		/// <summary>
+		/// Gets the reason an app fills in when the one who asks scanned the user's code and gave none, in every language of
+		/// the app, since their app sends it in its own language.
+		/// </summary>
+		/// <returns>The texts.</returns>
+		private static IEnumerable<string?> FilledInPurposes()
+		{
+			yield return AppResources.ResourceManager.GetString(nameof(AppResources.ScannedQrCode), CultureInfo.InvariantCulture);
+
+			foreach (CultureInfo Language in App.SupportedLanguages)
+				yield return AppResources.ResourceManager.GetString(nameof(AppResources.ScannedQrCode), Language);
 		}
 	}
 }

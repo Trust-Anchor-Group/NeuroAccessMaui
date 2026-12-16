@@ -27,16 +27,10 @@ namespace NeuroAccessMaui.UI
 		private static Style? clickableValueLabel;
 		private static Style? infoLabelStyle;
 		private static Style? filledTextButton;
-		private static Style? frameSet;
-		private static Style? frameSubSet;
-		private static Style? clickableFrameSubSet;
 		private static Style? regularCompositePicker;
 		private static Style? regularCompositeEntry;
-		private static Style? regularCompositeEntryBorder;
 		private static Style? regularCompositeDatePicker;
 		private static Style? imageOnlyButton;
-		private static Style? sendFrame;
-		private static Style? receiveFrame;
 		private static Style? requiredFieldMarker;
 		private static Style? requiredFieldMarkerSpan;
 		private static Style? tableCellEven;
@@ -283,42 +277,6 @@ namespace NeuroAccessMaui.UI
 		}
 
 		/// <summary>
-		/// Style for frame sets.
-		/// </summary>
-		public static Style FrameSet
-		{
-			get
-			{
-				frameSet ??= TryGetResource<Style>("FrameSet");
-				return frameSet!;
-			}
-		}
-
-		/// <summary>
-		/// Style for frame subsets.
-		/// </summary>
-		public static Style FrameSubSet
-		{
-			get
-			{
-				frameSubSet ??= TryGetResource<Style>("FrameSubSet");
-				return frameSubSet!;
-			}
-		}
-
-		/// <summary>
-		/// Style for clickable frame subsets.
-		/// </summary>
-		public static Style ClickableFrameSubSet
-		{
-			get
-			{
-				clickableFrameSubSet ??= TryGetResource<Style>("ClickableFrameSubSet");
-				return clickableFrameSubSet!;
-			}
-		}
-
-		/// <summary>
 		/// Style for borders in a regular composte entry control.
 		/// </summary>
 		public static Style RegularCompositeEntry
@@ -327,18 +285,6 @@ namespace NeuroAccessMaui.UI
 			{
 				regularCompositeEntry ??= TryGetResource<Style>("RegularCompositeEntry"); // TODO: Remove NoRoundedCorners
 				return regularCompositeEntry!;
-			}
-		}
-
-		/// <summary>
-		/// Style for borders in a regular composte entry control.
-		/// </summary>
-		public static Style RegularCompositeEntryBorder
-		{
-			get
-			{
-				regularCompositeEntryBorder ??= TryGetResource<Style>("RegularCompositeEntryBorder");  // TODO: Remove NoRoundedCorners
-				return regularCompositeEntryBorder!;
 			}
 		}
 
@@ -375,30 +321,6 @@ namespace NeuroAccessMaui.UI
 			{
 				secondaryImageButton ??= TryGetResource<Style>("SecondaryImageButton");
 				return secondaryImageButton!;
-			}
-		}
-
-		/// <summary>
-		/// Style for send frames
-		/// </summary>
-		public static Style SendFrame
-		{
-			get
-			{
-				sendFrame ??= TryGetResource<Style>("SendFrame");
-				return sendFrame!;
-			}
-		}
-
-		/// <summary>
-		/// Style for receive frames
-		/// </summary>
-		public static Style ReceiveFrame
-		{
-			get
-			{
-				receiveFrame ??= TryGetResource<Style>("ReceiveFrame");
-				return receiveFrame!;
 			}
 		}
 

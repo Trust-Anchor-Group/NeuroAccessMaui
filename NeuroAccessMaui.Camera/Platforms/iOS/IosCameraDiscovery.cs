@@ -11,6 +11,11 @@ namespace NeuroAccessMaui.Camera.Platforms.iOS
 	/// <summary>
 	/// Provides iOS camera discovery.
 	/// </summary>
+	/// <remarks>
+	/// One camera is listed for each side of the phone, the first one found, which is the one camera pages use. A side's
+	/// other lenses are not listed apart, so switching camera moves between the back and the front. A camera that keeps
+	/// things held close in focus uses a side's lenses together (<see cref="CameraOptions.CloseFocus"/>).
+	/// </remarks>
 	internal static class IosCameraDiscovery
 	{
 		public static Task<IReadOnlyList<CameraDescriptor>> GetAvailableCamerasAsync(CancellationToken CancellationToken)
@@ -29,6 +34,7 @@ namespace NeuroAccessMaui.Camera.Platforms.iOS
 			};
 			AVCaptureDeviceDiscoverySession Session = AVCaptureDeviceDiscoverySession.Create(DeviceTypes, AVMediaTypes.Video, AVCaptureDevicePosition.Unspecified);
 			HashSet<string> UniqueDeviceIds = new HashSet<string>(StringComparer.Ordinal);
+			HashSet<CameraPosition> ListedPositions = new HashSet<CameraPosition>();
 
 			foreach (AVCaptureDevice Device in Session.Devices)
 			{
@@ -42,6 +48,8 @@ namespace NeuroAccessMaui.Camera.Platforms.iOS
 					AVCaptureDevicePosition.Back => CameraPosition.Rear,
 					_ => CameraPosition.Unknown
 				};
+				if (!ListedPositions.Add(Position))
+					continue;
 
 				bool SupportsTorch = Device.HasTorch;
 				bool SupportsFocus = Device.FocusPointOfInterestSupported;

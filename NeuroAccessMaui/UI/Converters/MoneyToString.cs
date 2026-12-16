@@ -46,8 +46,8 @@ namespace NeuroAccessMaui.UI.Converters
 
 			s = s[..c];
 
-			if (s.EndsWith(NumberFormatInfo.CurrentInfo.NumberDecimalSeparator, StringComparison.Ordinal))
-				s = s[..(c - NumberFormatInfo.CurrentInfo.NumberDecimalSeparator.Length)];
+			if (s.EndsWith('.'))
+				s = s[..^1];
 
 			return s;
 		}

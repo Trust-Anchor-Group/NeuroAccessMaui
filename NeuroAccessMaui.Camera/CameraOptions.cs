@@ -29,6 +29,14 @@ namespace NeuroAccessMaui.Camera
 		public Size? TargetResolution { get; set; }
 
 		/// <summary>
+		/// Gets or sets the largest resolution for still photos. When set, still capture uses the largest resolution the
+		/// camera supports within this size (or the closest larger one when none is smaller), independent of
+		/// <see cref="TargetResolution"/>, so a small preview can still give full-quality photos. When <c>null</c>, still
+		/// photos follow <see cref="TargetResolution"/>.
+		/// </summary>
+		public Size? PhotoResolution { get; set; }
+
+		/// <summary>
 		/// Gets or sets the preferred frames per second for frame delivery.
 		/// </summary>
 		public int? TargetFps { get; set; }
@@ -37,6 +45,16 @@ namespace NeuroAccessMaui.Camera
 		/// Gets or sets whether supported cameras should continuously refocus during preview.
 		/// </summary>
 		public bool ContinuousAutoFocus { get; set; }
+
+		/// <summary>
+		/// Gets or sets whether the back camera should keep things held close in focus, such as a code on another phone.
+		/// </summary>
+		/// <remarks>
+		/// On an iPhone with more than one back lens, the lenses are then used together, starting on the normal lens, so the
+		/// phone can move to a lens that focuses closer by itself, and the picture is zoomed in a little when the lens can't
+		/// focus as close as a code is usually held. Other platforms leave the camera as it is.
+		/// </remarks>
+		public bool CloseFocus { get; set; }
 
 		/// <summary>
 		/// Gets or sets the minimum interval between delivered frames.

@@ -4,9 +4,7 @@ using System.Xml;
 using EDaler;
 using EDaler.Events;
 using EDaler.Uris;
-using NeuroAccessMaui.Services.Push;
 using NeuroAccessMaui.Services.Wallet;
-using NeuroAccessMaui.UI.Pages.Onboarding;
 using NeuroFeatures;
 using NeuroFeatures.EventArguments;
 using NeuroFeatures.Events;
@@ -17,13 +15,13 @@ using Waher.Networking.Sniffers;
 using Waher.Networking.XMPP;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Networking.XMPP.Contracts.EventArguments;
+using Waher.Networking.XMPP.Contracts.Search;
 using Waher.Networking.XMPP.DataForms;
 using Waher.Networking.XMPP.Events;
 using Waher.Networking.XMPP.HttpFileUpload;
 using Waher.Networking.XMPP.PEP.Events;
 using Waher.Networking.XMPP.Provisioning;
 using Waher.Networking.XMPP.Provisioning.Events;
-using Waher.Networking.XMPP.Provisioning.SearchOperators;
 using Waher.Networking.XMPP.PubSub;
 using Waher.Networking.XMPP.PubSub.Events;
 using Waher.Networking.XMPP.Push;
@@ -58,9 +56,69 @@ namespace NeuroAccessMaui.Services.Xmpp
 		Task UnloadFast();
 
 		/// <summary>
+		/// Tries to connect to the server again now, if the connection is down and the phone is online, instead of waiting
+		/// for the next automatic attempt.
+		/// </summary>
+		Task ReconnectNowAsync();
+
+		/// <summary>
+		/// If the app tries to connect again on its own while the connection is down. It stops trying, for example, after the
+		/// server refused the account.
+		/// </summary>
+		bool RetriesAutomatically { get; }
+
+		/// <summary>
 		/// An event that triggers whenever the connection state to the XMPP server changes.
 		/// </summary>
 		event EventHandlerAsync<XmppState> ConnectionStateChanged;
+
+		/// <summary>
+		/// What the server last said no to, such as a pause of this network or a turned-off account, or null. It is kept
+		/// across restarts, and a connection that works clears it.
+		/// </summary>
+		ServerRefusal? Refusal { get; }
+
+		/// <summary>
+		/// An event that triggers when <see cref="Refusal"/> changes, also when only its last attempt does.
+		/// </summary>
+		event EventHandler? RefusalChanged;
+
+		/// <summary>
+		/// What the server said no to in the latest attempt to create an account or move one to this phone, when it paused or
+		/// blocked this network, or null.
+		/// </summary>
+		ServerRefusal? LatestSignUpRefusal { get; }
+
+		/// <summary>
+		/// Tries to connect now, when the user asks to check again. After the server refused the account, each attempt counts
+		/// as a failed one, so this tries at most once every <see cref="ServerRefusal.CheckAgainInterval"/>.
+		/// </summary>
+		/// <returns>If an attempt was started.</returns>
+		Task<bool> CheckAgainAsync();
+
+		/// <summary>
+		/// Notes that the server answered a request with "Account has been disabled.", while the session stays open. The app
+		/// then shows the account as turned off, and doesn't connect again by itself.
+		/// </summary>
+		/// <param name="ServerText">The server's own words.</param>
+		/// <returns>A task that completes when it is noted.</returns>
+		Task NoteAccountTurnedOffAsync(string? ServerText);
+
+		/// <summary>
+		/// Reads what a service of the provider said when it refused for now, such as the code service, as a pause or a
+		/// block of this network, with the end of a pause in the phone's time when the provider's time zone is known.
+		/// </summary>
+		/// <param name="ServerText">The service's own words.</param>
+		/// <param name="Domain">The domain of the service.</param>
+		/// <returns>The refusal: a block when the words say so, and a pause otherwise.</returns>
+		Task<ServerRefusal> InterpretRefusalAsync(string? ServerText, string Domain);
+
+		/// <summary>
+		/// Removes the account from this phone, after it was moved to another phone or removed, and opens sign-up from the
+		/// start.
+		/// </summary>
+		/// <returns>A task that completes when sign-up is shown.</returns>
+		Task ForgetAccountAsync();
 
 		#endregion
 
@@ -81,33 +139,9 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// </summary>
 		string BareJid { get; }
 
-		/// <summary>
-		/// The latest generic xmpp error, if any.
-		/// </summary>
-		string? LatestError { get; }
-
-		/// <summary>
-		/// The latest generic xmpp connection error, if any.
-		/// </summary>
-		string? LatestConnectionError { get; }
-
 		#endregion
 
 		#region Connections
-
-		/// <summary>
-		/// To be used during the very first phase of the startup/registration procedure. Tries to connect (and then disconnect) to the specified server.
-		/// </summary>
-		/// <param name="domain">The server's domain name.</param>
-		/// <param name="isIpAddress">If the domain is provided as an IP address.</param>
-		/// <param name="hostName">The server's host name.</param>
-		/// <param name="portNumber">The xmpp port.</param>
-		/// <param name="languageCode">Language code to use for communication.</param>
-		/// <param name="appAssembly">The current app's main assembly.</param>
-		/// <param name="connectedFunc">A callback to use if and when connected.</param>
-		/// <returns>If connected. If not, any error message.</returns>
-		Task<(bool Succeeded, string? ErrorMessage, string[]? Alternatives)> TryConnect(string domain, bool isIpAddress, string hostName, int portNumber,
-				string languageCode, Assembly appAssembly, Func<XmppClient, Task> connectedFunc);
 
 		/// <summary>
 		/// To be used during the second phase of the startup/registration procedure. Tries to connect (and then disconnect) to the specified server, while also creating an account.
@@ -151,17 +185,13 @@ namespace NeuroAccessMaui.Services.Xmpp
 		#region Password
 
 		/// <summary>
-		/// Changes the password of the account.
+		/// Gives the account a new random password, unless another change is running or an earlier one is unsettled. If the
+		/// change doesn't happen, the profile asks for a new password, and the change is tried again later and after the next login.
 		/// </summary>
-		/// <param name="NewPassword">New password</param>
-		/// <returns>If change was successful.</returns>
-		Task<bool> ChangePassword(string NewPassword);
-
-
-		/// <summary>
-		/// Generates and changes the password of the account.
-		/// </summary>
-		/// <returns>If change was successful</returns>
+		/// <remarks>
+		/// The new password is saved before it is sent, so a lost answer can't lose a password the server took.
+		/// </remarks>
+		/// <returns>If the server took the new password, and the profile holds it.</returns>
 		Task<bool> TryGenerateAndChangePassword();
 
 		#endregion
@@ -238,22 +268,20 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// </summary>
 		event EventHandlerAsync<PresenceEventArgs> OnPresence;
 
-		event EventHandlerAsync<PresenceEventArgs> OnPresenceSubscribe;
-
-		event EventHandlerAsync<PresenceEventArgs> OnPresenceUnsubscribed;
-
 		/// <summary>
 		/// Requests subscription of presence information from a contact.
 		/// </summary>
 		/// <param name="BareJid">Bare JID of contact.</param>
-		void RequestPresenceSubscription(string BareJid);
+		/// <returns>A task that completes when the request has been written to the connection, and fails if it could not be.</returns>
+		Task RequestPresenceSubscription(string BareJid);
 
 		/// <summary>
 		/// Requests subscription of presence information from a contact.
 		/// </summary>
 		/// <param name="BareJid">Bare JID of contact.</param>
 		/// <param name="CustomXml">Custom XML to include in the subscription request.</param>
-		void RequestPresenceSubscription(string BareJid, string CustomXml);
+		/// <returns>A task that completes when the request has been written to the connection, and fails if it could not be.</returns>
+		Task RequestPresenceSubscription(string BareJid, string CustomXml);
 
 		/// <summary>
 		/// Requests unssubscription of presence information from a contact.
@@ -266,6 +294,14 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// </summary>
 		/// <param name="BareJid">Bare JID of contact.</param>
 		void RequestRevokePresenceSubscription(string BareJid);
+
+		/// <summary>
+		/// Reports a sender to the server, as sending spam or abuse. The server then blocks them for the user.
+		/// </summary>
+		/// <param name="BareJid">Bare JID of the sender.</param>
+		/// <param name="Reason">Why the sender is reported.</param>
+		/// <returns>If the server accepted the report.</returns>
+		Task<bool> ReportAsync(string BareJid, Waher.Networking.XMPP.Abuse.ReportingReason Reason);
 
 		#endregion
 
@@ -320,13 +356,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 		bool SupportsPushNotification { get; }
 
 		/// <summary>
-		/// Registers a new token.
-		/// </summary>
-		/// <param name="TokenInformation">Token Information</param>
-		/// <returns>If token could be registered.</returns>
-		Task<bool> NewPushNotificationToken(TokenInformation TokenInformation);
-
-		/// <summary>
 		/// Reports a new push-notification token to the broker.
 		/// </summary>
 		/// <param name="Token">Token</param>
@@ -364,17 +393,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <param name="Seconds">Number of seconds for which the token should be valid.</param>
 		/// <returns>Token, if able to get a token, or null otherwise.</returns>
 		Task<string?> GetApiToken(int Seconds);
-
-		/// <summary>
-		/// Performs an HTTP POST to a protected API on the server, over the current XMPP connection,
-		/// authenticating the client using the credentials already provided over XMPP.
-		/// </summary>
-		/// <param name="LocalResource">Local Resource on the server to POST to.</param>
-		/// <param name="Data">Data to post. This will be encoded using encoders in the type inventory.</param>
-		/// <param name="Headers">Headers to provide in the POST.</param>
-		/// <returns>Decoded response from the resource.</returns>
-		/// <exception cref="Exception">Any communication error will be handle by raising the corresponding exception.</exception>
-		Task<object> PostToProtectedApi(string LocalResource, object Data, params KeyValuePair<string, string>[] Headers);
 
 		#endregion
 
@@ -451,15 +469,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 		bool TryDecodeIoTDiscoClaimURI(string DiscoUri, [NotNullWhen(true)] out MetaDataTag[]? Tags);
 
 		/// <summary>
-		/// Tries to decode an IoTDisco Search URI (subset of all possible IoTDisco URIs).
-		/// </summary>
-		/// <param name="DiscoUri">IoTDisco URI</param>
-		/// <param name="Operators">Search operators.</param>
-		/// <param name="RegistryJid">Registry Service JID</param>
-		/// <returns>If the URI could be parsed.</returns>
-		bool TryDecodeIoTDiscoSearchURI(string DiscoUri, [NotNullWhen(true)] out SearchOperator[]? Operators, out string? RegistryJid);
-
-		/// <summary>
 		/// Tries to decode an IoTDisco Direct Reference URI (subset of all possible IoTDisco URIs).
 		/// </summary>
 		/// <param name="DiscoUri">IoTDisco URI</param>
@@ -492,38 +501,11 @@ namespace NeuroAccessMaui.Services.Xmpp
 		Task<bool> Disown(string RegistryJid, string ThingJid, string SourceId, string Partition, string NodeId);
 
 		/// <summary>
-		/// Searches for devices in accordance with settings in a iotdisco-URI.
-		/// </summary>
-		/// <param name="Offset">Start offset of list</param>
-		/// <param name="MaxCount">Maximum number of items in response.</param>
-		/// <param name="DiscoUri">iotdisco URI.</param>
-		/// <returns>Devices found, Registry JID, and if more devices are available.</returns>
-		Task<(SearchResultThing[], string?, bool)> Search(int Offset, int MaxCount, string DiscoUri);
-
-		/// <summary>
-		/// Searches for devices in accordance with settings in a iotdisco-URI.
-		/// </summary>
-		/// <param name="Offset">Start offset of list</param>
-		/// <param name="MaxCount">Maximum number of items in response.</param>
-		/// <param name="RegistryJid">Registry Service JID</param>
-		/// <param name="Operators">Search operators.</param>
-		/// <returns>Devices found, and if more devices are available.</returns>
-		Task<(SearchResultThing[], bool)> Search(int Offset, int MaxCount, string? RegistryJid, params SearchOperator[] Operators);
-
-		/// <summary>
 		/// Searches for all devices in accordance with settings in a iotdisco-URI.
 		/// </summary>
 		/// <param name="DiscoUri">iotdisco URI.</param>
 		/// <returns>Complete list of devices in registry matching the search operators, and the JID of the registry service.</returns>
 		Task<(SearchResultThing[], string?)> SearchAll(string DiscoUri);
-
-		/// <summary>
-		/// Searches for all devices in accordance with settings in a iotdisco-URI.
-		/// </summary>
-		/// <param name="RegistryJid">Registry Service JID</param>
-		/// <param name="Operators">Search operators.</param>
-		/// <returns>Complete list of devices in registry matching the search operators.</returns>
-		Task<SearchResultThing[]> SearchAll(string RegistryJid, params SearchOperator[] Operators);
 
 		#endregion
 
@@ -576,20 +558,28 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <summary>
 		/// Adds a legal identity.
 		/// </summary>
-		/// <param name="Model">The model holding all the values needed.</param>
-		/// <param name="GenerateNewKeys">If new keys should be generated.</param>
-		/// <param name="Attachments">The physical attachments to upload.</param>
-		/// <returns>Legal Identity</returns>
-		Task<LegalIdentity> AddLegalIdentity(RegisterIdentityModel Model, bool GenerateNewKeys, params LegalIdentityAttachment[] Attachments);
-
-		/// <summary>
-		/// Adds a legal identity.
-		/// </summary>
 		/// <param name="Props">The array holding all the values needed.</param>
 		/// <param name="GenerateNewKeys">If new keys should be generated.</param>
 		/// <param name="Attachments">The physical attachments to upload.</param>
 		/// <returns>Legal Identity</returns>
 		Task<LegalIdentity> AddLegalIdentity(Property[] Props, bool GenerateNewKeys, params LegalIdentityAttachment[] Attachments);
+
+		/// <summary>
+		/// Applies for a legal identity without uploading attachments or marking it ready for approval, so a failure to mark it
+		/// ready can be followed by <see cref="ReadyLegalIdentityForApproval"/> for the same application.
+		/// </summary>
+		/// <param name="Props">The array holding all the values needed.</param>
+		/// <param name="GenerateNewKeys">If new keys should be generated.</param>
+		/// <returns>The application, in the Created state.</returns>
+		Task<LegalIdentity> ApplyLegalIdentity(Property[] Props, bool GenerateNewKeys);
+
+		/// <summary>
+		/// Marks an application for a legal identity ready for approval. The provider accepts this again for an application
+		/// that still waits, and starts its check again.
+		/// </summary>
+		/// <param name="LegalIdentityId">The identifier of the application.</param>
+		/// <returns>A task that completes when the provider has accepted it.</returns>
+		Task ReadyLegalIdentityForApproval(CaseInsensitiveString LegalIdentityId);
 
 		/// <summary>
 		/// Returns a list of legal identities.
@@ -604,6 +594,14 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <param name="legalIdentityId">The id of the legal identity to retrieve.</param>
 		/// <returns>Legal identity object</returns>
 		Task<LegalIdentity> GetLegalIdentity(CaseInsensitiveString legalIdentityId);
+
+		/// <summary>
+		/// Gets a legal identity from the provider named in its number, over the user's server, never from the copies kept with
+		/// the contacts, which <see cref="GetLegalIdentity"/> returns first.
+		/// </summary>
+		/// <param name="LegalIdentityId">The id of the legal identity to retrieve.</param>
+		/// <returns>Legal identity object</returns>
+		Task<LegalIdentity> GetLegalIdentityFromProvider(string LegalIdentityId);
 
 		/// <summary>
 		/// Checks if a legal identity is in the contacts list.
@@ -626,6 +624,14 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <param name="Identity">The legal identity to check.</param>
 		/// <returns>If the current signing keys can sign on behalf of the identity.</returns>
 		Task<bool> CanSignWithCurrentKeysAsync(LegalIdentity Identity);
+
+		/// <summary>
+		/// Checks if the client holds a usable key for a legal identity, either through its stored key record or because
+		/// the current signing keys can sign on its behalf.
+		/// </summary>
+		/// <param name="Identity">The legal identity to check.</param>
+		/// <returns>If the client can sign on behalf of the identity.</returns>
+		Task<bool> HasUsableKeyAsync(LegalIdentity Identity);
 
 		/// <summary>
 		/// Checks if locally persisted contract signing keys are available for reuse.
@@ -691,18 +697,21 @@ namespace NeuroAccessMaui.Services.Xmpp
 		Task ExportSigningKeys(XmlWriter Output);
 
 		/// <summary>
-		/// Imports keys
-		/// </summary>
-		/// <param name="Xml">XML Definition of keys.</param>
-		/// <returns>If keys could be loaded into the client.</returns>
-		Task<bool> ImportSigningKeys(XmlElement Xml);
-
-		/// <summary>
-		/// Validates a legal identity.
+		/// Validates someone else's legal identity: it is approved and valid now, and its signatures check out with its
+		/// provider's key as the provider itself gave it. Its attachments are never downloaded.
 		/// </summary>
 		/// <param name="Identity">Legal Identity</param>
 		/// <returns>The validity of the identity.</returns>
 		Task<IdentityStatus> ValidateIdentity(LegalIdentity Identity);
+
+		/// <summary>
+		/// Checks that a legal identity is authentic, whatever its state and dates: it names a provider, its own signature
+		/// checks out with its own key, and its provider's signature checks out with the key the provider used when it last
+		/// changed the identity. Its attachments are not downloaded.
+		/// </summary>
+		/// <param name="Identity">Legal Identity</param>
+		/// <returns><see cref="IdentityStatus.Valid"/> when the signatures check out, otherwise why not.</returns>
+		Task<IdentityStatus> ValidateIdentitySignatures(LegalIdentity Identity);
 
 		#endregion
 
@@ -721,16 +730,13 @@ namespace NeuroAccessMaui.Services.Xmpp
 		Task<Contract> GetContract(CaseInsensitiveString ContractId);
 
 		/// <summary>
-		/// Gets references to created contracts.
+		/// Searches the public contracts of the Neuron's contracts service, one page at a time.
 		/// </summary>
-		/// <returns>Created contracts.</returns>
-		Task<string[]> GetCreatedContractReferences();
-
-		/// <summary>
-		/// Gets references to signed contracts.
-		/// </summary>
-		/// <returns>Signed contracts.</returns>
-		Task<string[]> GetSignedContractReferences();
+		/// <param name="Filter">Search filters. Only contracts that match every filter are returned.</param>
+		/// <param name="Offset">Number of matching contracts to skip.</param>
+		/// <param name="MaxCount">Maximum number of contracts to return.</param>
+		/// <returns>The IDs of the matching contracts, and if there are more.</returns>
+		Task<Waher.Networking.XMPP.Contracts.EventArguments.SearchResultEventArgs> SearchPublicContracts(SearchFilter[] Filter, int Offset, int MaxCount);
 
 		/// <summary>
 		/// Signs a given contract.
@@ -740,6 +746,17 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <param name="Transferable">Whether the contract is transferable or not.</param>
 		/// <returns>Smart Contract</returns>
 		Task<Contract> SignContract(Contract Contract, string Role, bool Transferable);
+
+		/// <summary>
+		/// Uploads a file to a contract the user created, before anyone has signed it, and keeps the contract the Neuron
+		/// returns with the file.
+		/// </summary>
+		/// <param name="ContractId">The contract's ID.</param>
+		/// <param name="FileName">The name the file is kept under, which a file parameter's value names.</param>
+		/// <param name="Data">The file's content.</param>
+		/// <param name="ContentType">The file's content type, which must match the name's extension.</param>
+		/// <returns>The contract with the file.</returns>
+		Task<Contract> UploadContractAttachment(string ContractId, string FileName, byte[] Data, string ContentType);
 
 		/// <summary>
 		/// Obsoletes a contract.
@@ -775,6 +792,14 @@ namespace NeuroAccessMaui.Services.Xmpp
 			DateTime? SignAfter,
 			DateTime? SignBefore,
 			bool CanActAsTemplate);
+
+		/// <summary>
+		/// Checks if the current account created a contract. The server's list of created contracts is fetched
+		/// at most once per account while the app runs, and contracts created here are added to it.
+		/// </summary>
+		/// <param name="ContractId">The contract ID.</param>
+		/// <returns>If the current account created the contract. False if it can't be determined, for example when offline.</returns>
+		Task<bool> IsContractCreatorAsync(CaseInsensitiveString ContractId);
 
 		/// <summary>
 		/// Deletes a contract.
@@ -816,6 +841,16 @@ namespace NeuroAccessMaui.Services.Xmpp
 		event EventHandlerAsync<ContractSignedEventArgs> ContractSigned;
 
 		/// <summary>
+		/// Event raised when a contract was created by the user's account, for example on another device.
+		/// </summary>
+		event EventHandlerAsync<ContractReferenceEventArgs> ContractCreated;
+
+		/// <summary>
+		/// Event raised when a contract was deleted on the server.
+		/// </summary>
+		event EventHandlerAsync<ContractReferenceEventArgs> ContractDeleted;
+
+		/// <summary>
 		/// An event that fires when a petition for a contract is received.
 		/// </summary>
 		event EventHandlerAsync<ContractPetitionEventArgs> PetitionForContractReceived;
@@ -824,13 +859,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// An event that fires when a petitioned contract response is received.
 		/// </summary>
 		event EventHandlerAsync<ContractPetitionResponseEventArgs> PetitionedContractResponseReceived;
-
-		/// <summary>
-		/// Gets the timestamp of the last event received for a given contract ID.
-		/// </summary>
-		/// <param name="ContractId">Contract ID</param>
-		/// <returns>Timestamp</returns>
-		DateTime GetTimeOfLastContractEvent(CaseInsensitiveString ContractId);
 
 		/// <summary>
 		/// Sends a contract proposal to a recipient.
@@ -907,10 +935,10 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <summary>
 		/// Signs binary data with the corresponding private key.
 		/// </summary>
-		/// <param name="data">The data to sign.</param>
-		/// <param name="signWith">What keys that can be used to sign the data.</param>
+		/// <param name="Data">The data to sign.</param>
+		/// <param name="SignWith">What keys that can be used to sign the data.</param>
 		/// <returns>Signature</returns>
-		Task<byte[]> Sign(byte[] data, SignWith signWith);
+		Task<byte[]> Sign(byte[] Data, SignWith SignWith);
 
 		/// <summary>Validates a signature of binary data.</summary>
 		/// <param name="legalIdentity">Legal identity used to create the signature.</param>
@@ -1179,27 +1207,9 @@ namespace NeuroAccessMaui.Services.Xmpp
 		void DeleteDeviceRules(string ServiceJID, string DeviceJID, string NodeId, string SourceId, string Partition,
 			EventHandlerAsync<IqResultEventArgs> Callback, object? State);
 
-		/// <summary>
-		/// Gets the certificate the corresponds to a token. This certificate can be used
-		/// to identify services, devices or users. Tokens are challenged to make sure they
-		/// correspond to the holder of the private part of the corresponding certificate.
-		/// </summary>
-		/// <param name="Token">Token corresponding to the requested certificate.</param>
-		/// <param name="Callback">Callback method called, when certificate is available.</param>
-		/// <param name="State">State object that will be passed on to the callback method.</param>
-		void GetCertificate(string Token, EventHandlerAsync<CertificateEventArgs> Callback, object? State);
-
 		#endregion
 
 		#region IoT
-
-		/// <summary>
-		/// Gets a (partial) list of my devices.
-		/// </summary>
-		/// <param name="Offset">Start offset of list</param>
-		/// <param name="MaxCount">Maximum number of items in response.</param>
-		/// <returns>Found devices, and if there are more devices available.</returns>
-		Task<(SearchResultThing[], bool)> GetMyDevices(int Offset, int MaxCount);
 
 		/// <summary>
 		/// Gets the full list of my devices.
@@ -1217,6 +1227,21 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <param name="Nodes">Node references</param>
 		void GetControlForm(string To, string Language, EventHandlerAsync<DataFormEventArgs> Callback, object? State,
 			params ThingReference[] Nodes);
+
+		/// <summary>
+		/// Sends the values the user changed in a thing's control form to the thing that sent the form, for the nodes the form
+		/// was fetched for, and waits for the thing's answer. The request goes through the client connected now, even when the
+		/// form was fetched through an earlier one.
+		/// </summary>
+		/// <param name="Form">The control form, as <see cref="GetControlForm"/> got it, with the user's values set. Fields whose
+		/// value is not known, and read-only fields, are left out.</param>
+		/// <param name="Timeout">How long to wait for the answer.</param>
+		/// <param name="Cancellation">Stops waiting, when the user leaves.</param>
+		/// <returns>The answer, or null if none came in time. When the thing applied the changes, the answer's first element is
+		/// the control protocol's <c>resp</c> element, which lists the nodes and parameters the owner allowed when it allowed only
+		/// some.</returns>
+		/// <exception cref="OperationCanceledException">If <paramref name="Cancellation"/> stopped the wait.</exception>
+		Task<IqResultEventArgs?> SetControlFormAsync(DataForm Form, TimeSpan Timeout, CancellationToken Cancellation);
 
 		/// <summary>
 		/// Requests a sensor data readout.
@@ -1256,7 +1281,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <param name="TransactionId">ID of transaction containing the encrypted message.</param>
 		/// <param name="RemoteEndpoint">Remote endpoint</param>
 		/// <returns>Decrypted string, if successful, or null, if not.</returns>
-		Task<string> TryDecryptMessage(byte[] EncryptedMessage, byte[] PublicKey, Guid TransactionId, string RemoteEndpoint,bool LocalIsRecipient = false);
+		Task<string> TryDecryptMessage(byte[] EncryptedMessage, byte[] PublicKey, Guid TransactionId, string RemoteEndpoint, bool LocalIsRecipient = false);
 
 		/// <summary>
 		/// Sends an eDaler URI to the eDaler service.
@@ -1305,31 +1330,9 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <param name="AmountExtra">Any amount extra of eDaler to pay.</param>
 		/// <param name="Currency">Currency to pay.</param>
 		/// <param name="ValidNrDays">For how many days the URI should be valid.</param>
-		/// <returns>Signed payment URI.</returns>
-		Task<string> CreateFullEDalerPaymentUri(string ToBareJid, decimal Amount, decimal? AmountExtra, string Currency, int ValidNrDays);
-
-		/// <summary>
-		/// Creates a full payment URI.
-		/// </summary>
-		/// <param name="ToBareJid">To whom the payment is to be made.</param>
-		/// <param name="Amount">Amount of eDaler to pay.</param>
-		/// <param name="AmountExtra">Any amount extra of eDaler to pay.</param>
-		/// <param name="Currency">Currency to pay.</param>
-		/// <param name="ValidNrDays">For how many days the URI should be valid.</param>
 		/// <param name="Message">Unencrypted message to send to recipient.</param>
 		/// <returns>Signed payment URI.</returns>
 		Task<string> CreateFullEDalerPaymentUri(string ToBareJid, decimal Amount, decimal? AmountExtra, string Currency, int ValidNrDays, string Message);
-
-		/// <summary>
-		/// Creates a full payment URI.
-		/// </summary>
-		/// <param name="To">To whom the payment is to be made.</param>
-		/// <param name="Amount">Amount of eDaler to pay.</param>
-		/// <param name="AmountExtra">Any amount extra of eDaler to pay.</param>
-		/// <param name="Currency">Currency to pay.</param>
-		/// <param name="ValidNrDays">For how many days the URI should be valid.</param>
-		/// <returns>Signed payment URI.</returns>
-		Task<string> CreateFullEDalerPaymentUri(LegalIdentity To, decimal Amount, decimal? AmountExtra, string Currency, int ValidNrDays);
 
 		/// <summary>
 		/// Creates a full payment URI.
@@ -1367,9 +1370,24 @@ namespace NeuroAccessMaui.Services.Xmpp
 		string CreateIncompleteEDalerPayMeUri(LegalIdentity To, decimal? Amount, decimal? AmountExtra, string Currency, string PrivateMessage);
 
 		/// <summary>
-		/// Last reported balance
+		/// Last balance of the account signed in now: the last one received from the server, or, before the first one since
+		/// the app started, the one stored on the phone. Null when there is none.
 		/// </summary>
 		Balance? LastEDalerBalance { get; }
+
+		/// <summary>
+		/// Gets the last balance of the account signed in now, as <see cref="LastEDalerBalance"/>, and its receipt time together.
+		/// </summary>
+		/// <param name="Received">When, in UTC, the balance was received, or <see cref="DateTime.MinValue"/> when there is
+		/// none.</param>
+		/// <returns>The balance, or null when there is none.</returns>
+		Balance? GetLastEDalerBalance(out DateTime Received);
+
+		/// <summary>
+		/// The balance last received over the current connection, or null when none has been received since the app
+		/// connected. While connected, the server sends each change of the balance, so it stays current.
+		/// </summary>
+		Balance? CurrentEDalerBalance { get; }
 
 		/// <summary>
 		/// Timepoint of last eDaler event.
@@ -1392,20 +1410,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 		Task<OptionsTransaction> InitiateBuyEDalerGetOptions(string ServiceId, string ServiceProvider);
 
 		/// <summary>
-		/// Registers an initiated getting of payment options for buying eDaler as completed.
-		/// </summary>
-		/// <param name="TransactionId">Transaction ID</param>
-		/// <param name="Options">Available options.</param>
-		void BuyEDalerGetOptionsCompleted(string TransactionId, IDictionary<CaseInsensitiveString, object>[] Options);
-
-		/// <summary>
-		/// Registers an initiated getting of payment options for buying eDaler as failed.
-		/// </summary>
-		/// <param name="TransactionId">Transaction ID</param>
-		/// <param name="Message">Error message.</param>
-		void BuyEDalerGetOptionsFailed(string TransactionId, string Message);
-
-		/// <summary>
 		/// Initiates the buying of eDaler using a service provider that does not use a smart contract.
 		/// </summary>
 		/// <param name="ServiceId">Service ID</param>
@@ -1425,35 +1429,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 		Task<OptionsTransaction> InitiateSellEDalerGetOptions(string ServiceId, string ServiceProvider);
 
 		/// <summary>
-		/// Registers an initiated getting of payment options for selling eDaler as completed.
-		/// </summary>
-		/// <param name="TransactionId">Transaction ID</param>
-		/// <param name="Options">Available options.</param>
-		void SellEDalerGetOptionsCompleted(string TransactionId, IDictionary<CaseInsensitiveString, object>[] Options);
-
-		/// <summary>
-		/// Registers an initiated getting of payment options for selling eDaler as failed.
-		/// </summary>
-		/// <param name="TransactionId">Transaction ID</param>
-		/// <param name="Message">Error message.</param>
-		void SellEDalerGetOptionsFailed(string TransactionId, string Message);
-
-		/// <summary>
-		/// Registers an initiated payment as completed.
-		/// </summary>
-		/// <param name="TransactionId">Transaction ID</param>
-		/// <param name="Amount">Amount</param>
-		/// <param name="Currency">Currency</param>
-		void BuyEDalerCompleted(string TransactionId, decimal Amount, string Currency);
-
-		/// <summary>
-		/// Registers an initiated payment as failed.
-		/// </summary>
-		/// <param name="TransactionId">Transaction ID</param>
-		/// <param name="Message">Error message.</param>
-		void BuyEDalerFailed(string TransactionId, string Message);
-
-		/// <summary>
 		/// Gets available service providers for selling eDaler.
 		/// </summary>
 		/// <returns>Available service providers.</returns>
@@ -1468,21 +1443,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <param name="Currency">Currency</param>
 		/// <returns>Transaction ID</returns>
 		Task<PaymentTransaction> InitiateSellEDaler(string ServiceId, string ServiceProvider, decimal Amount, string Currency);
-
-		/// <summary>
-		/// Registers an initiated payment as completed.
-		/// </summary>
-		/// <param name="TransactionId">Transaction ID</param>
-		/// <param name="Amount">Amount</param>
-		/// <param name="Currency">Currency</param>
-		void SellEDalerCompleted(string TransactionId, decimal Amount, string Currency);
-
-		/// <summary>
-		/// Registers an initiated payment as failed.
-		/// </summary>
-		/// <param name="TransactionId">Transaction ID</param>
-		/// <param name="Message">Error message.</param>
-		void SellEDalerFailed(string TransactionId, string Message);
 
 		#endregion
 
@@ -1514,32 +1474,12 @@ namespace NeuroAccessMaui.Services.Xmpp
 		DateTime LastNeuroFeatureEvent { get; }
 
 		/// <summary>
-		/// Gets available tokens
-		/// </summary>
-		/// <returns>Response with tokens.</returns>
-		Task<TokensEventArgs> GetNeuroFeatures();
-
-		/// <summary>
 		/// Gets a section of available tokens
 		/// </summary>
 		/// <returns>Response with tokens.</returns>
 		/// <param name="Offset">Start offset of list</param>
 		/// <param name="MaxCount">Maximum number of items in response.</param>
 		Task<TokensEventArgs> GetNeuroFeatures(int Offset, int MaxCount);
-
-		/// <summary>
-		/// Gets references to available tokens
-		/// </summary>
-		/// <returns>Response with tokens.</returns>
-		Task<string[]> GetNeuroFeatureReferences();
-
-		/// <summary>
-		/// Gets references to a section of available tokens
-		/// </summary>
-		/// <param name="Offset">Start offset of list</param>
-		/// <param name="MaxCount">Maximum number of items in response.</param>
-		/// <returns>Response with tokens.</returns>
-		Task<string[]> GetNeuroFeatureReferences(int Offset, int MaxCount);
 
 		/// <summary>
 		/// Gets the value totals of tokens available in the wallet, grouped and ordered by currency.
@@ -1551,33 +1491,10 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// Gets tokens created by a smart contract
 		/// </summary>
 		/// <param name="ContractId">Contract ID</param>
-		/// <returns>Response with tokens.</returns>
-		Task<TokensEventArgs> GetNeuroFeaturesForContract(string ContractId);
-
-		/// <summary>
-		/// Gets tokens created by a smart contract
-		/// </summary>
-		/// <param name="ContractId">Contract ID</param>
 		/// <param name="Offset">Start offset of list</param>
 		/// <param name="MaxCount">Maximum number of items in response.</param>
 		/// <returns>Response with tokens.</returns>
 		Task<TokensEventArgs> GetNeuroFeaturesForContract(string ContractId, int Offset, int MaxCount);
-
-		/// <summary>
-		/// Gets token references created by a smart contract
-		/// </summary>
-		/// <param name="ContractId">Contract ID</param>
-		/// <returns>Response with tokens.</returns>
-		Task<string[]> GetNeuroFeatureReferencesForContract(string ContractId);
-
-		/// <summary>
-		/// Gets token references created by a smart contract
-		/// </summary>
-		/// <param name="ContractId">Contract ID</param>
-		/// <param name="Offset">Start offset of list</param>
-		/// <param name="MaxCount">Maximum number of items in response.</param>
-		/// <returns>Response with tokens.</returns>
-		Task<string[]> GetNeuroFeatureReferencesForContract(string ContractId, int Offset, int MaxCount);
 
 		/// <summary>
 		/// Gets a specific token.
@@ -1585,13 +1502,6 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <param name="TokenId">Token ID</param>
 		/// <returns>Token</returns>
 		Task<Token> GetNeuroFeature(string TokenId);
-
-		/// <summary>
-		/// Gets events relating to a specific token.
-		/// </summary>
-		/// <param name="TokenId">Token ID</param>
-		/// <returns>Token events.</returns>
-		Task<TokenEvent[]> GetNeuroFeatureEvents(string TokenId);
 
 		/// <summary>
 		/// Gets events relating to a specific token.
@@ -1607,14 +1517,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// </summary>
 		/// <param name="TokenId">Token ID</param>
 		/// <param name="TextNote">Text Note</param>
-		Task AddNeuroFeatureTextNote(string TokenId, string TextNote);
-
-		/// <summary>
-		/// Adds a text note on a token.
-		/// </summary>
-		/// <param name="TokenId">Token ID</param>
-		/// <param name="TextNote">Text Note</param>
-		/// <param name="Personal">If the text note contains personal information. (default=false).
+		/// <param name="Personal">If the text note contains personal information.
 		/// 
 		/// Note: Personal notes are deleted when ownership of token is transferred.</param>
 		Task AddNeuroFeatureTextNote(string TokenId, string TextNote, bool Personal);
@@ -1624,14 +1527,7 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// </summary>
 		/// <param name="TokenId">Token ID</param>
 		/// <param name="XmlNote">Xml Note</param>
-		Task AddNeuroFeatureXmlNote(string TokenId, string XmlNote);
-
-		/// <summary>
-		/// Adds a xml note on a token.
-		/// </summary>
-		/// <param name="TokenId">Token ID</param>
-		/// <param name="XmlNote">Xml Note</param>
-		/// <param name="Personal">If the xml note contains personal information. (default=false).
+		/// <param name="Personal">If the xml note contains personal information.
 		/// 
 		/// Note: Personal notes are deleted when ownership of token is transferred.</param>
 		Task AddNeuroFeatureXmlNote(string TokenId, string XmlNote, bool Personal);
@@ -1642,51 +1538,40 @@ namespace NeuroAccessMaui.Services.Xmpp
 		/// <returns>Token creation attributes.</returns>
 		Task<CreationAttributesEventArgs> GetNeuroFeatureCreationAttributes();
 
-		/// <summary>
-		/// Generates a XAML report for a state diagram corresponding to the token.
-		/// </summary>
-		/// <returns>String-representation of XAML of report.</returns>
-		Task<string> GenerateNeuroFeatureStateDiagramReport(string TokenId);
 
 		/// <summary>
-		/// Generates a MAUI report for a state diagram corresponding to the token.
+		/// Generates a report with a state diagram of the token, as markdown.
 		/// </summary>
-		/// <returns>String-representation of MAUI of report.</returns>
-		Task<VerticalStackLayout> GenerateNeuroFeatureStateDiagramReportMaui(string TokenId);
+		/// <returns>Markdown of the report.</returns>
+		Task<string> GenerateNeuroFeatureStateDiagramReportMarkdown(string TokenId);
+
 
 		/// <summary>
-		/// Generates a XAML report for a timing diagram corresponding to the token.
+		/// Generates a report with a timing diagram of the token, as markdown.
 		/// </summary>
-		/// <returns>String-representation of XAML of report.</returns>
-		Task<string> GenerateNeuroFeatureProfilingReport(string TokenId);
+		/// <returns>Markdown of the report.</returns>
+		Task<string> GenerateNeuroFeatureProfilingReportMarkdown(string TokenId);
+
 
 		/// <summary>
-		/// Generates a Maui report for a timing diagram corresponding to the token.
+		/// Generates a report of the token's present state, as markdown.
 		/// </summary>
-		/// <returns>String-representation of Maui of report.</returns>
-		Task<VerticalStackLayout> GenerateNeuroFeatureProfilingReportMaui(string TokenId);
+		/// <returns>Markdown of the report.</returns>
+		Task<string> GenerateNeuroFeaturePresentReportMarkdown(string TokenId);
+
 
 		/// <summary>
-		/// Generates a XAML present report for a token.
+		/// Generates a report of the token's history, as markdown.
 		/// </summary>
-		/// <returns>String-representation of XAML of report.</returns>
-		Task<string> GenerateNeuroFeaturePresentReport(string TokenId);
+		/// <returns>Markdown of the report.</returns>
+		Task<string> GenerateNeuroFeatureHistoryReportMarkdown(string TokenId);
 
 		/// <summary>
-		/// Generates a MAUI present report for a token.
+		/// Gets the description of a token as its Neuron renders it, as markdown.
 		/// </summary>
-		Task<VerticalStackLayout> GenerateNeuroFeaturePresentReportMaui(string TokenId);
-
-		/// <summary>
-		/// Generates a XAML history report for a token.
-		/// </summary>
-		/// <returns>String-representation of XAML of report.</returns>
-		Task<string> GenerateNeuroFeatureHistoryReport(string TokenId);
-
-		/// <summary>
-		/// Generates a MAUI history report for a token.
-		/// </summary>
-		Task<VerticalStackLayout> GenerateNeuroFeatureHistoryReportMaui(string TokenId);
+		/// <param name="TokenId">Token ID</param>
+		/// <returns>The rendered description.</returns>
+		Task<string> GenerateNeuroFeatureDescriptionMarkdown(string TokenId);
 
 		/// <summary>
 		/// Gets the current state of a Neuro-Feature token.
@@ -1697,168 +1582,26 @@ namespace NeuroAccessMaui.Services.Xmpp
 
 		#endregion
 
-		#region Private XML
-
-		/// <summary>
-		/// Saves Private XML to the server. Private XML are separated by
-		/// Local Name and Namespace of the root element. Only one document
-		/// per fully qualified name. When saving private XML, the XML overwrites
-		/// any existing XML having the same local name and namespace.
-		/// </summary>
-		/// <param name="Xml">XML to save.</param>
-		Task SavePrivateXml(string Xml);
-
-		/// <summary>
-		/// Saves Private XML to the server. Private XML are separated by
-		/// Local Name and Namespace of the root element. Only one document
-		/// per fully qualified name. When saving private XML, the XML overwrites
-		/// any existing XML having the same local name and namespace.
-		/// </summary>
-		/// <param name="Xml">XML to save.</param>
-		Task SavePrivateXml(XmlElement Xml);
-
-		/// <summary>
-		/// Loads private XML previously stored, given the local name and
-		/// namespace of the XML.
-		/// </summary>
-		/// <param name="LocalName">Local Name</param>
-		/// <param name="Namespace">Namespace</param>
-		/// <returns>XML Element, if found.</returns>
-		Task<XmlElement?> LoadPrivateXml(string LocalName, string Namespace);
-
-		/// <summary>
-		/// Deletes private XML previously saved to the account.
-		/// </summary>
-		/// <param name="LocalName">Local Name</param>
-		/// <param name="Namespace">Namespace</param>
-		Task DeletePrivateXml(string LocalName, string Namespace);
-
-		#endregion
-
 		#region PubSub
-
-		/// <summary>
-		/// Returns all node IDs from the PubSub service, or null on failure.
-		/// </summary>
-		Task<Item[]?> GetAllNodeIdsAsync();
-
-		/// <summary>
-		/// Retrieves all items for a specified node, or null on failure.
-		/// </summary>
-		Task<PubSubItem[]?> GetItemsAsync(string NodeId);
-
-		/// <summary>
-		/// Retrieves specific items by ID for a specified node, or null on failure.
-		/// </summary>
-		Task<PubSubItem[]?> GetItemsAsync(string NodeId, string[] ItemIds);
 
 		/// <summary>
 		/// Retrieves a page of items for a specified node using XEP-0059 result set management parameters.
 		/// </summary>
 		/// <param name="NodeId">Node identifier.</param>
-		/// <param name="ServiceAddress">Optional service address; defaults to the configured PubSub component if omitted.</param>
+		/// <param name="ServiceAddress">The service address, defaulting to the configured PubSub component.</param>
 		/// <param name="After">Fetch items after this item identifier.</param>
 		/// <param name="Before">Fetch items before this item identifier.</param>
 		/// <param name="Index">Optional index offset to request.</param>
 		/// <param name="Max">Maximum number of items to return.</param>
-		Task<PubSubPageResult?> GetItemsPageAsync(string NodeId, string? ServiceAddress = null, string? After = null, string? Before = null, int? Index = null, int? Max = null);
+		/// <returns>The items and pagination metadata, or null on failure.</returns>
+		Task<ItemsEventArgs?> GetItemsPageAsync(string NodeId, string? ServiceAddress = null, string? After = null,
+			string? Before = null, int? Index = null, int? Max = null);
 
 		/// <summary>
 		/// Retrieves a single item by ID for a specified node, or null on failure.
 		/// </summary>
 		Task<PubSubItem?> GetItemAsync(string NodeId, string ItemId);
 
-		/// <summary>
-		/// Retrieves the latest <paramref name="Count"/> items for a specified node, or null on failure.
-		/// </summary>
-		Task<PubSubItem[]?> GetLatestItemsAsync(string NodeId, int Count);
-
-		/// <summary>
-		/// Creates a new PubSub node with optional configuration, or null on failure.
-		/// </summary>
-		Task<Waher.Networking.XMPP.PubSub.Events.NodeEventArgs?> CreateNodeAsync(string NodeId, NodeConfiguration? Config = null);
-
-		/// <summary>
-		/// Attempts to create a new PubSub node; returns result or null on error.
-		/// </summary>
-		Task<Waher.Networking.XMPP.PubSub.Events.NodeEventArgs?> TryCreateNodeAsync(string NodeId, NodeConfiguration? Config = null);
-
-		/// <summary>
-		/// Deletes an existing PubSub node with optional redirect URI, or null on failure.
-		/// </summary>
-		Task<Waher.Networking.XMPP.PubSub.Events.NodeEventArgs?> DeleteNodeAsync(string NodeId, string? RedirectUri = null);
-
-		/// <summary>
-		/// Attempts to delete a PubSub node; returns result or null on error.
-		/// </summary>
-		Task<Waher.Networking.XMPP.PubSub.Events.NodeEventArgs?> TryDeleteNodeAsync(string NodeId, string? RedirectUri = null);
-
-		/// <summary>
-		/// Subscribes to a node for the current or specified JID with options; throws on failure.
-		/// </summary>
-		Task<SubscriptionEventArgs> SubscribeAsync(string NodeId, string? Jid = null, SubscriptionOptions? Options = null);
-
-		/// <summary>
-		/// Attempts to subscribe to a node; returns result or null on error.
-		/// </summary>
-		Task<SubscriptionEventArgs?> TrySubscribeAsync(string NodeId, string? Jid = null, SubscriptionOptions? Options = null);
-
-		/// <summary>
-		/// Unsubscribes from a node for the current or specified JID/subscription ID; throws on failure.
-		/// </summary>
-		Task<SubscriptionEventArgs> UnsubscribeAsync(string NodeId, string? Jid = null, string? SubscriptionId = null);
-
-		/// <summary>
-		/// Attempts to unsubscribe from a node; returns result or null on error.
-		/// </summary>
-		Task<SubscriptionEventArgs?> TryUnsubscribeAsync(string NodeId, string? Jid = null, string? SubscriptionId = null);
-
-		/// <summary>
-		/// Publishes an item on a node with optional item ID and payload XML; throws on failure.
-		/// </summary>
-		Task<ItemResultEventArgs> PublishAsync(string NodeId, string? ItemId = null, string PayloadXml = "");
-
-		/// <summary>
-		/// Attempts to publish an item; returns result or null on error.
-		/// </summary>
-		Task<ItemResultEventArgs?> TryPublishAsync(string NodeId, string? ItemId = null, string PayloadXml = "");
-
-		/// <summary>
-		/// Retracts (deletes) a specific item from a node; throws on failure.
-		/// </summary>
-		Task<IqResultEventArgs> RetractAsync(string NodeId, string ItemId);
-
-		/// <summary>
-		/// Attempts to retract an item; returns result or null on error.
-		/// </summary>
-		Task<IqResultEventArgs?> TryRetractAsync(string NodeId, string ItemId);
-
-		/// <summary>
-		/// Purges (deletes all items from) a node; throws on failure.
-		/// </summary>
-		Task<Waher.Networking.XMPP.PubSub.Events.NodeEventArgs> PurgeNodeAsync(string NodeId);
-
-		/// <summary>
-		/// Attempts to purge a node; returns result or null on error.
-		/// </summary>
-		Task<Waher.Networking.XMPP.PubSub.Events.NodeEventArgs?> TryPurgeNodeAsync(string NodeId);
-
-
-		/*
-		// Server-pushed events:
-		/// <summary>Raised when a new item is published to a PubSub node.</summary>
-		event EventHandlerAsync<ItemNotificationEventArgs> ItemNotification;
-		/// <summary>Raised when an item is retracted from a PubSub node.</summary>
-		event EventHandlerAsync<ItemNotificationEventArgs> ItemRetracted;
-		/// <summary>Raised when a PubSub node is purged.</summary>
-		event EventHandlerAsync<NodeNotificationEventArgs> NodePurged;
-		/// <summary>Raised when your subscription status changes for a node.</summary>
-		event EventHandlerAsync<SubscriptionNotificationEventArgs> SubscriptionStatusChanged;
-		/// <summary>Raised when a subscription request arrives for a node you own.</summary>
-		event EventHandlerAsync<SubscriptionRequestEventArgs> SubscriptionRequest;
-		/// <summary>Raised when your affiliation status changes on a node.</summary>
-		event EventHandlerAsync<AffiliationNotificationEventArgs> AffiliationNotification;
-		*/
 		#endregion
 
 		#region Debugging

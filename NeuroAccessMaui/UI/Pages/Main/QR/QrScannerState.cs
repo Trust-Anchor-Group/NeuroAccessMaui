@@ -17,6 +17,8 @@ namespace NeuroAccessMaui.UI.Pages.Main.QR
 		Unavailable,
 		/// <summary>The camera could not provide frames.</summary>
 		CameraUnavailable,
+		/// <summary>A sheet explains that the current value can't be opened, or that it needs a valid ID.</summary>
+		Explaining,
 		/// <summary>The scanner is returning to its caller.</summary>
 		Closing
 	}

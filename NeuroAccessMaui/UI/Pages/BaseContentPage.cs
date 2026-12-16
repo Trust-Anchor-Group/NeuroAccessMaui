@@ -1,3 +1,4 @@
+using System.Reflection;
 using Microsoft.Maui.Controls.PlatformConfiguration;
 using Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific;
 using NeuroAccessMaui;
@@ -5,7 +6,6 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.UI;
 using Waher.Events;
-using System.Reflection;
 
 namespace NeuroAccessMaui.UI.Pages
 {
@@ -19,9 +19,9 @@ namespace NeuroAccessMaui.UI.Pages
 		/// </summary>
 		public T ViewModel<T>() where T : BaseViewModel
 		{
-			if (BindingContext is T vm)
+			if (this.BindingContext is T vm)
 				return vm;
-			throw new InvalidOperationException($"Expected BindingContext of type {typeof(T).Name}, but got {BindingContext?.GetType().Name ?? "null"}");
+			throw new InvalidOperationException($"Expected BindingContext of type {typeof(T).Name}, but got {this.BindingContext?.GetType().Name ?? "null"}");
 		}
 
 		/// <summary>
@@ -64,7 +64,7 @@ namespace NeuroAccessMaui.UI.Pages
 		{
 			await App.WaitForServicesAsync();
 			// Forward to ViewModel if it implements ILifeCycleView
-			if (BindingContext is ILifeCycleView vm)
+			if (this.BindingContext is ILifeCycleView vm)
 				await vm.OnInitializeAsync();
 		}
 
@@ -73,8 +73,8 @@ namespace NeuroAccessMaui.UI.Pages
 		/// </summary>
 		public virtual async Task OnDisposeAsync()
 		{
-				if (BindingContext is ILifeCycleView vm)
-					await vm.OnDisposeAsync();
+			if (this.BindingContext is ILifeCycleView vm)
+				await vm.OnDisposeAsync();
 		}
 
 		/// <summary>
@@ -82,27 +82,27 @@ namespace NeuroAccessMaui.UI.Pages
 		/// </summary>
 		public virtual async Task OnAppearingAsync()
 		{
-				try
-				{
-					await App.WaitForServicesAsync();
+			try
+			{
+				await App.WaitForServicesAsync();
 
-					if (BindingContext is BaseViewModel vm)
-					{
-						await vm.OnAppearingAsync();
-						await ServiceRef.SettingsService.WaitForInitializationAsync();
-						await vm.RestoreState();
-					}
-
-					// Events (optional)
-					if (OnBeforeAppearing is not null)
-						await OnBeforeAppearing(this, EventArgs.Empty);
-				}
-				catch (Exception Ex) when (App.IsLifecycleException(Ex)) { throw; }
-				catch (Exception ex)
+				if (this.BindingContext is BaseViewModel vm)
 				{
-					UiTelemetry.LogPageLifecycleFailed(ServiceRef.LogService, this, "Appearing", "Page", ex);
-					ServiceRef.LogService.LogException(ex);
+					await vm.OnAppearingAsync();
+					await ServiceRef.StorageService.WaitForInitializationAsync();
+					await vm.RestoreState();
 				}
+
+				// Events (optional)
+				if (OnBeforeAppearing is not null)
+					await OnBeforeAppearing(this, EventArgs.Empty);
+			}
+			catch (Exception Ex) when (App.IsLifecycleException(Ex)) { throw; }
+			catch (Exception ex)
+			{
+				UiTelemetry.LogPageLifecycleFailed(ServiceRef.LogService, this, "Appearing", "Page", ex);
+				ServiceRef.LogService.LogException(ex);
+			}
 		}
 
 		/// <summary>
@@ -111,25 +111,25 @@ namespace NeuroAccessMaui.UI.Pages
 		public virtual async Task OnDisappearingAsync()
 		{
 
-				try
+			try
+			{
+				if (this.BindingContext is BaseViewModel vm)
 				{
-					if (BindingContext is BaseViewModel vm)
-					{
-						await ServiceRef.SettingsService.WaitForInitializationAsync();
-						await vm.SaveState();
+					await ServiceRef.StorageService.WaitForInitializationAsync();
+					await vm.SaveState();
 
-						await vm.OnDisappearingAsync();
-					}
+					await vm.OnDisappearingAsync();
+				}
 
-					// Events (optional)
-					if (OnAfterDisappearing is not null)
-						await OnAfterDisappearing(this, EventArgs.Empty);
-				}
-				catch (Exception ex)
-				{
-					UiTelemetry.LogPageLifecycleFailed(ServiceRef.LogService, this, "Disappearing", "Page", ex);
-					ServiceRef.LogService.LogException(ex);
-				}
+				// Events (optional)
+				if (OnAfterDisappearing is not null)
+					await OnAfterDisappearing(this, EventArgs.Empty);
+			}
+			catch (Exception ex)
+			{
+				UiTelemetry.LogPageLifecycleFailed(ServiceRef.LogService, this, "Disappearing", "Page", ex);
+				ServiceRef.LogService.LogException(ex);
+			}
 		}
 
 		/// <summary>

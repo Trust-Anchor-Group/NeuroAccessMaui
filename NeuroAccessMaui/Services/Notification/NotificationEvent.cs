@@ -1,16 +1,15 @@
-﻿using Microsoft.Maui.Controls.Shapes;
-using Waher.Persistence;
+﻿using Waher.Persistence;
 using Waher.Persistence.Attributes;
 
 namespace NeuroAccessMaui.Services.Notification
 {
 	/// <summary>
-	/// Abstract base class of notification events.
+	/// Stored notification from an earlier version of the app. Keep the concrete types and their names for deserialization.
 	/// </summary>
 	[CollectionName("Notifications")]
 	[TypeName(TypeNameSerialization.FullName)]
 	[Index("Type", "Category")]
-	public abstract class NotificationEvent()
+	public abstract class NotificationEvent
 	{
 		/// <summary>
 		/// Object ID of notification event.
@@ -34,32 +33,8 @@ namespace NeuroAccessMaui.Services.Notification
 		public NotificationEventType? Type { get; set; }
 
 		/// <summary>
-		/// If notification event should be deleted when openedd.
+		/// Whether earlier versions deleted the event when opened.
 		/// </summary>
 		public virtual bool DeleteWhenOpened => true;
-
-		/// <summary>
-		/// Gets an icon for the category of event.
-		/// </summary>
-		/// <returns>Unicode icon.</returns>
-		public abstract Task<Geometry> GetCategoryIcon();
-
-		/// <summary>
-		/// Gets a descriptive text for the event.
-		/// </summary>
-		public abstract Task<string> GetDescription();
-
-		/// <summary>
-		/// Opens the event.
-		/// </summary>
-		public abstract Task Open();
-
-		/// <summary>
-		/// Performs perparatory tasks, that will simplify opening the notification.
-		/// </summary>
-		public virtual Task Prepare()
-		{
-			return Task.CompletedTask;
-		}
 	}
 }

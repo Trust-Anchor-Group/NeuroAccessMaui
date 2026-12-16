@@ -9,7 +9,6 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 	/// <summary>
 	/// A page that displays a specific contract.
 	/// </summary>
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	public partial class ViewContractPage
 	{
 		/// <summary>
@@ -34,15 +33,15 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 		{
 			ViewContractViewModel ViewModel = this.ViewModel<ViewContractViewModel>();
 
-			Attachment[]? Attachments = ViewModel.Contract?.Contract.Attachments;
-			if (Attachments is null)
+			Contract? Shown = ViewModel.Contract?.Contract;
+			if (Shown?.Attachments is null)
 				return;
 
+			// The contract's photos are downloaded only from its provider's server.
 			ImagesPopup ImagesPopup = new();
-			ImagesViewModel ImagesViewModel = new(Attachments);
+			ImagesViewModel ImagesViewModel = new(Shown);
 			ImagesPopup.BindingContext = ImagesViewModel;
-			ServiceRef.PopupService.PushAsync(ImagesPopup);
-			//imagesViewModel.LoadPhotos(Attachments);
+			_ = ServiceRef.PopupService.PushAsync(ImagesPopup);
 		}
 	}
 }

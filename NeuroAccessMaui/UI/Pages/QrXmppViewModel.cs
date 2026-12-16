@@ -1,11 +1,11 @@
+using System; // For StringComparison
+using System.IO; // For MemoryStream
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Maui.Storage; // For FileSystem paths
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.UI.Popups.QR;
 using Waher.Content.Html.Elements;
-using System; // For StringComparison
-using System.IO; // For MemoryStream
-using Microsoft.Maui.Storage; // For FileSystem paths
 
 namespace NeuroAccessMaui.UI.Pages
 {
@@ -117,16 +117,8 @@ namespace NeuroAccessMaui.UI.Pages
 		[RelayCommand]
 		public async Task OpenQrPopup(string? Title)
 		{
-			if (this.QrCodeBin is null) return;
-
-			ShowQRPopup QrPopup;
-
-			if (!string.IsNullOrEmpty(Title))
-				QrPopup = new(this.QrCodeBin, this.QrCodeUri, Title);
-			else
-				QrPopup = new(this.QrCodeBin, this.QrCodeUri);
-
-			await ServiceRef.PopupService.PushAsync(QrPopup);
+			if (this.QrCodeBin is not null)
+				await ShowQRPopup.ShowAsync(this.QrCodeBin, this.QrCodeUri, Title);
 		}
 
 		#region Properties

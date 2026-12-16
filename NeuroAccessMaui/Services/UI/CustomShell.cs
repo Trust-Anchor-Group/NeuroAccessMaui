@@ -2,11 +2,13 @@ using NeuroAccessMaui.UI.Pages;
 using NeuroAccessMaui.UI.Pages.Startup;             // for LoadingPage
 using NeuroAccessMaui.UI;
 using NeuroAccessMaui.UI.Popups;
+using NeuroAccessMaui.UI.Popups.Alerts;
 using ControlsVisualElement = Microsoft.Maui.Controls.VisualElement;
 using Microsoft.Maui.Devices;
 using CommunityToolkit.Maui.Core;
 using CommunityToolkit.Maui.Behaviors;
 using NeuroAccessMaui.Animations;
+using NeuroAccessMaui.Services.Theme;
 
 namespace NeuroAccessMaui.Services.UI
 {
@@ -34,6 +36,12 @@ namespace NeuroAccessMaui.Services.UI
         private ContentView? currentScreen;
         private double currentKeyboardInset;
         private bool isKeyboardVisible;
+		private const double alertDimOpacity = 0.7;
+		private const double alertDimOverPopupOpacity = 0.35;
+		private readonly Grid alertOverlay;
+		private readonly BoxView alertBackground;
+		private readonly Grid alertHost;
+		private AlertSheet? activeAlert;
         public event EventHandler? PopupBackgroundTapped;
         public event EventHandler? PopupBackRequested;
 
@@ -41,11 +49,21 @@ namespace NeuroAccessMaui.Services.UI
         /// Initializes a new instance of <see cref="CustomShell"/>.
         /// </summary>
         public CustomShell(LoadingPage loadingPage, IKeyboardInsetsService keyboardInsetsService, IAnimationCoordinator animationCoordinator)
+            : this((BaseContentPage)loadingPage, keyboardInsetsService, animationCoordinator)
         {
-            ArgumentNullException.ThrowIfNull(keyboardInsetsService);
-            ArgumentNullException.ThrowIfNull(animationCoordinator);
-            this.keyboardInsetsService = keyboardInsetsService;
-            this.animationCoordinator = animationCoordinator;
+        }
+
+        /// <summary>Creates a shell with an explicitly supplied initial screen.</summary>
+        /// <param name="InitialScreen">The first screen, whose host owns its initialization.</param>
+        /// <param name="KeyboardInsetsService">The keyboard inset provider.</param>
+        /// <param name="AnimationCoordinator">The screen animation coordinator.</param>
+        public CustomShell(BaseContentPage InitialScreen, IKeyboardInsetsService KeyboardInsetsService, IAnimationCoordinator AnimationCoordinator)
+        {
+            ArgumentNullException.ThrowIfNull(InitialScreen);
+            ArgumentNullException.ThrowIfNull(KeyboardInsetsService);
+            ArgumentNullException.ThrowIfNull(AnimationCoordinator);
+            this.keyboardInsetsService = KeyboardInsetsService;
+            this.animationCoordinator = AnimationCoordinator;
             this.currentKeyboardInset = this.keyboardInsetsService.KeyboardHeight;
             this.isKeyboardVisible = this.keyboardInsetsService.IsKeyboardVisible;
             this.keyboardInsetsService.KeyboardInsetChanged += this.OnKeyboardInsetChanged;
@@ -68,16 +86,35 @@ namespace NeuroAccessMaui.Services.UI
             this.contentHostA.IsVisible = true;
             this.contentHostB.IsVisible = false;
 
-			this.popupBackground = new BoxView { Opacity = 0, Color = Colors.Black };
+			// The dim behind popups is dark in both themes; each popup sets how strong it is through the opacity.
+			this.popupBackground = new BoxView { Opacity = 0 };
+			this.popupBackground.SetDynamicResource(BoxView.ColorProperty, "SurfaceSpecialDim");
 			this.popupOverlay = new Grid { IsVisible = false, InputTransparent = false };
 			this.popupOverlay.Add(this.popupBackground);
 			this.popupHost = new Grid { VerticalOptions = LayoutOptions.Fill, HorizontalOptions = LayoutOptions.Fill };
 			this.popupOverlay.Add(this.popupHost);
             this.popupOverlay.SafeAreaEdges = SafeAreaEdges.None;
+			// The host is padded by the safe area itself, see UpdateOverlayInsets, so it must not also get the platform's inset.
+			this.popupHost.SafeAreaEdges = SafeAreaEdges.None;
 
 			TapGestureRecognizer popupBackgroundTap = new();
             popupBackgroundTap.Tapped += this.OnPopupBackgroundTapped;
             this.popupBackground.GestureRecognizers.Add(popupBackgroundTap);
+
+			// Alerts have a layer of their own above the popups, so an alert shows over an open sheet, such as the PIN sheet,
+			// without closing it, and closing every popup leaves it open. Its host is padded like the popup host.
+			this.alertBackground = new BoxView { Opacity = 0 };
+			this.alertBackground.SetDynamicResource(BoxView.ColorProperty, "SurfaceSpecialDim");
+			this.alertHost = new Grid { VerticalOptions = LayoutOptions.Fill, HorizontalOptions = LayoutOptions.Fill };
+			this.alertHost.SafeAreaEdges = SafeAreaEdges.None;
+			this.alertOverlay = new Grid { IsVisible = false };
+			this.alertOverlay.SafeAreaEdges = SafeAreaEdges.None;
+			this.alertOverlay.Add(this.alertBackground);
+			this.alertOverlay.Add(this.alertHost);
+
+			TapGestureRecognizer AlertBackgroundTap = new();
+			AlertBackgroundTap.Tapped += this.OnAlertBackgroundTapped;
+			this.alertBackground.GestureRecognizers.Add(AlertBackgroundTap);
 
             this.toastLayer = new Grid { IsVisible = false, InputTransparent = false, Padding = this.toastBasePadding, VerticalOptions = LayoutOptions.Fill, HorizontalOptions = LayoutOptions.Fill };
             this.toastLayer.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -92,6 +129,8 @@ namespace NeuroAccessMaui.Services.UI
             this.layout.Add(this.navBar, 0, 2);
             this.layout.Add(this.popupOverlay);
             Grid.SetRowSpan(this.popupOverlay, 3);
+			this.layout.Add(this.alertOverlay);
+			Grid.SetRowSpan(this.alertOverlay, 3);
             this.layout.Add(this.toastLayer);
             Grid.SetRowSpan(this.toastLayer, 3);
 
@@ -104,7 +143,7 @@ namespace NeuroAccessMaui.Services.UI
             this.Padding = 0;
             this.SetDynamicResource(BackgroundColorProperty, "SurfaceBackgroundWL");
             
-            LoadingPage loadingPageInstance = loadingPage;
+            BaseContentPage loadingPageInstance = InitialScreen;
             this.contentHostA.Content = loadingPageInstance;
             this.contentHostB.Content = null;
             this.currentScreen = loadingPageInstance;
@@ -114,23 +153,12 @@ namespace NeuroAccessMaui.Services.UI
             this.Dispatcher.Dispatch(async () => await this.InitializeLoadingPageAsync());
 
 #if !WINDOWS
-			AppTheme CurrentTheme = Microsoft.Maui.Controls.Application.Current?.RequestedTheme ?? AppTheme.Light;
-			StatusBarBehavior StatusBehaviour = new() { StatusBarColor = Colors.Transparent, StatusBarStyle = GetStatusBarStyle(CurrentTheme) };
+			// The behaviour keeps the status bar transparent over the shell, which draws edge to edge. The theme service sets
+			// the icons of the bars whenever the colours change; the behaviour is kept in step with it, so that it never sets
+			// an old style again.
+			StatusBarBehavior StatusBehaviour = new() { StatusBarColor = Colors.Transparent, StatusBarStyle = GetStatusBarStyle(SystemBars.UsesDarkIcons()) };
 			this.Behaviors.Add(StatusBehaviour);
-
-			if (Microsoft.Maui.Controls.Application.Current is not null)
-			{
-				// RequestedTheme is the effective theme: the user's choice in settings, or the system theme when the user
-				// has not picked one. MAUI raises this event for both kinds of change.
-				Microsoft.Maui.Controls.Application.Current.RequestedThemeChanged += (s, e) =>
-				{
-					StatusBarStyle StatusStyle = GetStatusBarStyle(e.RequestedTheme);
-					if (MainThread.IsMainThread)
-						StatusBehaviour.StatusBarStyle = StatusStyle;
-					else
-						MainThread.BeginInvokeOnMainThread(() => StatusBehaviour.StatusBarStyle = StatusStyle);
-				};
-			}
+			ServiceRef.ThemeService.ThemeApplied += (Sender, Args) => StatusBehaviour.StatusBarStyle = GetStatusBarStyle(SystemBars.UsesDarkIcons());
 #endif
 			this.SizeChanged += this.OnShellSizeChanged;
         }
@@ -167,13 +195,13 @@ namespace NeuroAccessMaui.Services.UI
 
 #if !WINDOWS
         /// <summary>
-        /// Picks the status bar content style that stays readable on the given theme.
+		/// Picks the status bar content style that stays readable on the colours the app shows.
         /// </summary>
-        /// <param name="Theme">The effective app theme.</param>
-        /// <returns>Light content on a dark theme, dark content otherwise.</returns>
-        private static StatusBarStyle GetStatusBarStyle(AppTheme Theme)
+		/// <param name="DarkIcons">If the bars need dark icons, as <see cref="SystemBars.UsesDarkIcons"/> decides.</param>
+		/// <returns>Dark content for dark icons, light content otherwise.</returns>
+		private static StatusBarStyle GetStatusBarStyle(bool DarkIcons)
         {
-            return Theme == AppTheme.Dark ? StatusBarStyle.LightContent : StatusBarStyle.DarkContent;
+			return DarkIcons ? StatusBarStyle.DarkContent : StatusBarStyle.LightContent;
         }
 #endif
 
@@ -353,6 +381,10 @@ namespace NeuroAccessMaui.Services.UI
                 this.popupOverlay.IsVisible = false;
                 this.popupOverlay.InputTransparent = true;
                 this.currentPopupState = null;
+
+				// An alert shown over the sheet dimmed less, as the sheet dimmed the page too. Now it dims the page alone.
+				if (this.activeAlert is not null)
+					await this.FadeAlertBackgroundAsync(alertDimOpacity, 150);
             }
             else
             {
@@ -385,6 +417,172 @@ namespace NeuroAccessMaui.Services.UI
 			return this.popupBackground.FadeToAsync(TargetOpacity, Duration, Easing.CubicOut);
 		}
 
+		/// <summary>
+		/// Shows an alert on the alert layer, above the page and any open popups, which stay open under it. While it shows,
+		/// the page and the popups under it are hidden from screen readers.
+		/// </summary>
+		/// <param name="Alert">The alert.</param>
+		/// <returns>A task that completes when the alert has slid in.</returns>
+		public async Task ShowAlertAsync(AlertSheet Alert)
+		{
+			ArgumentNullException.ThrowIfNull(Alert);
+
+			this.activeAlert = Alert;
+			Alert.BackgroundTapped += this.OnAlertBackgroundTapped;
+			this.SetHiddenFromScreenReaders(true);
+
+			// The sheet is added unseen, so it can't be seen or tapped in its final place before it slides in.
+			Alert.Opacity = 0;
+			this.alertBackground.Opacity = 0;
+			this.alertOverlay.IsVisible = true;
+			this.alertHost.Children.Add(Alert);
+			this.NotifyKeyboardAwareTargets(Alert);
+
+			// Over an open sheet, which already dims the page, the alert dims less.
+			double DimOpacity = this.popupOverlay.IsVisible ? alertDimOverPopupOpacity : alertDimOpacity;
+			await this.FadeAlertBackgroundAsync(DimOpacity, 150);
+			await this.animationCoordinator.PlayAsync(AnimationKeys.Shell.PopupShowSlideUp, Alert, null,
+				this.CreateAnimationContextOptions());
+
+			Alert.TranslationX = 0;
+			Alert.TranslationY = 0;
+			Alert.Scale = 1;
+			Alert.Opacity = 1;
+		}
+
+		/// <summary>
+		/// Takes an alert off the alert layer. Once the layer is empty, the page and the popups under it can be reached by
+		/// screen readers again.
+		/// </summary>
+		/// <param name="Alert">The alert.</param>
+		/// <returns>A task that completes when the alert has slid out.</returns>
+		public async Task HideAlertAsync(AlertSheet Alert)
+		{
+			ArgumentNullException.ThrowIfNull(Alert);
+
+			Alert.BackgroundTapped -= this.OnAlertBackgroundTapped;
+
+			if (this.alertHost.Children.Contains(Alert))
+			{
+				try
+				{
+					await this.animationCoordinator.PlayAsync(AnimationKeys.Shell.PopupHideSlideUp, Alert, null,
+						this.CreateAnimationContextOptions());
+				}
+				catch (Exception Ex)
+				{
+					// The alert is taken off even if it could not slide out, or it would cover the app.
+					ServiceRef.LogService.LogException(Ex);
+				}
+
+				this.alertHost.Children.Remove(Alert);
+			}
+
+			if (ReferenceEquals(this.activeAlert, Alert))
+				this.activeAlert = null;
+
+			if (this.alertHost.Children.Count == 0)
+			{
+				try
+				{
+					await this.FadeAlertBackgroundAsync(0, 150);
+				}
+				finally
+				{
+					// Even if the dim could not fade, the empty layer must not keep taking taps or hide the app from screen readers.
+					this.alertOverlay.IsVisible = false;
+					this.SetHiddenFromScreenReaders(false);
+				}
+			}
+		}
+
+		/// <summary>
+		/// If an alert shows on the alert layer.
+		/// </summary>
+		public bool HasOpenAlert => this.activeAlert is not null;
+
+		/// <summary>
+		/// Closes the alert that shows, if any, as Cancel does. Used when the shell is about to be taken off the window, where
+		/// nobody could answer the alert.
+		/// </summary>
+		public void CancelAlert()
+		{
+			this.activeAlert?.Cancel();
+		}
+
+		/// <summary>
+		/// Fades the dim behind alerts to the given opacity, or sets it at once when motion is reduced.
+		/// </summary>
+		/// <param name="TargetOpacity">The opacity to end at.</param>
+		/// <param name="Duration">The fade length in milliseconds.</param>
+		/// <returns>A task that completes when the dim has reached the opacity.</returns>
+		private Task FadeAlertBackgroundAsync(double TargetOpacity, uint Duration)
+		{
+			if (MotionPreferences.ReduceMotion)
+			{
+				Microsoft.Maui.Controls.ViewExtensions.CancelAnimations(this.alertBackground);
+				this.alertBackground.Opacity = TargetOpacity;
+				return Task.CompletedTask;
+			}
+
+			return this.alertBackground.FadeToAsync(TargetOpacity, Duration, Easing.CubicOut);
+		}
+
+		/// <summary>
+		/// Closes the alert as Cancel does after a tap outside it, unless it is a confirm, which only its buttons and Back
+		/// close.
+		/// </summary>
+		/// <param name="Sender">The dim behind the alert, or the alert's own area outside its sheet.</param>
+		/// <param name="Args">Not used.</param>
+		private void OnAlertBackgroundTapped(object? Sender, EventArgs Args)
+		{
+			if (this.activeAlert is not null && this.activeAlert.CloseOnBackgroundTap)
+				this.activeAlert.Cancel();
+		}
+
+		/// <summary>
+		/// Hides the bars, the page and the popup layer from screen readers while an alert shows, so they start at the alert's
+		/// title and can't reach what is behind it, or makes them reachable again.
+		/// </summary>
+		/// <param name="Hidden">If they are hidden.</param>
+		private void SetHiddenFromScreenReaders(bool Hidden)
+		{
+			View[] Parts = [this.topBar, this.contentHostA, this.contentHostB, this.navBar, this.popupOverlay];
+
+			// Set on the platform views: on Android, AutomationProperties.ExcludedWithChildren hides them but false does not
+			// make them reachable again.
+			foreach (View Part in Parts)
+			{
+#if ANDROID
+				if (Part.Handler?.PlatformView is Android.Views.View Native)
+				{
+					Native.ImportantForAccessibility = Hidden
+						? Android.Views.ImportantForAccessibility.NoHideDescendants
+						: Android.Views.ImportantForAccessibility.Auto;
+				}
+#elif IOS || MACCATALYST
+				if (Part.Handler?.PlatformView is UIKit.UIView Native)
+					Native.AccessibilityElementsHidden = Hidden;
+#else
+				AutomationProperties.SetExcludedWithChildren(Part, Hidden);
+#endif
+			}
+		}
+
+		/// <summary>
+		/// Gets how far a toast at the bottom is lifted so it sits above the tab bar, which the toast layer's padding does not
+		/// cover. While the keyboard is open, or the page has no tab bar, it is not lifted.
+		/// </summary>
+		/// <returns>The lift.</returns>
+		private double GetTabBarLift()
+		{
+			if (!this.navBar.IsVisible || this.isKeyboardVisible || this.navBar.Height <= 0)
+				return 0;
+
+			// The toast layer is already padded for the bottom safe area, which the tab bar's own padding repeats.
+			return Math.Max(0, this.navBar.Height - this.navBar.Padding.Bottom);
+		}
+
 		public async Task ShowToast(View Toast, ToastTransition Transition = ToastTransition.SlideFromTop, ToastPlacement Placement = ToastPlacement.Top)
 		{
 			ArgumentNullException.ThrowIfNull(Toast);
@@ -392,6 +590,8 @@ namespace NeuroAccessMaui.Services.UI
 				this.toastLayer.Children.Remove(this.activeToast);
 			this.activeToast = Toast;
 			this.activeToastPlacement = Placement;
+			if (Placement == ToastPlacement.Bottom)
+				Toast.Margin = new Thickness(0, 0, 0, this.GetTabBarLift());
 			int TargetRow = Placement == ToastPlacement.Top ? 0 : 2;
 			Grid.SetRow(Toast, TargetRow);
 			if (!this.toastLayer.Children.Contains(Toast))
@@ -507,9 +707,13 @@ namespace NeuroAccessMaui.Services.UI
 
 	        private void UpdateOverlayInsets(Thickness safeArea, bool animate)
         {
-            double EffectiveKeyboardInset = this.ResolveEffectiveKeyboardInset(safeArea);
+			double EffectiveKeyboardInset = this.ResolveOverlayKeyboardInset(safeArea);
             Thickness OverlayPadding = new Thickness(safeArea.Left, safeArea.Top, safeArea.Right, safeArea.Bottom + EffectiveKeyboardInset);
-            this.SetViewPadding(this.popupOverlay, OverlayPadding, animate);
+
+			// The popups keep clear of the system bars and the keyboard, while the dim behind them covers the whole window,
+			// status bar included.
+            this.SetViewPadding(this.popupHost, OverlayPadding, animate);
+			this.SetViewPadding(this.alertHost, OverlayPadding, animate);
 
             Thickness ToastPadding = new Thickness(
                 this.toastBasePadding.Left + safeArea.Left,
@@ -539,6 +743,30 @@ namespace NeuroAccessMaui.Services.UI
                 return 0;
             return EffectiveInset;
         }
+
+		/// <summary>
+		/// Gets the room to add below the popup layer and the toast layer while the keyboard is open: the whole distance from
+		/// the page's bottom safe area to the keyboard's top edge, as <see cref="KeyboardOverlap"/> works out.
+		/// </summary>
+		/// <remarks>
+		/// Pages keep <see cref="ResolveEffectiveKeyboardInset"/>. A page that leaves its bottom edge to itself pads that edge
+		/// for the system bar on its own, as the main page's tab bar does, and that padding lies behind the keyboard. Popups
+		/// and toasts have no such padding, so on Android, where the reported height leaves out the system bar, they would
+		/// otherwise end up partly behind the keyboard on such a page.
+		/// </remarks>
+		/// <param name="PageSafeArea">The page's safe area, as the shell applies it.</param>
+		/// <returns>The room, or 0 while the keyboard is closed.</returns>
+		private double ResolveOverlayKeyboardInset(Thickness PageSafeArea)
+		{
+			// iOS reports the keyboard's height from the bottom of the screen. Android leaves out the bottom system bar.
+			bool HeightIncludesBottomBar = DeviceInfo.Platform == DevicePlatform.iOS;
+			double BottomBarInset = HeightIncludesBottomBar || this.currentKeyboardInset <= 0
+				? 0
+				: SafeArea.ResolveInsetsForMode(SafeAreaMode.Bottom).Bottom;
+
+			return KeyboardOverlap.AboveSafeArea(this.currentKeyboardInset, HeightIncludesBottomBar, BottomBarInset,
+				PageSafeArea.Bottom);
+		}
 
         private void SetViewPadding(ControlsVisualElement view, Thickness targetPadding, bool animate)
         {
@@ -660,6 +888,12 @@ namespace NeuroAccessMaui.Services.UI
                     this.NotifyKeyboardAwareTargets(bindableChild);
             }
 
+			foreach (Microsoft.Maui.IView Child in this.alertHost.Children)
+			{
+				if (Child is BindableObject AlertChild)
+					this.NotifyKeyboardAwareTargets(AlertChild);
+			}
+
             if (this.activeToast is BindableObject toastBindable)
                 this.NotifyKeyboardAwareTargets(toastBindable);
         }
@@ -693,6 +927,12 @@ namespace NeuroAccessMaui.Services.UI
         {
             try
             {
+				// Back closes an alert as Cancel does, and never reaches the sheet or the page under it.
+				if (this.activeAlert is not null)
+				{
+					this.activeAlert.Cancel();
+					return true;
+				}
                 if (this.popupHost.Children.Count > 0)
                 {
                     this.PopupBackRequested?.Invoke(this, EventArgs.Empty);

@@ -7,9 +7,14 @@ namespace NeuroAccessMaui.UI.Popups.OnboardingHelp
 {
 	public partial class OnboardingHelpViewModel : BasePopupViewModel
 	{
+		/// <summary>
+		/// The app's support address.
+		/// </summary>
+		public const string SupportAddress = "neuro-access@trustanchorgroup.com";
+
 		public OnboardingHelpViewModel()
 		{
-			this.SupportEmail = "neuro-access@trustanchorgroup.com";
+			this.SupportEmail = SupportAddress;
 		}
 
 		[ObservableProperty]
@@ -33,18 +38,16 @@ namespace NeuroAccessMaui.UI.Popups.OnboardingHelp
 			{
 				if (!await Launcher.OpenAsync(new Uri(MailtoUri)))
 				{
-					await ServiceRef.UiService.DisplayAlert(
-						ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-						ServiceRef.Localizer[nameof(AppResources.EmailClientNotAvailable), this.SupportEmail],
-						ServiceRef.Localizer[nameof(AppResources.Ok)]);
+					await ServiceRef.AlertService.ShowErrorAsync(
+						ServiceRef.Localizer[nameof(AppResources.AlertHelpEmailFailedTitle)],
+						ServiceRef.Localizer[nameof(AppResources.AlertHelpEmailFailedBody), this.SupportEmail]);
 				}
 			}
 			catch (Exception)
 			{
-				await ServiceRef.UiService.DisplayAlert(
-					 ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					 ServiceRef.Localizer[nameof(AppResources.EmailClientNotAvailable), this.SupportEmail],
-					 ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				await ServiceRef.AlertService.ShowErrorAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertHelpEmailFailedTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertHelpEmailFailedBody), this.SupportEmail]);
 			}
 		}
 	}

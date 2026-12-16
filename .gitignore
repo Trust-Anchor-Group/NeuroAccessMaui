@@ -35,7 +35,6 @@ bld/
 [Oo]bj/
 [Ll]og/
 [Ll]ogs/
-Build/
 
 # Visual Studio 2015/2017 cache/options directory
 .vs/
@@ -384,7 +383,6 @@ FodyWeavers.xsd
 
 # VS Code files for those working on multiple tools
 .vscode/*
-!.vscode/settings.json
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
@@ -410,11 +408,16 @@ FodyWeavers.xsd
 .meteor/
 
 # Build
-Build/
-build/
+!Build/
+!build/
+Build/*
+build/*
+!Build/Publish-MobileRelease-Mac.sh
+!build/Publish-MobileRelease-Mac.sh
 
 # vs code
 */.vscode/
+.vscode/
 
 #specific files
 NeuroAccessMaui/NeuroAccessMaui.generated.sln
@@ -422,3 +425,8 @@ google-services.json
 */google-services.json
 GoogleService-Info.plist
 */GoogleService-Info.plist
+
+# Personal mobile test settings and generated reports
+*.local.runsettings
+tests/**/*.local.json
+TestResults/

@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<base:BaseContentPage x:Name="ThisPage"
+					  x:Class="NeuroAccessMaui.UI.Pages.Contacts.MyCard.MyCardPage"
+					  x:DataType="viewmodel:MyCardViewModel"
+					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Contacts.MyCard"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenContactsMycard}">
+
+	<VisualElement.Resources>
+		<Style x:Key="Card"
+			   TargetType="Border">
+			<Setter Property="StrokeThickness"
+					Value="1" />
+			<Setter Property="Stroke"
+					Value="{DynamicResource SurfaceDividerWL}" />
+			<Setter Property="BackgroundColor"
+					Value="{DynamicResource SurfaceElevation1WL}" />
+			<Setter Property="StrokeShape">
+				<RoundRectangle CornerRadius="{DynamicResource CardCornerRadius}" />
+			</Setter>
+		</Style>
+
+		<!-- The line between two rows with a 40 wide icon tile, starting where the row titles do -->
+		<Style x:Key="TileRowDivider"
+			   TargetType="BoxView"
+			   BasedOn="{StaticResource ListCardRowDivider}">
+			<Setter Property="Margin"
+					Value="68,0,0,0" />
+		</Style>
+
+		<Style x:Key="Hint"
+			   TargetType="Label">
+			<Setter Property="FontFamily"
+					Value="HaasGroteskRegular" />
+			<Setter Property="FontSize"
+					Value="{StaticResource FontSizeSm}" />
+			<Setter Property="LineBreakMode"
+					Value="WordWrap" />
+			<Setter Property="TextColor"
+					Value="{DynamicResource ContentSecondaryWL}" />
+		</Style>
+	</VisualElement.Resources>
+
+	<Grid RowDefinitions="Auto,*"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+
+		<!-- Back, the title, and Save -->
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonContactsMycardBack}"
+						BackCommand="{Binding GoBackCommand}"
+						Title="{l:Localize ProfileTitle}">
+			<kit:PageHeader.TrailingContent>
+				<controls:TextButton Command="{Binding SaveCommand}"
+									 Style="{DynamicResource FilledTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonContactsMycardSave}"
+									 LabelData="{l:Localize ContactSave}" />
+			</kit:PageHeader.TrailingContent>
+		</kit:PageHeader>
+
+		<ScrollView Grid.Row="1">
+			<VerticalStackLayout Padding="16,8,16,32"
+								 Spacing="18">
+
+				<!-- The photo, or initials, and the name -->
+				<Border Padding="20,24,20,20"
+						Style="{StaticResource Card}">
+					<VerticalStackLayout Spacing="14">
+						<kit:Avatar HorizontalOptions="Center"
+									Initials="{Binding FallbackInitials}"
+									Name="{Binding Name}"
+									Photo="{Binding PhotoSource}"
+									Size="Hero"
+									Tint="Teal" />
+						<VerticalStackLayout Spacing="6">
+							<Label Margin="4,0,0,0"
+								   FontFamily="HaasGroteskMedium"
+								   FontSize="{StaticResource FontSizeSm}"
+								   Text="{l:Localize ProfileName}"
+								   TextColor="{DynamicResource ContentSecondaryWL}" />
+							<Border Padding="14,0"
+									MinimumHeightRequest="48"
+									StrokeThickness="1"
+									BackgroundColor="{DynamicResource SurfaceBackgroundWL}"
+									Stroke="{DynamicResource SurfaceDividerWL}">
+								<Border.StrokeShape>
+									<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
+								</Border.StrokeShape>
+								<Entry VerticalOptions="Center"
+									   AutomationId="{x:Static automation:AutomationIds.InputContactsMycardName}"
+									   BackgroundColor="Transparent"
+									   FontFamily="HaasGroteskRegular"
+									   FontSize="{StaticResource FontSizeLg}"
+									   Keyboard="Text"
+									   Text="{Binding Name}"
+									   TextColor="{DynamicResource ContentPrimaryWL}"
+									   SemanticProperties.Description="{l:Localize ProfileName}" />
+							</Border>
+						</VerticalStackLayout>
+					</VerticalStackLayout>
+				</Border>
+
+				<!-- Photo actions -->
+				<VerticalStackLayout Spacing="8">
+					<kit:SectionHeader Title="{l:Localize ProfilePhoto}" />
+					<Border Style="{StaticResource Card}">
+						<VerticalStackLayout>
+							<kit:ListRow Command="{Binding ChoosePhotoCommand}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonContactsMycardChoosephoto}"
+										 Title="{l:Localize ProfileChoosePhoto}">
+								<kit:ListRow.Leading>
+									<kit:Avatar Icon="M4 5h16v14H4z M4 15l4-4 4 4 3-3 5 5 M15 9a1 1 0 1 1 0.01 0"
+												IsTile="True"
+												Size="Small"
+												Tint="Teal" />
+								</kit:ListRow.Leading>
+							</kit:ListRow>
+							<BoxView Style="{StaticResource TileRowDivider}" />
+							<kit:ListRow Command="{Binding TakePhotoCommand}"
+										 AutomationId="{x:Static automation:AutomationIds.ButtonContactsMycardTakephoto}"
+										 Title="{l:Localize ProfileTakePhoto}">
+								<kit:ListRow.Leading>
+									<kit:Avatar Icon="M3 8h4l2-3h6l2 3h4v12H3z M12 9a4 4 0 1 1 0 8a4 4 0 1 1 0-8z"
+												IsTile="True"
+												Size="Small"
+												Tint="Teal" />
+								</kit:ListRow.Leading>
+							</kit:ListRow>
+							<VerticalStackLayout IsVisible="{Binding HasIdPhoto}">
+								<BoxView Style="{StaticResource TileRowDivider}" />
+								<kit:ListRow Command="{Binding UseIdPhotoCommand}"
+											 AutomationId="{x:Static automation:AutomationIds.ButtonContactsMycardIdphoto}"
+											 Title="{l:Localize ProfileUseIdPhoto}">
+									<kit:ListRow.Leading>
+										<kit:Avatar Icon="M3 5h18v14H3z M8 9a2 2 0 1 1 0 4a2 2 0 1 1 0-4z M5 17a3 3 0 0 1 6 0 M14 10h4 M14 14h4"
+													IsTile="True"
+													Size="Small"
+													Tint="Teal" />
+									</kit:ListRow.Leading>
+								</kit:ListRow>
+							</VerticalStackLayout>
+							<VerticalStackLayout IsVisible="{Binding HasPhoto}">
+								<BoxView Style="{StaticResource TileRowDivider}" />
+								<kit:ListRow Command="{Binding RemovePhotoCommand}"
+											 AutomationId="{x:Static automation:AutomationIds.ButtonContactsMycardRemovephoto}"
+											 Title="{l:Localize ProfileRemovePhoto}">
+									<kit:ListRow.Leading>
+										<kit:Avatar Icon="M4 7h16 M10 11v6 M14 11v6 M6 7l1 13h10l1-13 M9 7V4h6v3"
+													IsTile="True"
+													Size="Small"
+													Tint="Red" />
+									</kit:ListRow.Leading>
+								</kit:ListRow>
+							</VerticalStackLayout>
+						</VerticalStackLayout>
+					</Border>
+				</VerticalStackLayout>
+
+				<!-- What others see -->
+				<VerticalStackLayout Spacing="8">
+					<kit:SectionHeader Title="{l:Localize ProfileWhatOthersSee}" />
+					<VerticalStackLayout>
+						<kit:ListRow Accessory="Switch"
+									 AutomationId="{x:Static automation:AutomationIds.InputContactsMycardSharename}"
+									 CardPosition="First"
+									 DividerInset="16"
+									 IsToggled="{Binding ShareName, Mode=TwoWay}"
+									 Subtitle="{l:Localize ProfileShareNameHint}"
+									 Title="{l:Localize ProfileShareName}" />
+						<kit:ListRow IsEnabled="{Binding HasPhoto}"
+									 Accessory="Switch"
+									 AutomationId="{x:Static automation:AutomationIds.InputContactsMycardSharephoto}"
+									 CardPosition="Last"
+									 DividerInset="16"
+									 IsToggled="{Binding SharePhoto, Mode=TwoWay}"
+									 Subtitle="{l:Localize ProfileSharePhotoHint}"
+									 Title="{l:Localize ProfileSharePhoto}" />
+					</VerticalStackLayout>
+					<Label Margin="8,4,8,0"
+						   Text="{l:Localize ProfileShareNote}"
+						   Style="{StaticResource Hint}" />
+				</VerticalStackLayout>
+
+				<!-- The user's ID, with the code others scan -->
+				<kit:ListRow Command="{Binding ShowMyIdCommand}"
+							 Accessory="Chevron"
+							 AutomationId="{x:Static automation:AutomationIds.ButtonContactsMycardMyid}"
+							 CardPosition="Only"
+							 Title="{l:Localize ProfileShowMyId}">
+					<kit:ListRow.Leading>
+						<kit:Avatar Icon="M4 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M15 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M4 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z M14 14h3v3h-3z M20 14v1 M14 20h1 M18 18h3v3"
+									IsTile="True"
+									Size="Small"
+									Tint="Teal" />
+					</kit:ListRow.Leading>
+				</kit:ListRow>
+			</VerticalStackLayout>
+		</ScrollView>
+	</Grid>
+</base:BaseContentPage>

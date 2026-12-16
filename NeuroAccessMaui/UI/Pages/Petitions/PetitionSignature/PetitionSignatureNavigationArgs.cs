@@ -69,5 +69,17 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionSignature
 		/// The purpose of the petition.
 		/// </summary>
 		public string? Purpose { get; }
+
+		/// <summary>
+		/// The names of the properties of the user's ID the request wants, matched exactly, or null when it names none, so it
+		/// gets the whole ID.
+		/// </summary>
+		public string[]? RequestedProperties { get; init; }
+
+		/// <summary>
+		/// The names, without extensions, of the files attached to the user's ID the request wants, matched exactly, or null
+		/// when it names none, so it gets every file.
+		/// </summary>
+		public string[]? RequestedAttachments { get; init; }
 	}
 }

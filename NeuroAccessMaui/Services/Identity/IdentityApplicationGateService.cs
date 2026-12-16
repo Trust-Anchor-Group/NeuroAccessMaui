@@ -1,5 +1,8 @@
 using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Services.Kyc;
+using NeuroAccessMaui.UI.Pages.Applications.Applications;
+using NeuroAccessMaui.UI.Pages.Kyc;
+using NeuroAccessMaui.UI.Pages.Onboarding;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Persistence;
 using Waher.Persistence.Filters;
@@ -75,6 +78,13 @@ namespace NeuroAccessMaui.Services.Identity
 		/// </summary>
 		/// <returns>The route decision for the current user.</returns>
 		Task<IdentityApplicationGateDecision> EvaluateAsync();
+
+		/// <summary>
+		/// Opens where the user gets, renews or follows their ID: onboarding when the account isn't set up, the application
+		/// that is being checked or needs changes, or else the ID applications, where a new one can be started.
+		/// </summary>
+		/// <returns>A task that completes when the page has opened.</returns>
+		Task OpenIdApplicationAsync();
 	}
 
 	/// <summary>
@@ -137,6 +147,38 @@ namespace NeuroAccessMaui.Services.Identity
 				Reference = Reference,
 				ApplicationStatus = Status
 			};
+		}
+
+		/// <inheritdoc/>
+		public async Task OpenIdApplicationAsync()
+		{
+			IdentityApplicationGateDecision Decision = await this.EvaluateAsync();
+
+			await MainThread.InvokeOnMainThreadAsync(async () =>
+			{
+				switch (Decision.Route)
+				{
+					case IdentityApplicationRoute.NeedsOnboarding:
+						await ServiceRef.NavigationService.GoToAsync(nameof(OnboardingPage),
+							new OnboardingNavigationArgs() { Scenario = OnboardingScenario.FullSetup });
+						break;
+
+					case IdentityApplicationRoute.ApplicationPending:
+					case IdentityApplicationRoute.ApplicationNeedsAttention:
+						if (Decision.Reference is not null)
+						{
+							await ServiceRef.NavigationService.GoToAsync(nameof(KycApplicationStatusPage),
+								new KycProcessNavigationArgs(Decision.Reference));
+						}
+						else
+							await ServiceRef.NavigationService.GoToAsync(nameof(ApplicationsPage));
+						break;
+
+					default:
+						await ServiceRef.NavigationService.GoToAsync(nameof(ApplicationsPage));
+						break;
+				}
+			});
 		}
 
 		/// <summary>

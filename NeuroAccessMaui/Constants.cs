@@ -67,6 +67,11 @@ namespace NeuroAccessMaui
 			/// Name of application
 			/// </summary>
 			public const string Name = "Neuro-Access";
+
+			/// <summary>
+			/// The word of the app's name shown beside the logo, as on the welcome page. It is a name, so it is never translated.
+			/// </summary>
+			public const string BrandWord = "Access";
 		}
 
 		/// <summary>
@@ -110,11 +115,6 @@ namespace NeuroAccessMaui
 			public const int MaxPasswordSequencedSymbols = 3;
 
 			/// <summary>
-			/// Maximum number of seconds screen recording is allowed.
-			/// </summary>
-			public const int MaxScreenRecordingTimeSeconds = 60 * 60;
-
-			/// <summary>
 			/// Maximum allowed consecutive repeating identical symbols before blocking
 			/// </summary>
 			public const int MaxPasswordRepeatingRun = 6;
@@ -137,14 +137,12 @@ namespace NeuroAccessMaui
 		public static class Schemes
 		{
 			// Namespace constants (as declared in XSD targetNamespace) - also used as schema registration keys.
-			public const string NeuroAccessBrandingV1 = "urn:neuroaccess:branding:1.0";
 			public const string NeuroAccessBrandingV2 = "urn:neuroaccess:branding:2.0";
 			public const string NeuroAccessBrandingV2Url = "https://paiwise.tagroot.io/Schema/NeuroAccessBrandingV2.xsd";
 			public const string KYCProcess = "urn:neuroaccess:kyc:1.0";
 			public const string NeuroAccessKycProcessUrl = "https://paiwise.tagroot.io/Schema/NeuroAccessKycProcess.xsd";
 
 			// Packaged schema file names (Resources/Raw flattened by MauiAsset)
-			public const string BrandingDescriptorV1File = "NeuroAccessBrandingV1.xsd";
 			public const string BrandingDescriptorV2File = "NeuroAccessBrandingV2.xsd";
 			public const string KycProcessFile = "KYCProcess.xsd"; // Legacy alias retained for compatibility.
 			public const string NeuroAccessKycProcessFile = "NeuroAccessKycProcess.xsd";
@@ -739,6 +737,11 @@ namespace NeuroAccessMaui
 			public static readonly TimeSpan Reconnect = TimeSpan.FromSeconds(10);
 
 			/// <summary>
+			/// Wait before the account's password change is tried again
+			/// </summary>
+			public static readonly TimeSpan PasswordRetry = TimeSpan.FromMinutes(1);
+
+			/// <summary>
 			/// Qr interval
 			/// </summary>
 			public static readonly TimeSpan Qr = TimeSpan.FromSeconds(5);
@@ -1034,33 +1037,29 @@ namespace NeuroAccessMaui
 		public static class ContractTemplates
 		{
 			/// <summary>
-			/// Contract template for creating a demo token
+			/// Token templates known to work on a Neuron, used when searching the Neuron finds none. The outer key is the
+			/// Neuron's domain. The inner key is the local name of the template's machine-readable element: Create, Transfer,
+			/// Donate, Destroy or ForSale.
 			/// </summary>
-			public const string CreateDemoTokenTemplate = "2bb9fff1-8716-cb1b-5807-9fdb05b2207b@legal.lab.tagroot.io";
+			public static readonly IReadOnlyDictionary<string, IReadOnlyDictionary<string, string[]>> TokenTemplatesByDomain =
+				new Dictionary<string, IReadOnlyDictionary<string, string[]>>(StringComparer.OrdinalIgnoreCase)
+				{
+					["lab.tagroot.io"] = new Dictionary<string, string[]>(StringComparer.Ordinal)
+					{
+						// Creating a demo token, and five demo tokens.
+						["Create"] =
+						[
+							"2bb9fff1-8716-cb1b-5807-9fdb05b2207b@legal.lab.tagroot.io",
+							"2bba00ac-8716-cb3e-5807-9fdb055370c4@legal.lab.tagroot.io"
+						],
 
-			/// <summary>
-			/// Contract template for creating five demo tokens
-			/// </summary>
-			public const string CreateDemoTokens5Template = "2bba00ac-8716-cb3e-5807-9fdb055370c4@legal.lab.tagroot.io";
+						// Transferring a token from a seller to a buyer.
+						["Transfer"] = ["2a6d6b09-cae9-bb7e-4015-a272cd9cd5b9@legal.lab.tagroot.io"],
 
-			/// <summary>
-			/// Array of contract templates for creating tokens.
-			/// </summary>
-			public static readonly string[] TokenCreationTemplates =
-			[
-				CreateDemoTokenTemplate,
-				CreateDemoTokens5Template
-			];
-
-			/// <summary>
-			/// Contract template for transferring a token from a seller to a buyer
-			/// </summary>
-			public const string TransferTokenTemplate = "2a6d6b09-cae9-bb7e-4015-a272cd9cd5b9@legal.lab.tagroot.io";
-
-			/// <summary>
-			/// Contract template for consigning the token to an auctioneer with the purpose of selling it.
-			/// </summary>
-			public const string TokenConsignmentTemplate = "2a6d86d3-cae9-be05-4015-a272cd0cbbb9@legal.lab.tagroot.io";
+						// Consigning a token to an auctioneer, who sells it.
+						["ForSale"] = ["2a6d86d3-cae9-be05-4015-a272cd0cbbb9@legal.lab.tagroot.io"]
+					}
+				};
 		}
 
 		/// <summary>
@@ -1099,24 +1098,22 @@ namespace NeuroAccessMaui
 		public static class Settings
 		{
 			/// <summary>
-			/// Push-notification configuration version.
+			/// Prefix of the flag set once the plain cache files of older versions have been moved into the database.
+			/// The cache folder name is appended.
 			/// </summary>
-			public const string PushNotificationConfigurationVersion = "PUSH.CONFIG_VERSION";
+			public const string LegacyCacheMigrationCompletedPrefix = "Cache.LegacyMigrationCompleted.";
 
 			/// <summary>
-			/// Hash of the push-notification rules used when provisioning.
+			/// Identifiers of identity applications the user cancelled before the server confirmed them obsoleted, separated by '|'.
+			/// They are never adopted from the server, and are obsoleted there once the app can reach it.
 			/// </summary>
-			public const string PushNotificationRulesHash = "PUSH.RULES_HASH";
+			public const string AbandonedApplicationIdentityIds = "Identity.AbandonedApplicationIdentityIds";
 
 			/// <summary>
-			/// When push-notification token was reported.
+			/// What the push-notification rules were last registered for: the account, the app's version and build, the
+			/// install and the hash of the rules, separated by '|'. The rules are registered again when any of them changes.
 			/// </summary>
-			public const string PushNotificationReportDate = "PUSH.REPORT_DATE";
-
-			/// <summary>
-			/// Push-notification token.
-			/// </summary>
-			public const string PushNotificationToken = "PUSH.TOKEN";
+			public const string PushNotificationRegistration = "PUSH.REGISTRATION";
 
 			/// <summary>
 			/// Push-notification asked.
@@ -1127,6 +1124,16 @@ namespace NeuroAccessMaui
 			/// Transfer ID code
 			/// </summary>
 			public const string TransferIdCodeSent = "TransferId.CodesSent";
+
+			/// <summary>
+			/// If token notification events stored by earlier versions of the app have been deleted.
+			/// </summary>
+			public const string LegacyTokenEventsDeleted = "WALLET.LEGACY_TOKEN_EVENTS_DELETED";
+
+			/// <summary>
+			/// If the people in the old contact list have been moved to contact cards.
+			/// </summary>
+			public const string ContactsMovedToCards = "CONTACTS.MOVED_TO_CARDS";
 		}
 
 		/// <summary>

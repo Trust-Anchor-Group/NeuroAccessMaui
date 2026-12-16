@@ -2,6 +2,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services.Kyc.Models;
+using NeuroAccessMaui.Services.Kyc.Photography;
+using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.UI.Pages.Kyc;
 using NeuroAccessMaui.UI.Pages.Utility.Images;
 
@@ -155,9 +157,10 @@ namespace NeuroAccessMaui.Services.Kyc.ViewModels
 		}
 
 		/// <summary>
-		/// Gets a value indicating whether gallery upload is offered. Fields that require the app camera never offer it.
+		/// Gets a value indicating whether gallery upload is offered. Identity photos and fields that require the app camera
+		/// never offer it (<see cref="KycPhotoRules.OffersGallery"/>).
 		/// </summary>
-		public bool AllowUploadEffective => this.AllowUpload && !this.CameraOnly;
+		public bool AllowUploadEffective => KycPhotoRules.OffersGallery(this.AllowUpload, this.CameraOnly, this.CaptureProfile);
 
 		/// <summary>
 		/// Gets the aspect ratio, as width divided by height, of the photo card in the form.
@@ -267,11 +270,14 @@ namespace NeuroAccessMaui.Services.Kyc.ViewModels
 					TaskCompletionSource<byte[]?> Tcs = new();
 					await ServiceRef.NavigationService.GoToAsync(
 						nameof(ImageCroppingPage),
-						new ImageCroppingNavigationArgs(ImageSource.FromStream(() => new MemoryStream(InputBin)), Tcs)
+						new ImageCroppingNavigationArgs(ImageSource.FromStream(() => new MemoryStream(InputBin)), Tcs),
+						BackMethod.Pop
 					);
 
-					byte[] OutputBin = await Tcs.Task ?? throw new Exception("Failed to crop photo");
-					await this.SetImageValueAsync(OutputBin);
+					// No photo means the user cancelled the cropper, so the field stays as it was.
+					byte[]? OutputBin = await Tcs.Task;
+					if (OutputBin is not null)
+						await this.SetImageValueAsync(OutputBin);
 				}
 				else
 				{
@@ -281,7 +287,7 @@ namespace NeuroAccessMaui.Services.Kyc.ViewModels
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertKycPhotoNotAddedTitle)]);
 			}
 		}
 
@@ -291,63 +297,47 @@ namespace NeuroAccessMaui.Services.Kyc.ViewModels
 			if (this.IsImageProcessing)
 				return;
 
-			bool Permitted = await ServiceRef.PermissionService.CheckCameraPermissionAsync();
-
-			if (!Permitted)
-				return;
-
 			try
 			{
-				if (this.CameraOnly)
+				// Photos are always taken with the app's own camera, which returns the camera's JPEG file with its metadata.
+				// The system camera is not used: on iOS it hands back a redrawn PNG without metadata, many times larger.
+				// The camera goes back one page, to the form. Inherited, it would go back as far as the form does, which is two
+				// pages when the form was opened from a scanned document, so it would close the form too and show the scan page.
+				// The photo comes back only after the camera has asked to go back: run at once, the cropper would be opened
+				// first, and the camera's going back would close the cropper instead of the camera, and the photo would be lost.
+				TaskCompletionSource<byte[]?> Tcs = new(TaskCreationOptions.RunContinuationsAsynchronously);
+				await ServiceRef.NavigationService.GoToAsync(nameof(KycProfilePhotoCameraPage), new KycProfilePhotoCameraNavigationArgs
 				{
-					TaskCompletionSource<byte[]?> Tcs = new();
-					await ServiceRef.NavigationService.GoToAsync(nameof(KycProfilePhotoCameraPage), new KycProfilePhotoCameraNavigationArgs
-					{
-						CompletionSource = Tcs,
-						CaptureProfile = this.CaptureProfile,
-						Title = this.Label?.Text,
-						GuideHint = this.Hint?.Text
-					});
+					CompletionSource = Tcs,
+					CaptureProfile = this.CaptureProfile,
+					Title = this.Label?.Text,
+					GuideHint = this.Hint?.Text
+				}, BackMethod.Pop);
 
-					byte[]? CapturedBytes = await Tcs.Task;
-					if (CapturedBytes is null)
-						return;
-
-					await this.SetImageValueAsync(CapturedBytes);
+				byte[]? CapturedBytes = await Tcs.Task;
+				if (CapturedBytes is null)
 					return;
-				}
-
-				FileResult? FileResult = await MediaPicker.Default.CapturePhotoAsync(new MediaPickerOptions()
-				{
-					Title = ServiceRef.Localizer[nameof(AppResources.TakePhotoOfYourself)]
-				});
-
-				if (FileResult is null)
-					return;
-
-				byte[]? InputBin = await this.ReadFileAsync(FileResult);
-				if (InputBin is null)
-					throw new Exception("Failed to read photo stream");
 
 				if (this.ShouldUseCropper)
 				{
-					TaskCompletionSource<byte[]?> Tcs = new();
-					await ServiceRef.NavigationService.GoToAsync(nameof(ImageCroppingPage), new ImageCroppingNavigationArgs(ImageSource.FromStream(() => new MemoryStream(InputBin)), Tcs));
+					TaskCompletionSource<byte[]?> CropTcs = new();
+					await ServiceRef.NavigationService.GoToAsync(nameof(ImageCroppingPage),
+						new ImageCroppingNavigationArgs(ImageSource.FromStream(() => new MemoryStream(CapturedBytes)), CropTcs), BackMethod.Pop);
 
-					byte[] OutputBin = await Tcs.Task ?? throw new Exception("Failed to crop photo");
-					await this.SetImageValueAsync(OutputBin);
+					// No photo means the user cancelled the cropper, so the field stays as it was.
+					byte[]? OutputBin = await CropTcs.Task;
+					if (OutputBin is not null)
+						await this.SetImageValueAsync(OutputBin);
 				}
 				else
 				{
-					await this.SetImageValueAsync(InputBin);
+					await this.SetImageValueAsync(CapturedBytes);
 				}
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					ServiceRef.Localizer[nameof(AppResources.FailedToLoadPhoto)]);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertKycPhotoNotAddedTitle)]);
 			}
 		}
 
@@ -377,6 +367,19 @@ namespace NeuroAccessMaui.Services.Kyc.ViewModels
 		/// <returns>A task that completes when the value is stored.</returns>
 		private async Task SetImageValueAsync(byte[] ImageBytes)
 		{
+			// A photo the server would refuse is not stored, so the user takes it again now instead of failing when sending.
+			if (KycPhotoRules.IsOverUploadLimit(ImageBytes.LongLength, ServiceRef.TagProfile.HttpFileUploadMaxSize))
+			{
+				ServiceRef.LogService.LogWarning("KycPhotoOverUploadLimit",
+					new KeyValuePair<string, object?>("Bytes", ImageBytes.LongLength),
+					new KeyValuePair<string, object?>("MaxBytes", ServiceRef.TagProfile.HttpFileUploadMaxSize),
+					new KeyValuePair<string, object?>("Profile", this.CaptureProfile.ToString()));
+				await ServiceRef.AlertService.ShowErrorAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertKycPhotoNotAddedTitle)],
+					ServiceRef.Localizer[nameof(AppResources.KycPhotoTooLargeMessage)]);
+				return;
+			}
+
 			this.IsImageProcessing = true;
 			try
 			{

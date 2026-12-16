@@ -13,24 +13,27 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.MachineReport.Reports
 		/// Gets the title of report.
 		/// </summary>
 		/// <returns>Title</returns>
-		public override Task<string> GetTitle() => Task.FromResult<string>(ServiceRef.Localizer[nameof(AppResources.StateDiagram)]);
+		public override Task<string> GetTitle() => Task.FromResult<string>(ServiceRef.Localizer[nameof(AppResources.FlowDiagramReport)]);
+
 
 		/// <summary>
-		/// Gets the XAML for the report.
+		/// Gets the report as markdown.
 		/// </summary>
-		/// <returns>String-representation of XAML of report.</returns>
-		public override Task<string> GetReportXaml()
+		/// <returns>Markdown of the report.</returns>
+		public override Task<string> GetReportMarkdown()
 		{
-			return ServiceRef.XmppService.GenerateNeuroFeatureStateDiagramReport(this.TokenId);
+			return ServiceRef.XmppService.GenerateNeuroFeatureStateDiagramReportMarkdown(this.TokenId);
 		}
 
 		/// <summary>
-		/// Gets the MAUI representation of the report.
+		/// The diagram shows the states and the current one, not the values, so it isn't drawn again when only values
+		/// change.
 		/// </summary>
-		/// <returns>MAUI representation of the report.</returns>
-		public override Task<VerticalStackLayout> GetReportMaui()
+		/// <param name="Sender">Sender of event.</param>
+		/// <param name="e">Event arguments.</param>
+		public override Task OnVariablesUpdated(object? Sender, NeuroFeatures.EventArguments.VariablesUpdatedEventArgs e)
 		{
-			return ServiceRef.XmppService.GenerateNeuroFeatureStateDiagramReportMaui(this.TokenId);
+			return Task.CompletedTask;
 		}
 	}
 }

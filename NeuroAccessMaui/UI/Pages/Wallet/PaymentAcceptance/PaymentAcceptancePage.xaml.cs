@@ -5,7 +5,6 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.PaymentAcceptance
 	/// <summary>
 	/// A page that allows the user to accept an offline payment.
 	/// </summary>
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	public partial class PaymentAcceptancePage
 	{
 		/// <summary>

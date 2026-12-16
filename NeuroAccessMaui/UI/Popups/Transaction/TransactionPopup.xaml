@@ -4,6 +4,7 @@
 							xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
 							xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
 							xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+							xmlns:theme="clr-namespace:NeuroAccessMaui.Services.Theme"
 							xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
 							xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
 							xmlns:base="clr-namespace:NeuroAccessMaui.UI.Popups"
@@ -75,7 +76,7 @@
 					<Border Style="{DynamicResource BorderSubSet}" Padding="16" Margin="0,16,0,0">
 						<VerticalStackLayout>
 							<Label Style="{DynamicResource Brand2LabelXS}" Text="{l:Localize Amount}"/>
-							<Label TextColor="{Binding TransactionEevent.ChangeColor}" LineBreakMode="TailTruncation" >
+							<Label theme:ThemeColor.Text="{Binding TransactionEevent.ChangeColorKey}" LineBreakMode="TailTruncation" >
 								<Label.FormattedText>
 									<FormattedString>
 										<Span Text="{Binding Change}" FontSize="{StaticResource FontSizeLg}" />

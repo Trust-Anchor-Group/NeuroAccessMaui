@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<base:BaseContentPage x:Name="ThisPage"
+					  x:Class="NeuroAccessMaui.UI.Pages.Signatures.SignIn.SignInPage"
+					  x:DataType="viewmodel:SignInViewModel"
+					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Signatures.SignIn"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenSignaturesSignin}">
+
+	<Grid RowDefinitions="Auto,*,Auto"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+
+		<!-- Cancel; the website's request opens in this page's place when it comes -->
+		<Grid Grid.Row="0"
+			  ColumnDefinitions="Auto,*"
+			  Padding="16,12,16,8"
+			  ColumnSpacing="12">
+			<kit:HeaderButton VerticalOptions="Center"
+							  Command="{Binding CloseCommand}"
+							  AutomationId="{x:Static automation:AutomationIds.ButtonSignaturesSigninClose}"
+							  Icon="{x:Static kit:KitIcons.Close}"
+							  SemanticProperties.Description="{Binding CloseText}" />
+			<Label Grid.Column="1"
+				   VerticalOptions="Center"
+				   FontFamily="HaasGroteskMedium"
+				   FontSize="{StaticResource FontSizeLg}"
+				   LineBreakMode="WordWrap"
+				   Text="{l:Localize SignInTitle}"
+				   TextColor="{DynamicResource ContentPrimaryWL}" />
+		</Grid>
+
+		<ScrollView Grid.Row="1">
+			<VerticalStackLayout Padding="16,8,16,24"
+								 Spacing="16">
+
+				<!-- What the page waits for: the domain the scanned code names -->
+				<VerticalStackLayout HorizontalOptions="Center"
+									 Spacing="12">
+					<kit:Avatar HorizontalOptions="Center"
+								Icon="{x:Static kit:KitIcons.Language}"
+								IsTile="True"
+								Size="Hero"
+								Tint="Blue" />
+					<Label HorizontalTextAlignment="Center"
+						   AutomationId="{x:Static automation:AutomationIds.LabelSignaturesSigninTitle}"
+						   FontFamily="SpaceGroteskBold"
+						   FontSize="{StaticResource FontSize4xl}"
+						   LineBreakMode="WordWrap"
+						   SemanticProperties.HeadingLevel="Level1"
+						   Text="{Binding Heading}"
+						   TextColor="{DynamicResource ContentPrimaryWL}" />
+					<ActivityIndicator HorizontalOptions="Center"
+									   IsVisible="{Binding IsWaiting}"
+									   AutomationId="{x:Static automation:AutomationIds.ControlSignaturesSigninWaiting}"
+									   Color="{DynamicResource ContentPrimaryWL}"
+									   IsRunning="{Binding IsWaiting}" />
+				</VerticalStackLayout>
+
+				<kit:InfoBanner IsVisible="{Binding IsInvalid}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.LabelSignaturesSigninInvalid}"
+								Icon="{x:Static kit:KitIcons.Warning}"
+								Text="{l:Localize SignInCodeUnreadable}"
+								Tint="Red" />
+
+				<kit:InfoBanner IsVisible="{Binding NeedsApprovedId}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.LabelSignaturesSigninNoid}"
+								Icon="{x:Static kit:KitIcons.IdCard}"
+								Text="{l:Localize SignInNeedsApprovedId}"
+								Tint="Orange" />
+
+				<kit:InfoBanner IsVisible="{Binding IsNotArrived}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.LabelSignaturesSigninNoanswer}"
+								Icon="{x:Static kit:KitIcons.Warning}"
+								Text="{Binding NotArrivedText}"
+								Tint="Orange" />
+
+				<kit:InfoBanner IsVisible="{Binding HasError}"
+								AnnouncesChanges="True"
+								AutomationId="{x:Static automation:AutomationIds.LabelSignaturesSigninError}"
+								Icon="{x:Static kit:KitIcons.Warning}"
+								Text="{Binding ErrorText}"
+								Tint="Red" />
+			</VerticalStackLayout>
+		</ScrollView>
+
+		<!-- Try again or scan again when something went wrong; or close -->
+		<VerticalStackLayout Grid.Row="2"
+							 BackgroundColor="{DynamicResource SurfaceElevation1WL}">
+			<BoxView HeightRequest="{StaticResource ThinStrokeThickness}"
+					 Color="{DynamicResource SurfaceDividerWL}" />
+			<VerticalStackLayout Padding="16,12,16,16"
+								 Spacing="8">
+				<controls:TextButton IsVisible="{Binding HasError}"
+									 Command="{Binding TryAgainCommand}"
+									 Style="{DynamicResource FilledTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonSignaturesSigninRetry}"
+									 LabelData="{l:Localize TryAgain}" />
+				<controls:TextButton IsVisible="{Binding IsNotArrived}"
+									 Command="{Binding ScanAgainCommand}"
+									 Style="{DynamicResource FilledTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonSignaturesSigninScanagain}"
+									 LabelData="{l:Localize ScanAgain}" />
+				<controls:TextButton Command="{Binding CloseCommand}"
+									 Style="{DynamicResource SecondTextButton}"
+									 AutomationId="{x:Static automation:AutomationIds.ButtonSignaturesSigninCancel}"
+									 LabelData="{Binding CloseText}" />
+			</VerticalStackLayout>
+		</VerticalStackLayout>
+	</Grid>
+</base:BaseContentPage>

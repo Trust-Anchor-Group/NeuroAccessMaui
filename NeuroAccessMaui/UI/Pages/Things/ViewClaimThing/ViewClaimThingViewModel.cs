@@ -4,6 +4,8 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.Services.Contacts;
+using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.UI.Pages.Contacts.Chat;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
 using NeuroAccessMaui.UI.Pages.Things.ViewThing;
@@ -55,6 +57,11 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewClaimThing
 						this.RegistryJid = ServiceRef.XmppService.RegistryServiceJid;
 				}
 			}
+
+			foreach (HumanReadableTag Tag in this.Tags)
+				this.Details.Add(new ThingDetailItem(Tag, this.Details.Count > 0));
+
+			this.HasDetails = this.Details.Count > 0;
 		}
 
 		/// <inheritdoc/>
@@ -83,7 +90,17 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewClaimThing
 		public ObservableCollection<HumanReadableTag> Tags { get; }
 
 		/// <summary>
-		/// Gets or sets whether a user can claim a thing.
+		/// The tags in the code, as rows of the details card.
+		/// </summary>
+		public ObservableCollection<ThingDetailItem> Details { get; } = [];
+
+		/// <summary>
+		/// If the code says anything about the thing.
+		/// </summary>
+		public bool HasDetails { get; }
+
+		/// <summary>
+		/// If the thing is listed in the directory, so others can find it and ask to use it.
 		/// </summary>
 		[ObservableProperty]
 		private bool makePublic;
@@ -108,6 +125,19 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewClaimThing
 				return LabelClicked(string.Empty, s, s);
 			else
 				return Task.CompletedTask;
+		}
+
+		/// <summary>
+		/// Opens a tag's link, or copies its value.
+		/// </summary>
+		/// <param name="Item">The tag's row.</param>
+		[RelayCommand]
+		private static Task OpenDetailAsync(ThingDetailItem? Item)
+		{
+			if (Item is null)
+				return Task.CompletedTask;
+
+			return LabelClicked(Item.Tag.Name, Item.Tag.Value, Item.Tag.LocalizedValue);
 		}
 
 		/// <summary>
@@ -194,14 +224,18 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewClaimThing
 						break;
 				}
 
-				await Clipboard.SetTextAsync(LocalizedValue);
-				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.SuccessTitle)],
-					ServiceRef.Localizer[nameof(AppResources.TagValueCopiedToClipboard)]);
+				// A thing's key lets whoever has it claim the thing.
+				if (string.Equals(Name, Constants.XmppProperties.Key, StringComparison.OrdinalIgnoreCase))
+					await SensitiveClipboard.SetTextAsync(LocalizedValue);
+				else
+					await Clipboard.SetTextAsync(LocalizedValue);
+
+				await ServiceRef.ToastService.ShowDoneAsync(ServiceRef.Localizer[nameof(AppResources.AlertCopied)]);
 			}
 			catch (Exception ex)
 			{
 				ServiceRef.LogService.LogException(ex);
-				await ServiceRef.UiService.DisplayException(ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(ex, ServiceRef.Localizer[nameof(AppResources.AlertThingDetailFailedTitle)]);
 			}
 		}
 
@@ -261,7 +295,12 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewClaimThing
 				if (string.IsNullOrEmpty(this.Uri))
 					return;
 
-				if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.ClaimThing, true))
+				string? ThingName = GetFriendlyName(this.Tags);
+				string Details = string.IsNullOrWhiteSpace(ThingName)
+					? ServiceRef.Localizer[nameof(AppResources.ThingClaimThisDetails)]
+					: ServiceRef.Localizer[nameof(AppResources.ThingClaimDetails), ThingName];
+
+				if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.ClaimThing, true, Details))
 					return;
 
 				(bool Succeeded, NodeResultEventArgs? e) = await ServiceRef.NetworkService.TryRequest(() =>
@@ -316,7 +355,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewClaimThing
 
 					await Database.Provider.Flush();
 
-					ServiceRef.XmppService.RequestPresenceSubscription(Info.BareJid);
+					await ServiceRef.XmppService.RequestPresenceSubscription(Info.BareJid);
 
 					await ServiceRef.NavigationService.GoToAsync(nameof(ViewThingPage), new ViewThingNavigationArgs(Info, []), Services.UI.BackMethod.Pop2);
 				}
@@ -324,15 +363,15 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewClaimThing
 				{
 					string Msg = e.ErrorText;
 					if (string.IsNullOrEmpty(Msg))
-						Msg = ServiceRef.Localizer[nameof(AppResources.UnableToClaimThing)];
+						Msg = ServiceRef.Localizer[nameof(AppResources.AlertThingClaimFailedBody)];
 
-					await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)], Msg);
+					await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertThingClaimFailedTitle)], Msg);
 				}
 			}
 			catch (Exception ex)
 			{
 				ServiceRef.LogService.LogException(ex);
-				await ServiceRef.UiService.DisplayException(ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(ex, ServiceRef.Localizer[nameof(AppResources.AlertThingClaimFailedTitle)]);
 			}
 		}
 

@@ -83,15 +83,6 @@ namespace NeuroAccessMaui.Services.Kyc
 				FilterAttachments(Attachments, AttachmentNames, AttachmentTags));
 		}
 
-		/// <summary>
-		/// Gets the app-owned property keys that should be kept available for application submission.
-		/// </summary>
-		/// <returns>The required application property keys.</returns>
-		public IReadOnlyList<string> GetAppRequiredPropertyKeys()
-		{
-			return appRequiredPropertyKeys;
-		}
-
 		private static bool HasRoutingRules(KycContentPolicy Content)
 		{
 			return Content.IncludePropertyKeys.Count > 0 ||

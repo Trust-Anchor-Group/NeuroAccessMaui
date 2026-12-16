@@ -6,25 +6,54 @@ using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.Services.Notification.Wallet;
 using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.Services.UI.Alerts;
+using NeuroAccessMaui.Services.UI.Toasts;
+using NeuroAccessMaui.Services.Wallet.Tokens;
+using NeuroAccessMaui.UI.Pages.Contracts.MyContracts;
+using NeuroAccessMaui.UI.Pages.Contracts.NewContract;
 using NeuroAccessMaui.UI.Pages.Wallet;
 using NeuroAccessMaui.UI.Pages.Wallet.IssueEDaler;
-using NeuroAccessMaui.UI.Pages.Wallet.MyWallet;
+using NeuroAccessMaui.UI.Pages.Wallet.Model;
+using NeuroAccessMaui.UI.Pages.Wallet.MyTokens;
 using NeuroAccessMaui.UI.Pages.Wallet.MyWallet.ObjectModels;
 using NeuroAccessMaui.UI.Pages.Wallet.Payment;
 using NeuroAccessMaui.UI.Pages.Wallet.PaymentAcceptance;
+using NeuroAccessMaui.UI.Pages.Wallet.PaymentReceipt;
+using NeuroAccessMaui.UI.Pages.Wallet.SendPayment;
 using NeuroAccessMaui.UI.Pages.Wallet.TokenDetails;
 using NeuroFeatures;
 using NeuroFeatures.EventArguments;
+using Waher.Networking.XMPP.Contracts;
 using Waher.Runtime.Inventory;
+using Waher.Runtime.Settings;
 
 namespace NeuroAccessMaui.Services.Wallet
 {
 	[Singleton]
 	internal class NeuroWalletOrchestratorService : LoadableService, INeuroWalletOrchestratorService
 	{
+		/// <summary>
+		/// How long after the user starts creating tokens that new tokens they created are reported.
+		/// </summary>
+		private static readonly TimeSpan creationWatchDuration = TimeSpan.FromMinutes(30);
+
+		/// <summary>
+		/// How long to wait for more created tokens before reporting them, since one contract can create several.
+		/// </summary>
+		private const int CreationReportDelayMs = 3000;
+
+		private readonly object creationSynch = new();
+		private readonly List<Token> createdTokens = [];
+		private DateTime creationWatchStarted = DateTime.MinValue;
+		private int creationBatch;
+		private bool legacyCleanupStarted;
+
 		public NeuroWalletOrchestratorService()
 		{
 		}
+
+		/// <inheritdoc/>
+		public bool AreTokensEnabled => !string.IsNullOrEmpty(ServiceRef.TagProfile.NeuroFeaturesJid);
 
 		/// <inheritdoc/>
 		public override Task Load(bool isResuming, CancellationToken CancellationToken)
@@ -33,11 +62,15 @@ namespace NeuroAccessMaui.Services.Wallet
 			{
 				ServiceRef.XmppService.EDalerBalanceUpdated += this.Wallet_BalanceUpdated;
 				ServiceRef.XmppService.NeuroFeatureAdded += this.Wallet_TokenAdded;
-				ServiceRef.XmppService.NeuroFeatureRemoved += this.Wallet_TokenRemoved;
-				ServiceRef.XmppService.NeuroFeatureStateUpdated += Wallet_StateUpdated;
-				ServiceRef.XmppService.NeuroFeatureVariablesUpdated += this.Wallet_VariablesUpdated;
 
 				this.EndLoad(true);
+
+				if (!this.legacyCleanupStarted)
+				{
+					this.legacyCleanupStarted = true;
+					// The cleanup runs once in the background, and isn't tied to this load.
+					_ = Task.Run(DeleteLegacyTokenEventsAsync, CancellationToken.None);
+				}
 			}
 
 			return Task.CompletedTask;
@@ -50,9 +83,6 @@ namespace NeuroAccessMaui.Services.Wallet
 			{
 				ServiceRef.XmppService.EDalerBalanceUpdated -= this.Wallet_BalanceUpdated;
 				ServiceRef.XmppService.NeuroFeatureAdded -= this.Wallet_TokenAdded;
-				ServiceRef.XmppService.NeuroFeatureRemoved -= this.Wallet_TokenRemoved;
-				ServiceRef.XmppService.NeuroFeatureStateUpdated -= Wallet_StateUpdated;
-				ServiceRef.XmppService.NeuroFeatureVariablesUpdated -= this.Wallet_VariablesUpdated;
 
 				this.IsLoading = false;
 				this.EndUnload();
@@ -63,94 +93,206 @@ namespace NeuroAccessMaui.Services.Wallet
 
 		#region Event Handlers
 
-		private async Task Wallet_BalanceUpdated(object? Sender, BalanceEventArgs e)
+		/// <summary>
+		/// Notes that the user has a wallet once it holds money. The notification of the new balance is stored by
+		/// <see cref="NeuroAccessMaui.Services.Xmpp.XmppService"/>.
+		/// </summary>
+		/// <param name="Sender">The sender of the event.</param>
+		/// <param name="Args">The new balance.</param>
+		private Task Wallet_BalanceUpdated(object? Sender, BalanceEventArgs Args)
 		{
-			if (e.Balance.Amount > 0 && !ServiceRef.TagProfile.HasWallet)
+			if (Args.Balance.Amount > 0 && !ServiceRef.TagProfile.HasWallet)
 				ServiceRef.TagProfile.HasWallet = true;
 
-			string Title = ServiceRef.Localizer[nameof(AppResources.NotificationBalanceUpdatedTitle)];
-			string Body = ServiceRef.Localizer[nameof(AppResources.NotificationBalanceUpdatedBody)];
-
-			NotificationIntent Intent = new()
-			{
-				Channel = Constants.PushChannels.EDaler,
-				Title = Title,
-				Body = Body,
-				Action = NotificationAction.OpenBalance,
-				EntityId = e.Balance.Currency
-			};
-
-			await ServiceRef.Provider.GetRequiredService<INotificationServiceV2>().AddAsync(Intent, NotificationSource.Xmpp, null, CancellationToken.None);
+			return Task.CompletedTask;
 		}
 
-		private async Task Wallet_TokenAdded(object? Sender, TokenEventArgs e)
+		/// <summary>
+		/// Collects the tokens the user created, while the user is creating tokens.
+		/// </summary>
+		private Task Wallet_TokenAdded(object? Sender, TokenEventArgs e)
 		{
-			// Do nothing here. Check XMPPService
-		}
+			Token? Token = e.Token;
+			if (Token is null)
+				return Task.CompletedTask;
 
-		private async Task Wallet_TokenRemoved(object? Sender, TokenEventArgs e)
-		{
-			string Title = ServiceRef.Localizer[nameof(AppResources.NotificationTokenRemovedTitle)];
-			string Body = ServiceRef.Localizer[nameof(AppResources.NotificationTokenRemovedBody)];
+			int Batch;
 
-			NotificationIntent Intent = new()
+			lock (this.creationSynch)
 			{
-				Channel = Constants.PushChannels.Tokens,
-				Title = Title,
-				Body = Body,
-				Action = NotificationAction.OpenToken,
-				EntityId = e.Token.TokenId
-			};
+				DateTime Started = this.creationWatchStarted;
 
-			await ServiceRef.Provider.GetRequiredService<INotificationServiceV2>().AddAsync(Intent, NotificationSource.Xmpp, null, CancellationToken.None);
-		}
+				if (Started == DateTime.MinValue || DateTime.UtcNow - Started > creationWatchDuration)
+					return Task.CompletedTask;
 
-		private static async Task Wallet_StateUpdated(object? Sender, NewStateEventArgs e)
-		{
-			NotificationIntent Intent = new()
-			{
-				Channel = Constants.PushChannels.Tokens,
-				Title = ServiceRef.Localizer[nameof(AppResources.State)],
-				Action = NotificationAction.OpenToken,
-				EntityId = e.TokenId
-			};
+				// Tokens created earlier, that come back to the user, aren't reported.
+				if (!string.Equals(Token.CreatorJid, ServiceRef.XmppService.BareJid, StringComparison.OrdinalIgnoreCase) ||
+					Token.Created.ToUniversalTime() < Started.AddMinutes(-5))
+				{
+					return Task.CompletedTask;
+				}
 
-			await ServiceRef.Provider.GetRequiredService<INotificationServiceV2>().AddAsync(Intent, NotificationSource.Xmpp, null, CancellationToken.None);
-		}
+				this.createdTokens.Add(Token);
+				Batch = ++this.creationBatch;
+			}
 
-		private async Task Wallet_VariablesUpdated(object? Sender, VariablesUpdatedEventArgs e)
-		{
-			NotificationIntent Intent = new()
-			{
-				Channel = Constants.PushChannels.Tokens,
-				Title = ServiceRef.Localizer[nameof(AppResources.State)],
-				Action = NotificationAction.OpenToken,
-				EntityId = e.TokenId
-			};
+			_ = this.ReportCreatedTokensAsync(Batch);
 
-			await ServiceRef.Provider.GetRequiredService<INotificationServiceV2>().AddAsync(Intent, NotificationSource.Xmpp, null, CancellationToken.None);
+			return Task.CompletedTask;
 		}
 
 		#endregion
 
-		/// <summary>
-		/// Opens the wallet
-		/// </summary>
-		public async Task OpenEDalerWallet()
+		/// <inheritdoc/>
+		public async Task CreateTokenAsync()
 		{
 			try
 			{
-				Balance Balance = await ServiceRef.XmppService.GetEDalerBalance();
-				(decimal PendingAmount, string PendingCurrency, PendingPayment[] PendingPayments) = await ServiceRef.XmppService.GetPendingEDalerPayments();
-				(AccountEvent[] Events, bool More) = await ServiceRef.XmppService.GetEDalerAccountEvents(Constants.BatchSizes.AccountEventBatchSize);
+				TaskCompletionSource<Contract?> TemplateSelection = new();
+				MyContractsNavigationArgs Args = new(ContractsListMode.TokenCreationTemplates, TemplateSelection);
 
-				WalletNavigationArgs e = new(Balance, PendingAmount, PendingCurrency, PendingPayments, Events, More);
+				await ServiceRef.NavigationService.GoToAsync(nameof(MyContractsPage), Args, BackMethod.Pop);
 
-				await ServiceRef.NavigationService.GoToAsync(nameof(MyEDalerWalletPage), e);
+				Contract? Template = await TemplateSelection.Task;
+				if (Template is null)
+					return;
+
+				NewContractNavigationArgs NewContractArgs = await ServiceRef.TokenTemplateService.PrepareAsync(TokenAction.Create,
+					Template, new TokenContractContext());
+
+				lock (this.creationSynch)
+				{
+					this.creationWatchStarted = DateTime.UtcNow;
+					this.createdTokens.Clear();
+				}
+
+				await ServiceRef.NavigationService.GoToAsync(nameof(NewContractPage), NewContractArgs, BackMethod.CurrentPage);
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				await ServiceRef.UiService.DisplayException(ex);
+				ServiceRef.LogService.LogException(Ex);
+				await TokenErrors.ShowAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertTokenCreateNotStartedTitle)]);
+			}
+		}
+
+		/// <inheritdoc/>
+		public async Task SendMoneyAsync()
+		{
+			try
+			{
+				// The recipient and the amount are set on the send page. Only the currency is known here.
+				Balance Balance = ServiceRef.XmppService.CurrentEDalerBalance ?? await ServiceRef.XmppService.GetEDalerBalance();
+
+				if (!EDalerUri.TryParse("edaler:cu=" + Balance.Currency, out EDalerUri Parsed))
+					return;
+
+				TaskCompletionSource<string?> UriToSend = new();
+				TaskCompletionSource<string?> MessageToSend = new();
+				EDalerUriNavigationArgs Args = new(Parsed, string.Empty, UriToSend, MessageToSend);
+				await ServiceRef.NavigationService.GoToAsync(nameof(SendPaymentPage), Args, BackMethod.Pop);
+
+				// Both are null if the user left the send page without paying.
+				string? Uri = await UriToSend.Task;
+				string? Message = await MessageToSend.Task;
+				if (string.IsNullOrEmpty(Uri))
+					return;
+
+				EDaler.Transaction Transaction = await ServiceRef.XmppService.SendEDalerUri(Uri);
+
+				await ServiceRef.NavigationService.GoToAsync(nameof(PaymentReceiptPage), new PaymentReceiptNavigationArgs(Transaction, Message), BackMethod.Pop);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+
+				// The reason in plain words when it is known, such as too little money, else the server's own words. Both mean the
+				// server turned the payment down. Without a reason, or when no answer came in time or the answer couldn't be read,
+				// the app can't tell if the payment went through.
+				string? Reason = WalletTexts.Problem(WalletTexts.ProblemOf(Ex, PaymentContext.Send)) ?? WalletTexts.ServerTextOf(Ex);
+				string SupportDetails = AlertRules.SupportText(Ex);
+
+				if (Reason is null || WalletTexts.OutcomeUnknown(Ex))
+				{
+					await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertWalletPaymentUnclearTitle)],
+						ServiceRef.Localizer[nameof(AppResources.AlertWalletPaymentUnclearBody)], SupportDetails: SupportDetails);
+				}
+				else
+				{
+					await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertWalletPaymentNotSentTitle)], Reason,
+						SupportDetails: SupportDetails);
+				}
+			}
+		}
+
+		/// <summary>
+		/// Reports the tokens the user created, once no more have arrived for a moment. A single token opens when the toast
+		/// is tapped, and several open My Tokens.
+		/// </summary>
+		/// <param name="Batch">The arrival that started this report. Later arrivals report instead.</param>
+		private async Task ReportCreatedTokensAsync(int Batch)
+		{
+			try
+			{
+				await Task.Delay(CreationReportDelayMs);
+
+				Token[] Created;
+
+				lock (this.creationSynch)
+				{
+					if (Batch != this.creationBatch)
+						return;
+
+					Created = [.. this.createdTokens];
+					this.createdTokens.Clear();
+					this.creationWatchStarted = DateTime.MinValue;
+				}
+
+				if (Created.Length == 1)
+				{
+					string TokenId = Created[0].TokenId;
+
+					await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.TokenCreated)],
+						() => this.OpenTokenAsync(TokenId, null));
+				}
+				else if (Created.Length > 1)
+				{
+					await ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.TokensCreatedCount), Created.Length],
+						() => GoToMyTokensAsync(null));
+				}
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Deletes the token notification events that earlier versions of the app stored, once. Token notifications are
+		/// stored as notification records now, and the old events are no longer shown anywhere.
+		/// </summary>
+		private static async Task DeleteLegacyTokenEventsAsync()
+		{
+			try
+			{
+				if (await RuntimeSettings.GetAsync(Constants.Settings.LegacyTokenEventsDeleted, false))
+					return;
+
+				await ServiceRef.NotificationService.Load(false, CancellationToken.None);
+
+#pragma warning disable CS0618 // The old event types are kept only so that stored events can be loaded and deleted.
+				NotificationEvent[] ToDelete = [.. ServiceRef.NotificationService.GetEvents(NotificationEventType.Wallet)
+					.Where(Event => Event is TokenAddedNotificationEvent or TokenRemovedNotificationEvent or
+						StateMachineNewStateNotificationEvent or StateMachineVariablesUpdatedNotificationEvent)];
+#pragma warning restore CS0618
+
+				if (ToDelete.Length > 0)
+					await ServiceRef.NotificationService.DeleteEvents(ToDelete);
+
+				await RuntimeSettings.SetAsync(Constants.Settings.LegacyTokenEventsDeleted, true);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
 			}
 		}
 
@@ -162,15 +304,15 @@ namespace NeuroAccessMaui.Services.Wallet
 		{
 			if (!ServiceRef.XmppService.TryParseEDalerUri(Uri, out EDalerUri Parsed, out string Reason))
 			{
-				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					ServiceRef.Localizer[nameof(AppResources.InvalidEDalerUri), Reason]);
+				await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertWalletCodeUnreadableTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertWalletCodeUnreadableBody)], SupportDetails: Reason);
 				return;
 			}
 
 			if (Parsed.Expires.AddDays(1) < DateTime.UtcNow)
 			{
-				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					ServiceRef.Localizer[nameof(AppResources.ExpiredEDalerUri)]);
+				await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertWalletCodeExpiredTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertWalletCodeExpiredBody)]);
 				return;
 			}
 
@@ -201,8 +343,8 @@ namespace NeuroAccessMaui.Services.Wallet
 			}
 			else
 			{
-				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					ServiceRef.Localizer[nameof(AppResources.UnrecognizedEDalerURI)]);
+				await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertWalletCodeUnreadableTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertWalletCodeUnknownBody)]);
 				return;
 			}
 		}
@@ -218,24 +360,134 @@ namespace NeuroAccessMaui.Services.Wallet
 				return;
 
 			string TokenId = Uri[(i + 1)..];
+			if (string.IsNullOrEmpty(TokenId))
+				return;
 
+			await this.OpenTokenAsync(TokenId, null);
+		}
+
+		/// <inheritdoc/>
+		public async Task<bool> OpenTokenAsync(string TokenId, Token? SharedCopy)
+		{
 			try
 			{
-				Token Token = await ServiceRef.XmppService.GetNeuroFeature(TokenId);
+				Token Live;
 
-				if (!ServiceRef.NotificationService.TryGetNotificationEvents(NotificationEventType.Wallet, TokenId, out NotificationEvent[]? Events))
-					Events = [];
+				try
+				{
+					Live = await ServiceRef.XmppService.GetNeuroFeature(TokenId);
+				}
+				catch (Exception Ex)
+				{
+					ServiceRef.LogService.LogException(Ex);
 
-				TokenDetailsNavigationArgs Args = new(new TokenItem(Token, Events));
+					if (SharedCopy is null)
+					{
+						await TokenErrors.ShowAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertTokenNotOpenedTitle)]);
+						return false;
+					}
 
-				await ServiceRef.NavigationService.GoToAsync(nameof(TokenDetailsPage), Args, BackMethod.Pop);
+					await GoToTokenDetailsAsync(SharedCopy, TokenOrigin.UnverifiedCopy, false);
+					return true;
+				}
+
+				bool Changed = SharedCopy is not null && HasChangedSinceShared(SharedCopy, Live);
+				await GoToTokenDetailsAsync(Live, TokenOrigin.Live, Changed);
+				return true;
 			}
-			catch (Exception ex)
+			catch (Exception Ex)
 			{
-				ServiceRef.LogService.LogException(ex);
-				await ServiceRef.UiService.DisplayException(ex);
+				ServiceRef.LogService.LogException(Ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertTokenNotOpenedTitle)]);
+				return false;
 			}
 		}
 
+		/// <inheritdoc/>
+		public async Task OpenTokenFromNotificationAsync(string? TokenId)
+		{
+			try
+			{
+				if (string.IsNullOrEmpty(TokenId))
+				{
+					await GoToMyTokensAsync(null);
+					return;
+				}
+
+				Token Token;
+
+				try
+				{
+					Token = await ServiceRef.XmppService.GetNeuroFeature(TokenId);
+				}
+				catch (Exception Ex)
+				{
+					ServiceRef.LogService.LogException(Ex);
+
+					string Message = TokenErrors.IsUnreachable(Ex)
+						? ServiceRef.Localizer[nameof(AppResources.TokenNeuronUnreachable)]
+						: ServiceRef.Localizer[nameof(AppResources.TokenNoLongerInWallet)];
+
+					await GoToMyTokensAsync(Message);
+					return;
+				}
+
+				if (string.Equals(Token.OwnerJid, ServiceRef.XmppService.BareJid, StringComparison.OrdinalIgnoreCase))
+					await GoToTokenDetailsAsync(Token, TokenOrigin.Live, false);
+				else
+					await GoToMyTokensAsync(ServiceRef.Localizer[nameof(AppResources.TokenNoLongerInWallet)]);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
+		}
+
+		/// <summary>
+		/// Opens token details.
+		/// </summary>
+		/// <param name="Token">The token to show.</param>
+		/// <param name="Origin">Where the token comes from.</param>
+		/// <param name="ChangedSinceShared">If the token has changed since a copy of it was shared.</param>
+		private static Task GoToTokenDetailsAsync(Token Token, TokenOrigin Origin, bool ChangedSinceShared)
+		{
+			if (Origin != TokenOrigin.UnverifiedCopy)
+				ServiceRef.TokenNameCache.Remember(Token);
+
+			TokenDetailsNavigationArgs Args = new(new TokenItem(Token), Origin, ChangedSinceShared);
+			return ServiceRef.NavigationService.GoToAsync(nameof(TokenDetailsPage), Args, BackMethod.Pop);
+		}
+
+		/// <summary>
+		/// Opens My Tokens, and shows a message as a toast, if one is given.
+		/// </summary>
+		/// <param name="Message">The message to show, if any.</param>
+		private static async Task GoToMyTokensAsync(string? Message)
+		{
+			await ServiceRef.NavigationService.GoToAsync(nameof(MyTokensPage));
+
+			if (!string.IsNullOrEmpty(Message))
+				await ServiceRef.ToastService.ShowTextAsync(Message);
+		}
+
+		/// <summary>
+		/// Checks if the live token differs from a copy that was shared earlier.
+		/// </summary>
+		/// <param name="SharedCopy">The shared copy.</param>
+		/// <param name="Live">The token, as fetched from its Neuron.</param>
+		/// <returns>If the token has changed since it was shared.</returns>
+		private static bool HasChangedSinceShared(Token SharedCopy, Token Live)
+		{
+			if (SharedCopy.Updated != Live.Updated)
+				return true;
+
+			byte[]? SharedSignature = SharedCopy.Signature;
+			byte[]? LiveSignature = Live.Signature;
+
+			if (SharedSignature is null || LiveSignature is null)
+				return (SharedSignature is null) != (LiveSignature is null);
+
+			return !SharedSignature.AsSpan().SequenceEqual(LiveSignature);
+		}
 	}
 }

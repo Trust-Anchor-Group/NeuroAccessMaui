@@ -1,146 +1,285 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <base:BaseContentPage x:Name="ThisPage"
-					 x:Class="NeuroAccessMaui.UI.Pages.Contacts.MyContacts.MyContactsPage"
-					 x:DataType="viewmodel:ContactListViewModel"
-					 xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-					 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-					 xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-					 xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
-					 xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-					 xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
-					 xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-					 xmlns:converters="clr-namespace:NeuroAccessMaui.UI.Converters"
-					 xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Contacts.MyContacts">
+					  x:Class="NeuroAccessMaui.UI.Pages.Contacts.MyContacts.MyContactsPage"
+					  x:DataType="viewmodel:ContactListViewModel"
+					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Contacts.MyContacts"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenContactsList}">
 
-	<VisualElement.Resources>
-		<DataTemplate x:Key="ContactTemplate" x:DataType="viewmodel:GroupedContacts">
-			<VerticalStackLayout>
-				<Label Text="{Binding Group}" Margin="16,8,0,0" Style="{DynamicResource Brand2LabelSSecondary}"/>
-				<VerticalStackLayout BindableLayout.ItemsSource="{Binding Contacts}">
-					<BindableLayout.ItemTemplate>
-						<DataTemplate x:DataType="viewmodel:ContactInfoModel">
-							<Border Style="{DynamicResource BorderSet}">
-								<Grid ColumnDefinitions="auto, *, auto, auto, auto" RowDefinitions="auto" ColumnSpacing="8">
-									<Border HeightRequest="48" WidthRequest="48" StrokeShape="RoundRectangle 24">
-										<Border.Triggers>
-											<DataTrigger TargetType="Border" Binding="{Binding IsFriend}" Value="True">
-												<Setter Property="Background" Value="{DynamicResource TnPSuccessbgWL}" />
-											</DataTrigger>
-											<DataTrigger TargetType="Border" Binding="{Binding IsFriend}" Value="False">
-												<Setter Property="Background" Value="{DynamicResource ButtonNeutralNavButtonsOnContainerbgActiveWL}" />
-											</DataTrigger>
-										</Border.Triggers>
-										<Border.GestureRecognizers>
-											<TapGestureRecognizer Command="{Binding ToggleSubscriptionCommand}" />
-										</Border.GestureRecognizers>
-										<controls:SvgView Source="person.svg"
-														  HorizontalOptions="Center" VerticalOptions="Center"
-														  HeightRequest="32" WidthRequest="32">
-											<controls:SvgView.Triggers>
-												<DataTrigger TargetType="controls:SvgView" Binding="{Binding IsFriend}" Value="True">
-													<Setter Property="TintColor" Value="{DynamicResource TnPSuccessContentWL}" />
+	<Grid RowDefinitions="Auto,*"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+
+		<!-- Back, except on the Contacts tab; the title; and in the contacts Add and the menu. A pick has a short, smaller title,
+			 which wraps rather than being cut off with large text. -->
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonContactsListBack}"
+						BackCommand="{Binding HeaderBackCommand}"
+						IsCompact="{Binding IsPicking}"
+						Title="{Binding Description}"
+						TitleAutomationId="{x:Static automation:AutomationIds.LabelContactsListTitle}">
+			<kit:PageHeader.TrailingContent>
+				<HorizontalStackLayout Spacing="8"
+									   IsVisible="{Binding IsViewMode}">
+					<kit:HeaderButton Command="{Binding ShowMenuCommand}"
+									  AutomationId="{x:Static automation:AutomationIds.ButtonContactsListMenu}"
+									  Icon="M12 4a1 1 0 1 1 0 2a1 1 0 1 1 0-2z M12 11a1 1 0 1 1 0 2a1 1 0 1 1 0-2z M12 18a1 1 0 1 1 0 2a1 1 0 1 1 0-2z"
+									  SemanticProperties.Description="{l:Localize ContactsMore}" />
+					<kit:HeaderButton Command="{Binding AddContactCommand}"
+									  AutomationId="{x:Static automation:AutomationIds.ButtonContactsListAdd}"
+									  Icon="M9 4.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7z M2.5 20a6.5 6.5 0 0 1 13 0 M19 8v6 M16 11h6"
+									  IsPrimary="True"
+									  SemanticProperties.Description="{l:Localize ContactAddTitle}" />
+				</HorizontalStackLayout>
+			</kit:PageHeader.TrailingContent>
+		</kit:PageHeader>
+
+		<CollectionView Grid.Row="1"
+						AutomationId="{x:Static automation:AutomationIds.ControlContactsListScroll}"
+						IsGrouped="True"
+						ItemSizingStrategy="MeasureAllItems"
+						ItemsSource="{Binding FilteredContacts}"
+						SelectionMode="None">
+			<CollectionView.Header>
+				<VerticalStackLayout Padding="16,0,16,4"
+									 Spacing="12">
+					<!-- A pick: what it is for, and which contacts are listed -->
+					<Label Margin="4,0"
+						   IsVisible="{Binding HasSubtitle}"
+						   Style="{StaticResource KitQuietLabel}"
+						   AutomationId="{x:Static automation:AutomationIds.LabelContactsListSubtitle}"
+						   FontSize="{StaticResource FontSizeSm}"
+						   Text="{Binding Subtitle}" />
+
+					<!-- Search -->
+					<Border Padding="12,0"
+							MinimumHeightRequest="48"
+							BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+							Stroke="{DynamicResource SurfaceDividerWL}"
+							StrokeThickness="{StaticResource ThinStrokeThickness}">
+						<Border.StrokeShape>
+							<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
+						</Border.StrokeShape>
+						<Grid ColumnDefinitions="Auto,*"
+							  ColumnSpacing="12">
+							<Path Style="{StaticResource KitLineIcon}"
+								  Data="{x:Static kit:KitIcons.Search}"
+								  Stroke="{DynamicResource ContentSecondaryWL}"
+								  kit:LineIcon.Size="20" />
+							<Entry Grid.Column="1"
+								   VerticalOptions="Center"
+								   AutomationId="{x:Static automation:AutomationIds.InputContactsListSearch}"
+								   FontFamily="HaasGroteskRegular"
+								   FontSize="{StaticResource FontSizeMd}"
+								   Placeholder="{l:Localize ContactSearch}"
+								   PlaceholderColor="{DynamicResource ContentSecondaryWL}"
+								   ReturnType="Search"
+								   Text="{Binding SearchText}"
+								   TextColor="{DynamicResource ContentPrimaryWL}"
+								   SemanticProperties.Description="{l:Localize ContactSearch}" />
+						</Grid>
+					</Border>
+
+					<!-- Filters. The one that is on is filled. -->
+					<ScrollView HorizontalScrollBarVisibility="Never"
+								IsVisible="{Binding IsViewMode}"
+								Orientation="Horizontal">
+						<HorizontalStackLayout BindableLayout.ItemsSource="{Binding Chips}"
+											   Spacing="8">
+							<BindableLayout.ItemTemplate>
+								<DataTemplate x:DataType="viewmodel:ContactFilterChip">
+									<controls:TemplatedButton Command="{Binding SelectChipCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ContactListViewModel}}, x:DataType=viewmodel:ContactListViewModel}"
+															  CommandParameter="{Binding .}"
+															  SemanticProperties.Description="{Binding Text}">
+										<Border VerticalOptions="Center"
+												InputTransparent="True"
+												Style="{StaticResource ListCardChipBorder}">
+											<Border.Triggers>
+												<DataTrigger Binding="{Binding IsSelected}"
+															 TargetType="Border"
+															 Value="True">
+													<Setter Property="BackgroundColor"
+															Value="{DynamicResource ButtonNeutralPrimarybg}" />
+													<Setter Property="Stroke"
+															Value="{DynamicResource ButtonNeutralPrimarybg}" />
 												</DataTrigger>
-												<DataTrigger TargetType="controls:SvgView" Binding="{Binding IsFriend}" Value="False">
-													<Setter Property="TintColor" Value="{DynamicResource ContentSecondaryWL}" />
-												</DataTrigger>
-											</controls:SvgView.Triggers>
-										</controls:SvgView>
-									</Border>
+											</Border.Triggers>
+											<Label Style="{StaticResource ListCardChipLabel}"
+												   Text="{Binding Text}">
+												<Label.Triggers>
+													<DataTrigger Binding="{Binding IsSelected}"
+																 TargetType="Label"
+																 Value="True">
+														<Setter Property="TextColor"
+																Value="{DynamicResource ButtonNeutralPrimaryContent}" />
+													</DataTrigger>
+												</Label.Triggers>
+											</Label>
+										</Border>
+									</controls:TemplatedButton>
+								</DataTemplate>
+							</BindableLayout.ItemTemplate>
+						</HorizontalStackLayout>
+					</ScrollView>
 
-									<Border HeightRequest="14" WidthRequest="14"
-											BackgroundColor="{Binding ConnectionColor}"
-											HorizontalOptions="End" VerticalOptions="End"
-											StrokeShape="RoundRectangle 7"
-											IsVisible="{Binding IsFriend}"/>
+					<!-- A pick: someone who isn't in the contacts, by scanning their code -->
+					<kit:ListRow IsVisible="{Binding CanScanQrCode}"
+								 Command="{Binding ScanQrCodeCommand}"
+								 Accessory="Chevron"
+								 AutomationId="{x:Static automation:AutomationIds.ButtonContactsListScan}"
+								 CardPosition="Only"
+								 Subtitle="{l:Localize ContactPickScanSubtitle}"
+								 Title="{l:Localize ContactAddScan}">
+						<kit:ListRow.Leading>
+							<kit:Avatar Icon="{x:Static kit:KitIcons.QrCode}"
+										IsTile="True"
+										Size="Small"
+										Tint="Teal" />
+						</kit:ListRow.Leading>
+					</kit:ListRow>
 
-									<Label Grid.Column="1" HorizontalOptions="Start" VerticalTextAlignment="Center" LineBreakMode="TailTruncation"
-										   Text="{Binding FriendlyName}" Style="{DynamicResource Brand2LabelS}"/>
+					<!-- A pick: no one in particular -->
+					<kit:ListRow IsVisible="{Binding AllowAnonymous}"
+								 Command="{Binding AnonymousCommand}"
+								 AutomationId="{x:Static automation:AutomationIds.ButtonContactsListAnonymous}"
+								 CardPosition="Only"
+								 Title="{Binding AnonymousText}">
+						<kit:ListRow.Leading>
+							<kit:Avatar Icon="{x:Static kit:KitIcons.Person}"
+										IsTile="True"
+										Size="Small"
+										Tint="Grey" />
+						</kit:ListRow.Leading>
+					</kit:ListRow>
 
-									<Border Grid.Column="2" StrokeShape="RoundRectangle 12" Padding="8,3,8,3" IsVisible="{Binding HasEvents}"
-										   HorizontalOptions="End" VerticalOptions="Center" Style="{DynamicResource RedButtonActiveBorder}">
-										<Label Style="{DynamicResource AlertLabel}" Text="{Binding NrEvents}" Padding="1"/>
-									</Border>
+					<!-- Me: your own card. The chat with yourself is in Chats, and your code is under Add. -->
+					<kit:ListRow IsVisible="{Binding ShowsMe}"
+								 Command="{Binding OpenMyCardCommand}"
+								 Accessory="Chevron"
+								 AutomationId="{x:Static automation:AutomationIds.ItemContactsListMe}"
+								 CardPosition="Only"
+								 Subtitle="{l:Localize ProfileTitle}"
+								 Title="{l:Localize ChatMe}">
+						<kit:ListRow.Leading>
+							<kit:Avatar Initials="{l:Localize ChatMe}"
+										Photo="{Binding MyPhoto}"
+										Tint="Teal" />
+						</kit:ListRow.Leading>
+					</kit:ListRow>
 
-									<controls:SvgButton SvgSource="chat.svg" Style="{DynamicResource IconButtonOnBackground}"
-														VerticalOptions="Center"
-														Grid.Column="3"
-														Command="{Binding ViewChatCommand}"
-														IsVisible="{Binding IsViewMode, Source={RelativeSource AncestorType={x:Type viewmodel:ContactListViewModel}}, x:DataType=viewmodel:ContactListViewModel}"/>
+					<!-- Requests, waiting for an answer -->
+					<VerticalStackLayout IsVisible="{Binding ShowsRequests}"
+										 Spacing="4">
+						<kit:SectionHeader Count="{Binding RequestCount}"
+										   Title="{l:Localize ContactRequests}" />
+						<VerticalStackLayout BindableLayout.ItemsSource="{Binding Requests}"
+											 controls:ListCard.IsEnabled="True">
+							<BindableLayout.ItemTemplate>
+								<DataTemplate x:DataType="viewmodel:ContactRequestItem">
+									<kit:ListRow Command="{Binding ReviewRequestCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ContactListViewModel}}, x:DataType=viewmodel:ContactListViewModel}"
+												 CommandParameter="{Binding .}"
+												 Accessory="Chevron"
+												 AutomationId="{Binding ChatAddress, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemContactsListRequest}}}"
+												 CardPosition="{Binding CardPosition}"
+												 IsVerified="{Binding IsVerified}"
+												 Subtitle="{l:Localize ContactWantsToAddYou}"
+												 Title="{Binding Name}">
+										<kit:ListRow.Leading>
+											<kit:Avatar ColorKey="{Binding ChatAddress}"
+														Name="{Binding Name}" />
+										</kit:ListRow.Leading>
+									</kit:ListRow>
+								</DataTemplate>
+							</BindableLayout.ItemTemplate>
+						</VerticalStackLayout>
+					</VerticalStackLayout>
 
-									<controls:SvgButton SvgSource="person.svg" Style="{DynamicResource IconButtonOnBackground}"
-														VerticalOptions="Center"
-														Grid.Column="4"
-														Command="{Binding ViewContactCommand}"
-														IsVisible="{Binding IsViewMode, Source={RelativeSource AncestorType={x:Type viewmodel:ContactListViewModel}}, x:DataType=viewmodel:ContactListViewModel}"/>
-								</Grid>
+					<!-- The user's own contacts, with no one in them yet: adding the first one -->
+					<kit:EmptyState IsVisible="{Binding ShowsAddFirst}"
+									ActionAutomationId="{x:Static automation:AutomationIds.ButtonContactsListEmptyAdd}"
+									ActionCommand="{Binding AddContactCommand}"
+									ActionText="{l:Localize ContactAddTitle}"
+									Icon="M9 4.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7z M2.5 20a6.5 6.5 0 0 1 13 0 M17 9a2.5 2.5 0 1 1 0 5 M16 14.5a5 5 0 0 1 6 4.5"
+									Title="{l:Localize ContactsNoneYet}" />
 
-								<Border.GestureRecognizers>
-									<TapGestureRecognizer Command="{Binding SelectContactCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ContactListViewModel}}, x:DataType=viewmodel:ContactListViewModel}" CommandParameter="{Binding .}" />
-								</Border.GestureRecognizers>
-							</Border>
-						</DataTemplate>
-					</BindableLayout.ItemTemplate>
+					<!-- No one to show: a search or filter that finds no one, or no one to pick, said once on one line -->
+					<Border Padding="16,20"
+							IsVisible="{Binding ShowsEmptyCard}"
+							Style="{StaticResource KitCard}">
+						<VerticalStackLayout Spacing="4">
+							<Label AutomationId="{Binding EmptyKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.LabelContactsListEmpty}}}"
+								   FontFamily="HaasGroteskMedium"
+								   FontSize="{StaticResource FontSizeLg}"
+								   LineBreakMode="WordWrap"
+								   Text="{Binding EmptyTitle}"
+								   TextColor="{DynamicResource ContentPrimaryWL}" />
+							<Label IsVisible="{Binding HasEmptyBody}"
+								   Style="{StaticResource KitQuietLabel}"
+								   FontSize="{StaticResource FontSizeSm}"
+								   Text="{Binding EmptyBody}" />
+						</VerticalStackLayout>
+					</Border>
+
+					<ActivityIndicator HorizontalOptions="Center"
+									   IsVisible="{Binding IsLoading}"
+									   Color="{DynamicResource ContentPrimaryWL}"
+									   IsRunning="{Binding IsLoading}" />
 				</VerticalStackLayout>
-			</VerticalStackLayout>
-		</DataTemplate>
-	</VisualElement.Resources>
+			</CollectionView.Header>
 
-	<Grid BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+			<!-- A letter heading for the contacts below it, inside the one card that holds all contacts -->
+			<CollectionView.GroupHeaderTemplate>
+				<DataTemplate x:DataType="viewmodel:GroupedContacts">
+					<Grid Margin="16,0">
+						<controls:ListCardSegment CornerRadius="{StaticResource CardCornerRadius}"
+												  FillColor="{DynamicResource SurfaceElevation1WL}"
+												  Position="{Binding HeaderPosition}"
+												  ShowsDivider="False"
+												  StrokeColor="{DynamicResource SurfaceDividerWL}" />
+						<Label Style="{StaticResource ListRowGroupLabel}"
+							   Text="{Binding Group}" />
+					</Grid>
+				</DataTemplate>
+			</CollectionView.GroupHeaderTemplate>
 
-		<controls:Background/>
+			<!-- A contact: avatar with online status, name, verified, a line about them, and new events. The contacts under
+				 one letter are drawn as one card. -->
+			<CollectionView.ItemTemplate>
+				<DataTemplate x:DataType="viewmodel:ContactInfoModel">
+					<kit:ListRow Margin="16,0"
+								 Command="{Binding SelectContactCommand, Source={RelativeSource AncestorType={x:Type viewmodel:ContactListViewModel}}, x:DataType=viewmodel:ContactListViewModel}"
+								 CommandParameter="{Binding .}"
+								 AutomationId="{Binding RowKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemContactsListContact}}}"
+								 CardPosition="{Binding CardPosition}"
+								 IsVerified="{Binding IsVerified}"
+								 ShowsDivider="{Binding ShowsDivider}"
+								 Subtitle="{Binding Subtitle}"
+								 Title="{Binding FriendlyName}"
+								 TrailingDescription="{Binding EventsDescription}">
+						<kit:ListRow.Leading>
+							<kit:Avatar ColorKey="{Binding ColorKey}"
+										Name="{Binding FriendlyName}"
+										Photo="{Binding Photo}"
+										ShowsStatus="{Binding ShowsOnlineStatus}"
+										StatusColorKey="{Binding ConnectionColorKey}" />
+						</kit:ListRow.Leading>
+						<kit:ListRow.TrailingContent>
+							<controls:Badge IsVisible="{Binding HasEvents}"
+											Style="{StaticResource KitCountBadge}"
+											Text="{Binding NrEvents}" />
+						</kit:ListRow.TrailingContent>
+					</kit:ListRow>
+				</DataTemplate>
+			</CollectionView.ItemTemplate>
 
-		<Grid RowDefinitions="auto, auto, auto, *" RowSpacing="{DynamicResource SmallSpacing}" Margin="8">
-			<Grid ColumnDefinitions="*, auto" Margin="8,0,8,0">
-				<controls:SvgButton
-					Grid.Row="0" Grid.Column="0"
-					Command="{Binding GoBackCommand}"
-					SvgSource="close.svg"
-					Style="{DynamicResource IconButton}"
-					HorizontalOptions="Start"
-					WidthRequest="44"
-					HeightRequest="44"/>
-
-				<Label Text="{l:Localize Contacts}" Style="{DynamicResource PageTitleLabel}" Grid.Column="1"/>
-			</Grid>
-
-			<VerticalStackLayout Spacing="{DynamicResource LargeSpacing}" Margin="8,0,8,0" Grid.Row="1">
-				<Label Style="{DynamicResource AlertLabel}" HorizontalOptions="Center" HorizontalTextAlignment="Center"
-							VerticalOptions="Start" IsVisible="{Binding Path=ShowContactsMissing}" Text="{l:Localize NoContactsFound}" />
-
-				<controls:TextButton LabelData="{Binding AnonymousText}" Style="{DynamicResource FilledTextButton}"
-								Command="{Binding AnonymousCommand}" IsVisible="{Binding AllowAnonymous}"/>
-				<controls:TextButton LabelData="{l:Localize ScanQRCode}" Style="{DynamicResource FilledTextButton}"
-								Command="{Binding ScanQrCodeCommand}" IsVisible="{Binding CanScanQrCode}"/>
-			</VerticalStackLayout>
-
-			<!-- Search Entry -->
-			<controls:CompositeEntry Placeholder="{l:Localize Search}"
-										EntryData="{Binding SearchText, Mode=TwoWay}"
-										Style="{DynamicResource RegularCompositeEntry}"
-										Margin="8,0,8,0"
-										IsVisible="{Binding ShowContactsMissing, Converter={StaticResource InvertedBoolConverter}}"
-										Grid.Row="2">
-				<controls:CompositeEntry.LeftView>
-					<controls:SvgView Source="search.svg"/>
-				</controls:CompositeEntry.LeftView>
-			</controls:CompositeEntry>
-
-			<!-- Activity Indicator for loading contacts -->
-			<ActivityIndicator IsRunning="{Binding ContactsLoader.IsNotSucceeded}"
-								IsVisible="{Binding ContactsLoader.IsNotSucceeded}"
-								HeightRequest="48"
-								WidthRequest="48"
-								HorizontalOptions="Center"
-								VerticalOptions="Center"
-								Color="{DynamicResource ContentPrimaryWL}"
-								Grid.Row="3"/>
-			
-			<ScrollView Grid.Row="3">
-				<CollectionView x:Name="Contacts" VerticalOptions="Start" ItemSizingStrategy="MeasureAllItems"
-								ItemsSource="{Binding Path=FilteredContacts}"
-								ItemTemplate="{StaticResource ContactTemplate}"
-								IsVisible="{Binding ContactsLoader.IsSucceeded}"/>
-			</ScrollView>
-		</Grid>
+			<CollectionView.Footer>
+				<ContentView HeightRequest="24" />
+			</CollectionView.Footer>
+		</CollectionView>
 	</Grid>
 </base:BaseContentPage>

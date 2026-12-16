@@ -18,6 +18,11 @@ namespace NeuroAccessMaui.Services.Cache.AttachmentCache
 		Task<(byte[]? Data, string ContentType)> TryGet(string Url);
 
 		/// <summary>
+		/// Moves entries that older versions stored as plain files into the encrypted database.
+		/// </summary>
+		Task MigrateLegacyEntriesAsync();
+
+		/// <summary>
 		/// Adds or updates an attachment in the cache.
 		/// </summary>
 		/// <param name="Url">The URL key of the attachment.</param>
@@ -26,13 +31,6 @@ namespace NeuroAccessMaui.Services.Cache.AttachmentCache
 		/// <param name="Data">The attachment data bytes.</param>
 		/// <param name="ContentType">The MIME content type of the data.</param>
 		Task Add(string Url, string ParentId, bool Permanent, byte[] Data, string ContentType);
-
-		/// <summary>
-		/// Removes the cached entry for the specified URL, if it exists.
-		/// </summary>
-		/// <param name="Url">The URL key of the attachment.</param>
-		/// <returns>True if the entry was found and removed; otherwise false.</returns>
-		Task<bool> Remove(string Url);
 
 		/// <summary>
 		/// Removes any attachments found in the given array from the cache.

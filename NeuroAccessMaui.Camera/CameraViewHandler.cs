@@ -118,6 +118,34 @@ namespace NeuroAccessMaui.Camera
 		}
 
 		/// <summary>
+		/// Makes the camera expose brighter or darker than it would on its own, as far as the camera allows.
+		/// </summary>
+		/// <param name="Ev">How many steps of exposure brighter, or darker if below zero.</param>
+		/// <param name="CancellationToken">Cancellation token.</param>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		public Task SetExposureCompensationAsync(double Ev, CancellationToken CancellationToken)
+		{
+			if (this.isDisposed || this.isReleased)
+				return Task.CompletedTask;
+
+			return this.SetExposureCompensationInternalAsync(Ev, CancellationToken);
+		}
+
+		/// <summary>
+		/// Makes the camera set its exposure by an area of the preview, or by its own metering again.
+		/// </summary>
+		/// <param name="Area">The area in normalized coordinates, or <c>null</c>.</param>
+		/// <param name="CancellationToken">Cancellation token.</param>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		public Task SetMeteringAreaAsync(Microsoft.Maui.Graphics.Rect? Area, CancellationToken CancellationToken)
+		{
+			if (this.isDisposed || this.isReleased)
+				return Task.CompletedTask;
+
+			return this.SetMeteringAreaInternalAsync(Area, CancellationToken);
+		}
+
+		/// <summary>
 		/// Captures a still image from the active preview.
 		/// </summary>
 		/// <param name="CancellationToken">Cancellation token.</param>
@@ -214,6 +242,8 @@ namespace NeuroAccessMaui.Camera
 		private partial Task SetTorchInternalAsync(bool IsEnabled, CancellationToken CancellationToken);
 		private partial Task SetZoomInternalAsync(float ZoomRatio, CancellationToken CancellationToken);
 		private partial Task SetFocusPointInternalAsync(Microsoft.Maui.Graphics.Point? FocusPoint, CancellationToken CancellationToken);
+		private partial Task SetExposureCompensationInternalAsync(double Ev, CancellationToken CancellationToken);
+		private partial Task SetMeteringAreaInternalAsync(Microsoft.Maui.Graphics.Rect? Area, CancellationToken CancellationToken);
 		private partial Task<byte[]?> CapturePhotoInternalAsync(CancellationToken CancellationToken);
 		private partial void OnSelectedCameraChanged(CameraDescriptor? SelectedCamera);
 		private partial void OnOptionsChanged(CameraOptions Options);

@@ -1,7 +1,7 @@
 namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 {
 	/// <summary>
-	/// The different steps of creating a new contract.
+	/// The different steps of viewing and signing a contract.
 	/// </summary>
 	public enum ViewContractStep
 	{
@@ -18,10 +18,6 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 		/// </summary>
 		Parameters = 30,
 		/// <summary>
-		/// Show roles.
-		/// </summary>
-		Roles = 40,
-		/// <summary>
 		/// View attachments.
 		/// </summary>
 		Attachment = 50,
@@ -30,9 +26,13 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.ViewContract
 		/// </summary>
 		Review = 60,
 		/// <summary>
-		/// Sign contract
+		/// Choose the role and sign.
 		/// </summary>
-		Sign = 70
+		Sign = 70,
+		/// <summary>
+		/// The outcome of signing, and what happens next.
+		/// </summary>
+		Result = 80
 
 
 

@@ -1,25 +1,29 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Globalization;
+using System.Linq;
+using System.Text;
 using CommunityToolkit.Maui.Layouts;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contacts;
+using NeuroAccessMaui.Services.Contracts;
 using NeuroAccessMaui.Services.UI;
-using NeuroAccessMaui.UI.Pages.Contracts.ViewContract;
+using NeuroAccessMaui.Services.UI.Alerts;
+using NeuroAccessMaui.Services.UI.Toasts;
+using NeuroAccessMaui.UI.Controls.Markdown;
+using NeuroAccessMaui.UI.Pages.Contracts.InviteParts;
 using NeuroAccessMaui.UI.Pages.Contracts.MyContracts.ObjectModels;
 using NeuroAccessMaui.UI.Pages.Contracts.NewContract.ObjectModel;
 using NeuroAccessMaui.UI.Pages.Contracts.ObjectModel;
-using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Text;
+using NeuroAccessMaui.UI.Pages.Contracts.SigningBlockers;
+using NeuroAccessMaui.UI.Pages.Contracts.ViewContract;
 using Waher.Content;
 using Waher.Networking.XMPP.Contracts;
-using Waher.Script;
 using Waher.Persistence;
-using System.Linq;
-
-using Timer = System.Timers.Timer;
+using Waher.Script;
 
 namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 {
@@ -42,8 +46,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		#region Fields
 
 		private readonly NewContractNavigationArgs? args;
-		private System.Timers.Timer? debounceValidationTimer;
-		private readonly object debounceLock = new();
+		private IDispatcherTimer? validationTimer;
 		private Task? latestValidationTask;
 		private bool suppressParameterValidation;
 		private TaskCompletionSource<Contract?>? postCreateCompletion;
@@ -52,11 +55,13 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		#endregion
 
 		#region Properties
-		// If roles were preselected via args, the user cannot change their own role selections
+		/// <summary>
+		/// The contract being created, made from the template.
+		/// </summary>
 		[ObservableProperty]
-		private bool areRolesLockedForMe;
-
-		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(TemplateName))]
+		[NotifyPropertyChangedFor(nameof(HasContractText))]
+		[NotifyPropertyChangedFor(nameof(CanReadContract))]
 		private ObservableContract? contract;
 
 		[ObservableProperty]
@@ -72,6 +77,10 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			this.OnPropertyChanged(nameof(this.IsOnRolesStep));
 			this.OnPropertyChanged(nameof(this.ShowNoRolesWarning));
 			this.OnPropertyChanged(nameof(this.CanGoBack));
+			this.OnPropertyChanged(nameof(this.ShowsWizardBar));
+			this.OnPropertyChanged(nameof(this.IsOnCheckStep));
+			this.OnPropertyChanged(nameof(this.CanReadContract));
+			this.OnPropertyChanged(nameof(this.ReadingBackText));
 		}
 
 		// Wizard steps (Phase 1 skeleton)
@@ -81,44 +90,106 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		private StepDescriptor? currentStep;
 
 		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(CanGoNext))]
 		private bool isCurrentStepValid;
 
+		/// <summary>
+		/// If Next can be tapped. On the parameters step it always can, so the user is shown what needs a fix. On the check
+		/// step, Create waits until the user has ticked that they have read the contract, as Sign does.
+		/// </summary>
+		public bool CanGoNext => this.CurrentStep?.Key == nameof(NewContractStep.Parameters)
+			|| (this.IsCurrentStepValid && (this.CurrentStep?.Key != nameof(NewContractStep.Check) || this.IsContractRead));
+
+		/// <summary>
+		/// If values nobody has filled in are shown as errors. This starts when the user taps Next with values missing.
+		/// </summary>
+		private bool showMissingValues;
+
+		/// <summary>
+		/// How many parameters need a fix. Counted once the user has tapped Next with values missing or wrong.
+		/// </summary>
 		[ObservableProperty]
-		private bool isOnPreviewStep;
+		[NotifyPropertyChangedFor(nameof(HasParameterFixes))]
+		[NotifyPropertyChangedFor(nameof(ParameterFixText))]
+		private int parameterFixCount;
+
+		/// <summary>
+		/// If the banner that counts the parameters needing a fix is shown.
+		/// </summary>
+		public bool HasParameterFixes => this.ParameterFixCount > 0;
+
+		/// <summary>
+		/// What the banner's title says, picked by <see cref="ContractFillRules.GetFixTitle"/> when the fixes are counted.
+		/// </summary>
+		private ContractFixTitle parameterFixTitle = ContractFixTitle.None;
+
+		/// <summary>
+		/// The banner's title, such as "1 field needs a fix".
+		/// </summary>
+		public string ParameterFixText => this.parameterFixTitle switch
+		{
+			ContractFixTitle.OneField => ServiceRef.Localizer[nameof(AppResources.FieldNeedsFix)],
+			ContractFixTitle.SeveralFields => ServiceRef.Localizer[nameof(AppResources.FieldsNeedFix), this.ParameterFixCount],
+			_ => string.Empty
+		};
+
+		/// <summary>
+		/// The parameter the banner names under its title, which its Show button scrolls to. Picked by
+		/// <see cref="ContractFillRules.FindFixTarget"/> when the fixes are counted.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(ParameterFixLabel))]
+		private ObservableParameter? firstParameterToFix;
+
+		/// <summary>
+		/// The label of the field the banner names, under its title, such as "Price".
+		/// </summary>
+		public string ParameterFixLabel => this.FirstParameterToFix?.Label ?? string.Empty;
 
 		[ObservableProperty]
 		private bool isValidatingParameters;
 
-		// Removed final state concept
-
-		[ObservableProperty]
-		private bool isTransientPreview;
-
-		partial void OnIsTransientPreviewChanged(bool value)
-		{
-			this.OnPropertyChanged(nameof(this.CanGoBack));
-		}
-
 		private Contract? lastCreatedContract;
 
 		/// <summary>
-		/// When enabled, bypasses step validations and allows creating with invalid parameters (for testing).
+		/// Where the user is in the steps, such as "Step 1 of 3: Fill in".
 		/// </summary>
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(CanCreate))]
-		[NotifyCanExecuteChangedFor(nameof(CreateCommand))]
-		private bool isValidationDisabled = false;
+		public string ProgressText => this.CurrentStep is null
+			? string.Empty
+			: ServiceRef.Localizer[nameof(AppResources.ContractStepOf), this.CurrentStep.Index + 1, this.Steps.Count, this.CurrentStep.Title];
 
-		public string ProgressText => this.CurrentStep is null ? string.Empty : ServiceRef.Localizer[nameof(AppResources.ContractWizardStepFormat), this.CurrentStep.Index + 1, this.Steps.Count] ?? string.Empty;
+		/// <summary>
+		/// The main button: the next step, such as "Next: Who signs", or "Create and sign as Seller" on the last step.
+		/// </summary>
+		public string PrimaryActionText
+		{
+			get
+			{
+				if (this.CurrentStep is null)
+					return string.Empty;
 
-		public string PrimaryActionText =>
-			(this.CurrentStep is not null && this.Steps.Count > 0 && this.CurrentStep.Index >= this.Steps.Count - 1)
-				? (ServiceRef.Localizer[nameof(AppResources.Create)] ?? "Create")
-				: (ServiceRef.Localizer[nameof(AppResources.ContractWizardNext)] ?? "Next");
+				if (this.CurrentStep.Index < this.Steps.Count - 1)
+					return ServiceRef.Localizer[nameof(AppResources.ContractNextStep), this.Steps[this.CurrentStep.Index + 1].Title];
 
-		public bool CanGoBack =>
-			(this.CurrentStep?.Index ?? 0) > 0 ||
-			(this.IsTransientPreview && this.CurrentState == nameof(NewContractStep.Preview));
+				string MyRoles = this.MyRoleNames;
+
+				if (this.ChosenFiles.Count > 0)
+				{
+					return MyRoles.Length > 0
+						? ServiceRef.Localizer[nameof(AppResources.ContractCreateAddFilesAndSignAs), MyRoles]
+						: ServiceRef.Localizer[nameof(AppResources.ContractCreateAndAddFiles)];
+				}
+
+				return MyRoles.Length > 0
+					? ServiceRef.Localizer[nameof(AppResources.ContractCreateAndSignAs), MyRoles]
+					: ServiceRef.Localizer[nameof(AppResources.Create)];
+			}
+		}
+
+		/// <summary>
+		/// If there is a step before the current one.
+		/// </summary>
+		public bool CanGoBack => (this.CurrentStep?.Index ?? 0) > 0;
 
 		partial void OnCurrentStepChanged(StepDescriptor? oldValue, StepDescriptor? newValue)
 		{
@@ -128,10 +199,10 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			{
 				newValue.IsCurrent = true;
 				newValue.IsVisited = true;
-				this.IsOnPreviewStep = newValue.Key == nameof(NewContractStep.Preview);
 				this.OnPropertyChanged(nameof(this.ProgressText));
 				this.OnPropertyChanged(nameof(this.PrimaryActionText));
 				this.OnPropertyChanged(nameof(this.CanGoBack));
+				this.OnPropertyChanged(nameof(this.CanGoNext));
 				this.NavigateStateForStep(newValue);
 				_ = this.UpdateCurrentStepValidityAsync();
 				this.OnPropertyChanged(nameof(this.IsOnRolesStep));
@@ -144,7 +215,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 
 		[ObservableProperty]
 		[NotifyPropertyChangedFor(nameof(HasHumanReadableText))]
-		private VerticalStackLayout? humanReadableText;
+		private MarkdownModel? humanReadableText;
 
 		public ObservableCollection<ObservableRole> AvailableRoles { get; set; } = [];
 
@@ -174,9 +245,34 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		public ObservableCollection<ObservableParameter> EditableParameters { get; set; } = [];
 
 		/// <summary>
+		/// The values the user fills in, in the contract's order. Calculated values and values from IDs are shown apart.
+		/// </summary>
+		public ObservableCollection<ObservableParameter> InputParameters { get; } = [];
+
+		/// <summary>
+		/// The calculated values, shown together in one box under the values the user fills in.
+		/// </summary>
+		public ObservableCollection<ObservableParameter> CalculatedParameters { get; } = [];
+
+		/// <summary>
+		/// The values taken from people's IDs when they sign, shown as rows in one card, the values of each role together.
+		/// </summary>
+		public ObservableCollection<ObservableRoleParameter> RoleReferences { get; } = [];
+
+		/// <summary>
+		/// If the contract takes values from people's IDs.
+		/// </summary>
+		public bool HasRoleReferences => this.RoleReferences.Count > 0;
+
+		/// <summary>
+		/// If the contract has calculated values.
+		/// </summary>
+		public bool HasCalculatedParameters => this.CalculatedParameters.Count > 0;
+
+		/// <summary>
 		/// If HumanReadableText is not empty
 		/// </summary>
-		public bool HasHumanReadableText => this.HumanReadableText is not null;
+		public bool HasHumanReadableText => this.HumanReadableText is not null && !this.HumanReadableText.IsEmpty;
 
 		/// <summary>
 		/// The state object containing all views. Is set by the view.
@@ -223,28 +319,304 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		private bool isRolesOk;
 
 		/// <summary>
-		/// If the user has reviewed the contract and sees it as valid.
-		/// </summary>
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(CanCreate))]
-		[NotifyCanExecuteChangedFor(nameof(CreateCommand))]
-		private bool isContractOk;
-
-		/// <summary>
 		/// If Contract can be created
 		/// </summary>
 
 		public bool CanCreate =>
-			(this.IsParametersOk && this.IsRolesOk && this.IsContractOk
-			&& this.SelectedContractVisibilityItem is not null)
-			|| this.IsValidationDisabled;
+			this.IsParametersOk && this.IsRolesOk && this.IsSettingsOk
+			&& this.SelectedContractVisibilityItem is not null;
 
-		partial void OnIsContractOkChanged(bool value)
+		#endregion
+
+		#region Settings
+		/// <summary>
+		/// The choices of who can sign the new contract.
+		/// </summary>
+		public ObservableCollection<ContractPartsModeModel> PartsModeItems { get; } =
+		  [
+				new ContractPartsModeModel(ContractParts.ExplicitlyDefined, ServiceRef.Localizer[nameof(AppResources.ContractPartsNamed)]),
+				new ContractPartsModeModel(ContractParts.Open, ServiceRef.Localizer[nameof(AppResources.ContractPartsOpen)])
+		  ];
+
+		/// <summary>
+		/// The chosen parts mode.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(IsNamedParts))]
+		[NotifyPropertyChangedFor(nameof(IsOpenParts))]
+		private ContractPartsModeModel? selectedPartsMode;
+
+		/// <summary>
+		/// If only the people named in the contract can sign it.
+		/// </summary>
+		public bool IsNamedParts => !this.IsOpenParts;
+
+		/// <summary>
+		/// If anyone who can see the contract can sign it.
+		/// </summary>
+		public bool IsOpenParts => this.SelectedPartsMode?.PartsMode == ContractParts.Open;
+
+		/// <summary>
+		/// The local date from which signatures are accepted, or null for no start.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HasSignAfter))]
+		private DateTime? signAfterDate;
+
+		/// <summary>
+		/// The local time of day from which signatures are accepted.
+		/// </summary>
+		[ObservableProperty]
+		private TimeSpan? signAfterTime;
+
+		/// <summary>
+		/// The local date until which signatures are accepted, or null for no end.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HasSignBefore))]
+		private DateTime? signBeforeDate;
+
+		/// <summary>
+		/// The local time of day until which signatures are accepted.
+		/// </summary>
+		[ObservableProperty]
+		private TimeSpan? signBeforeTime;
+
+		/// <summary>
+		/// If the signing window has a start.
+		/// </summary>
+		public bool HasSignAfter => this.SignAfterDate.HasValue;
+
+		/// <summary>
+		/// If the signing window has an end.
+		/// </summary>
+		public bool HasSignBefore => this.SignBeforeDate.HasValue;
+
+		/// <summary>
+		/// How long the contract is valid, counted from when it is created.
+		/// </summary>
+		[ObservableProperty]
+		private Duration contractDuration = Duration.FromYears(1);
+
+		/// <summary>
+		/// How long the contract must be archived after it ends.
+		/// </summary>
+		[ObservableProperty]
+		private Duration archiveRequiredTime = Duration.FromYears(5);
+
+		/// <summary>
+		/// How long the contract may be archived after the required time.
+		/// </summary>
+		[ObservableProperty]
+		private Duration archiveOptionalTime = Duration.FromYears(5);
+
+		/// <summary>
+		/// If the settings are values the server accepts.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(CanCreate))]
+		[NotifyCanExecuteChangedFor(nameof(CreateCommand))]
+		private bool isSettingsOk = true;
+
+		/// <summary>
+		/// Why the settings can't be used, or empty.
+		/// </summary>
+		[ObservableProperty]
+		[NotifyPropertyChangedFor(nameof(HasSettingsError))]
+		private string settingsErrorText = string.Empty;
+
+		/// <summary>
+		/// If there is a settings error to show.
+		/// </summary>
+		public bool HasSettingsError => !string.IsNullOrEmpty(this.SettingsErrorText);
+
+		/// <summary>
+		/// The start of the signing window in UTC, or null.
+		/// </summary>
+		private DateTime? SignAfterUtc => ToUtc(this.SignAfterDate, this.SignAfterTime);
+
+		/// <summary>
+		/// The end of the signing window in UTC, or null.
+		/// </summary>
+		private DateTime? SignBeforeUtc => ToUtc(this.SignBeforeDate, this.SignBeforeTime);
+
+		partial void OnSelectedPartsModeChanged(ContractPartsModeModel? value)
 		{
-			if (this.CurrentStep?.Key == nameof(NewContractStep.Preview))
-				_ = this.UpdateCurrentStepValidityAsync();
+			this.OnSettingsChanged();
 		}
 
+		partial void OnSignAfterDateChanged(DateTime? value)
+		{
+			if (value.HasValue && !this.SignAfterTime.HasValue)
+				this.SignAfterTime = TimeSpan.Zero;
+			else if (!value.HasValue)
+				this.SignAfterTime = null;
+
+			this.OnSettingsChanged();
+		}
+
+		partial void OnSignAfterTimeChanged(TimeSpan? value)
+		{
+			this.OnSettingsChanged();
+		}
+
+		partial void OnSignBeforeDateChanged(DateTime? value)
+		{
+			if (value.HasValue && !this.SignBeforeTime.HasValue)
+				this.SignBeforeTime = new TimeSpan(23, 59, 0);
+			else if (!value.HasValue)
+				this.SignBeforeTime = null;
+
+			this.OnSettingsChanged();
+		}
+
+		partial void OnSignBeforeTimeChanged(TimeSpan? value)
+		{
+			this.OnSettingsChanged();
+		}
+
+		partial void OnContractDurationChanged(Duration value)
+		{
+			this.OnSettingsChanged();
+		}
+
+		partial void OnArchiveRequiredTimeChanged(Duration value)
+		{
+			this.OnSettingsChanged();
+		}
+
+		partial void OnArchiveOptionalTimeChanged(Duration value)
+		{
+			this.OnSettingsChanged();
+		}
+
+		/// <summary>
+		/// Removes the start of the signing window.
+		/// </summary>
+		[RelayCommand]
+		private void ClearSignAfter()
+		{
+			this.SignAfterDate = null;
+		}
+
+		/// <summary>
+		/// Removes the end of the signing window.
+		/// </summary>
+		[RelayCommand]
+		private void ClearSignBefore()
+		{
+			this.SignBeforeDate = null;
+		}
+
+		/// <summary>
+		/// Prefills the settings from the template.
+		/// </summary>
+		/// <param name="Template">The template the contract is created from.</param>
+		private void InitializeSettings(Contract Template)
+		{
+			ContractParts PartsMode = Template.PartsMode == ContractParts.Open ? ContractParts.Open : ContractParts.ExplicitlyDefined;
+			this.SelectedPartsMode = this.PartsModeItems.FirstOrDefault(Item => Item.PartsMode == PartsMode);
+
+			this.ContractDuration = Template.Duration ?? Duration.FromYears(1);
+			this.ArchiveRequiredTime = Template.ArchiveRequired ?? Duration.FromYears(5);
+			this.ArchiveOptionalTime = Template.ArchiveOptional ?? Duration.FromYears(5);
+
+			if (Template.SignAfter is DateTime SignAfter && SignAfter.ToUniversalTime() > DateTime.UtcNow)
+			{
+				DateTime Local = SignAfter.ToLocalTime();
+				this.SignAfterDate = Local.Date;
+				this.SignAfterTime = new TimeSpan(Local.Hour, Local.Minute, 0);
+			}
+
+			if (Template.SignBefore is DateTime SignBefore && SignBefore < DateTime.MaxValue)
+			{
+				DateTime Local = SignBefore.ToLocalTime();
+				this.SignBeforeDate = Local.Date;
+				this.SignBeforeTime = new TimeSpan(Local.Hour, Local.Minute, 0);
+			}
+
+			// Callers that preset the visibility, such as the token flows, set it on the template.
+			if (this.args?.SetVisibility == true)
+			{
+				this.SelectedContractVisibilityItem = this.ContractVisibilityItems.FirstOrDefault(Item => Item.Visibility == Template.Visibility)
+					?? this.SelectedContractVisibilityItem;
+			}
+
+			this.CheckSettingsValid();
+		}
+
+		/// <summary>
+		/// Revalidates the settings, and the step when it is showing.
+		/// </summary>
+		private void OnSettingsChanged()
+		{
+			if (this.CurrentStep?.Key == nameof(NewContractStep.Check))
+				_ = this.UpdateCurrentStepValidityAsync();
+			else
+				this.CheckSettingsValid();
+
+			this.OnOptionsChanged();
+		}
+
+		/// <summary>
+		/// Checks the settings against what the server accepts, and sets the error text.
+		/// </summary>
+		/// <returns>If the settings can be used.</returns>
+		private bool CheckSettingsValid()
+		{
+			string Error = string.Empty;
+			DateTime? SignAfter = this.SignAfterUtc;
+			DateTime? SignBefore = this.SignBeforeUtc;
+
+			if (!IsLongerThanZero(this.ContractDuration))
+				Error = ServiceRef.Localizer[nameof(AppResources.ContractSettingsDurationInvalid)];
+			else if (this.ArchiveRequiredTime.Negation || this.ArchiveOptionalTime.Negation)
+				Error = ServiceRef.Localizer[nameof(AppResources.ContractSettingsArchiveInvalid)];
+			else if (SignAfter.HasValue && SignBefore.HasValue && SignBefore.Value <= SignAfter.Value)
+				Error = ServiceRef.Localizer[nameof(AppResources.ContractSettingsWindowOrder)];
+			else if (SignBefore.HasValue && SignBefore.Value <= DateTime.UtcNow)
+				Error = ServiceRef.Localizer[nameof(AppResources.ContractSettingsWindowPassed)];
+
+			this.SettingsErrorText = Error;
+			this.IsSettingsOk = string.IsNullOrEmpty(Error);
+			return this.IsSettingsOk;
+		}
+
+		/// <summary>
+		/// Checks if a duration is longer than zero.
+		/// </summary>
+		/// <param name="Value">The duration.</param>
+		/// <returns>If it is longer than zero.</returns>
+		private static bool IsLongerThanZero(Duration Value)
+		{
+			if (Value.Negation)
+				return false;
+
+			DateTime Start = DateTime.UtcNow;
+			try
+			{
+				return Start + Value > Start;
+			}
+			catch (ArgumentOutOfRangeException)
+			{
+				return true;
+			}
+		}
+
+		/// <summary>
+		/// Combines a local date and time of day into UTC.
+		/// </summary>
+		/// <param name="Date">The local date, or null.</param>
+		/// <param name="Time">The local time of day, or null for midnight.</param>
+		/// <returns>The point in time in UTC, or null without a date.</returns>
+		private static DateTime? ToUtc(DateTime? Date, TimeSpan? Time)
+		{
+			if (!Date.HasValue)
+				return null;
+
+			DateTime Local = DateTime.SpecifyKind(Date.Value.Date + (Time ?? TimeSpan.Zero), DateTimeKind.Local);
+			return Local.ToUniversalTime();
+		}
 		#endregion
 
 		#region Methods
@@ -256,10 +628,9 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 
 			if (this.args is null || this.args?.Template is null)
 			{
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.Error)],
-					ServiceRef.Localizer[nameof(AppResources.SomethingWentWrong)],
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				await ServiceRef.AlertService.ShowErrorAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertContractTemplateNotOpenedTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertContractTemplateMissingBody)]);
 				await this.GoBack();
 				return;
 			}
@@ -267,52 +638,32 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			try
 			{
 				this.Contract = await ObservableContract.CreateAsync(this.args.Template);
+				this.InitializeSettings(this.args.Template);
 				this.Contract.ParameterChanged += this.Parameter_PropertyChanged;
+				ServiceRef.ContractOrchestratorService.IdentityPetitionAnswered += this.OrchestratorService_IdentityPetitionAnswered;
 				this.Contract.PartChanged += (_, __) =>
 				{
 					this.OnPropertyChanged(nameof(this.HasSelectedRoles));
 					this.OnPropertyChanged(nameof(this.ShowNoRolesWarning));
+					this.OnPropertyChanged(nameof(this.PrimaryActionText));
 					_ = this.UpdateCurrentStepValidityAsync();
 				};
 
 
 				TaskCompletionSource<bool> HasInitializedParameters = new();
+				List<string> PresetsNotFilled = [];
 
 				MainThread.BeginInvokeOnMainThread(async () =>
 				{
 					if (this.args.ParameterValues is not null)
 					{
-						// Set the parameter values
-						foreach (ObservableParameter Parameter in this.Contract.Parameters)
-						{
-							if (this.args.ParameterValues.TryGetValue(Parameter.Parameter.Name, out object? Value))
-								Parameter.Value = Value;
-						}
+						// The values the contract was opened with, such as from a link. One that can't be filled in closes
+						// the contract below, so it is never signed with other values than those given.
+						PresetsNotFilled = this.ApplyParameterPresets(this.args.ParameterValues);
 
-						lock (this.debounceLock)
-						{
-							if (this.debounceValidationTimer is not null)
-							{
-								this.debounceValidationTimer.Stop();
-								this.debounceValidationTimer.Dispose();
-								this.debounceValidationTimer = null;
-							}
-						}
-						// Set Role values
-						foreach (ObservableRole RoleItem in this.Contract.Roles)
-						{
-							if (this.args.ParameterValues.TryGetValue(RoleItem.Role.Name, out object? RoleValue))
-							{
-								if (RoleValue is string LegalID)
-									await RoleItem.AddPart(LegalID, PresetFromArgs: true);
-							}
-						}
-						// If my own ID was preselected for any role, lock role selection
-						string? MyIdInit = ServiceRef.TagProfile.LegalIdentity?.Id;
-						if (!string.IsNullOrEmpty(MyIdInit))
-						{
-							this.AreRolesLockedForMe = this.Contract.Roles.Any(r => r.Parts.Any(p => p.LegalId == MyIdInit));
-						}
+						this.validationTimer?.Stop();
+						// The people the contract was opened with, by role.
+						PresetsNotFilled.AddRange(await this.ApplyRolePresetsAsync(this.args.ParameterValues));
 					}
 					foreach (ObservableParameter Parameter in this.Contract.Parameters)
 					{
@@ -324,33 +675,60 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 							|| Parameter.Parameter is TimeParameter
 							|| Parameter.Parameter is DurationParameter
 							|| Parameter.Parameter is ContractReferenceParameter
-							|| Parameter.Parameter is GeoParameter)
+							|| Parameter.Parameter is GeoParameter
+							|| Parameter.Parameter is CalcParameter
+							|| Parameter.Parameter is RoleParameter
+							|| Parameter.Parameter is AttachmentParameter)
 						{
+							// Calculated values and values from signers' IDs can't be edited here. They are shown so the
+							// user sees what the contract will hold. A file starts empty, whatever name the template gives
+							// it, so the contract is only created with files the user chose.
+							if (Parameter is ObservableAttachmentParameter File)
+								File.ClearTemplateFile();
+
 							this.EditableParameters.Add(Parameter);
 						}
 					}
+					this.SortParameters();
 					this.OnPropertyChanged(nameof(this.HasRoles));
 					this.OnPropertyChanged(nameof(this.HasParameters));
 
 					HasInitializedParameters.SetResult(true);
 				});
 				await HasInitializedParameters.Task;
+
+				if (PresetsNotFilled.Count > 0)
+				{
+					if (!this.hasClosed)
+						await ShowValuesNotFitAsync(PresetsNotFilled);
+
+					await this.CloseAsync();
+					return;
+				}
+
+				// The payment service's terms are filled in before the user sees the form.
+				if (this.args.ServiceTerms is not null && !await this.ReceiveServiceTermsAsync(this.args.ServiceTerms))
+				{
+					await this.CloseAsync();
+					return;
+				}
+
+				// The sentences under the values are found once, before the first check fills them in.
+				this.BuildSentenceIndex();
+
 				// One-time validation after presets, no debounce
 				await this.ValidateParametersAsync();
 				this.InitializeSteps();
 
 				// Multi-select: do not auto-select any role. Keep user in control.
 
-				await this.GoToState(NewContractStep.Intro);
-				this.CurrentStep = this.Steps.FirstOrDefault(Step => Step.Key == nameof(NewContractStep.Intro));
+				this.CurrentStep = this.Steps.FirstOrDefault();
 			}
 			catch (Exception Ex4)
 			{
 				ServiceRef.LogService.LogException(Ex4);
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.Error)],
-					ServiceRef.Localizer[nameof(AppResources.SomethingWentWrong)],
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				await ServiceRef.AlertService.ShowExceptionAsync(Ex4,
+					ServiceRef.Localizer[nameof(AppResources.AlertContractTemplateNotOpenedTitle)]);
 				await this.GoBack();
 				// TODO: Handle error, perhaps change to an error state
 			}
@@ -362,8 +740,39 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			if (this.Contract is not null)
 			{
 				this.Contract.ParameterChanged -= this.Parameter_PropertyChanged;
+				this.Contract.PartChanged -= this.Contract_RolePartsChanged;
 			}
+			ServiceRef.ContractOrchestratorService.IdentityPetitionAnswered -= this.OrchestratorService_IdentityPetitionAnswered;
+			this.hasClosed = true;
+			if (this.validationTimer is not null)
+			{
+				this.validationTimer.Stop();
+				this.validationTimer.Tick -= this.OnValidationTimerTickAsync;
+			}
+
+			// Waiting for the payment service's terms stops when the user leaves.
+			this.closing.Cancel();
+
+			// A file that couldn't be added is left for later when the page closes.
+			this.uploadChoice?.TrySetResult(ContractFileUploadChoice.FinishLater);
+
 			await base.OnDisposeAsync();
+		}
+
+		/// <summary>
+		/// Shows the answer to an identity request on the part it was sent for.
+		/// </summary>
+		private async Task OrchestratorService_IdentityPetitionAnswered(object? Sender, IdentityPetitionAnsweredEventArgs e)
+		{
+			try
+			{
+				if (this.Contract is not null)
+					await this.Contract.ApplyIdentityAnswerAsync(e);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
 		}
 
 		/// <summary>
@@ -396,76 +805,266 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			if (this.Steps.Count > 0)
 				return;
 
-			string[] Order = [nameof(NewContractStep.Intro), nameof(NewContractStep.Parameters), nameof(NewContractStep.Roles), nameof(NewContractStep.Preview)];
+			// Up to three steps. Filling in is skipped when there is nothing to fill in, and choosing who signs when every
+			// role already has the people it needs, such as those the caller set.
+			List<string> Order = [];
+
+			// The service's offers are chosen on the step of filling in, so it is shown for them too.
+			if (this.InputParameters.Count > 0 || this.HasServiceOffers)
+				Order.Add(nameof(NewContractStep.Parameters));
+
+			if (!this.AreRolesFilledAtStart())
+				Order.Add(nameof(NewContractStep.Roles));
+
+			Order.Add(nameof(NewContractStep.Check));
+
 			int I = 0;
 			foreach (string Key in Order)
 			{
 				Func<Task<bool>>? ValidateFunc = null;
-				if (Key == nameof(NewContractStep.Intro))
-				{
-					// Intro is informational; always valid
-					ValidateFunc = () => Task.FromResult(true);
-				}
-				else if (Key == nameof(NewContractStep.Parameters))
+				if (Key == nameof(NewContractStep.Parameters))
 				{
 					ValidateFunc = () =>
 					{
-						if (this.IsValidationDisabled)
-							return Task.FromResult(true);
-						bool Ok = true;
-						foreach (ObservableParameter Param in this.EditableParameters)
-						{
-							if (Param.Value is null || !Param.IsValid)
-							{
-								Ok = false;
-								break;
-							}
-						}
+						bool Ok = this.AreParametersComplete();
 						this.IsParametersOk = Ok;
 						return Task.FromResult(Ok);
 					};
 				}
 				else if (Key == nameof(NewContractStep.Roles))
 				{
-					ValidateFunc = () => Task.FromResult(this.IsValidationDisabled || this.CheckRolesValid());
+					ValidateFunc = () => Task.FromResult(this.CheckRolesValid());
 				}
-				else if (Key == nameof(NewContractStep.Preview))
+				else if (Key == nameof(NewContractStep.Check))
 				{
-					ValidateFunc = () => Task.FromResult(this.IsValidationDisabled || this.IsContractOk);
+					ValidateFunc = () => Task.FromResult(this.CheckSettingsValid() && this.CheckRolesValid() && this.IsParametersOk);
 				}
 
 				this.Steps.Add(new StepDescriptor
 				{
 					Key = Key,
-					Title = Key,
+					Title = GetStepTitle(Key),
 					Index = I++,
 					ValidateAsync = ValidateFunc
 				});
 			}
 		}
 
+		/// <summary>
+		/// Gets the localized title of a wizard step.
+		/// </summary>
+		/// <param name="Key">The step's key, the name of a <see cref="NewContractStep"/>.</param>
+		/// <returns>The localized title.</returns>
+		private static string GetStepTitle(string Key)
+		{
+			return Key switch
+			{
+				nameof(NewContractStep.Parameters) => ServiceRef.Localizer[nameof(AppResources.ContractStepFill)],
+				nameof(NewContractStep.Roles) => ServiceRef.Localizer[nameof(AppResources.ContractStepWhoSigns)],
+				nameof(NewContractStep.Check) => ServiceRef.Localizer[nameof(AppResources.ContractStepCheck)],
+				_ => Key
+			};
+		}
+
+		/// <summary>
+		/// Checks the roles. The user doesn't have to take a role: they can create a contract for others to sign.
+		/// </summary>
+		/// <returns>If every role has the parts it needs.</returns>
 		private bool CheckRolesValid()
+		{
+			bool Ok = this.AreRoleCountsMet();
+			this.IsRolesOk = Ok;
+			return Ok;
+		}
+
+		/// <summary>
+		/// Checks that every role has at least the parts it requires. In an open contract, anyone can sign later.
+		/// </summary>
+		/// <returns>If every role meets its minimum count.</returns>
+		private bool AreRoleCountsMet()
 		{
 			if (this.Contract is null)
 				return false;
 
-			// Must have at least one role selected by the current user
-			bool HasMySelection = this.HasSelectedRoles;
+			if (this.IsOpenParts)
+				return true;
 
-			// All roles must meet their minimum part requirements
-			bool MinCountsOk = true;
 			foreach (ObservableRole Role in this.Contract.Roles)
 			{
 				if (Role.Parts.Count < Role.MinCount)
+					return false;
+			}
+
+			return true;
+		}
+
+		/// <summary>
+		/// Checks if a parameter is ready for creation: it is valid, and has a value unless the template lets it be empty.
+		/// </summary>
+		/// <param name="Parameter">The parameter to check.</param>
+		/// <returns>If the parameter is complete.</returns>
+		private static bool IsParameterComplete(ObservableParameter Parameter)
+		{
+			// A file is complete when a chosen file fits, or when none is chosen and none is required.
+			if (Parameter is ObservableAttachmentParameter File)
+				return File.IsComplete;
+
+			// The user can't fill these in otherwise, so they never hold the step back.
+			if (IsReadOnlyParameter(Parameter))
+				return true;
+
+			if (!Parameter.IsValid)
+				return false;
+
+			return !(Parameter.IsValueMissing && Parameter.Parameter.ErrorReason == ParameterErrorReason.LacksValue);
+		}
+
+		/// <summary>
+		/// Checks if a parameter is shown without an input: a calculated value, or a value from a signer's ID.
+		/// </summary>
+		/// <param name="Parameter">The parameter.</param>
+		/// <returns>If the user can't fill in the parameter.</returns>
+		private static bool IsReadOnlyParameter(ObservableParameter Parameter)
+		{
+			return Parameter.Parameter is CalcParameter or RoleParameter;
+		}
+
+		/// <summary>
+		/// The files the user chose for the contract that fit, to be added once it is created.
+		/// </summary>
+		private IReadOnlyList<ObservableAttachmentParameter> ChosenFiles => [.. this.EditableParameters
+			.OfType<ObservableAttachmentParameter>()
+			.Where(File => File.IsChosenFileReady)];
+
+		/// <summary>
+		/// Sorts the parameters into the values the user fills in, the calculated values, and the values from people's IDs,
+		/// the values of each role together.
+		/// </summary>
+		private void SortParameters()
+		{
+			this.InputParameters.Clear();
+			this.CalculatedParameters.Clear();
+			this.RoleReferences.Clear();
+
+			Dictionary<string, List<ObservableRoleParameter>> ByRole = new();
+			List<string> RoleOrder = new();
+
+			foreach (ObservableParameter Parameter in this.EditableParameters)
+			{
+				// The sentences under the values mark encrypted values, values that aren't saved and values from IDs.
+				Parameter.DetailMarkOf = this.FindDetailMark;
+
+				if (Parameter is ObservableCalcParameter)
+					this.CalculatedParameters.Add(Parameter);
+				else if (Parameter is ObservableRoleParameter RoleParameter)
 				{
-					MinCountsOk = false;
-					break;
+					if (!ByRole.TryGetValue(RoleParameter.RoleName, out List<ObservableRoleParameter>? Items))
+					{
+						Items = new();
+						ByRole[RoleParameter.RoleName] = Items;
+						RoleOrder.Add(RoleParameter.RoleName);
+					}
+
+					Items.Add(RoleParameter);
+				}
+				else
+					this.InputParameters.Add(Parameter);
+			}
+
+			foreach (string Role in RoleOrder)
+			{
+				foreach (ObservableRoleParameter Reference in ByRole[Role])
+				{
+					Reference.ShowsReferenceDivider = this.RoleReferences.Count > 0;
+					this.RoleReferences.Add(Reference);
 				}
 			}
 
-			bool Ok = HasMySelection && MinCountsOk;
-			this.IsRolesOk = Ok;
-			return Ok;
+			this.UpdateRoleReferenceSources();
+
+			if (this.Contract is not null)
+			{
+				this.Contract.PartChanged -= this.Contract_RolePartsChanged;
+				this.Contract.PartChanged += this.Contract_RolePartsChanged;
+			}
+
+			this.OnPropertyChanged(nameof(this.HasCalculatedParameters));
+			this.OnPropertyChanged(nameof(this.HasRoleReferences));
+		}
+
+		/// <summary>
+		/// The words of the marks in the contract's sentences under the values, made once for the language they are in.
+		/// </summary>
+		private ContractDetailWording? detailWording;
+
+		/// <summary>
+		/// The language <see cref="detailWording"/> is in.
+		/// </summary>
+		private CultureInfo? detailWordingCulture;
+
+		/// <summary>
+		/// Finds how a value is marked in the contract's sentences under the values, by its parameter's name, while the
+		/// contract is created.
+		/// </summary>
+		/// <param name="Name">The parameter's name.</param>
+		/// <returns>The mark, or null when the contract has no such parameter.</returns>
+		private ContractDetailMark? FindDetailMark(string Name)
+		{
+			if (this.Contract is null)
+				return null;
+
+			foreach (ObservableParameter Parameter in this.Contract.Parameters)
+			{
+				if (Parameter.Name == Name)
+					return Parameter.GetDetailMark(true, this.GetDetailWording());
+			}
+
+			return null;
+		}
+
+		/// <summary>
+		/// Gets the words of the marks in the contract's sentences, made again only when the app's language changed.
+		/// </summary>
+		/// <returns>The words.</returns>
+		private ContractDetailWording GetDetailWording()
+		{
+			CultureInfo Culture = NeuroAccessMaui.Services.Localization.LocalizationManager.Current.CurrentCulture;
+
+			if (this.detailWording is null || !Equals(this.detailWordingCulture, Culture))
+			{
+				this.detailWording = NeuroAccessMaui.Extensions.ContractExtensions.DetailWording();
+				this.detailWordingCulture = Culture;
+			}
+
+			return this.detailWording;
+		}
+
+		/// <summary>
+		/// Says, for each value from an ID, if it comes from the user's own ID: when the user signs in its role, as the role's
+		/// first signer.
+		/// </summary>
+		private void UpdateRoleReferenceSources()
+		{
+			if (this.Contract is null)
+				return;
+
+			foreach (ObservableRoleParameter Reference in this.RoleReferences)
+			{
+				ObservableRole? Role = this.Contract.Roles.FirstOrDefault(Item => Item.Name == Reference.RoleName);
+				int Index = ((RoleParameter)Reference.Parameter).Index;
+
+				Reference.IsFromMyId = ContractDetailMarkRules.IsFromOwnId(Role?.IsSelectedByMe ?? false, Index);
+			}
+		}
+
+		/// <summary>
+		/// Says again whose IDs the values from IDs come from, when someone is chosen to sign in a role or taken out.
+		/// </summary>
+		/// <param name="Sender">The parts of the role that changed.</param>
+		/// <param name="Args">What changed.</param>
+		private void Contract_RolePartsChanged(object? Sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs Args)
+		{
+			MainThread.BeginInvokeOnMainThread(this.UpdateRoleReferenceSources);
 		}
 
 		private async Task UpdateCurrentStepValidityAsync()
@@ -473,12 +1072,6 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			if (this.CurrentStep?.ValidateAsync is null)
 			{
 				this.IsCurrentStepValid = true;
-				return;
-			}
-			if (this.IsValidationDisabled)
-			{
-				this.IsCurrentStepValid = true;
-				this.CurrentStep.IsComplete = true;
 				return;
 			}
 			bool Ok = false;
@@ -494,11 +1087,6 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			this.CurrentStep.IsComplete = Ok;
 		}
 
-		partial void OnIsValidationDisabledChanged(bool value)
-		{
-			_ = this.UpdateCurrentStepValidityAsync();
-		}
-
 		private async void NavigateStateForStep(StepDescriptor Step)
 		{
 			try
@@ -506,23 +1094,14 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 				NewContractStep Target = (NewContractStep)Enum.Parse(typeof(NewContractStep), Step.Key);
 				if (Target != NewContractStep.Loading && this.CurrentState != Step.Key)
 				{
-					if (Target == NewContractStep.Preview)
+					if (Target == NewContractStep.Check)
 					{
-						// Ensure preview is generated when entering preview step
-						await this.GoToPreview();
+						await this.GoToCheckAsync();
 					}
 					else if (Target == NewContractStep.Parameters)
 					{
 						// Suppress validation noise caused by initial UI bindings when entering the Parameters step
-						lock (this.debounceLock)
-						{
-							if (this.debounceValidationTimer is not null)
-							{
-								this.debounceValidationTimer.Stop();
-								this.debounceValidationTimer.Dispose();
-								this.debounceValidationTimer = null;
-							}
-						}
+						this.validationTimer?.Stop();
 						this.suppressParameterValidation = true;
 
 						await this.GoToState(Target);
@@ -574,19 +1153,75 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		}
 
 		[RelayCommand]
-		private void GoNextStep()
+		private async Task GoNextStepAsync()
 		{
 			if (this.CurrentStep is null)
 				return;
+
+			// Values that are missing or wrong are shown, with a count, instead of going on.
+			if (this.CurrentStep.Key == nameof(NewContractStep.Parameters) && !await this.AreParametersReadyAsync())
+				return;
+
 			int NextIndex = this.CurrentStep.Index + 1;
 			if (NextIndex < this.Steps.Count)
 			{
 				this.CurrentStep = this.Steps[NextIndex];
 			}
-			else if (this.CurrentStep.Key == nameof(NewContractStep.Preview))
+			else if (this.CurrentStep.Key == nameof(NewContractStep.Check))
 			{
-				_ = this.CreateAsync();
+				// The user ticks that they have read the contract first, as when signing.
+				if (!this.IsContractRead)
+					return;
+
+				await this.CheckCanCreateAsync();
+
+				if (this.AreParametersComplete() && this.AreRoleCountsMet() && this.CheckSettingsValid())
+					await this.CreateAsync();
 			}
+		}
+
+		/// <summary>
+		/// Checks that every parameter is filled in and accepted. When one isn't, values nobody has filled in are shown as
+		/// errors from now on, and the banner counts the parameters that need a fix.
+		/// </summary>
+		/// <returns>If the user can go on to the next step.</returns>
+		private async Task<bool> AreParametersReadyAsync()
+		{
+			if (this.IsServiceOfferMissing)
+			{
+				await ShowServiceOfferMissingAsync();
+				return false;
+			}
+
+			await this.FlushValidationAsync();
+
+			if (this.EditableParameters.All(IsParameterComplete))
+				return true;
+
+			if (!this.showMissingValues)
+			{
+				this.showMissingValues = true;
+				await MainThread.InvokeOnMainThreadAsync(this.ValidateParametersAsync);
+			}
+
+			await this.UpdateCurrentStepValidityAsync();
+			return false;
+		}
+
+		/// <summary>
+		/// Counts the parameters that need a fix, once the user has tried to go on with values missing or wrong. Called on
+		/// the main thread.
+		/// </summary>
+		private void UpdateParameterFixes()
+		{
+			ContractFieldState[] Fields = this.showMissingValues ? GetFieldStates(this.EditableParameters) : [];
+			int Target = ContractFillRules.FindFixTarget(Fields);
+
+			// The title is picked first, so the count's change notification reads the new one.
+			this.parameterFixTitle = ContractFillRules.GetFixTitle(Fields);
+			this.FirstParameterToFix = Target >= 0 ? this.EditableParameters[Target] : null;
+			this.ParameterFixCount = ContractFillRules.CountFixes(Fields);
+			this.OnPropertyChanged(nameof(this.ParameterFixText));
 		}
 
 		[RelayCommand]
@@ -594,14 +1229,6 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		{
 			if (this.CurrentStep is null)
 				return;
-			// Special case: transient preview -> always return to Intro regardless of CurrentStep pointer
-			if (this.IsTransientPreview && this.CurrentState == nameof(NewContractStep.Preview))
-			{
-				this.IsTransientPreview = false;
-				// Don't advance step progression; just go back to Intro state
-				_ = this.GoToState(NewContractStep.Intro);
-				return;
-			}
 
 			int PrevIndex = this.CurrentStep.Index - 1;
 			if (PrevIndex >= 0)
@@ -643,28 +1270,8 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 
 			await this.FlushValidationAsync();
 
-			bool ParametersOk = true;
-			foreach (ObservableParameter ParamItem in this.EditableParameters)
-			{
-				if (ParamItem.Value is null || !ParamItem.IsValid)
-				{
-					ParametersOk = false;
-					break;
-				}
-			}
-
-			bool RolesOk = this.HasSelectedRoles;
-			if (RolesOk)
-			{
-				foreach (ObservableRole Role in this.Contract.Roles)
-				{
-					if (Role.Parts.Count < Role.MinCount)
-					{
-						RolesOk = false;
-						break;
-					}
-				}
-			}
+			bool ParametersOk = this.AreParametersComplete();
+			bool RolesOk = this.AreRoleCountsMet();
 
 			MainThread.BeginInvokeOnMainThread(() =>
 			{
@@ -689,12 +1296,9 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 
 				Variables["Duration"] = this.Contract.Contract.Duration;
 
-				DateTime? FirstSignature = this.Contract.Contract.FirstSignatureAt;
-				if (FirstSignature.HasValue)
-				{
-					Variables["Now"] = FirstSignature.Value.ToLocalTime();
-					Variables["NowUtc"] = FirstSignature.Value.ToUniversalTime();
-				}
+				DateTime CalculationTime = this.Contract.Contract.FirstSignatureAt ?? DateTime.UtcNow;
+				Variables["Now"] = CalculationTime.ToLocalTime();
+				Variables["NowUtc"] = CalculationTime.ToUniversalTime();
 
 				foreach (ObservableParameter ParamLoop in this.Contract.Parameters)
 				ParamLoop.Parameter.Populate(Variables);
@@ -718,24 +1322,22 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 					string ValidationText = string.Empty;
 					try
 					{
-						if (await ParamToValidate.Parameter.IsParameterValid(Variables, ServiceRef.XmppService.ContractsClient).ConfigureAwait(false))
+						if (await ParamToValidate.Parameter.IsParameterValid(Variables, ServiceRef.XmppService.ContractsClient))
 						{
 							IsValid = true;
 							ValidationText = string.Empty;
 						}
-						else if(ParamToValidate.Value is null)
+						else if (ParamToValidate.Value is null)
 						{
-							ValidationText = string.Empty;
+							// A value nobody has entered yet only keeps the step incomplete, until the user tries to go on.
+							IsValid = ParamToValidate.Parameter.ErrorReason == ParameterErrorReason.LacksValue && !this.showMissingValues;
+							ValidationText = IsValid ? string.Empty : ParameterMessages.GetErrorText(ParamToValidate.Parameter);
 						}
 						else
 						{
 							IsValid = IsValid || ParamToValidate.Parameter.ErrorText == ContractStatus.ClientIdentityInvalid.ToString();
-							ValidationText = ParamToValidate.Parameter.ErrorText;
+							ValidationText = IsValid ? string.Empty : ParameterMessages.GetErrorText(ParamToValidate.Parameter);
 						}
-
-						// Optional: keep debug noise low when simply entering the Parameters step
-						if (!this.suppressParameterValidation)
-							ServiceRef.LogService.LogDebug($"Parameter '{ParamToValidate.Parameter.Name}' validation result: {IsValid}, Error: {ParamToValidate.Parameter.ErrorReason} - {ValidationText}");
 					}
 					catch (Exception Ex2)
 					{
@@ -747,16 +1349,46 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 
 				(ObservableParameter Param, bool IsValid, string ValidationText)[] Results = await Task.WhenAll(ValidationTasks);
 
+				// Contracts this one refers to are loaded by the check, so the labels of their values can be read now.
+				List<(string Name, string ContractId, string Label)> ReferenceLabels = await this.FindReferenceLabelsAsync();
+
 				// Update UI in a batch on the main thread:
 				await MainThread.InvokeOnMainThreadAsync(() =>
 				{
 					foreach ((ObservableParameter Param, bool IsValid, string ValidationText) Result in Results)
 					{
-						Result.Param.IsValid = Result.IsValid;
-						Result.Param.ValidationText = Result.ValidationText;
+						// Values the user can't change aren't shown as errors. A calculated value is shown as worked out now.
+						bool ReadOnly = IsReadOnlyParameter(Result.Param);
+
+						if (Result.Param is ObservableAttachmentParameter File)
+						{
+							// A file's own check says what doesn't fit; a missing one is shown once the user tries to go on.
+							bool ShowsMissing = File.IsMissingRequiredFile && this.showMissingValues;
+
+							File.IsValid = File.IsComplete || (File.IsMissingRequiredFile && !this.showMissingValues);
+							File.ValidationText = ShowsMissing ? ServiceRef.Localizer[nameof(AppResources.ParameterFileRequired)] : string.Empty;
+						}
+						else
+						{
+							Result.Param.IsValid = Result.IsValid || ReadOnly;
+							Result.Param.ValidationText = ReadOnly ? string.Empty : Result.ValidationText;
+						}
+
+						if (Result.Param is ObservableCalcParameter Calc)
+						{
+							Calc.RefreshValue();
+							Calc.RefreshUnit();
+						}
+						else if (Result.Param is ObservableNumericalParameter Numerical)
+							Numerical.RefreshUnit();
 					}
 					// Reflect aggregate state for step gating without triggering another validation run
-					this.IsParametersOk = this.EditableParameters.All(p => p.Value is not null && p.IsValid);
+					this.IsParametersOk = this.AreParametersComplete();
+					this.UpdateParameterFixes();
+
+					// The sentences under the values follow this check, not each key the user presses.
+					this.KeepReferenceLabels(ReferenceLabels);
+					this.RefillContractPassages();
 				});
 			}
 			catch (Exception Ex)
@@ -765,78 +1397,57 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			}
 		}
 
-		private void DebounceValidateParameters()
+		private void ScheduleValidation()
 		{
-			lock (this.debounceLock)
+			if (this.hasClosed || this.disposedValue || App.Current is not App Application)
+				return;
+
+			if (this.validationTimer is null)
 			{
-				if (this.debounceValidationTimer is not null)
-				{
-					this.debounceValidationTimer.Stop();
-					this.debounceValidationTimer.Dispose();
-					this.debounceValidationTimer = null;
-				}
+				this.validationTimer = Application.Dispatcher.CreateTimer();
+				this.validationTimer.Interval = TimeSpan.FromMilliseconds(700);
+				this.validationTimer.IsRepeating = false;
+				this.validationTimer.Tick += this.OnValidationTimerTickAsync;
+			}
 
-				this.debounceValidationTimer = new Timer(700); // e.g., 1.5 seconds
-				this.debounceValidationTimer.Elapsed += async (s, e) =>
-				{
-					lock (this.debounceLock)
-					{
-						this.debounceValidationTimer?.Stop();
-						this.debounceValidationTimer?.Dispose();
-						this.debounceValidationTimer = null;
-					}
+			this.validationTimer.Stop();
+			this.validationTimer.Start();
+		}
 
-					// Run and store validation task
-					Task ValidationTask = MainThread.InvokeOnMainThreadAsync(async () =>
-					{
-						await this.ValidateParametersAsync();
-					});
-
-					// Store the task for possible awaiting later
-					this.latestValidationTask = ValidationTask;
-					await ValidationTask;
-					// After validation finishes, update step validity based on current flags (no re-validation)
-					await MainThread.InvokeOnMainThreadAsync(async () =>
-					{
-						await this.UpdateCurrentStepValidityAsync();
-					});
-				};
-				this.debounceValidationTimer.AutoReset = false;
-				this.debounceValidationTimer.Start();
+		private async void OnValidationTimerTickAsync(object? Sender, EventArgs e)
+		{
+			try
+			{
+				this.latestValidationTask = this.ValidateParametersAsync();
+				await this.latestValidationTask;
+				if (!this.hasClosed)
+					await this.UpdateCurrentStepValidityAsync();
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
 			}
 		}
+
 		private async Task FlushValidationAsync()
 		{
-			Task? ValidationTask = null;
 			this.IsValidatingParameters = true;
-
-			lock (this.debounceLock)
+			try
 			{
-				if (this.debounceValidationTimer is not null)
+				if (this.validationTimer?.IsRunning == true || this.latestValidationTask is null ||
+					this.CurrentState == nameof(NewContractStep.Check))
 				{
-					this.debounceValidationTimer.Stop();
-					this.debounceValidationTimer.Dispose();
-					this.debounceValidationTimer = null;
-					ValidationTask = MainThread.InvokeOnMainThreadAsync(this.ValidateParametersAsync);
-					this.latestValidationTask = ValidationTask;
+					this.validationTimer?.Stop();
+					this.latestValidationTask = this.ValidateParametersAsync();
 				}
-				else if (this.latestValidationTask is not null)
-				{
-					ValidationTask = this.latestValidationTask;
-				}
-				else
-				{
-					ValidationTask = MainThread.InvokeOnMainThreadAsync(this.ValidateParametersAsync);
-					this.latestValidationTask = ValidationTask;
-				}
+
+				await this.latestValidationTask;
 			}
-
-			if (ValidationTask is not null)
-				await ValidationTask;
-			this.IsValidatingParameters = false;
+			finally
+			{
+				this.IsValidatingParameters = false;
+			}
 		}
-
-
 
 		#endregion
 
@@ -848,17 +1459,28 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			if (this.Contract is null)
 				return;
 
+			string? MyId = ServiceRef.TagProfile.LegalIdentity?.Id;
+			string[] MyRoles = [.. this.Contract.Roles
+				.Where(Role => Role.Parts.Any(Part => Part.IsMe))
+				.Select(Role => Role.Name)];
+			if (MyRoles.Length > 0)
+			{
+				IReadOnlyList<ContractSigningBlocker> Blockers = await ContractSigningGuard.CheckBeforeCreationAsync(this.Contract.Contract, MyRoles);
+				if (Blockers.Count > 0)
+				{
+					await SigningBlockersViewModel.ShowAsync(Blockers);
+					return;
+				}
+			}
+
 			await this.GoToState(NewContractStep.Loading);
 
 			if (!await ServiceRef.AuthenticationService.AuthenticateUserAsync(AuthenticationPurpose.SignContract, true))
 			{
-				await this.GoToState(NewContractStep.Preview);
+				await this.GoToState(NewContractStep.Check);
 				return;
 			}
 
-			ContractsClient Client = ServiceRef.XmppService.ContractsClient;
-
-			Contract? CreatedContract = null;
 			List<Part> Parts = [];
 			foreach (ObservableRole Role in this.Contract.Roles)
 			{
@@ -868,103 +1490,152 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 				}
 			}
 
+			// Create through the XMPP service, which saves the contract before anything else can fail.
+			Contract CreatedContract;
 			try
 			{
-				CreatedContract = await Client.CreateContractAsync(
+				CreatedContract = await ServiceRef.XmppService.CreateContract(
 					this.Contract.Contract.ContractId,
 					[.. Parts],
 					this.Contract.Contract.Parameters,
 					this.SelectedContractVisibilityItem?.Visibility ?? this.Contract.Visibility,
-					ContractParts.ExplicitlyDefined,
-					this.Contract.Contract.Duration ?? Duration.FromYears(1),
-					this.Contract.Contract.ArchiveRequired ?? Duration.FromYears(5),
-					this.Contract.Contract.ArchiveOptional ?? Duration.FromYears(5),
-					null, null, false);
-				this.lastCreatedContract = CreatedContract;
-				await this.OpenCreatedContract();
-				// Sign for all selected roles (could be none)
-				string? MyId = ServiceRef.TagProfile.LegalIdentity?.Id;
-				if (!string.IsNullOrEmpty(MyId))
-				{
-					foreach (ObservableRole Role in this.Contract.Roles)
-					{
-						if (Role.Parts.Any(p => p.LegalId == MyId))
-						{
-							CreatedContract = await ServiceRef.XmppService.SignContract(CreatedContract, Role.Name, false);
-						}
-					}
-				}
-
-				foreach (Part Part in Parts)
-				{
-					if (this.args?.SuppressedProposalLegalIds is not null && Array.IndexOf<CaseInsensitiveString>(this.args.SuppressedProposalLegalIds, Part.LegalId) >= 0)
-						continue;
-
-					if (Part.LegalId == ServiceRef.TagProfile.LegalIdentity?.Id)
-						continue;
-
-					ContactInfo? Info = await ContactInfo.FindByLegalId(Part.LegalId);
-					ObservablePart? Participant = this.Contract.Roles
-						.SelectMany(Role => Role.Parts)
-						.FirstOrDefault(Candidate => Candidate.LegalId == Part.LegalId && Candidate.Role == Part.Role);
-					string? BareJid = Info?.BareJid;
-					if (string.IsNullOrWhiteSpace(BareJid))
-						BareJid = Participant?.GetJid();
-
-					if (string.IsNullOrWhiteSpace(BareJid))
-						continue;
-					await ServiceRef.XmppService.ContractsClient.AuthorizeAccessToContractAsync(CreatedContract.ContractId, BareJid, true);
-
-					string? FriendlyTarget = Info?.FriendlyName;
-					if (string.IsNullOrWhiteSpace(FriendlyTarget))
-						FriendlyTarget = Participant?.FriendlyName;
-					if (string.IsNullOrWhiteSpace(FriendlyTarget))
-						FriendlyTarget = BareJid;
-
-					string? Proposal = await ServiceRef.UiService.DisplayPrompt(ServiceRef.Localizer[nameof(AppResources.Proposal)],
-						ServiceRef.Localizer[nameof(AppResources.EnterProposal), FriendlyTarget],
-						ServiceRef.Localizer[nameof(AppResources.Send)],
-						ServiceRef.Localizer[nameof(AppResources.Cancel)]);
-
-					if (!string.IsNullOrEmpty(Proposal))
-						await ServiceRef.XmppService.SendContractProposal(CreatedContract, Part.Role, BareJid, Proposal);
-					else
-						await ServiceRef.XmppService.SendContractProposal(CreatedContract, Part.Role, BareJid, ServiceRef.Localizer[nameof(AppResources.ProposalDefaultMessage)]);
-				}
-			}
-			catch (Waher.Networking.XMPP.XmppException Ex)
-			{
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.ErrorTitle)],
-					Ex.Message,
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
+					this.IsOpenParts ? ContractParts.Open : ContractParts.ExplicitlyDefined,
+					this.ContractDuration,
+					this.ArchiveRequiredTime,
+					this.ArchiveOptionalTime,
+					this.SignAfterUtc,
+					this.SignBeforeUtc,
+					this.Contract.Contract.CanActAsTemplate);
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
 
-				//Todo: display contract errors
+				// Without an answer in time, the server may still have created the contract.
+				if (ExceptionMessages.MayHaveGoneThrough(Ex))
+				{
+					await ServiceRef.AlertService.ShowErrorAsync(
+						ServiceRef.Localizer[nameof(AppResources.AlertContractMaybeCreatedTitle)],
+						ServiceRef.Localizer[nameof(AppResources.AlertContractMaybeCreatedBody)],
+						SupportDetails: AlertRules.SupportText(Ex));
+				}
+				else
+				{
+					await ServiceRef.AlertService.ShowErrorAsync(
+						ServiceRef.Localizer[nameof(AppResources.AlertContractNotCreatedTitle)],
+						ContractErrorMessages.GetMessage(Ex, this.Contract.Contract),
+						SupportDetails: AlertRules.SupportText(Ex));
+				}
 
-			}
-
-			if (CreatedContract is null)
-			{
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.Error)],
-					ServiceRef.Localizer[nameof(AppResources.SomethingWentWrong)],
-					ServiceRef.Localizer[nameof(AppResources.Ok)]);
-				await this.GoToState(NewContractStep.Parameters);
+				await this.GoToState(NewContractStep.Check);
 				return;
 			}
 
 			// Directly open created contract (no Final step)
 			this.lastCreatedContract = CreatedContract;
-			// Complete the post-create TCS so ViewContract can update signing UI
-			this.postCreateCompletion?.TrySetResult(CreatedContract);
-			this.postCreateCompletion = null;
 
+			// The chosen files are added before anyone signs, since the Neuron takes files only until the first signature.
+			// When the user finishes later, the contract opens unsigned and nobody is invited yet.
+			(CreatedContract, bool FilesAdded) = await this.AddChosenFilesAsync(CreatedContract);
+			this.lastCreatedContract = CreatedContract;
+
+			if (!FilesAdded)
+			{
+				await this.OpenCreatedContract();
+				this.postCreateCompletion?.TrySetResult(CreatedContract);
+				this.postCreateCompletion = null;
+				return;
+			}
+
+			string? SigningRole = null;
+			try
+			{
+				await this.OpenCreatedContract();
+				if (MyRoles.Length > 0 && MyId == ServiceRef.TagProfile.LegalIdentity?.Id)
+				{
+					foreach (string Role in MyRoles)
+					{
+						SigningRole = Role;
+						CreatedContract = await ServiceRef.XmppService.SignContract(CreatedContract, Role, false);
+					}
+
+					SigningRole = null;
+				}
+
+				// The overview behind the invitation should already show the user's signatures.
+				this.postCreateCompletion?.TrySetResult(CreatedContract);
+
+				// One sheet invites everyone, with one message. Access is only granted to those the user sends to.
+				List<ObservablePart> Unreachable = [];
+				IReadOnlyList<InviteRecipient> Recipients = await InvitePartsViewModel.GetRecipientsAsync(this.Contract,
+					this.args?.SuppressedProposalLegalIds, false, Unreachable);
+
+				if (Recipients.Count > 0)
+					await InvitePartsViewModel.ShowAsync(CreatedContract, Recipients);
+
+				if (Unreachable.Count > 0)
+					await OfferIdentityRequestsAsync(Unreachable);
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				string ErrorTitle = SigningRole is null
+					? nameof(AppResources.AlertContractNotFinishedTitle)
+					: nameof(AppResources.ContractSignResultFailedTitle);
+				await ServiceRef.AlertService.ShowErrorAsync(
+					ServiceRef.Localizer[ErrorTitle],
+					ServiceRef.Localizer[nameof(AppResources.AlertContractSavedBody), ContractErrorMessages.GetMessage(Ex, CreatedContract, SigningRole)],
+					SupportDetails: AlertRules.SupportText(Ex));
+			}
+			finally
+			{
+				// Also release the overview if signing failed.
+				this.lastCreatedContract = CreatedContract;
+				this.postCreateCompletion?.TrySetResult(CreatedContract);
+				this.postCreateCompletion = null;
+			}
 		}
 
+
+		/// <summary>
+		/// Tells the user who wasn't invited because their identity isn't visible, so the app can't reach them, and offers to
+		/// ask them to show it. Once they do, the contract page offers to invite them.
+		/// </summary>
+		/// <param name="Parts">The parts who couldn't be reached.</param>
+		private static async Task OfferIdentityRequestsAsync(IReadOnlyList<ObservablePart> Parts)
+		{
+			ObservablePart[] Waiting = [.. Parts
+				.Where(Part => Part.CanRequestIdentityToInvite || Part.IsIdentityRequested)
+				.DistinctBy(Part => Part.LegalId)];
+
+			if (Waiting.Length == 0)
+				return;
+
+			string Names = string.Join(", ", Waiting.Select(Part => string.IsNullOrEmpty(Part.FriendlyName) ? Part.LegalId : Part.FriendlyName));
+			ObservablePart[] Requestable = [.. Waiting.Where(Part => Part.CanRequestIdentityToInvite)];
+
+			if (Requestable.Length == 0)
+			{
+				await ServiceRef.AlertService.ShowNoticeAsync(
+					ServiceRef.Localizer[nameof(AppResources.InviteNotSentTitle)],
+					ServiceRef.Localizer[nameof(AppResources.InviteWaitingForIdentity), Names]);
+				return;
+			}
+
+			// Why the invite waits is a notice, not a question: the request sheet that follows asks, so one sheet and one PIN
+			// remain, and Cancel on the sheet leaves the request for later.
+			_ = ServiceRef.ToastService.ShowTextAsync(ServiceRef.Localizer[nameof(AppResources.InviteNotSentNotice), Names]);
+
+			// One confirmation covers every request, so the user is asked once, not once per part.
+			IReadOnlyList<string> Sent = await ServiceRef.ContractOrchestratorService.RequestIdentitiesAsync(
+				[.. Requestable.Select(Part => new CaseInsensitiveString(Part.LegalId))], Requestable[0].IdentityRequestPurpose);
+
+			foreach (ObservablePart Part in Requestable)
+			{
+				if (Sent.Contains(Part.LegalId, StringComparer.OrdinalIgnoreCase))
+					Part.ShowIdentityRequested();
+			}
+		}
 
 		/// <summary>
 		/// A custom back command, similar to inherited GoBack with Views in mind
@@ -975,6 +1646,13 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		{
 			try
 			{
+				// The contract's text lies over the step it was opened from, so closing it goes back there.
+				if (this.IsReading)
+				{
+					this.CloseReading();
+					return;
+				}
+
 				NewContractStep CurrentStep = (NewContractStep)Enum.Parse(typeof(NewContractStep), this.CurrentState);
 
 				switch (CurrentStep)
@@ -982,9 +1660,8 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 					case NewContractStep.Loading:
 						await base.GoBack();
 						break;
-					case NewContractStep.Preview when this.IsTransientPreview:
-						this.IsTransientPreview = false;
-						await this.GoToState(NewContractStep.Intro);
+					case NewContractStep.Settings:
+						await this.SaveOptionsAsync();
 						break;
 					default:
 						if (this.CanGoBack)
@@ -1029,15 +1706,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			await this.GoToState(NewContractStep.Loading);
 
 			// Suppress initial validation during entry
-			lock (this.debounceLock)
-			{
-				if (this.debounceValidationTimer is not null)
-				{
-					this.debounceValidationTimer.Stop();
-					this.debounceValidationTimer.Dispose();
-					this.debounceValidationTimer = null;
-				}
-			}
+			this.validationTimer?.Stop();
 			this.suppressParameterValidation = true;
 
 			await this.GoToState(NewContractStep.Parameters);
@@ -1086,59 +1755,19 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		}
 
 		/// <summary>
-		/// Loads the humand readable part of the contract and navigates to the Preview view
+		/// Opens what a tap on a person in the contract opens: Your ID for the user's own row, else a sheet about the person
+		/// with what can be done with them. The contract isn't created yet, so it can't be sent to them from here.
 		/// </summary>
-		/// <returns></returns>
-		[RelayCommand(CanExecute = nameof(CanStateChange))]
-		private async Task GoToPreview()
+		/// <param name="Part">The person.</param>
+		/// <returns>A task that completes when the page or sheet has opened.</returns>
+		[RelayCommand(AllowConcurrentExecutions = false)]
+		private Task OpenPersonAsync(ObservablePart? Part)
 		{
-			if (this.Contract is null)
-				return;
+			if (Part is null)
+				return Task.CompletedTask;
 
-			await this.GoToState(NewContractStep.Loading);
-
-			foreach (Parameter Param in this.Contract.Contract.Parameters)
-			{
-				try
-				{
-					if (string.IsNullOrEmpty(Param.StringValue))
-						Param.StringValue = null;
-				}
-				catch (Exception Ex)
-				{
-					// Ignore
-				}
-			}
-
-			await this.ValidateParametersAsync(); // Populate All Parameters
-
-			foreach (Parameter Param in this.Contract.Contract.Parameters)
-			{
-				try
-				{
-					if (string.IsNullOrEmpty(Param.StringValue))
-						Param.StringValue = null;
-				}
-				catch (Exception Ex)
-				{
-					// Ignore
-				}
-			}
-			VerticalStackLayout? HumanReadableText = await this.Contract.Contract.ToMaui(this.Contract.Contract.DeviceLanguage());
-
-			await MainThread.InvokeOnMainThreadAsync(() =>
-			{
-				this.HumanReadableText = HumanReadableText;
-			});
-
-			await this.GoToState(NewContractStep.Preview);
-		}
-
-		[RelayCommand(CanExecute = nameof(CanStateChange))]
-		private async Task ShowPreviewFromIntro()
-		{
-			this.IsTransientPreview = true;
-			await this.GoToPreview();
+			string? RoleDescription = this.Contract?.Roles.FirstOrDefault(Role => Role.Parts.Contains(Part))?.Description;
+			return ContractPersonSheet.OpenAsync(Part, RoleDescription, false, null);
 		}
 
 		#endregion
@@ -1146,16 +1775,16 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 		#region Event Handlers
 
 		/// <summary>
-		/// Event handler for when a parameter changes.
-		/// Validates the parameter.
+		/// Validates edits. Refreshing a calculated value during validation must not start another pass.
 		/// </summary>
-		private void Parameter_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+		/// <param name="Sender">The parameter that changed.</param>
+		/// <param name="e">The property that changed.</param>
+		private void Parameter_PropertyChanged(object? Sender, PropertyChangedEventArgs e)
 		{
-			if (e.PropertyName == nameof(ObservableParameter.Value))
+			if (e.PropertyName == nameof(ObservableParameter.Value) && Sender is not ObservableCalcParameter &&
+				!this.suppressParameterValidation && !this.hasClosed)
 			{
-				if (this.suppressParameterValidation)
-					return;
-				this.DebounceValidateParameters();
+				MainThread.BeginInvokeOnMainThread(this.ScheduleValidation);
 			}
 		}
 
@@ -1167,6 +1796,8 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 				this.SelectedContractVisibilityItem = oldValue;
 				return;
 			}
+
+			this.OnOptionsChanged();
 		}
 
 		#endregion
@@ -1248,15 +1879,7 @@ namespace NeuroAccessMaui.UI.Pages.Contracts.NewContract
 			if (!this.disposedValue)
 			{
 				if (disposing)
-				{
-					// Dispose managed state (managed objects)
-					lock (this.debounceLock)
-					{
-						this.debounceValidationTimer?.Stop();
-						this.debounceValidationTimer?.Dispose();
-						this.debounceValidationTimer = null;
-					}
-				}
+					this.validationTimer?.Stop();
 
 				this.disposedValue = true;
 			}

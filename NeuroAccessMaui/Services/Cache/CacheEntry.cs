@@ -13,75 +13,44 @@ namespace NeuroAccessMaui.Services.Cache
 	[Index("ParentId")]
 	public class CacheEntry
 	{
-		private string? objectId = null;
-		private CaseInsensitiveString parentId = string.Empty;
-		private CaseInsensitiveString localFileName = string.Empty;
-		private CaseInsensitiveString url = string.Empty;
-		private CaseInsensitiveString contentType = string.Empty;
-		private DateTime expires = DateTime.MinValue;
-
-		/// <summary>
-		/// Contains information about a file in the local cache.
-		/// </summary>
-		public CacheEntry()
-		{
-		}
-
 		/// <summary>
 		/// Object ID
 		/// </summary>
 		[ObjectId]
-		public string? ObjectId
-		{
-			get => this.objectId;
-			set => this.objectId = value;
-		}
+		public string? ObjectId { get; set; }
 
 		/// <summary>
 		/// Timestamp of entry
 		/// </summary>
-		public DateTime Expires
-		{
-			get => this.expires;
-			set => this.expires = value;
-		}
+		public DateTime Expires { get; set; } = DateTime.MinValue;
 
 		/// <summary>
 		/// Associated Legal or Contract ID (Parent ID)
 		/// </summary>
 		[DefaultValueStringEmpty]
-		public CaseInsensitiveString ParentId
-		{
-			get => this.parentId;
-			set => this.parentId = value;
-		}
+		public CaseInsensitiveString ParentId { get; set; } = string.Empty;
 
 		/// <summary>
 		/// Local file name.
 		/// </summary>
 		[DefaultValueStringEmpty]
-		public CaseInsensitiveString LocalFileName
-		{
-			get => this.localFileName;
-			set => this.localFileName = value;
-		}
+		public CaseInsensitiveString LocalFileName { get; set; } = string.Empty;
 
 		/// <summary>
-		/// Local file name.
+		/// URL used as the cache key.
 		/// </summary>
-		public CaseInsensitiveString Url
-		{
-			get => this.url;
-			set => this.url = value;
-		}
+		public CaseInsensitiveString Url { get; set; } = string.Empty;
 
 		/// <summary>
 		/// Content-Type
 		/// </summary>
-		public CaseInsensitiveString ContentType
-		{
-			get => this.contentType;
-			set => this.contentType = value;
-		}
+		public CaseInsensitiveString ContentType { get; set; } = string.Empty;
+
+		/// <summary>
+		/// Cached content, stored in the encrypted database record. Empty for entries from older versions that stored the
+		/// content in <see cref="LocalFileName"/>.
+		/// </summary>
+		[DefaultValueNull]
+		public byte[]? Data { get; set; }
 	}
 }

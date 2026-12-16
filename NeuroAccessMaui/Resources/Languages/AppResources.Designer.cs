@@ -61,6 +61,15 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Abuse.
+        /// </summary>
+        public static string Abuse {
+            get {
+                return ResourceManager.GetString("Abuse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Accept.
         /// </summary>
         public static string Accept {
@@ -169,16 +178,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Add Contact to Contract.
-        /// </summary>
-        public static string AddContactToContract {
-            get {
-                return ResourceManager.GetString("AddContactToContract", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Add duration.
+        ///   Looks up a localized string similar to Add unit.
         /// </summary>
         public static string AddDuration {
             get {
@@ -367,20 +367,11 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to A peer review you requested has been rejected, due to a signature error..
+        ///   Looks up a localized string similar to A confirmation you asked for couldn't be checked, so it wasn't added..
         /// </summary>
         public static string APeerYouRequestedToReviewHasBeenRejectedDueToSignatureError {
             get {
                 return ResourceManager.GetString("APeerYouRequestedToReviewHasBeenRejectedDueToSignatureError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to A peer you requested to review your application, has rejected to approve it..
-        /// </summary>
-        public static string APeerYouRequestedToReviewHasRejected {
-            get {
-                return ResourceManager.GetString("APeerYouRequestedToReviewHasRejected", resourceCulture);
             }
         }
         
@@ -439,29 +430,11 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Applications.
-        /// </summary>
-        public static string Applications {
-            get {
-                return ResourceManager.GetString("Applications", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Before finalizing, please read through and ensure everything is correct.
         /// </summary>
         public static string ApplicationSummaryDescription {
             get {
                 return ResourceManager.GetString("ApplicationSummaryDescription", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your ID Application is sent for review. We will notify you when your ID is approved!.
-        /// </summary>
-        public static string ApplicationUnderReviewDescription {
-            get {
-                return ResourceManager.GetString("ApplicationUnderReviewDescription", resourceCulture);
             }
         }
         
@@ -498,15 +471,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string Approved {
             get {
                 return ResourceManager.GetString("Approved", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Apps.
-        /// </summary>
-        public static string Apps {
-            get {
-                return ResourceManager.GetString("Apps", resourceCulture);
             }
         }
         
@@ -610,7 +574,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Are you sure you want to revoke your identity from the application?.
+        ///   Looks up a localized string similar to Start over with a new ID? This ID is removed from the app, and you apply again. You can't undo this..
         /// </summary>
         public static string AreYouSureYouWantToRevokeYourLegalIdentity {
             get {
@@ -669,15 +633,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string Assessor {
             get {
                 return ResourceManager.GetString("Assessor", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Assets.
-        /// </summary>
-        public static string Assets {
-            get {
-                return ResourceManager.GetString("Assets", resourceCulture);
             }
         }
         
@@ -862,24 +817,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to To enable Beta features, go to the Home screen and open the settings page.
-        /// </summary>
-        public static string BetaFeatureInfo {
-            get {
-                return ResourceManager.GetString("BetaFeatureInfo", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to This feature is currently in a Beta state. To enable Beta features, open the settings page and enable beta features.
-        /// </summary>
-        public static string BetaFeatureMainPage {
-            get {
-                return ResourceManager.GetString("BetaFeatureMainPage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Beta features are under development and could lack functionality or design. However, some of their core features are available.
         /// </summary>
         public static string BetaFeaturesDescription {
@@ -921,6 +858,15 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string BirthDate {
             get {
                 return ResourceManager.GetString("BirthDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Block.
+        /// </summary>
+        public static string Block {
+            get {
+                return ResourceManager.GetString("Block", resourceCulture);
             }
         }
         
@@ -1146,6 +1092,2240 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string Chat {
             get {
                 return ResourceManager.GetString("Chat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share something.
+        /// </summary>
+        public static string ChatAttach {
+            get {
+                return ResourceManager.GetString("ChatAttach", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Close sharing.
+        /// </summary>
+        public static string ChatCloseShare {
+            get {
+                return ResourceManager.GetString("ChatCloseShare", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete from this phone.
+        /// </summary>
+        public static string ChatDeleteFromPhone {
+            get {
+                return ResourceManager.GetString("ChatDeleteFromPhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delivered.
+        /// </summary>
+        public static string ChatDelivered {
+            get {
+                return ResourceManager.GetString("ChatDelivered", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Edit.
+        /// </summary>
+        public static string ChatEdit {
+            get {
+                return ResourceManager.GetString("ChatEdit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to edited.
+        /// </summary>
+        public static string ChatEdited {
+            get {
+                return ResourceManager.GetString("ChatEdited", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Editing message.
+        /// </summary>
+        public static string ChatEditing {
+            get {
+                return ResourceManager.GetString("ChatEditing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Write a message, or share a photo, an ID, a contract or a payment..
+        /// </summary>
+        public static string ChatEmptyText {
+            get {
+                return ResourceManager.GetString("ChatEmptyText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No messages yet.
+        /// </summary>
+        public static string ChatEmptyTitle {
+            get {
+                return ResourceManager.GetString("ChatEmptyTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Bold.
+        /// </summary>
+        public static string ChatFormatBold {
+            get {
+                return ResourceManager.GetString("ChatFormatBold", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Bulleted list.
+        /// </summary>
+        public static string ChatFormatBulletList {
+            get {
+                return ResourceManager.GetString("ChatFormatBulletList", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Code.
+        /// </summary>
+        public static string ChatFormatCode {
+            get {
+                return ResourceManager.GetString("ChatFormatCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Code block.
+        /// </summary>
+        public static string ChatFormatCodeBlock {
+            get {
+                return ResourceManager.GetString("ChatFormatCodeBlock", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Italic.
+        /// </summary>
+        public static string ChatFormatItalic {
+            get {
+                return ResourceManager.GetString("ChatFormatItalic", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Link.
+        /// </summary>
+        public static string ChatFormatLink {
+            get {
+                return ResourceManager.GetString("ChatFormatLink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Numbered list.
+        /// </summary>
+        public static string ChatFormatNumberedList {
+            get {
+                return ResourceManager.GetString("ChatFormatNumberedList", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Quote.
+        /// </summary>
+        public static string ChatFormatQuote {
+            get {
+                return ResourceManager.GetString("ChatFormatQuote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Strikethrough.
+        /// </summary>
+        public static string ChatFormatStrikethrough {
+            get {
+                return ResourceManager.GetString("ChatFormatStrikethrough", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Forward.
+        /// </summary>
+        public static string ChatForward {
+            get {
+                return ResourceManager.GetString("ChatForward", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Forwarded.
+        /// </summary>
+        public static string ChatForwarded {
+            get {
+                return ResourceManager.GetString("ChatForwarded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can't send messages to this contact..
+        /// </summary>
+        public static string ChatForwardNotPossible {
+            get {
+                return ResourceManager.GetString("ChatForwardNotPossible", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Forward to.
+        /// </summary>
+        public static string ChatForwardTo {
+            get {
+                return ResourceManager.GetString("ChatForwardTo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hide formatting.
+        /// </summary>
+        public static string ChatHideFormatting {
+            get {
+                return ResourceManager.GetString("ChatHideFormatting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delivered {0}.
+        /// </summary>
+        public static string ChatInfoDelivered {
+            get {
+                return ResourceManager.GetString("ChatInfoDelivered", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Received {0}.
+        /// </summary>
+        public static string ChatInfoReceived {
+            get {
+                return ResourceManager.GetString("ChatInfoReceived", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Saved {0}.
+        /// </summary>
+        public static string ChatInfoSaved {
+            get {
+                return ResourceManager.GetString("ChatInfoSaved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sent {0}.
+        /// </summary>
+        public static string ChatInfoSent {
+            get {
+                return ResourceManager.GetString("ChatInfoSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Me.
+        /// </summary>
+        public static string ChatMe {
+            get {
+                return ResourceManager.GetString("ChatMe", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Message actions.
+        /// </summary>
+        public static string ChatMessageActions {
+            get {
+                return ResourceManager.GetString("ChatMessageActions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Online.
+        /// </summary>
+        public static string ChatOnline {
+            get {
+                return ResourceManager.GetString("ChatOnline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Preview.
+        /// </summary>
+        public static string ChatPreview {
+            get {
+                return ResourceManager.GetString("ChatPreview", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reply.
+        /// </summary>
+        public static string ChatReply {
+            get {
+                return ResourceManager.GetString("ChatReply", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Replying to {0}.
+        /// </summary>
+        public static string ChatReplyingTo {
+            get {
+                return ResourceManager.GetString("ChatReplyingTo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Replying to your message.
+        /// </summary>
+        public static string ChatReplyingToYourMessage {
+            get {
+                return ResourceManager.GetString("ChatReplyingToYourMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Go to latest message.
+        /// </summary>
+        public static string ChatScrollToLatest {
+            get {
+                return ResourceManager.GetString("ChatScrollToLatest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete chat from this phone.
+        /// </summary>
+        public static string ChatsDelete {
+            get {
+                return ResourceManager.GetString("ChatsDelete", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete.
+        /// </summary>
+        public static string ChatsDeleteConfirm {
+            get {
+                return ResourceManager.GetString("ChatsDeleteConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Chat deleted.
+        /// </summary>
+        public static string ChatsDeleted {
+            get {
+                return ResourceManager.GetString("ChatsDeleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The other person keeps their copy.
+        /// </summary>
+        public static string ChatsDeleteHint {
+            get {
+                return ResourceManager.GetString("ChatsDeleteHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All messages in this chat are deleted from this phone. {0} keeps their copy. This can't be undone..
+        /// </summary>
+        public static string ChatsDeleteMessage {
+            get {
+                return ResourceManager.GetString("ChatsDeleteMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All your notes are deleted from this phone. This can't be undone..
+        /// </summary>
+        public static string ChatsDeleteNotesMessage {
+            get {
+                return ResourceManager.GetString("ChatsDeleteNotesMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete the chat with {0}?.
+        /// </summary>
+        public static string ChatsDeleteQuestion {
+            get {
+                return ResourceManager.GetString("ChatsDeleteQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Notes you write here stay on this phone. They are never sent..
+        /// </summary>
+        public static string ChatSelfEmptyText {
+            get {
+                return ResourceManager.GetString("ChatSelfEmptyText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only on this phone.
+        /// </summary>
+        public static string ChatSelfSubtitle {
+            get {
+                return ResourceManager.GetString("ChatSelfSubtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No chats yet. Tap New to start one..
+        /// </summary>
+        public static string ChatsEmpty {
+            get {
+                return ResourceManager.GetString("ChatsEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sent.
+        /// </summary>
+        public static string ChatSent {
+            get {
+                return ResourceManager.GetString("ChatSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unread.
+        /// </summary>
+        public static string ChatsFilterUnread {
+            get {
+                return ResourceManager.GetString("ChatsFilterUnread", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unread ({0}).
+        /// </summary>
+        public static string ChatsFilterUnreadCount {
+            get {
+                return ResourceManager.GetString("ChatsFilterUnreadCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Camera.
+        /// </summary>
+        public static string ChatShareCamera {
+            get {
+                return ResourceManager.GetString("ChatShareCamera", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Contact.
+        /// </summary>
+        public static string ChatShareContact {
+            get {
+                return ResourceManager.GetString("ChatShareContact", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to My ID.
+        /// </summary>
+        public static string ChatShareMyId {
+            get {
+                return ResourceManager.GetString("ChatShareMyId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share in chat.
+        /// </summary>
+        public static string ChatShareTitle {
+            get {
+                return ResourceManager.GetString("ChatShareTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show formatting.
+        /// </summary>
+        public static string ChatShowFormatting {
+            get {
+                return ResourceManager.GetString("ChatShowFormatting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mark as read.
+        /// </summary>
+        public static string ChatsMarkRead {
+            get {
+                return ResourceManager.GetString("ChatsMarkRead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mute.
+        /// </summary>
+        public static string ChatsMute {
+            get {
+                return ResourceManager.GetString("ChatsMute", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Muted.
+        /// </summary>
+        public static string ChatsMuted {
+            get {
+                return ResourceManager.GetString("ChatsMuted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No notifications for new messages.
+        /// </summary>
+        public static string ChatsMuteHint {
+            get {
+                return ResourceManager.GetString("ChatsMuteHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New.
+        /// </summary>
+        public static string ChatsNew {
+            get {
+                return ResourceManager.GetString("ChatsNew", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No chats match your search..
+        /// </summary>
+        public static string ChatsNoMatches {
+            get {
+                return ResourceManager.GetString("ChatsNoMatches", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have read everything..
+        /// </summary>
+        public static string ChatsNoUnread {
+            get {
+                return ResourceManager.GetString("ChatsNoUnread", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pin to top.
+        /// </summary>
+        public static string ChatsPin {
+            get {
+                return ResourceManager.GetString("ChatsPin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pinned.
+        /// </summary>
+        public static string ChatsPinned {
+            get {
+                return ResourceManager.GetString("ChatsPinned", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Contact.
+        /// </summary>
+        public static string ChatsPreviewContact {
+            get {
+                return ResourceManager.GetString("ChatsPreviewContact", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Contract.
+        /// </summary>
+        public static string ChatsPreviewContract {
+            get {
+                return ResourceManager.GetString("ChatsPreviewContract", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Device.
+        /// </summary>
+        public static string ChatsPreviewDevice {
+            get {
+                return ResourceManager.GetString("ChatsPreviewDevice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID.
+        /// </summary>
+        public static string ChatsPreviewId {
+            get {
+                return ResourceManager.GetString("ChatsPreviewId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Payment request.
+        /// </summary>
+        public static string ChatsPreviewPaymentRequest {
+            get {
+                return ResourceManager.GetString("ChatsPreviewPaymentRequest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Photo.
+        /// </summary>
+        public static string ChatsPreviewPhoto {
+            get {
+                return ResourceManager.GetString("ChatsPreviewPhoto", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Token.
+        /// </summary>
+        public static string ChatsPreviewToken {
+            get {
+                return ResourceManager.GetString("ChatsPreviewToken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Search chats.
+        /// </summary>
+        public static string ChatsSearch {
+            get {
+                return ResourceManager.GetString("ChatsSearch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Chats.
+        /// </summary>
+        public static string ChatsTitle {
+            get {
+                return ResourceManager.GetString("ChatsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn notifications on.
+        /// </summary>
+        public static string ChatsUnmute {
+            get {
+                return ResourceManager.GetString("ChatsUnmute", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unpin.
+        /// </summary>
+        public static string ChatsUnpin {
+            get {
+                return ResourceManager.GetString("ChatsUnpin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} unread.
+        /// </summary>
+        public static string ChatsUnreadCount {
+            get {
+                return ResourceManager.GetString("ChatsUnreadCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You: {0}.
+        /// </summary>
+        public static string ChatsYouPrefix {
+            get {
+                return ResourceManager.GetString("ChatsYouPrefix", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} at {1}.
+        /// </summary>
+        public static string ChatTimeOnDay {
+            get {
+                return ResourceManager.GetString("ChatTimeOnDay", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to today at {0}.
+        /// </summary>
+        public static string ChatTimeToday {
+            get {
+                return ResourceManager.GetString("ChatTimeToday", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to yesterday at {0}.
+        /// </summary>
+        public static string ChatTimeYesterday {
+            get {
+                return ResourceManager.GetString("ChatTimeYesterday", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Typing….
+        /// </summary>
+        public static string ChatTyping {
+            get {
+                return ResourceManager.GetString("ChatTyping", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You.
+        /// </summary>
+        public static string ChatYou {
+            get {
+                return ResourceManager.GetString("ChatYou", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add.
+        /// </summary>
+        public static string ContactAdd {
+            get {
+                return ResourceManager.GetString("ContactAdd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add email address.
+        /// </summary>
+        public static string ContactAddEmail {
+            get {
+                return ResourceManager.GetString("ContactAddEmail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Import from a file.
+        /// </summary>
+        public static string ContactAddImport {
+            get {
+                return ResourceManager.GetString("ContactAddImport", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Contacts saved as a .vcf file.
+        /// </summary>
+        public static string ContactAddImportHint {
+            get {
+                return ResourceManager.GetString("ContactAddImportHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Contacts you import or type in stay unverified until they share their verified ID with you..
+        /// </summary>
+        public static string ContactAddNote {
+            get {
+                return ResourceManager.GetString("ContactAddNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add phone number.
+        /// </summary>
+        public static string ContactAddPhone {
+            get {
+                return ResourceManager.GetString("ContactAddPhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add {0} as a contact? They get a request to accept..
+        /// </summary>
+        public static string ContactAddQuestion {
+            get {
+                return ResourceManager.GetString("ContactAddQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan their code.
+        /// </summary>
+        public static string ContactAddScan {
+            get {
+                return ResourceManager.GetString("ContactAddScan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Point the camera at the QR code on their phone.
+        /// </summary>
+        public static string ContactAddScanHint {
+            get {
+                return ResourceManager.GetString("ContactAddScanHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show my code.
+        /// </summary>
+        public static string ContactAddShowCode {
+            get {
+                return ResourceManager.GetString("ContactAddShowCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Let them scan it with their app.
+        /// </summary>
+        public static string ContactAddShowCodeHint {
+            get {
+                return ResourceManager.GetString("ContactAddShowCodeHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose how to find the person..
+        /// </summary>
+        public static string ContactAddSubtitle {
+            get {
+                return ResourceManager.GetString("ContactAddSubtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add a contact.
+        /// </summary>
+        public static string ContactAddTitle {
+            get {
+                return ResourceManager.GetString("ContactAddTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Type it in.
+        /// </summary>
+        public static string ContactAddTypeIn {
+            get {
+                return ResourceManager.GetString("ContactAddTypeIn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Their chat address and name.
+        /// </summary>
+        public static string ContactAddTypeInHint {
+            get {
+                return ResourceManager.GetString("ContactAddTypeInHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is already in your contacts..
+        /// </summary>
+        public static string ContactAlreadyAdded {
+            get {
+                return ResourceManager.GetString("ContactAlreadyAdded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Away.
+        /// </summary>
+        public static string ContactAway {
+            get {
+                return ResourceManager.GetString("ContactAway", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete the backup.
+        /// </summary>
+        public static string ContactBackupDelete {
+            get {
+                return ResourceManager.GetString("ContactBackupDelete", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Backup deleted.
+        /// </summary>
+        public static string ContactBackupDeleted {
+            get {
+                return ResourceManager.GetString("ContactBackupDeleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete the backup from your provider's server? Your contacts on this phone stay. Backing up is turned off..
+        /// </summary>
+        public static string ContactBackupDeleteQuestion {
+            get {
+                return ResourceManager.GetString("ContactBackupDeleteQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} contacts backed up.
+        /// </summary>
+        public static string ContactBackupDoneMany {
+            get {
+                return ResourceManager.GetString("ContactBackupDoneMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 contact backed up.
+        /// </summary>
+        public static string ContactBackupDoneOne {
+            get {
+                return ResourceManager.GetString("ContactBackupDoneOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your contacts can be kept as one contact file in your account's private storage on your provider's server. Only your account can read it..
+        /// </summary>
+        public static string ContactBackupExplanation {
+            get {
+                return ResourceManager.GetString("ContactBackupExplanation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A backup of {0} contacts, made {1}..
+        /// </summary>
+        public static string ContactBackupFoundMany {
+            get {
+                return ResourceManager.GetString("ContactBackupFoundMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A backup of 1 contact, made {0}..
+        /// </summary>
+        public static string ContactBackupFoundOne {
+            get {
+                return ResourceManager.GetString("ContactBackupFoundOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Last backed up {0}.
+        /// </summary>
+        public static string ContactBackupLast {
+            get {
+                return ResourceManager.GetString("ContactBackupLast", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Backing up is on. Your contacts are backed up when you're online..
+        /// </summary>
+        public static string ContactBackupLater {
+            get {
+                return ResourceManager.GetString("ContactBackupLater", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Keep a copy in your account's private storage.
+        /// </summary>
+        public static string ContactBackupMenuHint {
+            get {
+                return ResourceManager.GetString("ContactBackupMenuHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not backed up yet.
+        /// </summary>
+        public static string ContactBackupNever {
+            get {
+                return ResourceManager.GetString("ContactBackupNever", resourceCulture);
+            }
+        }
+        
+		/// <summary>
+		/// Could not check the backup. Try again when connected.
+		/// </summary>
+		public static string ContactBackupUnavailable => ResourceManager.GetString("ContactBackupUnavailable", resourceCulture);
+
+		/// <summary>
+		/// The backup is incomplete or damaged. Your contacts have been kept.
+		/// </summary>
+		public static string ContactBackupInvalid => ResourceManager.GetString("ContactBackupInvalid", resourceCulture);
+
+		/// <summary>
+		/// There are no contacts to back up. Any existing backup is kept.
+		/// </summary>
+		public static string ContactBackupEmpty => ResourceManager.GetString("ContactBackupEmpty", resourceCulture);
+
+		/// <summary>
+		/// The server backup has changed. Restore it to merge your contacts before backing up again.
+		/// </summary>
+		public static string ContactBackupReview => ResourceManager.GetString("ContactBackupReview", resourceCulture);
+
+		/// <summary>
+		/// Legal ID reference
+		/// </summary>
+		public static string ContactExportLegalId => ResourceManager.GetString("ContactExportLegalId", resourceCulture);
+
+		/// <summary>
+		/// Include labels
+		/// </summary>
+		public static string ContactExportIncludeLabels => ResourceManager.GetString("ContactExportIncludeLabels", resourceCulture);
+
+		/// <summary>
+		/// Include legal ID references
+		/// </summary>
+		public static string ContactExportIncludeLegalId => ResourceManager.GetString("ContactExportIncludeLegalId", resourceCulture);
+
+		/// <summary>
+		/// Choose fewer contacts or exclude photos to make a smaller file.
+		/// </summary>
+		public static string ContactExportTooLarge => ResourceManager.GetString("ContactExportTooLarge", resourceCulture);
+
+		/// <summary>
+		/// Backup is off. Contact details saved only on this phone will stay here. You can back them up before moving your ID.
+		/// </summary>
+		public static string ContactTransferOff => ResourceManager.GetString("ContactTransferOff", resourceCulture);
+
+		/// <summary>
+		/// Your latest contacts could not be backed up. They may be missing on your new phone.
+		/// </summary>
+		public static string ContactTransferFailed => ResourceManager.GetString("ContactTransferFailed", resourceCulture);
+
+		/// <summary>
+		/// Continue move
+		/// </summary>
+		public static string ContactTransferContinue => ResourceManager.GetString("ContactTransferContinue", resourceCulture);
+
+		/// <summary>
+		/// Review backup
+		/// </summary>
+		public static string ContactTransferReview => ResourceManager.GetString("ContactTransferReview", resourceCulture);
+
+		/// <summary>
+		/// The latest backup is damaged. You can restore the previous copy shown here.
+		/// </summary>
+		public static string ContactBackupPrevious => ResourceManager.GetString("ContactBackupPrevious", resourceCulture);
+
+        /// <summary>
+        ///   Looks up a localized string similar to No backup found..
+        /// </summary>
+        public static string ContactBackupNone {
+            get {
+                return ResourceManager.GetString("ContactBackupNone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Back up now.
+        /// </summary>
+        public static string ContactBackupNow {
+            get {
+                return ResourceManager.GetString("ContactBackupNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A backup of your contacts was found. Restore it on this phone?.
+        /// </summary>
+        public static string ContactBackupOfferQuestion {
+            get {
+                return ResourceManager.GetString("ContactBackupOfferQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restore.
+        /// </summary>
+        public static string ContactBackupRestore {
+            get {
+                return ResourceManager.GetString("ContactBackupRestore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} contacts restored.
+        /// </summary>
+        public static string ContactBackupRestoredMany {
+            get {
+                return ResourceManager.GetString("ContactBackupRestoredMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing new to restore.
+        /// </summary>
+        public static string ContactBackupRestoredNone {
+            get {
+                return ResourceManager.GetString("ContactBackupRestoredNone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 contact restored.
+        /// </summary>
+        public static string ContactBackupRestoredOne {
+            get {
+                return ResourceManager.GetString("ContactBackupRestoredOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restore your contacts from the backup? Contacts you already have get what the backup adds. Restored contacts are not marked as verified..
+        /// </summary>
+        public static string ContactBackupRestoreQuestion {
+            get {
+                return ResourceManager.GetString("ContactBackupRestoreQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restore from backup.
+        /// </summary>
+        public static string ContactBackupRestoreTitle {
+            get {
+                return ResourceManager.GetString("ContactBackupRestoreTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Back up my contacts.
+        /// </summary>
+        public static string ContactBackupSwitch {
+            get {
+                return ResourceManager.GetString("ContactBackupSwitch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Contacts backup.
+        /// </summary>
+        public static string ContactBackupTitle {
+            get {
+                return ResourceManager.GetString("ContactBackupTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It holds names, phone numbers, email addresses, addresses, notes and labels. Photos are not included..
+        /// </summary>
+        public static string ContactBackupWhat {
+            get {
+                return ResourceManager.GetString("ContactBackupWhat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use it to get your contacts back on a new phone. It is updated each time your contacts change..
+        /// </summary>
+        public static string ContactBackupWhy {
+            get {
+                return ResourceManager.GetString("ContactBackupWhy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Birthday.
+        /// </summary>
+        public static string ContactBirthday {
+            get {
+                return ResourceManager.GetString("ContactBirthday", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to YYYY-MM-DD.
+        /// </summary>
+        public static string ContactBirthdayFormat {
+            get {
+                return ResourceManager.GetString("ContactBirthdayFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Write the birthday as year-month-day, for example 1985-04-12..
+        /// </summary>
+        public static string ContactBirthdayInvalid {
+            get {
+                return ResourceManager.GetString("ContactBirthdayInvalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Block {0}.
+        /// </summary>
+        public static string ContactBlock {
+            get {
+                return ResourceManager.GetString("ContactBlock", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Block.
+        /// </summary>
+        public static string ContactBlockButton {
+            get {
+                return ResourceManager.GetString("ContactBlockButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Blocked.
+        /// </summary>
+        public static string ContactBlocked {
+            get {
+                return ResourceManager.GetString("ContactBlocked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Blocked.
+        /// </summary>
+        public static string ContactBlockedLabel {
+            get {
+                return ResourceManager.GetString("ContactBlockedLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Blocked people.
+        /// </summary>
+        public static string ContactBlockedPeople {
+            get {
+                return ResourceManager.GetString("ContactBlockedPeople", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See who you have blocked.
+        /// </summary>
+        public static string ContactBlockedPeopleHint {
+            get {
+                return ResourceManager.GetString("ContactBlockedPeopleHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They can't send you messages or requests.
+        /// </summary>
+        public static string ContactBlockHint {
+            get {
+                return ResourceManager.GetString("ContactBlockHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Block {0}.
+        /// </summary>
+        public static string ContactBlockName {
+            get {
+                return ResourceManager.GetString("ContactBlockName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Block or report.
+        /// </summary>
+        public static string ContactBlockOrReport {
+            get {
+                return ResourceManager.GetString("ContactBlockOrReport", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Block or report {0}.
+        /// </summary>
+        public static string ContactBlockOrReportTitle {
+            get {
+                return ResourceManager.GetString("ContactBlockOrReportTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} can't send you requests or see when you're online, and you stop seeing when they are..
+        /// </summary>
+        public static string ContactBlockQuestion {
+            get {
+                return ResourceManager.GetString("ContactBlockQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Busy.
+        /// </summary>
+        public static string ContactBusy {
+            get {
+                return ResourceManager.GetString("ContactBusy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Chat address.
+        /// </summary>
+        public static string ContactChatAddress {
+            get {
+                return ResourceManager.GetString("ContactChatAddress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It looks like name@example.com. Ask them for it, or scan their code instead..
+        /// </summary>
+        public static string ContactChatAddressHint {
+            get {
+                return ResourceManager.GetString("ContactChatAddressHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to That isn't a chat address. It should look like name@example.com..
+        /// </summary>
+        public static string ContactChatAddressInvalid {
+            get {
+                return ResourceManager.GetString("ContactChatAddressInvalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copied.
+        /// </summary>
+        public static string ContactCopied {
+            get {
+                return ResourceManager.GetString("ContactCopied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Discard.
+        /// </summary>
+        public static string ContactDiscard {
+            get {
+                return ResourceManager.GetString("ContactDiscard", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your changes to this contact have not been saved..
+        /// </summary>
+        public static string ContactDiscardMessage {
+            get {
+                return ResourceManager.GetString("ContactDiscardMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Discard your changes?.
+        /// </summary>
+        public static string ContactDiscardQuestion {
+            get {
+                return ResourceManager.GetString("ContactDiscardQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Edit contact.
+        /// </summary>
+        public static string ContactEdit {
+            get {
+                return ResourceManager.GetString("ContactEdit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Email.
+        /// </summary>
+        public static string ContactEmail {
+            get {
+                return ResourceManager.GetString("ContactEmail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Email addresses.
+        /// </summary>
+        public static string ContactEmails {
+            get {
+                return ResourceManager.GetString("ContactEmails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Blocked.
+        /// </summary>
+        public static string ContactExportBlocked {
+            get {
+                return ResourceManager.GetString("ContactExportBlocked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save contacts as a .vcf file to share.
+        /// </summary>
+        public static string ContactExportHint {
+            get {
+                return ResourceManager.GetString("ContactExportHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Include notes.
+        /// </summary>
+        public static string ContactExportIncludeNotes {
+            get {
+                return ResourceManager.GetString("ContactExportIncludeNotes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Include photos.
+        /// </summary>
+        public static string ContactExportIncludePhotos {
+            get {
+                return ResourceManager.GetString("ContactExportIncludePhotos", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have no contacts to export..
+        /// </summary>
+        public static string ContactExportNone {
+            get {
+                return ResourceManager.GetString("ContactExportNone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select all.
+        /// </summary>
+        public static string ContactExportSelectAll {
+            get {
+                return ResourceManager.GetString("ContactExportSelectAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select none.
+        /// </summary>
+        public static string ContactExportSelectNone {
+            get {
+                return ResourceManager.GetString("ContactExportSelectNone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share {0} contacts.
+        /// </summary>
+        public static string ContactExportShareMany {
+            get {
+                return ResourceManager.GetString("ContactExportShareMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share 1 contact.
+        /// </summary>
+        public static string ContactExportShareOne {
+            get {
+                return ResourceManager.GetString("ContactExportShareOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Export contacts.
+        /// </summary>
+        public static string ContactExportTitle {
+            get {
+                return ResourceManager.GetString("ContactExportTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to country.
+        /// </summary>
+        public static string ContactFieldCountry {
+            get {
+                return ResourceManager.GetString("ContactFieldCountry", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All ({0}).
+        /// </summary>
+        public static string ContactFilterAll {
+            get {
+                return ResourceManager.GetString("ContactFilterAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Blocked.
+        /// </summary>
+        public static string ContactFilterBlocked {
+            get {
+                return ResourceManager.GetString("ContactFilterBlocked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Requests ({0}).
+        /// </summary>
+        public static string ContactFilterRequests {
+            get {
+                return ResourceManager.GetString("ContactFilterRequests", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Verified.
+        /// </summary>
+        public static string ContactFilterVerified {
+            get {
+                return ResourceManager.GetString("ContactFilterVerified", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to From ID.
+        /// </summary>
+        public static string ContactFromId {
+            get {
+                return ResourceManager.GetString("ContactFromId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Home.
+        /// </summary>
+        public static string ContactHome {
+            get {
+                return ResourceManager.GetString("ContactHome", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID number.
+        /// </summary>
+        public static string ContactIdNumber {
+            get {
+                return ResourceManager.GetString("ContactIdNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID verified.
+        /// </summary>
+        public static string ContactIdVerified {
+            get {
+                return ResourceManager.GetString("ContactIdVerified", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} contacts imported.
+        /// </summary>
+        public static string ContactImportDoneMany {
+            get {
+                return ResourceManager.GetString("ContactImportDoneMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 contact imported.
+        /// </summary>
+        public static string ContactImportDoneOne {
+            get {
+                return ResourceManager.GetString("ContactImportDoneOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to address.
+        /// </summary>
+        public static string ContactImportFieldAddress {
+            get {
+                return ResourceManager.GetString("ContactImportFieldAddress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to birthday.
+        /// </summary>
+        public static string ContactImportFieldBirthday {
+            get {
+                return ResourceManager.GetString("ContactImportFieldBirthday", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to chat address.
+        /// </summary>
+        public static string ContactImportFieldChatAddress {
+            get {
+                return ResourceManager.GetString("ContactImportFieldChatAddress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to email.
+        /// </summary>
+        public static string ContactImportFieldEmail {
+            get {
+                return ResourceManager.GetString("ContactImportFieldEmail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to labels.
+        /// </summary>
+        public static string ContactImportFieldLabels {
+            get {
+                return ResourceManager.GetString("ContactImportFieldLabels", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to name.
+        /// </summary>
+        public static string ContactImportFieldName {
+            get {
+                return ResourceManager.GetString("ContactImportFieldName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to notes.
+        /// </summary>
+        public static string ContactImportFieldNotes {
+            get {
+                return ResourceManager.GetString("ContactImportFieldNotes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to organization.
+        /// </summary>
+        public static string ContactImportFieldOrganization {
+            get {
+                return ResourceManager.GetString("ContactImportFieldOrganization", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to phone number.
+        /// </summary>
+        public static string ContactImportFieldPhone {
+            get {
+                return ResourceManager.GetString("ContactImportFieldPhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to photo.
+        /// </summary>
+        public static string ContactImportFieldPhoto {
+            get {
+                return ResourceManager.GetString("ContactImportFieldPhoto", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} contacts found.
+        /// </summary>
+        public static string ContactImportFoundMany {
+            get {
+                return ResourceManager.GetString("ContactImportFoundMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 contact found.
+        /// </summary>
+        public static string ContactImportFoundOne {
+            get {
+                return ResourceManager.GetString("ContactImportFoundOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Import {0} contacts.
+        /// </summary>
+        public static string ContactImportMany {
+            get {
+                return ResourceManager.GetString("ContactImportMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New.
+        /// </summary>
+        public static string ContactImportNew {
+            get {
+                return ResourceManager.GetString("ContactImportNew", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} new.
+        /// </summary>
+        public static string ContactImportNewCount {
+            get {
+                return ResourceManager.GetString("ContactImportNewCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New, with {0}.
+        /// </summary>
+        public static string ContactImportNewWith {
+            get {
+                return ResourceManager.GetString("ContactImportNewWith", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to None of the contacts in the file have a chat address, so none can be imported..
+        /// </summary>
+        public static string ContactImportNoChatAddresses {
+            get {
+                return ResourceManager.GetString("ContactImportNoChatAddresses", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The file has no contacts that can be imported..
+        /// </summary>
+        public static string ContactImportNoContacts {
+            get {
+                return ResourceManager.GetString("ContactImportNoContacts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to not selected.
+        /// </summary>
+        public static string ContactImportNotSelected {
+            get {
+                return ResourceManager.GetString("ContactImportNotSelected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Imported contacts aren't verified. A contact becomes verified when they share their ID with you..
+        /// </summary>
+        public static string ContactImportNotVerified {
+            get {
+                return ResourceManager.GetString("ContactImportNotVerified", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Import 1 contact.
+        /// </summary>
+        public static string ContactImportOne {
+            get {
+                return ResourceManager.GetString("ContactImportOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose a contact file.
+        /// </summary>
+        public static string ContactImportPickTitle {
+            get {
+                return ResourceManager.GetString("ContactImportPickTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to selected.
+        /// </summary>
+        public static string ContactImportSelected {
+            get {
+                return ResourceManager.GetString("ContactImportSelected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} contacts are left out, because they have no chat address..
+        /// </summary>
+        public static string ContactImportSkippedMany {
+            get {
+                return ResourceManager.GetString("ContactImportSkippedMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 contact is left out, because it has no chat address..
+        /// </summary>
+        public static string ContactImportSkippedOne {
+            get {
+                return ResourceManager.GetString("ContactImportSkippedOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Import contacts.
+        /// </summary>
+        public static string ContactImportTitle {
+            get {
+                return ResourceManager.GetString("ContactImportTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The file is too large to import..
+        /// </summary>
+        public static string ContactImportTooLarge {
+            get {
+                return ResourceManager.GetString("ContactImportTooLarge", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Already in contacts, nothing new.
+        /// </summary>
+        public static string ContactImportUnchanged {
+            get {
+                return ResourceManager.GetString("ContactImportUnchanged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} already added.
+        /// </summary>
+        public static string ContactImportUnchangedCount {
+            get {
+                return ResourceManager.GetString("ContactImportUnchangedCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} will be updated.
+        /// </summary>
+        public static string ContactImportUpdatedCount {
+            get {
+                return ResourceManager.GetString("ContactImportUpdatedCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Updates: {0}.
+        /// </summary>
+        public static string ContactImportUpdates {
+            get {
+                return ResourceManager.GetString("ContactImportUpdates", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Keep editing.
+        /// </summary>
+        public static string ContactKeepEditing {
+            get {
+                return ResourceManager.GetString("ContactKeepEditing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Labels.
+        /// </summary>
+        public static string ContactLabels {
+            get {
+                return ResourceManager.GetString("ContactLabels", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Separate labels with commas, for example Work, Family..
+        /// </summary>
+        public static string ContactLabelsHint {
+            get {
+                return ResourceManager.GetString("ContactLabelsHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Let {0} see when you're online.
+        /// </summary>
+        public static string ContactLetSeeOnline {
+            get {
+                return ResourceManager.GetString("ContactLetSeeOnline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} can ask to see this..
+        /// </summary>
+        public static string ContactLetSeeOnlineHint {
+            get {
+                return ResourceManager.GetString("ContactLetSeeOnlineHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Message yourself.
+        /// </summary>
+        public static string ContactMessageYourself {
+            get {
+                return ResourceManager.GetString("ContactMessageYourself", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mobile.
+        /// </summary>
+        public static string ContactMobile {
+            get {
+                return ResourceManager.GetString("ContactMobile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New contact.
+        /// </summary>
+        public static string ContactNew {
+            get {
+                return ResourceManager.GetString("ContactNew", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} new.
+        /// </summary>
+        public static string ContactNewEventsCount {
+            get {
+                return ResourceManager.GetString("ContactNewEventsCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This ID has no chat address, so it can't be added as a contact..
+        /// </summary>
+        public static string ContactNoChatAddress {
+            get {
+                return ResourceManager.GetString("ContactNoChatAddress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You haven't blocked anyone..
+        /// </summary>
+        public static string ContactNoneBlocked {
+            get {
+                return ResourceManager.GetString("ContactNoneBlocked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Notes.
+        /// </summary>
+        public static string ContactNotes {
+            get {
+                return ResourceManager.GetString("ContactNotes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not verified.
+        /// </summary>
+        public static string ContactNotVerified {
+            get {
+                return ResourceManager.GetString("ContactNotVerified", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Online status.
+        /// </summary>
+        public static string ContactOnlineStatus {
+            get {
+                return ResourceManager.GetString("ContactOnlineStatus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Organization.
+        /// </summary>
+        public static string ContactOrganization {
+            get {
+                return ResourceManager.GetString("ContactOrganization", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pay.
+        /// </summary>
+        public static string ContactPay {
+            get {
+                return ResourceManager.GetString("ContactPay", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Phone numbers.
+        /// </summary>
+        public static string ContactPhoneNumbers {
+            get {
+                return ResourceManager.GetString("ContactPhoneNumbers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Postal code.
+        /// </summary>
+        public static string ContactPostalCode {
+            get {
+                return ResourceManager.GetString("ContactPostalCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove contact.
+        /// </summary>
+        public static string ContactRemove {
+            get {
+                return ResourceManager.GetString("ContactRemove", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove.
+        /// </summary>
+        public static string ContactRemoveButton {
+            get {
+                return ResourceManager.GetString("ContactRemoveButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove email address.
+        /// </summary>
+        public static string ContactRemoveEmail {
+            get {
+                return ResourceManager.GetString("ContactRemoveEmail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove phone number.
+        /// </summary>
+        public static string ContactRemovePhone {
+            get {
+                return ResourceManager.GetString("ContactRemovePhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove {0} from your contacts? Your chat stays until you delete it..
+        /// </summary>
+        public static string ContactRemoveQuestion {
+            get {
+                return ResourceManager.GetString("ContactRemoveQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Report abuse.
+        /// </summary>
+        public static string ContactReportAbuse {
+            get {
+                return ResourceManager.GetString("ContactReportAbuse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Blocks them and tells your provider.
+        /// </summary>
+        public static string ContactReportHint {
+            get {
+                return ResourceManager.GetString("ContactReportHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Report something else.
+        /// </summary>
+        public static string ContactReportOther {
+            get {
+                return ResourceManager.GetString("ContactReportOther", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Report spam.
+        /// </summary>
+        public static string ContactReportSpam {
+            get {
+                return ResourceManager.GetString("ContactReportSpam", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Accept.
+        /// </summary>
+        public static string ContactRequestAccept {
+            get {
+                return ResourceManager.GetString("ContactRequestAccept", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is now a contact.
+        /// </summary>
+        public static string ContactRequestAccepted {
+            get {
+                return ResourceManager.GetString("ContactRequestAccepted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to If you accept, you can chat and they can see when you're online. You can hide your online status at any time.
+        /// </summary>
+        public static string ContactRequestExplanation {
+            get {
+                return ResourceManager.GetString("ContactRequestExplanation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tap to accept or decline..
+        /// </summary>
+        public static string ContactRequestNotificationBody {
+            get {
+                return ResourceManager.GetString("ContactRequestNotificationBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not now.
+        /// </summary>
+        public static string ContactRequestNotNow {
+            get {
+                return ResourceManager.GetString("ContactRequestNotNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Requests.
+        /// </summary>
+        public static string ContactRequests {
+            get {
+                return ResourceManager.GetString("ContactRequests", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Request sent to {0}.
+        /// </summary>
+        public static string ContactRequestSent {
+            get {
+                return ResourceManager.GetString("ContactRequestSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shares with you.
+        /// </summary>
+        public static string ContactRequestSharesWithYou {
+            get {
+                return ResourceManager.GetString("ContactRequestSharesWithYou", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Verified by.
+        /// </summary>
+        public static string ContactRequestVerifiedBy {
+            get {
+                return ResourceManager.GetString("ContactRequestVerifiedBy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} wants to add you.
+        /// </summary>
+        public static string ContactRequestWantsToAddYou {
+            get {
+                return ResourceManager.GetString("ContactRequestWantsToAddYou", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save.
+        /// </summary>
+        public static string ContactSave {
+            get {
+                return ResourceManager.GetString("ContactSave", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Search contacts.
+        /// </summary>
+        public static string ContactSearch {
+            get {
+                return ResourceManager.GetString("ContactSearch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See when {0} is online.
+        /// </summary>
+        public static string ContactSeeOnline {
+            get {
+                return ResourceManager.GetString("ContactSeeOnline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting for {0} to accept..
+        /// </summary>
+        public static string ContactSeeOnlinePending {
+            get {
+                return ResourceManager.GetString("ContactSeeOnlinePending", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Messages to yourself.
+        /// </summary>
+        public static string ContactsMeDescription {
+            get {
+                return ResourceManager.GetString("ContactsMeDescription", resourceCulture);
             }
         }
         
@@ -1897,24 +4077,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Coming soon!.
-        /// </summary>
-        public static string ComingSoon {
-            get {
-                return ResourceManager.GetString("ComingSoon", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to We are currently working on this.
-        /// </summary>
-        public static string ComingSoonInfo {
-            get {
-                return ResourceManager.GetString("ComingSoonInfo", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Company Address.
         /// </summary>
         public static string CompanyAddress {
@@ -2073,6 +4235,69 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string ContactsDescription {
             get {
                 return ResourceManager.GetString("ContactsDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to More options.
+        /// </summary>
+        public static string ContactsMore {
+            get {
+                return ResourceManager.GetString("ContactsMore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Street.
+        /// </summary>
+        public static string ContactStreet {
+            get {
+                return ResourceManager.GetString("ContactStreet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Technical details.
+        /// </summary>
+        public static string ContactTechnicalDetails {
+            get {
+                return ResourceManager.GetString("ContactTechnicalDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Chat address and ID number.
+        /// </summary>
+        public static string ContactTechnicalDetailsHint {
+            get {
+                return ResourceManager.GetString("ContactTechnicalDetailsHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unblock {0}.
+        /// </summary>
+        public static string ContactUnblock {
+            get {
+                return ResourceManager.GetString("ContactUnblock", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wants to add you.
+        /// </summary>
+        public static string ContactWantsToAddYou {
+            get {
+                return ResourceManager.GetString("ContactWantsToAddYou", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Work.
+        /// </summary>
+        public static string ContactWork {
+            get {
+                return ResourceManager.GetString("ContactWork", resourceCulture);
             }
         }
         
@@ -2509,7 +4734,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to You create a wallet by putting some money in it. This money is called eDaler, and can be transferred to others, online or offline, or be used to purchase services offered..
+        ///   Looks up a localized string similar to You create a wallet by putting some credits in it. These credits are called eDaler, and can be transferred to others, online or offline, or be used to purchase services offered..
         /// </summary>
         public static string CreateWalletDescription {
             get {
@@ -2559,15 +4784,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string CreditBalance {
             get {
                 return ResourceManager.GetString("CreditBalance", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Current application.
-        /// </summary>
-        public static string CurrentApplication {
-            get {
-                return ResourceManager.GetString("CurrentApplication", resourceCulture);
             }
         }
         
@@ -2941,15 +5157,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Encrypted.
-        /// </summary>
-        public static string Encrypted {
-            get {
-                return ResourceManager.GetString("Encrypted", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Encrypted Payment.
         /// </summary>
         public static string EncryptedPayment {
@@ -3202,15 +5409,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Featured Reviewers.
-        /// </summary>
-        public static string FeaturedReviewers {
-            get {
-                return ResourceManager.GetString("FeaturedReviewers", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Female.
         /// </summary>
         public static string Female {
@@ -3220,7 +5418,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Fetching roster.
+        ///   Looks up a localized string similar to Loading contacts.
         /// </summary>
         public static string FetchingRoster {
             get {
@@ -3288,6 +5486,33 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string FirstName {
             get {
                 return ResourceManager.GetString("FirstName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Forgot PIN?.
+        /// </summary>
+        public static string ForgotPin {
+            get {
+                return ResourceManager.GetString("ForgotPin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Verify it's you to reset your PIN.
+        /// </summary>
+        public static string ForgotPinBiometricsDescription {
+            get {
+                return ResourceManager.GetString("ForgotPinBiometricsDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to To reset your PIN, verify yourself with biometrics. You will then create a new PIN..
+        /// </summary>
+        public static string ForgotPinWarning {
+            get {
+                return ResourceManager.GetString("ForgotPinWarning", resourceCulture);
             }
         }
         
@@ -3373,6 +5598,51 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Anything else?.
+        /// </summary>
+        public static string FurtherAction {
+            get {
+                return ResourceManager.GetString("FurtherAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Do you want to do more about.
+        /// </summary>
+        public static string FurtherAction1 {
+            get {
+                return ResourceManager.GetString("FurtherAction1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Block turns down all their requests from now on..
+        /// </summary>
+        public static string FurtherAction2 {
+            get {
+                return ResourceManager.GetString("FurtherAction2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Report also tells your provider..
+        /// </summary>
+        public static string FurtherAction3 {
+            get {
+                return ResourceManager.GetString("FurtherAction3", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Or just ignore this request..
+        /// </summary>
+        public static string FurtherAction4 {
+            get {
+                return ResourceManager.GetString("FurtherAction4", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Gender.
         /// </summary>
         public static string Gender {
@@ -3418,20 +5688,641 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Go to applications.
-        /// </summary>
-        public static string GoToApplications {
-            get {
-                return ResourceManager.GetString("GoToApplications", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Open settings.
         /// </summary>
         public static string GoToSettings {
             get {
                 return ResourceManager.GetString("GoToSettings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add people.
+        /// </summary>
+        public static string GroupsAddPeopleTitle {
+            get {
+                return ResourceManager.GetString("GroupsAddPeopleTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add to group.
+        /// </summary>
+        public static string GroupsAddSelected {
+            get {
+                return ResourceManager.GetString("GroupsAddSelected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Admin.
+        /// </summary>
+        public static string GroupsAdmin {
+            get {
+                return ResourceManager.GetString("GroupsAdmin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Anyone with the invite link.
+        /// </summary>
+        public static string GroupsAnyoneWithLink {
+            get {
+                return ResourceManager.GetString("GroupsAnyoneWithLink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Anyone with the invite link can join.
+        /// </summary>
+        public static string GroupsAnyoneWithLinkCanJoin {
+            get {
+                return ResourceManager.GetString("GroupsAnyoneWithLinkCanJoin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The group couldn't be changed. Only admins can do this..
+        /// </summary>
+        public static string GroupsCantChange {
+            get {
+                return ResourceManager.GetString("GroupsCantChange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The group couldn't be made. Try again later..
+        /// </summary>
+        public static string GroupsCantCreate {
+            get {
+                return ResourceManager.GetString("GroupsCantCreate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can't join this group. Ask for a new invite..
+        /// </summary>
+        public static string GroupsCantJoin {
+            get {
+                return ResourceManager.GetString("GroupsCantJoin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create group.
+        /// </summary>
+        public static string GroupsCreate {
+            get {
+                return ResourceManager.GetString("GroupsCreate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Decline.
+        /// </summary>
+        public static string GroupsDecline {
+            get {
+                return ResourceManager.GetString("GroupsDecline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete group for everyone.
+        /// </summary>
+        public static string GroupsDeleteForEveryone {
+            get {
+                return ResourceManager.GetString("GroupsDeleteForEveryone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The group is closed for all members. The messages already on this phone stay. This can't be undone..
+        /// </summary>
+        public static string GroupsDeleteMessage {
+            get {
+                return ResourceManager.GetString("GroupsDeleteMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete {0} for everyone?.
+        /// </summary>
+        public static string GroupsDeleteQuestion {
+            get {
+                return ResourceManager.GetString("GroupsDeleteQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Edit group.
+        /// </summary>
+        public static string GroupsEdit {
+            get {
+                return ResourceManager.GetString("GroupsEdit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Group messages are kept on your provider's server for a while, so members who were away can catch up..
+        /// </summary>
+        public static string GroupsHistoryNote {
+            get {
+                return ResourceManager.GetString("GroupsHistoryNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} invited you to {1}.
+        /// </summary>
+        public static string GroupsInvitedYou {
+            get {
+                return ResourceManager.GetString("GroupsInvitedYou", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invite link.
+        /// </summary>
+        public static string GroupsInviteLink {
+            get {
+                return ResourceManager.GetString("GroupsInviteLink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invite link to {0}.
+        /// </summary>
+        public static string GroupsInviteLinkTitle {
+            get {
+                return ResourceManager.GetString("GroupsInviteLinkTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open Chats to join or decline..
+        /// </summary>
+        public static string GroupsInviteNotificationBody {
+            get {
+                return ResourceManager.GetString("GroupsInviteNotificationBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Join.
+        /// </summary>
+        public static string GroupsJoin {
+            get {
+                return ResourceManager.GetString("GroupsJoin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Join this group? The members will see your name in the group and your messages..
+        /// </summary>
+        public static string GroupsJoinLinkQuestion {
+            get {
+                return ResourceManager.GetString("GroupsJoinLinkQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Leave group.
+        /// </summary>
+        public static string GroupsLeave {
+            get {
+                return ResourceManager.GetString("GroupsLeave", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You stop getting the group's messages. The messages already on this phone stay..
+        /// </summary>
+        public static string GroupsLeaveMessage {
+            get {
+                return ResourceManager.GetString("GroupsLeaveMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Leave {0}?.
+        /// </summary>
+        public static string GroupsLeaveQuestion {
+            get {
+                return ResourceManager.GetString("GroupsLeaveQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You're no longer in this group. Its messages stay on this phone..
+        /// </summary>
+        public static string GroupsLeftNote {
+            get {
+                return ResourceManager.GetString("GroupsLeftNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A group has room for {0} people, you included..
+        /// </summary>
+        public static string GroupsLimitHint {
+            get {
+                return ResourceManager.GetString("GroupsLimitHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The group is full. It has room for {0} people..
+        /// </summary>
+        public static string GroupsLimitReached {
+            get {
+                return ResourceManager.GetString("GroupsLimitReached", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is now an admin.
+        /// </summary>
+        public static string GroupsMadeAdmin {
+            get {
+                return ResourceManager.GetString("GroupsMadeAdmin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Make admin.
+        /// </summary>
+        public static string GroupsMakeAdmin {
+            get {
+                return ResourceManager.GetString("GroupsMakeAdmin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can add and remove people.
+        /// </summary>
+        public static string GroupsMakeAdminHint {
+            get {
+                return ResourceManager.GetString("GroupsMakeAdminHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} members.
+        /// </summary>
+        public static string GroupsMemberCount {
+            get {
+                return ResourceManager.GetString("GroupsMemberCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Members, {0} added.
+        /// </summary>
+        public static string GroupsMembersAdded {
+            get {
+                return ResourceManager.GetString("GroupsMembersAdded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Members can add people.
+        /// </summary>
+        public static string GroupsMembersCanAdd {
+            get {
+                return ResourceManager.GetString("GroupsMembersCanAdd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} members, {1} online.
+        /// </summary>
+        public static string GroupsMembersOnline {
+            get {
+                return ResourceManager.GetString("GroupsMembersOnline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Mute.
+        /// </summary>
+        public static string GroupsMute {
+            get {
+                return ResourceManager.GetString("GroupsMute", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Group name.
+        /// </summary>
+        public static string GroupsName {
+            get {
+                return ResourceManager.GetString("GroupsName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Someone in the group already uses that name..
+        /// </summary>
+        public static string GroupsNameTaken {
+            get {
+                return ResourceManager.GetString("GroupsNameTaken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New chat.
+        /// </summary>
+        public static string GroupsNewChat {
+            get {
+                return ResourceManager.GetString("GroupsNewChat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New group.
+        /// </summary>
+        public static string GroupsNewGroup {
+            get {
+                return ResourceManager.GetString("GroupsNewGroup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New group.
+        /// </summary>
+        public static string GroupsNewTitle {
+            get {
+                return ResourceManager.GetString("GroupsNewTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The group didn't answer. Try again later..
+        /// </summary>
+        public static string GroupsNoAnswer {
+            get {
+                return ResourceManager.GetString("GroupsNoAnswer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No contacts to add..
+        /// </summary>
+        public static string GroupsNoPeople {
+            get {
+                return ResourceManager.GetString("GroupsNoPeople", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This group isn't on this phone..
+        /// </summary>
+        public static string GroupsNotFound {
+            get {
+                return ResourceManager.GetString("GroupsNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New message from {0}.
+        /// </summary>
+        public static string GroupsNotificationBody {
+            get {
+                return ResourceManager.GetString("GroupsNotificationBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not in your contacts.
+        /// </summary>
+        public static string GroupsNotInContacts {
+            get {
+                return ResourceManager.GetString("GroupsNotInContacts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You need to be online to do this..
+        /// </summary>
+        public static string GroupsOffline {
+            get {
+                return ResourceManager.GetString("GroupsOffline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 member.
+        /// </summary>
+        public static string GroupsOneMember {
+            get {
+                return ResourceManager.GetString("GroupsOneMember", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only people you add.
+        /// </summary>
+        public static string GroupsOnlyPeopleYouAdd {
+            get {
+                return ResourceManager.GetString("GroupsOnlyPeopleYouAdd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only people you add can join.
+        /// </summary>
+        public static string GroupsOnlyPeopleYouAddCanJoin {
+            get {
+                return ResourceManager.GetString("GroupsOnlyPeopleYouAddCanJoin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Owner.
+        /// </summary>
+        public static string GroupsOwner {
+            get {
+                return ResourceManager.GetString("GroupsOwner", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to People added.
+        /// </summary>
+        public static string GroupsPeopleAdded {
+            get {
+                return ResourceManager.GetString("GroupsPeopleAdded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove.
+        /// </summary>
+        public static string GroupsRemoveConfirm {
+            get {
+                return ResourceManager.GetString("GroupsRemoveConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} was removed.
+        /// </summary>
+        public static string GroupsRemoved {
+            get {
+                return ResourceManager.GetString("GroupsRemoved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove from group.
+        /// </summary>
+        public static string GroupsRemoveFromGroup {
+            get {
+                return ResourceManager.GetString("GroupsRemoveFromGroup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They stop getting the group's messages..
+        /// </summary>
+        public static string GroupsRemoveMessage {
+            get {
+                return ResourceManager.GetString("GroupsRemoveMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove {0}.
+        /// </summary>
+        public static string GroupsRemovePerson {
+            get {
+                return ResourceManager.GetString("GroupsRemovePerson", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove {0} from the group?.
+        /// </summary>
+        public static string GroupsRemoveQuestion {
+            get {
+                return ResourceManager.GetString("GroupsRemoveQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: {1}.
+        /// </summary>
+        public static string GroupsSenderPreview {
+            get {
+                return ResourceManager.GetString("GroupsSenderPreview", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} groups.
+        /// </summary>
+        public static string GroupsSharedMany {
+            get {
+                return ResourceManager.GetString("GroupsSharedMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 group.
+        /// </summary>
+        public static string GroupsSharedOne {
+            get {
+                return ResourceManager.GetString("GroupsSharedOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Groups with {0}.
+        /// </summary>
+        public static string GroupsSharedTitle {
+            get {
+                return ResourceManager.GetString("GroupsSharedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Together.
+        /// </summary>
+        public static string GroupsTogether {
+            get {
+                return ResourceManager.GetString("GroupsTogether", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unmute.
+        /// </summary>
+        public static string GroupsUnmute {
+            get {
+                return ResourceManager.GetString("GroupsUnmute", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to View contact.
+        /// </summary>
+        public static string GroupsViewContact {
+            get {
+                return ResourceManager.GetString("GroupsViewContact", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Who can join.
+        /// </summary>
+        public static string GroupsWhoCanJoin {
+            get {
+                return ResourceManager.GetString("GroupsWhoCanJoin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You.
+        /// </summary>
+        public static string GroupsYou {
+            get {
+                return ResourceManager.GetString("GroupsYou", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You're no longer in this group.
+        /// </summary>
+        public static string GroupsYouLeft {
+            get {
+                return ResourceManager.GetString("GroupsYouLeft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You're an admin.
+        /// </summary>
+        public static string GroupsYoureAdmin {
+            get {
+                return ResourceManager.GetString("GroupsYoureAdmin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You're the owner.
+        /// </summary>
+        public static string GroupsYoureOwner {
+            get {
+                return ResourceManager.GetString("GroupsYoureOwner", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your name in this group.
+        /// </summary>
+        public static string GroupsYourName {
+            get {
+                return ResourceManager.GetString("GroupsYourName", resourceCulture);
             }
         }
         
@@ -3679,15 +6570,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Identity rejected. You can return to the applications page and update your information to try again..
-        /// </summary>
-        public static string IdentityRejected {
-            get {
-                return ResourceManager.GetString("IdentityRejected", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Response to identity request.
         /// </summary>
         public static string IdentityResponse {
@@ -3859,24 +6741,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to In Progress.
-        /// </summary>
-        public static string InProgress {
-            get {
-                return ResourceManager.GetString("InProgress", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to In review.
-        /// </summary>
-        public static string InReview {
-            get {
-                return ResourceManager.GetString("InReview", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Invalid eDaler URI: {0}.
         /// </summary>
         public static string InvalidEDalerUri {
@@ -4021,7 +6885,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Killed.
+        ///   Looks up a localized string similar to State machine stopped.
         /// </summary>
         public static string Killed {
             get {
@@ -4030,7 +6894,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Killer id.
+        ///   Looks up a localized string similar to Operator's ID.
         /// </summary>
         public static string KillerId {
             get {
@@ -4039,7 +6903,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Killer user.
+        ///   Looks up a localized string similar to Operator.
         /// </summary>
         public static string KillerUser {
             get {
@@ -4084,24 +6948,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to All applications.
-        /// </summary>
-        public static string KycAllApplicationsButton {
-            get {
-                return ResourceManager.GetString("KycAllApplicationsButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Verified with your ID chip.
-        /// </summary>
-        public static string KycChipVerifiedTitle {
-            get {
-                return ResourceManager.GetString("KycChipVerifiedTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Remove pending details.
         /// </summary>
         public static string KycClearUnvalidatedButton {
@@ -4116,15 +6962,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string KycConfirmRemovePending {
             get {
                 return ResourceManager.GetString("KycConfirmRemovePending", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Continue application.
-        /// </summary>
-        public static string KycContinueApplicationButton {
-            get {
-                return ResourceManager.GetString("KycContinueApplicationButton", resourceCulture);
             }
         }
         
@@ -4318,15 +7155,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Done.
-        /// </summary>
-        public static string KycDoneButton {
-            get {
-                return ResourceManager.GetString("KycDoneButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Fix issues and edit form.
         /// </summary>
         public static string KycFixInvalidClaimsButton {
@@ -4359,15 +7187,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string KycImageEmptyHint {
             get {
                 return ResourceManager.GetString("KycImageEmptyHint", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Replace.
-        /// </summary>
-        public static string KycImageReplaceButton {
-            get {
-                return ResourceManager.GetString("KycImageReplaceButton", resourceCulture);
             }
         }
         
@@ -4417,47 +7236,20 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Your application is undergoing manual review. You can wait for the result or adjust the items below to try automatic processing..
+        ///   Looks up a localized string similar to Couldn't open your application.
         /// </summary>
-        public static string KycManualReviewInfo {
+        public static string KycOpenFailedTitle {
             get {
-                return ResourceManager.GetString("KycManualReviewInfo", resourceCulture);
+                return ResourceManager.GetString("KycOpenFailedTitle", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Open my ID.
+        ///   Looks up a localized string similar to Try again. If it still doesn't open, go back and open it later..
         /// </summary>
-        public static string KycOpenIdButton {
+        public static string KycOpenFailedText {
             get {
-                return ResourceManager.GetString("KycOpenIdButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to {0} of {1} reviews received.
-        /// </summary>
-        public static string KycPeerReviewProgressFormat {
-            get {
-                return ResourceManager.GetString("KycPeerReviewProgressFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Ask someone to review.
-        /// </summary>
-        public static string KycPeerReviewTitle {
-            get {
-                return ResourceManager.GetString("KycPeerReviewTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to These items are awaiting manual review. You may keep them as is or adjust them to try automatic processing..
-        /// </summary>
-        public static string KycPendingManualReviewHint {
-            get {
-                return ResourceManager.GetString("KycPendingManualReviewHint", resourceCulture);
+                return ResourceManager.GetString("KycOpenFailedText", resourceCulture);
             }
         }
         
@@ -4507,20 +7299,11 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Remove pending details and reapply.
+        ///   Looks up a localized string similar to Send again without the unconfirmed details.
         /// </summary>
         public static string KycRemovePendingAndReapplyButton {
             get {
                 return ResourceManager.GetString("KycRemovePendingAndReapplyButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Some submitted details could not be verified. Tap to review..
-        /// </summary>
-        public static string KycReviewAvailableMainPage {
-            get {
-                return ResourceManager.GetString("KycReviewAvailableMainPage", resourceCulture);
             }
         }
         
@@ -4552,69 +7335,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Revoke application.
-        /// </summary>
-        public static string KycRevokeApplicationButton {
-            get {
-                return ResourceManager.GetString("KycRevokeApplicationButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Make sure your whole face is visible, sharp, and well lit..
-        /// </summary>
-        public static string KycSelfieReviewHint {
-            get {
-                return ResourceManager.GetString("KycSelfieReviewHint", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Check your photo.
-        /// </summary>
-        public static string KycSelfieReviewTitle {
-            get {
-                return ResourceManager.GetString("KycSelfieReviewTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Use even light and remove sunglasses or hats..
-        /// </summary>
-        public static string KycSelfieTip {
-            get {
-                return ResourceManager.GetString("KycSelfieTip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Take your photo.
-        /// </summary>
-        public static string KycSelfieTitle {
-            get {
-                return ResourceManager.GetString("KycSelfieTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Use photo.
-        /// </summary>
-        public static string KycSelfieUsePhotoButton {
-            get {
-                return ResourceManager.GetString("KycSelfieUsePhotoButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Send application.
-        /// </summary>
-        public static string KycSendApplicationButton {
-            get {
-                return ResourceManager.GetString("KycSendApplicationButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Sending your application….
         /// </summary>
         public static string KycSendingApplication {
@@ -4624,182 +7344,11 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to We'll notify you as soon as it has been reviewed. You can close this page in the meantime..
-        /// </summary>
-        public static string KycSentDescription {
-            get {
-                return ResourceManager.GetString("KycSentDescription", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Application sent.
-        /// </summary>
-        public static string KycSentTitle {
-            get {
-                return ResourceManager.GetString("KycSentTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your digital ID has been approved and is ready to use..
-        /// </summary>
-        public static string KycStatusApprovedDescription {
-            get {
-                return ResourceManager.GetString("KycStatusApprovedDescription", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Your ID is ready.
         /// </summary>
         public static string KycStatusApprovedTitle {
             get {
                 return ResourceManager.GetString("KycStatusApprovedTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to What needs attention.
-        /// </summary>
-        public static string KycStatusAttentionTitle {
-            get {
-                return ResourceManager.GetString("KycStatusAttentionTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your details are saved. Continue where you left off..
-        /// </summary>
-        public static string KycStatusDraftDescription {
-            get {
-                return ResourceManager.GetString("KycStatusDraftDescription", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Finish your application.
-        /// </summary>
-        public static string KycStatusDraftTitle {
-            get {
-                return ResourceManager.GetString("KycStatusDraftTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to It is no longer valid. Start a new application to get a new ID..
-        /// </summary>
-        public static string KycStatusExpiredDescription {
-            get {
-                return ResourceManager.GetString("KycStatusExpiredDescription", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Expired.
-        /// </summary>
-        public static string KycStatusExpiredStage {
-            get {
-                return ResourceManager.GetString("KycStatusExpiredStage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your ID has expired.
-        /// </summary>
-        public static string KycStatusExpiredTitle {
-            get {
-                return ResourceManager.GetString("KycStatusExpiredTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your details have been approved. Your digital ID is being created..
-        /// </summary>
-        public static string KycStatusFinalizingDescription {
-            get {
-                return ResourceManager.GetString("KycStatusFinalizingDescription", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Almost done.
-        /// </summary>
-        public static string KycStatusFinalizingTitle {
-            get {
-                return ResourceManager.GetString("KycStatusFinalizingTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to This can take a little while. We'll notify you as soon as there is an update..
-        /// </summary>
-        public static string KycStatusPendingDescription {
-            get {
-                return ResourceManager.GetString("KycStatusPendingDescription", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your application is being reviewed.
-        /// </summary>
-        public static string KycStatusPendingTitle {
-            get {
-                return ResourceManager.GetString("KycStatusPendingTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Step {0} of {1}.
-        /// </summary>
-        public static string KycStepCaptionFormat {
-            get {
-                return ResourceManager.GetString("KycStepCaptionFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Details.
-        /// </summary>
-        public static string KycStepDetails {
-            get {
-                return ResourceManager.GetString("KycStepDetails", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to ID ready.
-        /// </summary>
-        public static string KycStepIdReady {
-            get {
-                return ResourceManager.GetString("KycStepIdReady", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Review.
-        /// </summary>
-        public static string KycStepReview {
-            get {
-                return ResourceManager.GetString("KycStepReview", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Check that everything is correct before you send it. Tap a detail to change it..
-        /// </summary>
-        public static string KycSummaryDescription {
-            get {
-                return ResourceManager.GetString("KycSummaryDescription", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Review your application.
-        /// </summary>
-        public static string KycSummaryTitle {
-            get {
-                return ResourceManager.GetString("KycSummaryTitle", resourceCulture);
             }
         }
         
@@ -5065,6 +7614,15 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The chip&apos;s details differ from the scanned ones, so your application now uses the chip&apos;s details. Read the chip once more to finish..
+        /// </summary>
+        public static string KycTravelDocumentNfcReadAgain {
+            get {
+                return ResourceManager.GetString("KycTravelDocumentNfcReadAgain", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to NFC chip readout saved and ready to attach to this application..
         /// </summary>
         public static string KycTravelDocumentNfcSuccess {
@@ -5254,7 +7812,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Document details saved. Now hold the document chip against your phone..
+        ///   Looks up a localized string similar to Document details saved. Tap Read chip, then hold the document's chip against your phone..
         /// </summary>
         public static string KycTravelDocumentSaved {
             get {
@@ -5380,83 +7938,11 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Pending fields.
-        /// </summary>
-        public static string KycUnvalidatedClaimsHeader {
-            get {
-                return ResourceManager.GetString("KycUnvalidatedClaimsHeader", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Pending photos.
         /// </summary>
         public static string KycUnvalidatedPhotosHeader {
             get {
                 return ResourceManager.GetString("KycUnvalidatedPhotosHeader", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to {0} fields and {1} photos cannot be validated automatically and must be checked by an operator. This may delay approval..
-        /// </summary>
-        public static string KycUnvalidatedWarningDescription {
-            get {
-                return ResourceManager.GetString("KycUnvalidatedWarningDescription", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Some details require manual review.
-        /// </summary>
-        public static string KycUnvalidatedWarningTitle {
-            get {
-                return ResourceManager.GetString("KycUnvalidatedWarningTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to View application.
-        /// </summary>
-        public static string KycViewApplicationButton {
-            get {
-                return ResourceManager.GetString("KycViewApplicationButton", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your details.
-        /// </summary>
-        public static string KycYourDetailsTitle {
-            get {
-                return ResourceManager.GetString("KycYourDetailsTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Please restart the app to ensure all text changes language properly.
-        /// </summary>
-        public static string LanguageChangedMessage {
-            get {
-                return ResourceManager.GetString("LanguageChangedMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Language changed.
-        /// </summary>
-        public static string LanguageChangedTitle {
-            get {
-                return ResourceManager.GetString("LanguageChangedTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Language options.
-        /// </summary>
-        public static string LanguageOptions {
-            get {
-                return ResourceManager.GetString("LanguageOptions", resourceCulture);
             }
         }
         
@@ -5569,7 +8055,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to There was an error getting your location. Make sure location permissions are granted in your devices&apos; settings.
+        ///   Looks up a localized string similar to Can't get your location. Allow location in Settings.
         /// </summary>
         public static string LocationError {
             get {
@@ -5704,15 +8190,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to MicroLoan.
-        /// </summary>
-        public static string MicroLoan {
-            get {
-                return ResourceManager.GetString("MicroLoan", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Middle name(s).
         /// </summary>
         public static string MiddleNames {
@@ -5812,15 +8289,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to My Contracts.
-        /// </summary>
-        public static string MyContracts {
-            get {
-                return ResourceManager.GetString("MyContracts", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to My Tokens.
         /// </summary>
         public static string MyTokens {
@@ -5866,7 +8334,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Negative duration: .
+        ///   Looks up a localized string similar to Backwards in time.
         /// </summary>
         public static string NegateDuration {
             get {
@@ -5974,29 +8442,11 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to New Token.
-        /// </summary>
-        public static string NewToken {
-            get {
-                return ResourceManager.GetString("NewToken", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to NFC.
         /// </summary>
         public static string NFC {
             get {
                 return ResourceManager.GetString("NFC", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to NFC tester.
-        /// </summary>
-        public static string NfcTesterAppName {
-            get {
-                return ResourceManager.GetString("NfcTesterAppName", resourceCulture);
             }
         }
         
@@ -6631,20 +9081,20 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to No Contacts Found..
-        /// </summary>
-        public static string NoContactsFound {
-            get {
-                return ResourceManager.GetString("NoContactsFound", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to No contracts found..
         /// </summary>
         public static string NoContractsFound {
             get {
                 return ResourceManager.GetString("NoContractsFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No, just ignore.
+        /// </summary>
+        public static string NoJustIgnore {
+            get {
+                return ResourceManager.GetString("NoJustIgnore", resourceCulture);
             }
         }
         
@@ -6676,7 +9126,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to No roles selected — you will not sign this contract now..
+        ///   Looks up a localized string similar to No roles selected, so you won't sign this contract now..
         /// </summary>
         public static string NoRolesSelectedWarning {
             get {
@@ -6690,15 +9140,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string NotAuthorized {
             get {
                 return ResourceManager.GetString("NotAuthorized", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Not Available.
-        /// </summary>
-        public static string NotAvailable {
-            get {
-                return ResourceManager.GetString("NotAvailable", resourceCulture);
             }
         }
         
@@ -7293,6 +9734,24 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string OnboardingAccountPageTitle {
             get {
                 return ResourceManager.GetString("OnboardingAccountPageTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Try again, or continue with your PIN for now..
+        /// </summary>
+        public static string OnboardingBiometricsFailedDescription {
+            get {
+                return ResourceManager.GetString("OnboardingBiometricsFailedDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Biometrics not enabled.
+        /// </summary>
+        public static string OnboardingBiometricsFailedTitle {
+            get {
+                return ResourceManager.GetString("OnboardingBiometricsFailedTitle", resourceCulture);
             }
         }
         
@@ -8017,7 +10476,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to You have exceeded the number of attempts to provide your PIN. Your application has been blocked till {0}..
+        ///   Looks up a localized string similar to Too many wrong PINs were entered. You can try again at {0}..
         /// </summary>
         public static string PasswordIsInvalidAplicationBlocked {
             get {
@@ -8026,7 +10485,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to You have exceeded the number of attempts to provide your PIN. Your application has been blocked forever.
+        ///   Looks up a localized string similar to Too many wrong PINs were entered, so the app is locked for good..
         /// </summary>
         public static string PasswordIsInvalidAplicationBlockedForever {
             get {
@@ -8044,7 +10503,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to You have exceeded the number of attempts to provide your PIN. Your application has been blocked till tomorrow at {0}..
+        ///   Looks up a localized string similar to Too many wrong PINs were entered. You can try again tomorrow at {0}..
         /// </summary>
         public static string PasswordIsInvalidAplicationBlockedTillTomorrow {
             get {
@@ -8278,7 +10737,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Peer review accepted.
+        ///   Looks up a localized string similar to Your details were confirmed.
         /// </summary>
         public static string PeerReviewAccepted {
             get {
@@ -8328,15 +10787,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string PeerReviewConsentProcessingText {
             get {
                 return ResourceManager.GetString("PeerReviewConsentProcessingText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Peer reviews are enabled. This allows you to request peers (people with already approved digital IDs) to review your application and approve it..
-        /// </summary>
-        public static string PeerReviewDescription {
-            get {
-                return ResourceManager.GetString("PeerReviewDescription", resourceCulture);
             }
         }
         
@@ -8400,15 +10850,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string PeerReviewPnrText {
             get {
                 return ResourceManager.GetString("PeerReviewPnrText", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Peer review rejected.
-        /// </summary>
-        public static string PeerReviewRejected {
-            get {
-                return ResourceManager.GetString("PeerReviewRejected", resourceCulture);
             }
         }
         
@@ -8764,6 +11205,15 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to No PIN is currently defined. Please set a PIN before switching to PIN authentication..
+        /// </summary>
+        public static string PinNotDefined {
+            get {
+                return ResourceManager.GetString("PinNotDefined", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Platform.
         /// </summary>
         public static string Platform {
@@ -8791,7 +11241,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to You have received a presence subscription from:.
+        ///   Looks up a localized string similar to This person wants to add you:.
         /// </summary>
         public static string PresenceSubscriptionReceived1 {
             get {
@@ -8800,7 +11250,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to If you accept this request, they can see your online presence..
+        ///   Looks up a localized string similar to If you accept, they can see when you&apos;re online..
         /// </summary>
         public static string PresenceSubscriptionReceived2 {
             get {
@@ -8836,7 +11286,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Presence Subscription Request.
+        ///   Looks up a localized string similar to Contact request.
         /// </summary>
         public static string PresenceSubscriptionRequest {
             get {
@@ -8845,7 +11295,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to A presence subscription request has been sent. When the recipient accepts the request, the contact status will be updated..
+        ///   Looks up a localized string similar to Request sent. You&apos;ll see when they&apos;re online once they accept..
         /// </summary>
         public static string PresenceSubscriptionRequestSent {
             get {
@@ -8854,7 +11304,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to A request to unsibscribe from presence notification has been sent..
+        ///   Looks up a localized string similar to You no longer see when they&apos;re online..
         /// </summary>
         public static string PresenceUnsubscriptionRequestSent {
             get {
@@ -8863,7 +11313,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Present.
+        ///   Looks up a localized string similar to Values now.
         /// </summary>
         public static string Present {
             get {
@@ -8895,6 +11345,150 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string ProductInformation {
             get {
                 return ResourceManager.GetString("ProductInformation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose a photo.
+        /// </summary>
+        public static string ProfileChoosePhoto {
+            get {
+                return ResourceManager.GetString("ProfileChoosePhoto", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your name.
+        /// </summary>
+        public static string ProfileName {
+            get {
+                return ResourceManager.GetString("ProfileName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Photo.
+        /// </summary>
+        public static string ProfilePhoto {
+            get {
+                return ResourceManager.GetString("ProfilePhoto", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to That picture couldn't be read. Try another one..
+        /// </summary>
+        public static string ProfilePhotoUnreadable {
+            get {
+                return ResourceManager.GetString("ProfilePhotoUnreadable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove the photo.
+        /// </summary>
+        public static string ProfileRemovePhoto {
+            get {
+                return ResourceManager.GetString("ProfileRemovePhoto", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your card is saved.
+        /// </summary>
+        public static string ProfileSaved {
+            get {
+                return ResourceManager.GetString("ProfileSaved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share my name.
+        /// </summary>
+        public static string ProfileShareName {
+            get {
+                return ResourceManager.GetString("ProfileShareName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Others see this name for you, also in apps that are not Neuro-Access..
+        /// </summary>
+        public static string ProfileShareNameHint {
+            get {
+                return ResourceManager.GetString("ProfileShareNameHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing is shared until you turn it on. Your ID is never shared from here..
+        /// </summary>
+        public static string ProfileShareNote {
+            get {
+                return ResourceManager.GetString("ProfileShareNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share my photo.
+        /// </summary>
+        public static string ProfileSharePhoto {
+            get {
+                return ResourceManager.GetString("ProfileSharePhoto", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your contacts and the members of your groups see this photo..
+        /// </summary>
+        public static string ProfileSharePhotoHint {
+            get {
+                return ResourceManager.GetString("ProfileSharePhotoHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show my ID and code.
+        /// </summary>
+        public static string ProfileShowMyId {
+            get {
+                return ResourceManager.GetString("ProfileShowMyId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Take a photo.
+        /// </summary>
+        public static string ProfileTakePhoto {
+            get {
+                return ResourceManager.GetString("ProfileTakePhoto", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your card.
+        /// </summary>
+        public static string ProfileTitle {
+            get {
+                return ResourceManager.GetString("ProfileTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use the photo from your ID.
+        /// </summary>
+        public static string ProfileUseIdPhoto {
+            get {
+                return ResourceManager.GetString("ProfileUseIdPhoto", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What others see.
+        /// </summary>
+        public static string ProfileWhatOthersSee {
+            get {
+                return ResourceManager.GetString("ProfileWhatOthersSee", resourceCulture);
             }
         }
         
@@ -8935,7 +11529,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Hi, I would like to propose a contract with you. Please review and accept the proposal if you agree..
+        ///   Looks up a localized string similar to Please review the contract and sign if you agree..
         /// </summary>
         public static string ProposalDefaultMessage {
             get {
@@ -9070,15 +11664,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Enter QR manually.
-        /// </summary>
-        public static string QrEnterManually {
-            get {
-                return ResourceManager.GetString("QrEnterManually", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Scan invitation.
         /// </summary>
         public static string QrPageTitleScanInvitation {
@@ -9102,33 +11687,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string QrScanCode {
             get {
                 return ResourceManager.GetString("QrScanCode", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to URI:.
-        /// </summary>
-        public static string QrScanUri {
-            get {
-                return ResourceManager.GetString("QrScanUri", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Point the camera at a QR-code with any of the above symbols.
-        /// </summary>
-        public static string QrSectionTitlePlural {
-            get {
-                return ResourceManager.GetString("QrSectionTitlePlural", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Point the camera at a QR-code with the above symbol.
-        /// </summary>
-        public static string QrSectionTitleSingular {
-            get {
-                return ResourceManager.GetString("QrSectionTitleSingular", resourceCulture);
             }
         }
         
@@ -9304,7 +11862,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Remove Subscription?.
+        ///   Looks up a localized string similar to Stop sharing?.
         /// </summary>
         public static string RemoveSubscription {
             get {
@@ -9313,7 +11871,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to You still have an approved subscription request from:.
+        ///   Looks up a localized string similar to This person can still see when you&apos;re online:.
         /// </summary>
         public static string RemoveSubscription1 {
             get {
@@ -9331,7 +11889,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Do you want to remove the presence subscription from {0}?.
+        ///   Looks up a localized string similar to Stop letting {0} see when you&apos;re online?.
         /// </summary>
         public static string RemoveSubscriptionFrom {
             get {
@@ -9340,11 +11898,29 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Do you want to remove the presence subscription from {0}?.
+        ///   Looks up a localized string similar to Stop letting {0} see when you&apos;re online?.
         /// </summary>
         public static string RemoveSubscriptionFrom1 {
             get {
                 return ResourceManager.GetString("RemoveSubscriptionFrom1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Do you want to stop sharing your online status with.
+        /// </summary>
+        public static string RemoveSubscriptionQuestion {
+            get {
+                return ResourceManager.GetString("RemoveSubscriptionQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stop sharing.
+        /// </summary>
+        public static string RemoveSubscriptionRequest {
+            get {
+                return ResourceManager.GetString("RemoveSubscriptionRequest", resourceCulture);
             }
         }
         
@@ -9363,6 +11939,15 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string RepairRestart {
             get {
                 return ResourceManager.GetString("RepairRestart", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Report.
+        /// </summary>
+        public static string Report {
+            get {
+                return ResourceManager.GetString("Report", resourceCulture);
             }
         }
         
@@ -9390,15 +11975,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string Reports {
             get {
                 return ResourceManager.GetString("Reports", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Request.
-        /// </summary>
-        public static string RequestCredits {
-            get {
-                return ResourceManager.GetString("RequestCredits", resourceCulture);
             }
         }
         
@@ -9453,24 +12029,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string RequestPaymentMessage {
             get {
                 return ResourceManager.GetString("RequestPaymentMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Request review.
-        /// </summary>
-        public static string RequestReview {
-            get {
-                return ResourceManager.GetString("RequestReview", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Request another user to review your application..
-        /// </summary>
-        public static string RequestReviewFromAPeer {
-            get {
-                return ResourceManager.GetString("RequestReviewFromAPeer", resourceCulture);
             }
         }
         
@@ -9552,6 +12110,15 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string ReservedNoColon {
             get {
                 return ResourceManager.GetString("ReservedNoColon", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset PIN with biometrics.
+        /// </summary>
+        public static string ResetPinWithBiometrics {
+            get {
+                return ResourceManager.GetString("ResetPinWithBiometrics", resourceCulture);
             }
         }
         
@@ -9826,7 +12393,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Select a contract.
+        ///   Looks up a localized string similar to Choose contract.
         /// </summary>
         public static string SelectContract {
             get {
@@ -9835,7 +12402,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Paste contract ID or choose from list.
+        ///   Looks up a localized string similar to Choose contract.
         /// </summary>
         public static string SelectContractEntryDescription {
             get {
@@ -9885,15 +12452,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string SelectForMe {
             get {
                 return ResourceManager.GetString("SelectForMe", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Select from whom to request payment..
-        /// </summary>
-        public static string SelectFromWhomToRequestPayment {
-            get {
-                return ResourceManager.GetString("SelectFromWhomToRequestPayment", resourceCulture);
             }
         }
         
@@ -9957,15 +12515,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string SelectServiceProviderBuyEDaler {
             get {
                 return ResourceManager.GetString("SelectServiceProviderBuyEDaler", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Select where to send the review request..
-        /// </summary>
-        public static string SelectServiceProviderPeerReview {
-            get {
-                return ResourceManager.GetString("SelectServiceProviderPeerReview", resourceCulture);
             }
         }
         
@@ -10042,7 +12591,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Send Application.
+        ///   Looks up a localized string similar to Send application.
         /// </summary>
         public static string SendApplication {
             get {
@@ -10069,15 +12618,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Send.
-        /// </summary>
-        public static string SendCredits {
-            get {
-                return ResourceManager.GetString("SendCredits", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to A code has been sent to your e-mail address. If you don&apos;t receive it, please also check your spam folder..
         /// </summary>
         public static string SendEmailWarning {
@@ -10092,15 +12632,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string Sender {
             get {
                 return ResourceManager.GetString("Sender", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Send Information To?.
-        /// </summary>
-        public static string SendInformationTo {
-            get {
-                return ResourceManager.GetString("SendInformationTo", resourceCulture);
             }
         }
         
@@ -10402,7 +12933,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Specify the variables that govern the contract.
+        ///   Looks up a localized string similar to The values this contract needs.
         /// </summary>
         public static string SetParametersDescription {
             get {
@@ -10411,7 +12942,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Set parameters.
+        ///   Looks up a localized string similar to Fill in details.
         /// </summary>
         public static string SetParametersTitle {
             get {
@@ -10420,7 +12951,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Setting presence.
+        ///   Looks up a localized string similar to Going online.
         /// </summary>
         public static string SettingPresence {
             get {
@@ -10470,15 +13001,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string ShortId {
             get {
                 return ResourceManager.GetString("ShortId", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Show account.
-        /// </summary>
-        public static string ShowAccount {
-            get {
-                return ResourceManager.GetString("ShowAccount", resourceCulture);
             }
         }
         
@@ -10609,15 +13131,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Smart Things.
-        /// </summary>
-        public static string SmartThings {
-            get {
-                return ResourceManager.GetString("SmartThings", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Something went wrong.
         /// </summary>
         public static string SomethingWentWrong {
@@ -10641,6 +13154,15 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string SomethingWentWrongWhenSendingPhoneCode {
             get {
                 return ResourceManager.GetString("SomethingWentWrongWhenSendingPhoneCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Spam.
+        /// </summary>
+        public static string Spam {
+            get {
+                return ResourceManager.GetString("Spam", resourceCulture);
             }
         }
         
@@ -10672,7 +13194,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to State Diagram.
+        ///   Looks up a localized string similar to Flow.
         /// </summary>
         public static string StateDiagram {
             get {
@@ -10762,7 +13284,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Subscribe to.
+        ///   Looks up a localized string similar to Ask to see when online.
         /// </summary>
         public static string SubscribeTo {
             get {
@@ -10771,7 +13293,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Subscribe to presence?.
+        ///   Looks up a localized string similar to See when they&apos;re online?.
         /// </summary>
         public static string SubscribeToPresence {
             get {
@@ -10780,7 +13302,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Do you want to subscribe to the presence of:.
+        ///   Looks up a localized string similar to See when this person is online:.
         /// </summary>
         public static string SubscribeToPresence1 {
             get {
@@ -10789,7 +13311,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to By subscribing to the presence of someone, and if they accept, you will be notified of their online presence..
+        ///   Looks up a localized string similar to If they accept, you&apos;ll see when they&apos;re online..
         /// </summary>
         public static string SubscribeToPresence2 {
             get {
@@ -11248,6 +13770,24 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Too many attempts to create an account have been made from this network. Please try again later..
+        /// </summary>
+        public static string TooManyAccountCreationAttempts {
+            get {
+                return ResourceManager.GetString("TooManyAccountCreationAttempts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Too many attempts to create an account have been made from this network. Try again after {0}..
+        /// </summary>
+        public static string TooManyAccountCreationAttemptsTryAfter {
+            get {
+                return ResourceManager.GetString("TooManyAccountCreationAttemptsTryAfter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to To service, regardless of source.
         /// </summary>
         public static string ToService {
@@ -11455,15 +13995,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Transient.
-        /// </summary>
-        public static string Transient {
-            get {
-                return ResourceManager.GetString("Transient", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Trust Provider.
         /// </summary>
         public static string TrustProvider {
@@ -11478,6 +14009,24 @@ namespace NeuroAccessMaui.Resources.Languages {
         public static string TrustProviderJid {
             get {
                 return ResourceManager.GetString("TrustProviderJid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What kind of problem?.
+        /// </summary>
+        public static string TypeOfReport {
+            get {
+                return ResourceManager.GetString("TypeOfReport", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You are reporting:.
+        /// </summary>
+        public static string TypeOfReport1 {
+            get {
+                return ResourceManager.GetString("TypeOfReport1", resourceCulture);
             }
         }
         
@@ -11545,7 +14094,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unable to get history report..
+        ///   Looks up a localized string similar to Can't load this. Try again.
         /// </summary>
         public static string UnableToGetHistory {
             get {
@@ -11572,7 +14121,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unable to get present report..
+        ///   Looks up a localized string similar to Can't load this. Try again.
         /// </summary>
         public static string UnableToGetPresent {
             get {
@@ -11581,7 +14130,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unable to get profiling report..
+        ///   Looks up a localized string similar to Can't load this. Try again.
         /// </summary>
         public static string UnableToGetProfiling {
             get {
@@ -11590,7 +14139,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unable to get state diagram report..
+        ///   Looks up a localized string similar to Can't load this. Try again.
         /// </summary>
         public static string UnableToGetStateDiagram {
             get {
@@ -11716,7 +14265,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unsubscribe from.
+        ///   Looks up a localized string similar to Stop seeing when online.
         /// </summary>
         public static string UnsubscribeFrom {
             get {
@@ -11752,7 +14301,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Use current location.
+        ///   Looks up a localized string similar to My location.
         /// </summary>
         public static string UseCurrentLocation {
             get {
@@ -11896,15 +14445,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to View embedded layout.
-        /// </summary>
-        public static string ViewEmbeddedLayout {
-            get {
-                return ResourceManager.GetString("ViewEmbeddedLayout", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to View Events.
         /// </summary>
         public static string ViewEvents {
@@ -11941,7 +14481,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to View the variables that govern the contract.
+        ///   Looks up a localized string similar to The values in this contract.
         /// </summary>
         public static string ViewParametersDescription {
             get {
@@ -11950,7 +14490,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to View parameters.
+        ///   Looks up a localized string similar to Details.
         /// </summary>
         public static string ViewParametersTitle {
             get {
@@ -12058,7 +14598,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to XML Note.
+        ///   Looks up a localized string similar to XML note.
         /// </summary>
         public static string XmlNote {
             get {
@@ -12112,7 +14652,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Fetching roster.
+        ///   Looks up a localized string similar to Loading contacts.
         /// </summary>
         public static string XmppState_FetchingRoster {
             get {
@@ -12148,7 +14688,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Registering presence.
+        ///   Looks up a localized string similar to Going online.
         /// </summary>
         public static string XmppState_SettingPresence {
             get {
@@ -12348,9 +14888,6 @@ namespace NeuroAccessMaui.Resources.Languages {
         /// <summary>Looks up the localized camera-switch action.</summary>
         public static string QrScannerSwitchCamera => ResourceManager.GetString("QrScannerSwitchCamera", resourceCulture);
 
-        /// <summary>Looks up the localized camera retry action.</summary>
-        public static string QrScannerRetry => ResourceManager.GetString("QrScannerRetry", resourceCulture);
-        
         /// <summary>
         ///   Looks up a localized string similar to Application sent.
         /// </summary>
@@ -12935,5 +15472,19796 @@ namespace NeuroAccessMaui.Resources.Languages {
                 return ResourceManager.GetString("KycPickerNotSpecified", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This contract can't be signed before {0}..
+        /// </summary>
+        public static string ContractErrorNotOpenYet {
+            get {
+                return ResourceManager.GetString("ContractErrorNotOpenYet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This contract could only be signed until {0}..
+        /// </summary>
+        public static string ContractErrorSigningClosed {
+            get {
+                return ResourceManager.GetString("ContractErrorSigningClosed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This role already has all the signatures it allows..
+        /// </summary>
+        public static string ContractErrorRoleFull {
+            get {
+                return ResourceManager.GetString("ContractErrorRoleFull", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This role doesn't exist in the contract..
+        /// </summary>
+        public static string ContractErrorNoSuchRole {
+            get {
+                return ResourceManager.GetString("ContractErrorNoSuchRole", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You're not one of the parties named in this contract..
+        /// </summary>
+        public static string ContractErrorNotAPart {
+            get {
+                return ResourceManager.GetString("ContractErrorNotAPart", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID is missing “{0}”.
+        /// </summary>
+        public static string ContractErrorMissingProperty {
+            get {
+                return ResourceManager.GetString("ContractErrorMissingProperty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This device can't sign with your ID. Use the device where you set up your ID..
+        /// </summary>
+        public static string ContractErrorNoKeysOnDevice {
+            get {
+                return ResourceManager.GetString("ContractErrorNoKeysOnDevice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only the person who created this contract can do this..
+        /// </summary>
+        public static string ContractErrorCreatorOnly {
+            get {
+                return ResourceManager.GetString("ContractErrorCreatorOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This contract must be kept until its archiving period ends, so it can't be deleted yet..
+        /// </summary>
+        public static string ContractErrorArchivePeriod {
+            get {
+                return ResourceManager.GetString("ContractErrorArchivePeriod", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This contract is legally binding, so it can't be withdrawn or deleted..
+        /// </summary>
+        public static string ContractErrorBinding {
+            get {
+                return ResourceManager.GetString("ContractErrorBinding", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your role in this contract isn't allowed to withdraw it..
+        /// </summary>
+        public static string ContractErrorCannotRevoke {
+            get {
+                return ResourceManager.GetString("ContractErrorCannotRevoke", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This is a template. Create a contract from it to sign..
+        /// </summary>
+        public static string ContractErrorTemplateOnly {
+            get {
+                return ResourceManager.GetString("ContractErrorTemplateOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This contract has been withdrawn..
+        /// </summary>
+        public static string ContractErrorObsoleted {
+            get {
+                return ResourceManager.GetString("ContractErrorObsoleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This contract has been deleted..
+        /// </summary>
+        public static string ContractErrorDeleted {
+            get {
+                return ResourceManager.GetString("ContractErrorDeleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This contract couldn’t be completed. Check your messages for more information..
+        /// </summary>
+        public static string ContractErrorFailed {
+            get {
+                return ResourceManager.GetString("ContractErrorFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This contract was declined. You can no longer sign it..
+        /// </summary>
+        public static string ContractErrorRejected {
+            get {
+                return ResourceManager.GetString("ContractErrorRejected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This contract hasn't been approved for signing yet..
+        /// </summary>
+        public static string ContractErrorNotApproved {
+            get {
+                return ResourceManager.GetString("ContractErrorNotApproved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check “{0}” and try again.
+        /// </summary>
+        public static string ContractErrorInvalidParameter {
+            get {
+                return ResourceManager.GetString("ContractErrorInvalidParameter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This contract couldn't be found. It may have been deleted..
+        /// </summary>
+        public static string ContractErrorNotFound {
+            get {
+                return ResourceManager.GetString("ContractErrorNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Withdraw contract.
+        /// </summary>
+        public static string WithdrawContract {
+            get {
+                return ResourceManager.GetString("WithdrawContract", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Withdraw this contract? It will be cancelled for everyone in it, and this can't be undone..
+        /// </summary>
+        public static string ContractWithdrawConfirm {
+            get {
+                return ResourceManager.GetString("ContractWithdrawConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The contract has been withdrawn..
+        /// </summary>
+        public static string ContractWithdrawn {
+            get {
+                return ResourceManager.GetString("ContractWithdrawn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Write a message for {0}. Leave it blank to send a standard message..
+        /// </summary>
+        public static string EnterProposalMessage {
+            get {
+                return ResourceManager.GetString("EnterProposalMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ready to sign.
+        /// </summary>
+        public static string ContractStateReadyToSign {
+            get {
+                return ResourceManager.GetString("ContractStateReadyToSign", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This request has expired or is no longer available..
+        /// </summary>
+        public static string PetitionNoLongerAvailable {
+            get {
+                return ResourceManager.GetString("PetitionNoLongerAvailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Introduction.
+        /// </summary>
+        public static string ContractWizardStepIntro {
+            get {
+                return ResourceManager.GetString("ContractWizardStepIntro", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Review.
+        /// </summary>
+        public static string ContractWizardStepReview {
+            get {
+                return ResourceManager.GetString("ContractWizardStepReview", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask for access.
+        /// </summary>
+        public static string AskForAccess {
+            get {
+                return ResourceManager.GetString("AskForAccess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask the person who invited you to invite you again..
+        /// </summary>
+        public static string ContractAccessAskSender {
+            get {
+                return ResourceManager.GetString("ContractAccessAskSender", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You don't have access to the current version of this contract. This is the copy saved on this device..
+        /// </summary>
+        public static string ContractAccessDeniedBanner {
+            get {
+                return ResourceManager.GetString("ContractAccessDeniedBanner", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nobody has signed this contract yet, so there is no one to ask. Ask the person who invited you to invite you again..
+        /// </summary>
+        public static string ContractAccessNoSignatures {
+            get {
+                return ResourceManager.GetString("ContractAccessNoSignatures", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to I would like to see this contract.
+        /// </summary>
+        public static string ContractAccessPurposeDefault {
+            get {
+                return ResourceManager.GetString("ContractAccessPurposeDefault", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only the people who signed the contract receive the request. Tell them why you want to see it..
+        /// </summary>
+        public static string ContractAccessPurposePrompt {
+            get {
+                return ResourceManager.GetString("ContractAccessPurposePrompt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your request was sent to the people who signed the contract. You'll be notified when someone answers..
+        /// </summary>
+        public static string ContractAccessRequestSent {
+            get {
+                return ResourceManager.GetString("ContractAccessRequestSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't read the contract.
+        /// </summary>
+        public static string ContractCantBeRead {
+            get {
+                return ResourceManager.GetString("ContractCantBeRead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The contract couldn't be opened. Please try again later..
+        /// </summary>
+        public static string ContractCouldNotBeOpened {
+            get {
+                return ResourceManager.GetString("ContractCouldNotBeOpened", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Deleted from the server. This is a read-only copy saved on this device..
+        /// </summary>
+        public static string ContractDeletedBanner {
+            get {
+                return ResourceManager.GetString("ContractDeletedBanner", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You don't have access to this contract. Do you want to ask the people who signed it for access?.
+        /// </summary>
+        public static string ContractForbiddenAskAccess {
+            get {
+                return ResourceManager.GetString("ContractForbiddenAskAccess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No details to show.
+        /// </summary>
+        public static string ContractHasNoParameters {
+            get {
+                return ResourceManager.GetString("ContractHasNoParameters", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This contract was deleted..
+        /// </summary>
+        public static string ContractWasDeleted {
+            get {
+                return ResourceManager.GetString("ContractWasDeleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Decline.
+        /// </summary>
+        public static string DeclineInvitation {
+            get {
+                return ResourceManager.GetString("DeclineInvitation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Decline this invitation? The contract is removed from your list..
+        /// </summary>
+        public static string DeclineInvitationConfirm {
+            get {
+                return ResourceManager.GetString("DeclineInvitationConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Request declined.
+        /// </summary>
+        public static string IdentityDeclined {
+            get {
+                return ResourceManager.GetString("IdentityDeclined", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Identity request declined.
+        /// </summary>
+        public static string IdentityRequestDeclined {
+            get {
+                return ResourceManager.GetString("IdentityRequestDeclined", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The person declined to show you their identity..
+        /// </summary>
+        public static string IdentityRequestDeclinedText {
+            get {
+                return ResourceManager.GetString("IdentityRequestDeclinedText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to To see who takes part in the contract {0}..
+        /// </summary>
+        public static string IdentityRequestPurpose {
+            get {
+                return ResourceManager.GetString("IdentityRequestPurpose", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} (not in your contacts).
+        /// </summary>
+        public static string InvitationSenderNotContact {
+            get {
+                return ResourceManager.GetString("InvitationSenderNotContact", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} invited you to sign this contract, but it can't be read on this device. Ask {0} to invite you again, or decline the invitation..
+        /// </summary>
+        public static string InvitationUnreadable {
+            get {
+                return ResourceManager.GetString("InvitationUnreadable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to End-to-end encryption is off.
+        /// </summary>
+        public static string InviteStatusNoEncryption {
+            get {
+                return ResourceManager.GetString("InviteStatusNoEncryption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not a mutual contact.
+        /// </summary>
+        public static string InviteStatusNotMutualContact {
+            get {
+                return ResourceManager.GetString("InviteStatusNotMutualContact", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Offline.
+        /// </summary>
+        public static string InviteStatusOffline {
+            get {
+                return ResourceManager.GetString("InviteStatusOffline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sent.
+        /// </summary>
+        public static string InviteStatusSent {
+            get {
+                return ResourceManager.GetString("InviteStatusSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invite to sign.
+        /// </summary>
+        public static string InviteToSign {
+            get {
+                return ResourceManager.GetString("InviteToSign", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose who to invite. Everyone you invite can read the contract and gets the same message..
+        /// </summary>
+        public static string InviteToSignInfo {
+            get {
+                return ResourceManager.GetString("InviteToSignInfo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your request to see the contract was accepted..
+        /// </summary>
+        public static string NotificationContractAccessGrantedBody {
+            get {
+                return ResourceManager.GetString("NotificationContractAccessGrantedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can now see {0}.
+        /// </summary>
+        public static string NotificationContractAccessGrantedTitle {
+            get {
+                return ResourceManager.GetString("NotificationContractAccessGrantedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} asks to see {1}.
+        /// </summary>
+        public static string NotificationContractPetitionTitle {
+            get {
+                return ResourceManager.GetString("NotificationContractPetitionTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} signed as {1}..
+        /// </summary>
+        public static string NotificationContractSignedByBody {
+            get {
+                return ResourceManager.GetString("NotificationContractSignedByBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} signed..
+        /// </summary>
+        public static string NotificationContractSignedByBodyNoRole {
+            get {
+                return ResourceManager.GetString("NotificationContractSignedByBodyNoRole", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} was deleted.
+        /// </summary>
+        public static string NotificationContractWasDeletedTitle {
+            get {
+                return ResourceManager.GetString("NotificationContractWasDeletedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} was signed.
+        /// </summary>
+        public static string NotificationContractWasSignedTitle {
+            get {
+                return ResourceManager.GetString("NotificationContractWasSignedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} was updated.
+        /// </summary>
+        public static string NotificationContractWasUpdatedTitle {
+            get {
+                return ResourceManager.GetString("NotificationContractWasUpdatedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} was withdrawn.
+        /// </summary>
+        public static string NotificationContractWasWithdrawnTitle {
+            get {
+                return ResourceManager.GetString("NotificationContractWasWithdrawnTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} invites you to sign as {1}..
+        /// </summary>
+        public static string NotificationInvitationBody {
+            get {
+                return ResourceManager.GetString("NotificationInvitationBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} invites you to sign..
+        /// </summary>
+        public static string NotificationInvitationBodyNoRole {
+            get {
+                return ResourceManager.GetString("NotificationInvitationBodyNoRole", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invitation to sign {0}.
+        /// </summary>
+        public static string NotificationInvitationTitle {
+            get {
+                return ResourceManager.GetString("NotificationInvitationTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invitation to sign a contract.
+        /// </summary>
+        public static string NotificationInvitationTitleUnnamed {
+            get {
+                return ResourceManager.GetString("NotificationInvitationTitleUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hidden from you.
+        /// </summary>
+        public static string ParameterEncryptedNotAvailable {
+            get {
+                return ResourceManager.GetString("ParameterEncryptedNotAvailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Loading….
+        /// </summary>
+        public static string ParameterLoadingValue {
+            get {
+                return ResourceManager.GetString("ParameterLoadingValue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not saved.
+        /// </summary>
+        public static string ParameterNotStored {
+            get {
+                return ResourceManager.GetString("ParameterNotStored", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The contract couldn't be loaded. You can still accept or decline the request..
+        /// </summary>
+        public static string PetitionContractNotLoaded {
+            get {
+                return ResourceManager.GetString("PetitionContractNotLoaded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove.
+        /// </summary>
+        public static string RemoveFromList {
+            get {
+                return ResourceManager.GetString("RemoveFromList", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove this contract from your list? It's only removed from this device..
+        /// </summary>
+        public static string RemoveFromListConfirm {
+            get {
+                return ResourceManager.GetString("RemoveFromListConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Request identity.
+        /// </summary>
+        public static string RequestIdentity {
+            get {
+                return ResourceManager.GetString("RequestIdentity", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Requested contract.
+        /// </summary>
+        public static string RequestedContract {
+            get {
+                return ResourceManager.GetString("RequestedContract", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Signature request accepted.
+        /// </summary>
+        public static string SignatureRequestAccepted {
+            get {
+                return ResourceManager.GetString("SignatureRequestAccepted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} signed your request..
+        /// </summary>
+        public static string SignatureRequestAcceptedText {
+            get {
+                return ResourceManager.GetString("SignatureRequestAcceptedText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Signature request declined.
+        /// </summary>
+        public static string SignatureRequestDeclined {
+            get {
+                return ResourceManager.GetString("SignatureRequestDeclined", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The person declined to sign your request..
+        /// </summary>
+        public static string SignatureRequestDeclinedText {
+            get {
+                return ResourceManager.GetString("SignatureRequestDeclinedText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Needs you.
+        /// </summary>
+        public static string ContractGroupNeedsAction {
+            get {
+                return ResourceManager.GetString("ContractGroupNeedsAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting for others.
+        /// </summary>
+        public static string ContractGroupInProgress {
+            get {
+                return ResourceManager.GetString("ContractGroupInProgress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Active.
+        /// </summary>
+        public static string ContractGroupSigned {
+            get {
+                return ResourceManager.GetString("ContractGroupSigned", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ended and declined.
+        /// </summary>
+        public static string ContractGroupEnded {
+            get {
+                return ResourceManager.GetString("ContractGroupEnded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invitation.
+        /// </summary>
+        public static string ContractMarkerInvitation {
+            get {
+                return ResourceManager.GetString("ContractMarkerInvitation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Needs your signature.
+        /// </summary>
+        public static string ContractMarkerNeedsSignature {
+            get {
+                return ResourceManager.GetString("ContractMarkerNeedsSignature", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Request to see.
+        /// </summary>
+        public static string ContractMarkerRequest {
+            get {
+                return ResourceManager.GetString("ContractMarkerRequest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your role: {0}.
+        /// </summary>
+        public static string ContractRowRoleFormat {
+            get {
+                return ResourceManager.GetString("ContractRowRoleFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Parties.
+        /// </summary>
+        public static string ContractSectionParties {
+            get {
+                return ResourceManager.GetString("ContractSectionParties", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dates.
+        /// </summary>
+        public static string ContractSectionDates {
+            get {
+                return ResourceManager.GetString("ContractSectionDates", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Created from template.
+        /// </summary>
+        public static string ContractSectionTemplate {
+            get {
+                return ResourceManager.GetString("ContractSectionTemplate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Technical details.
+        /// </summary>
+        public static string ContractSectionTechnicalDetails {
+            get {
+                return ResourceManager.GetString("ContractSectionTechnicalDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You.
+        /// </summary>
+        public static string ContractYou {
+            get {
+                return ResourceManager.GetString("ContractYou", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Signed {0}.
+        /// </summary>
+        public static string ContractPartSignedOn {
+            get {
+                return ResourceManager.GetString("ContractPartSignedOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not signed.
+        /// </summary>
+        public static string ContractPartNotSigned {
+            get {
+                return ResourceManager.GetString("ContractPartNotSigned", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No one yet.
+        /// </summary>
+        public static string ContractNoOneYet {
+            get {
+                return ResourceManager.GetString("ContractNoOneYet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting for your signature.
+        /// </summary>
+        public static string ContractStatusNeedsYou {
+            get {
+                return ResourceManager.GetString("ContractStatusNeedsYou", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting for others.
+        /// </summary>
+        public static string ContractStatusWaitingForOthers {
+            get {
+                return ResourceManager.GetString("ContractStatusWaitingForOthers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to For reading.
+        /// </summary>
+        public static string ContractStatusForReading {
+            get {
+                return ResourceManager.GetString("ContractStatusForReading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1} signed.
+        /// </summary>
+        public static string ContractProgress {
+            get {
+                return ResourceManager.GetString("ContractProgress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sign by {0}.
+        /// </summary>
+        public static string ContractSignBy {
+            get {
+                return ResourceManager.GetString("ContractSignBy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} days left.
+        /// </summary>
+        public static string ContractDaysLeft {
+            get {
+                return ResourceManager.GetString("ContractDaysLeft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 day left.
+        /// </summary>
+        public static string ContractOneDayLeft {
+            get {
+                return ResourceManager.GetString("ContractOneDayLeft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Less than a day left.
+        /// </summary>
+        public static string ContractLessThanDayLeft {
+            get {
+                return ResourceManager.GetString("ContractLessThanDayLeft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You signed. Waiting for {0}.
+        /// </summary>
+        public static string ContractWaitingForNames {
+            get {
+                return ResourceManager.GetString("ContractWaitingForNames", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You signed. {0} more signatures are needed.
+        /// </summary>
+        public static string ContractWaitingForCount {
+            get {
+                return ResourceManager.GetString("ContractWaitingForCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Signed by all on {0}.
+        /// </summary>
+        public static string ContractSignedByAllOn {
+            get {
+                return ResourceManager.GetString("ContractSignedByAllOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Valid until {0}.
+        /// </summary>
+        public static string ContractValidUntilSentence {
+            get {
+                return ResourceManager.GetString("ContractValidUntilSentence", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can read this contract, but you have no role in it.
+        /// </summary>
+        public static string ContractNoRoleForYou {
+            get {
+                return ResourceManager.GetString("ContractNoRoleForYou", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nobody can sign it now.
+        /// </summary>
+        public static string ContractNobodyCanSign {
+            get {
+                return ResourceManager.GetString("ContractNobodyCanSign", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} invited you to sign.
+        /// </summary>
+        public static string ContractInvitedYou {
+            get {
+                return ResourceManager.GetString("ContractInvitedYou", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Read the whole contract.
+        /// </summary>
+        public static string ContractReadWhole {
+            get {
+                return ResourceManager.GetString("ContractReadWhole", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Contract text.
+        /// </summary>
+        public static string ContractTextTitle {
+            get {
+                return ResourceManager.GetString("ContractTextTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Key details.
+        /// </summary>
+        public static string ContractKeyDetails {
+            get {
+                return ResourceManager.GetString("ContractKeyDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All {0} details.
+        /// </summary>
+        public static string ContractAllDetails {
+            get {
+                return ResourceManager.GetString("ContractAllDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to People.
+        /// </summary>
+        public static string ContractPeople {
+            get {
+                return ResourceManager.GetString("ContractPeople", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Review and sign as {0}.
+        /// </summary>
+        public static string ContractReviewAndSignAs {
+            get {
+                return ResourceManager.GetString("ContractReviewAndSignAs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Review and sign.
+        /// </summary>
+        public static string ContractReviewAndSign {
+            get {
+                return ResourceManager.GetString("ContractReviewAndSign", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sign as {0}.
+        /// </summary>
+        public static string ContractSignAs {
+            get {
+                return ResourceManager.GetString("ContractSignAs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You sign as.
+        /// </summary>
+        public static string ContractYouSignAs {
+            get {
+                return ResourceManager.GetString("ContractYouSignAs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What you agree to.
+        /// </summary>
+        public static string ContractWhatYouAgreeTo {
+            get {
+                return ResourceManager.GetString("ContractWhatYouAgreeTo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to From your ID, into the contract.
+        /// </summary>
+        public static string ContractFromYourId {
+            get {
+                return ResourceManager.GetString("ContractFromYourId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not in your ID.
+        /// </summary>
+        public static string ContractNotInYourId {
+            get {
+                return ResourceManager.GetString("ContractNotInYourId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Anyone can see this contract, including the details from your ID.
+        /// </summary>
+        public static string ContractSeenByAnyone {
+            get {
+                return ResourceManager.GetString("ContractSeenByAnyone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to People on the same server as the creator, and the people in the contract, can see it.
+        /// </summary>
+        public static string ContractSeenByDomain {
+            get {
+                return ResourceManager.GetString("ContractSeenByDomain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Everyone with access to this contract can see the details you share.
+        /// </summary>
+        public static string ContractSeenByParts {
+            get {
+                return ResourceManager.GetString("ContractSeenByParts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It can't be undone once everyone has signed.
+        /// </summary>
+        public static string ContractCantUndo {
+            get {
+                return ResourceManager.GetString("ContractCantUndo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uses your fingerprint, face or PIN.
+        /// </summary>
+        public static string ContractSignUsesAuth {
+            get {
+                return ResourceManager.GetString("ContractSignUsesAuth", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not now.
+        /// </summary>
+        public static string ContractNotNow {
+            get {
+                return ResourceManager.GetString("ContractNotNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to I have read the contract.
+        /// </summary>
+        public static string ContractIHaveRead {
+            get {
+                return ResourceManager.GetString("ContractIHaveRead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fill in.
+        /// </summary>
+        public static string ContractStepFill {
+            get {
+                return ResourceManager.GetString("ContractStepFill", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Who signs.
+        /// </summary>
+        public static string ContractStepWhoSigns {
+            get {
+                return ResourceManager.GetString("ContractStepWhoSigns", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check and create.
+        /// </summary>
+        public static string ContractStepCheck {
+            get {
+                return ResourceManager.GetString("ContractStepCheck", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Step {0} of {1}: {2}.
+        /// </summary>
+        public static string ContractStepOf {
+            get {
+                return ResourceManager.GetString("ContractStepOf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Next: {0}.
+        /// </summary>
+        public static string ContractNextStep {
+            get {
+                return ResourceManager.GetString("ContractNextStep", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create and sign as {0}.
+        /// </summary>
+        public static string ContractCreateAndSignAs {
+            get {
+                return ResourceManager.GetString("ContractCreateAndSignAs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fill in what you agree on. The values can't be changed once the contract is created.
+        /// </summary>
+        public static string ContractFillHint {
+            get {
+                return ResourceManager.GetString("ContractFillHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to People you choose get the contract in their app and sign it there. Nothing is shared before you create it.
+        /// </summary>
+        public static string ContractWhoSignsHint {
+            get {
+                return ResourceManager.GetString("ContractWhoSignsHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to In short.
+        /// </summary>
+        public static string ContractInShort {
+            get {
+                return ResourceManager.GetString("ContractInShort", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The template's choices are filled in. Most people don't change them.
+        /// </summary>
+        public static string ContractOptionsHint {
+            get {
+                return ResourceManager.GetString("ContractOptionsHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Who can see it.
+        /// </summary>
+        public static string ContractWhoCanSeeIt {
+            get {
+                return ResourceManager.GetString("ContractWhoCanSeeIt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No deadline.
+        /// </summary>
+        public static string ContractNoDeadline {
+            get {
+                return ResourceManager.GetString("ContractNoDeadline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lasts.
+        /// </summary>
+        public static string ContractLasts {
+            get {
+                return ResourceManager.GetString("ContractLasts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save.
+        /// </summary>
+        public static string ContractSaveOptions {
+            get {
+                return ResourceManager.GetString("ContractSaveOptions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Anyone with the link.
+        /// </summary>
+        public static string ContractAnyoneWithLink {
+            get {
+                return ResourceManager.GetString("ContractAnyoneWithLink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Anyone who gets the link can sign, in every role that isn't taken.
+        /// </summary>
+        public static string ContractAnyoneWithLinkHint {
+            get {
+                return ResourceManager.GetString("ContractAnyoneWithLinkHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose who signs as {0}.
+        /// </summary>
+        public static string ContractChooseWhoSignsAs {
+            get {
+                return ResourceManager.GetString("ContractChooseWhoSignsAs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Who signs as {0}?.
+        /// </summary>
+        public static string ContractWhoSignsAs {
+            get {
+                return ResourceManager.GetString("ContractWhoSignsAs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They get the contract in their app and sign it there.
+        /// </summary>
+        public static string ContractChooseSignerHint {
+            get {
+                return ResourceManager.GetString("ContractChooseSignerHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Me.
+        /// </summary>
+        public static string ContractSignerMe {
+            get {
+                return ResourceManager.GetString("ContractSignerMe", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You sign when the contract is created.
+        /// </summary>
+        public static string ContractSignerMeHint {
+            get {
+                return ResourceManager.GetString("ContractSignerMeHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Someone in my contacts.
+        /// </summary>
+        public static string ContractSignerContact {
+            get {
+                return ResourceManager.GetString("ContractSignerContact", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pick a person you have chatted with or added.
+        /// </summary>
+        public static string ContractSignerContactHint {
+            get {
+                return ResourceManager.GetString("ContractSignerContactHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan their QR code.
+        /// </summary>
+        public static string ContractSignerQr {
+            get {
+                return ResourceManager.GetString("ContractSignerQr", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They show their ID code in their app.
+        /// </summary>
+        public static string ContractSignerQrHint {
+            get {
+                return ResourceManager.GetString("ContractSignerQrHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Done.
+        /// </summary>
+        public static string ContractRoleDone {
+            get {
+                return ResourceManager.GetString("ContractRoleDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Needs 1 person.
+        /// </summary>
+        public static string ContractRoleNeedsOne {
+            get {
+                return ResourceManager.GetString("ContractRoleNeedsOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Needs {0} people.
+        /// </summary>
+        public static string ContractRoleNeedsMany {
+            get {
+                return ResourceManager.GetString("ContractRoleNeedsMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Added automatically.
+        /// </summary>
+        public static string ContractAddedAutomatically {
+            get {
+                return ResourceManager.GetString("ContractAddedAutomatically", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove.
+        /// </summary>
+        public static string ContractRemoveSigner {
+            get {
+                return ResourceManager.GetString("ContractRemoveSigner", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} ({1}).
+        /// </summary>
+        public static string ContractGroupHeader {
+            get {
+                return ResourceManager.GetString("ContractGroupHeader", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No contracts yet.
+        /// </summary>
+        public static string ContractsEmptyHeading {
+            get {
+                return ResourceManager.GetString("ContractsEmptyHeading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Contracts you create, or are invited to sign, show up here.
+        /// </summary>
+        public static string ContractsEmptyDescription {
+            get {
+                return ResourceManager.GetString("ContractsEmptyDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create one from a template, or scan a contract's QR code to open it.
+        /// </summary>
+        public static string ContractsEmptyHint {
+            get {
+                return ResourceManager.GetString("ContractsEmptyHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No contracts to pick.
+        /// </summary>
+        public static string ContractPickerEmptyHeading {
+            get {
+                return ResourceManager.GetString("ContractPickerEmptyHeading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can only pick a signed, valid contract made from the template “{0}”.
+        /// </summary>
+        public static string ContractPickerNeedsTemplate {
+            get {
+                return ResourceManager.GetString("ContractPickerNeedsTemplate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can only pick a signed, valid contract of the kind this value asks for.
+        /// </summary>
+        public static string ContractPickerNeedsKind {
+            get {
+                return ResourceManager.GetString("ContractPickerNeedsKind", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create one and get it signed first, then come back and pick it.
+        /// </summary>
+        public static string ContractPickerEmptyHint {
+            get {
+                return ResourceManager.GetString("ContractPickerEmptyHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} contracts.
+        /// </summary>
+        public static string ContractFamilyCount {
+            get {
+                return ResourceManager.GetString("ContractFamilyCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Look for new templates.
+        /// </summary>
+        public static string TemplatesLookForNew {
+            get {
+                return ResourceManager.GetString("TemplatesLookForNew", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show.
+        /// </summary>
+        public static string ContractShowDetails {
+            get {
+                return ResourceManager.GetString("ContractShowDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hide.
+        /// </summary>
+        public static string ContractHideDetails {
+            get {
+                return ResourceManager.GetString("ContractHideDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Signing window.
+        /// </summary>
+        public static string ContractSigningWindow {
+            get {
+                return ResourceManager.GetString("ContractSigningWindow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} to {1}.
+        /// </summary>
+        public static string ContractSigningWindowBetween {
+            get {
+                return ResourceManager.GetString("ContractSigningWindowBetween", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to From {0}.
+        /// </summary>
+        public static string ContractSigningWindowFrom {
+            get {
+                return ResourceManager.GetString("ContractSigningWindowFrom", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Until {0}.
+        /// </summary>
+        public static string ContractSigningWindowUntil {
+            get {
+                return ResourceManager.GetString("ContractSigningWindowUntil", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Valid from.
+        /// </summary>
+        public static string ContractValidFrom {
+            get {
+                return ResourceManager.GetString("ContractValidFrom", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Valid to.
+        /// </summary>
+        public static string ContractValidTo {
+            get {
+                return ResourceManager.GetString("ContractValidTo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Archived until.
+        /// </summary>
+        public static string ContractArchivedUntil {
+            get {
+                return ResourceManager.GetString("ContractArchivedUntil", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Required archive time.
+        /// </summary>
+        public static string ContractArchiveRequired {
+            get {
+                return ResourceManager.GetString("ContractArchiveRequired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Optional archive time.
+        /// </summary>
+        public static string ContractArchiveOptional {
+            get {
+                return ResourceManager.GetString("ContractArchiveOptional", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Signatures: {0} of {1}.
+        /// </summary>
+        public static string RoleSignaturesFormat {
+            get {
+                return ResourceManager.GetString("RoleSignaturesFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Signatures: {0} (needs {1}, allows up to {2}).
+        /// </summary>
+        public static string RoleSignaturesRangeFormat {
+            get {
+                return ResourceManager.GetString("RoleSignaturesRangeFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not filled in.
+        /// </summary>
+        public static string ParameterNotSet {
+            get {
+                return ResourceManager.GetString("ParameterNotSet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fill this in.
+        /// </summary>
+        public static string ParameterFillThisIn {
+            get {
+                return ResourceManager.GetString("ParameterFillThisIn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Must be {0} or more.
+        /// </summary>
+        public static string ParameterMustBeAtLeast {
+            get {
+                return ResourceManager.GetString("ParameterMustBeAtLeast", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Must be more than {0}.
+        /// </summary>
+        public static string ParameterMustBeMoreThan {
+            get {
+                return ResourceManager.GetString("ParameterMustBeMoreThan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Must be {0} or less.
+        /// </summary>
+        public static string ParameterMustBeAtMost {
+            get {
+                return ResourceManager.GetString("ParameterMustBeAtMost", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Must be less than {0}.
+        /// </summary>
+        public static string ParameterMustBeLessThan {
+            get {
+                return ResourceManager.GetString("ParameterMustBeLessThan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pick {0} or later.
+        /// </summary>
+        public static string ParameterPickFrom {
+            get {
+                return ResourceManager.GetString("ParameterPickFrom", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pick later than {0}.
+        /// </summary>
+        public static string ParameterPickAfter {
+            get {
+                return ResourceManager.GetString("ParameterPickAfter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pick {0} or earlier.
+        /// </summary>
+        public static string ParameterPickUntil {
+            get {
+                return ResourceManager.GetString("ParameterPickUntil", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pick earlier than {0}.
+        /// </summary>
+        public static string ParameterPickBefore {
+            get {
+                return ResourceManager.GetString("ParameterPickBefore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use at least {0} characters.
+        /// </summary>
+        public static string ParameterTooShort {
+            get {
+                return ResourceManager.GetString("ParameterTooShort", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use at most {0} characters.
+        /// </summary>
+        public static string ParameterTooLong {
+            get {
+                return ResourceManager.GetString("ParameterTooLong", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wrong format.
+        /// </summary>
+        public static string ParameterWrongFormat {
+            get {
+                return ResourceManager.GetString("ParameterWrongFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not allowed by the contract.
+        /// </summary>
+        public static string ParameterNotAllowed {
+            get {
+                return ResourceManager.GetString("ParameterNotAllowed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Outside the allowed area.
+        /// </summary>
+        public static string ParameterOutsideArea {
+            get {
+                return ResourceManager.GetString("ParameterOutsideArea", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Contract not found.
+        /// </summary>
+        public static string ParameterContractNotFound {
+            get {
+                return ResourceManager.GetString("ParameterContractNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wrong kind of contract.
+        /// </summary>
+        public static string ParameterWrongContractKind {
+            get {
+                return ResourceManager.GetString("ParameterWrongContractKind", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to That contract isn't valid.
+        /// </summary>
+        public static string ParameterContractNotValid {
+            get {
+                return ResourceManager.GetString("ParameterContractNotValid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't calculate yet.
+        /// </summary>
+        public static string ParameterCantCalculate {
+            get {
+                return ResourceManager.GetString("ParameterCantCalculate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} fields need a fix.
+        /// </summary>
+        public static string FieldsNeedFix {
+            get {
+                return ResourceManager.GetString("FieldsNeedFix", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 field needs a fix.
+        /// </summary>
+        public static string FieldNeedsFix {
+            get {
+                return ResourceManager.GetString("FieldNeedsFix", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show.
+        /// </summary>
+        public static string ParameterFixShow {
+            get {
+                return ResourceManager.GetString("ParameterFixShow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} to {1}.
+        /// </summary>
+        public static string ParameterRangeBetween {
+            get {
+                return ResourceManager.GetString("ParameterRangeBetween", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} or more.
+        /// </summary>
+        public static string ParameterRangeAtLeast {
+            get {
+                return ResourceManager.GetString("ParameterRangeAtLeast", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to More than {0}.
+        /// </summary>
+        public static string ParameterRangeAbove {
+            get {
+                return ResourceManager.GetString("ParameterRangeAbove", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} or less.
+        /// </summary>
+        public static string ParameterRangeAtMost {
+            get {
+                return ResourceManager.GetString("ParameterRangeAtMost", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Less than {0}.
+        /// </summary>
+        public static string ParameterRangeBelow {
+            get {
+                return ResourceManager.GetString("ParameterRangeBelow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to From {0}.
+        /// </summary>
+        public static string ParameterRangeFrom {
+            get {
+                return ResourceManager.GetString("ParameterRangeFrom", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to After {0}.
+        /// </summary>
+        public static string ParameterRangeAfter {
+            get {
+                return ResourceManager.GetString("ParameterRangeAfter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Until {0}.
+        /// </summary>
+        public static string ParameterRangeUntil {
+            get {
+                return ResourceManager.GetString("ParameterRangeUntil", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Before {0}.
+        /// </summary>
+        public static string ParameterRangeBefore {
+            get {
+                return ResourceManager.GetString("ParameterRangeBefore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} to {1} characters.
+        /// </summary>
+        public static string ParameterLengthRange {
+            get {
+                return ResourceManager.GetString("ParameterLengthRange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Up to {0} characters.
+        /// </summary>
+        public static string ParameterLengthAtMost {
+            get {
+                return ResourceManager.GetString("ParameterLengthAtMost", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to At least {0} characters.
+        /// </summary>
+        public static string ParameterLengthAtLeast {
+            get {
+                return ResourceManager.GetString("ParameterLengthAtLeast", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Calculated.
+        /// </summary>
+        public static string ParameterCalculated {
+            get {
+                return ResourceManager.GetString("ParameterCalculated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to From {0}'s ID.
+        /// </summary>
+        public static string ParameterFromId {
+            get {
+                return ResourceManager.GetString("ParameterFromId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When {0} signs.
+        /// </summary>
+        public static string ParameterAddedOnSigning {
+            get {
+                return ResourceManager.GetString("ParameterAddedOnSigning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to From IDs.
+        /// </summary>
+        public static string ParametersFromIds {
+            get {
+                return ResourceManager.GetString("ParametersFromIds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to More about this value.
+        /// </summary>
+        public static string ParameterMoreAbout {
+            get {
+                return ResourceManager.GetString("ParameterMoreAbout", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Inside the marked area.
+        /// </summary>
+        public static string ParameterInsideArea {
+            get {
+                return ResourceManager.GetString("ParameterInsideArea", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pick on map.
+        /// </summary>
+        public static string ParameterPickOnMap {
+            get {
+                return ResourceManager.GetString("ParameterPickOnMap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Contract place.
+        /// </summary>
+        public static string ParameterContractPlace {
+            get {
+                return ResourceManager.GetString("ParameterContractPlace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Paste ID.
+        /// </summary>
+        public static string ParameterPasteId {
+            get {
+                return ResourceManager.GetString("ParameterPasteId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fit.
+        /// </summary>
+        public static string ZoomFit {
+            get {
+                return ResourceManager.GetString("ZoomFit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pinch to zoom, double-tap to fit.
+        /// </summary>
+        public static string ZoomHint {
+            get {
+                return ResourceManager.GetString("ZoomHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to From the server at {0}.
+        /// </summary>
+        public static string ZoomFromServer {
+            get {
+                return ResourceManager.GetString("ZoomFromServer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Zoom in.
+        /// </summary>
+        public static string ZoomIn {
+            get {
+                return ResourceManager.GetString("ZoomIn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Zoom out.
+        /// </summary>
+        public static string ZoomOut {
+            get {
+                return ResourceManager.GetString("ZoomOut", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Now.
+        /// </summary>
+        public static string FlowNow {
+            get {
+                return ResourceManager.GetString("FlowNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to End.
+        /// </summary>
+        public static string FlowEnd {
+            get {
+                return ResourceManager.GetString("FlowEnd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See full flow.
+        /// </summary>
+        public static string FlowSeeAll {
+            get {
+                return ResourceManager.GetString("FlowSeeAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Diagram.
+        /// </summary>
+        public static string FlowDiagram {
+            get {
+                return ResourceManager.GetString("FlowDiagram", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stays here.
+        /// </summary>
+        public static string FlowStaysHere {
+            get {
+                return ResourceManager.GetString("FlowStaysHere", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to If it fails: {0}.
+        /// </summary>
+        public static string FlowIfFails {
+            get {
+                return ResourceManager.GetString("FlowIfFails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to On {0}.
+        /// </summary>
+        public static string FlowOnDate {
+            get {
+                return ResourceManager.GetString("FlowOnDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to On a set date.
+        /// </summary>
+        public static string FlowOnSetDate {
+            get {
+                return ResourceManager.GetString("FlowOnSetDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to After {0}.
+        /// </summary>
+        public static string FlowAfter {
+            get {
+                return ResourceManager.GetString("FlowAfter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to After a set time.
+        /// </summary>
+        public static string FlowAfterSetTime {
+            get {
+                return ResourceManager.GetString("FlowAfterSetTime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When a condition is met.
+        /// </summary>
+        public static string FlowWhenCondition {
+            get {
+                return ResourceManager.GetString("FlowWhenCondition", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When it's sold.
+        /// </summary>
+        public static string FlowWhenSold {
+            get {
+                return ResourceManager.GetString("FlowWhenSold", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When a payment arrives.
+        /// </summary>
+        public static string FlowWhenPaid {
+            get {
+                return ResourceManager.GetString("FlowWhenPaid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When a payment is sent.
+        /// </summary>
+        public static string FlowWhenPaymentSent {
+            get {
+                return ResourceManager.GetString("FlowWhenPaymentSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When the owner adds a note.
+        /// </summary>
+        public static string FlowWhenOwnerNotes {
+            get {
+                return ResourceManager.GetString("FlowWhenOwnerNotes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When the owner taps {0}.
+        /// </summary>
+        public static string FlowWhenOwnerTaps {
+            get {
+                return ResourceManager.GetString("FlowWhenOwnerTaps", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When someone else adds a note.
+        /// </summary>
+        public static string FlowWhenOthersNote {
+            get {
+                return ResourceManager.GetString("FlowWhenOthersNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When someone else taps {0}.
+        /// </summary>
+        public static string FlowWhenOthersTap {
+            get {
+                return ResourceManager.GetString("FlowWhenOthersTap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When a contract is signed.
+        /// </summary>
+        public static string FlowWhenContractSigned {
+            get {
+                return ResourceManager.GetString("FlowWhenContractSigned", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When it's destroyed.
+        /// </summary>
+        public static string FlowWhenDestroyed {
+            get {
+                return ResourceManager.GetString("FlowWhenDestroyed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When something happens.
+        /// </summary>
+        public static string FlowWhenEvent {
+            get {
+                return ResourceManager.GetString("FlowWhenEvent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Set date.
+        /// </summary>
+        public static string FlowShortSetDate {
+            get {
+                return ResourceManager.GetString("FlowShortSetDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Set time.
+        /// </summary>
+        public static string FlowShortSetTime {
+            get {
+                return ResourceManager.GetString("FlowShortSetTime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Condition met.
+        /// </summary>
+        public static string FlowShortCondition {
+            get {
+                return ResourceManager.GetString("FlowShortCondition", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sold.
+        /// </summary>
+        public static string FlowShortSold {
+            get {
+                return ResourceManager.GetString("FlowShortSold", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Paid.
+        /// </summary>
+        public static string FlowShortPaid {
+            get {
+                return ResourceManager.GetString("FlowShortPaid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Payment sent.
+        /// </summary>
+        public static string FlowShortPaymentSent {
+            get {
+                return ResourceManager.GetString("FlowShortPaymentSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Owner's note.
+        /// </summary>
+        public static string FlowShortOwnerNote {
+            get {
+                return ResourceManager.GetString("FlowShortOwnerNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Someone's note.
+        /// </summary>
+        public static string FlowShortOthersNote {
+            get {
+                return ResourceManager.GetString("FlowShortOthersNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Signed.
+        /// </summary>
+        public static string FlowShortSigned {
+            get {
+                return ResourceManager.GetString("FlowShortSigned", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Destroyed.
+        /// </summary>
+        public static string FlowShortDestroyed {
+            get {
+                return ResourceManager.GetString("FlowShortDestroyed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Event.
+        /// </summary>
+        public static string FlowShortEvent {
+            get {
+                return ResourceManager.GetString("FlowShortEvent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fails.
+        /// </summary>
+        public static string FlowShortFails {
+            get {
+                return ResourceManager.GetString("FlowShortFails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When a {0} template is approved.
+        /// </summary>
+        public static string FlowWhenTemplateApproved {
+            get {
+                return ResourceManager.GetString("FlowWhenTemplateApproved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When a contract template is approved.
+        /// </summary>
+        public static string FlowWhenAnyTemplateApproved {
+            get {
+                return ResourceManager.GetString("FlowWhenAnyTemplateApproved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Template approved.
+        /// </summary>
+        public static string FlowShortTemplateApproved {
+            get {
+                return ResourceManager.GetString("FlowShortTemplateApproved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When an entry is added.
+        /// </summary>
+        public static string FlowWhenEntryAdded {
+            get {
+                return ResourceManager.GetString("FlowWhenEntryAdded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When an entry changes.
+        /// </summary>
+        public static string FlowWhenEntryUpdated {
+            get {
+                return ResourceManager.GetString("FlowWhenEntryUpdated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When an entry is removed.
+        /// </summary>
+        public static string FlowWhenEntryDeleted {
+            get {
+                return ResourceManager.GetString("FlowWhenEntryDeleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Entry added.
+        /// </summary>
+        public static string FlowShortEntryAdded {
+            get {
+                return ResourceManager.GetString("FlowShortEntryAdded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Entry changed.
+        /// </summary>
+        public static string FlowShortEntryUpdated {
+            get {
+                return ResourceManager.GetString("FlowShortEntryUpdated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Entry removed.
+        /// </summary>
+        public static string FlowShortEntryDeleted {
+            get {
+                return ResourceManager.GetString("FlowShortEntryDeleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, from {1} to {2}.
+        /// </summary>
+        public static string FlowArrowDescription {
+            get {
+                return ResourceManager.GetString("FlowArrowDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, stays in {1}.
+        /// </summary>
+        public static string FlowArrowStaysDescription {
+            get {
+                return ResourceManager.GetString("FlowArrowStaysDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Or {0}.
+        /// </summary>
+        public static string FlowOr {
+            get {
+                return ResourceManager.GetString("FlowOr", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to If something goes wrong.
+        /// </summary>
+        public static string FlowIncomingFailure {
+            get {
+                return ResourceManager.GetString("FlowIncomingFailure", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Goes to {0}.
+        /// </summary>
+        public static string FlowGoesTo {
+            get {
+                return ResourceManager.GetString("FlowGoesTo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What moves it on.
+        /// </summary>
+        public static string FlowWhatMovesOn {
+            get {
+                return ResourceManager.GetString("FlowWhatMovesOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Flow diagram.
+        /// </summary>
+        public static string FlowDiagramReport {
+            get {
+                return ResourceManager.GetString("FlowDiagramReport", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Values.
+        /// </summary>
+        public static string TokenValues {
+            get {
+                return ResourceManager.GetString("TokenValues", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Money.
+        /// </summary>
+        public static string ValuesMoney {
+            get {
+                return ResourceManager.GetString("ValuesMoney", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dates and times.
+        /// </summary>
+        public static string ValuesDates {
+            get {
+                return ResourceManager.GetString("ValuesDates", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to People and links.
+        /// </summary>
+        public static string ValuesPeople {
+            get {
+                return ResourceManager.GetString("ValuesPeople", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Find a value.
+        /// </summary>
+        public static string ValuesFind {
+            get {
+                return ResourceManager.GetString("ValuesFind", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} rows.
+        /// </summary>
+        public static string ValuesRows {
+            get {
+                return ResourceManager.GetString("ValuesRows", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Live, updated {0}.
+        /// </summary>
+        public static string ValuesLiveUpdated {
+            get {
+                return ResourceManager.GetString("ValuesLiveUpdated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Updated {0}.
+        /// </summary>
+        public static string ValuesUpdated {
+            get {
+                return ResourceManager.GetString("ValuesUpdated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No values match.
+        /// </summary>
+        public static string ValuesNoMatch {
+            get {
+                return ResourceManager.GetString("ValuesNoMatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sales.
+        /// </summary>
+        public static string HistoryFilterOwnership {
+            get {
+                return ResourceManager.GetString("HistoryFilterOwnership", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Notes.
+        /// </summary>
+        public static string HistoryFilterNotes {
+            get {
+                return ResourceManager.GetString("HistoryFilterNotes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Steps.
+        /// </summary>
+        public static string HistoryFilterSteps {
+            get {
+                return ResourceManager.GetString("HistoryFilterSteps", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Step: {0}.
+        /// </summary>
+        public static string HistoryStep {
+            get {
+                return ResourceManager.GetString("HistoryStep", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Seen live in the app.
+        /// </summary>
+        public static string HistorySeenLive {
+            get {
+                return ResourceManager.GetString("HistorySeenLive", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Value chart.
+        /// </summary>
+        public static string HistoryValueChart {
+            get {
+                return ResourceManager.GetString("HistoryValueChart", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only the people named in the contract.
+        /// </summary>
+        public static string ContractPartsNamed {
+            get {
+                return ResourceManager.GetString("ContractPartsNamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Anyone who can see the contract.
+        /// </summary>
+        public static string ContractPartsOpen {
+            get {
+                return ResourceManager.GetString("ContractPartsOpen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Who can sign.
+        /// </summary>
+        public static string ContractSettingsWhoCanSign {
+            get {
+                return ResourceManager.GetString("ContractSettingsWhoCanSign", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Parts.
+        /// </summary>
+        public static string ContractSettingsParts {
+            get {
+                return ResourceManager.GetString("ContractSettingsParts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You won't name anyone in the next step. Anyone who can see the contract can sign it in a role that isn't full..
+        /// </summary>
+        public static string ContractSettingsOpenHint {
+            get {
+                return ResourceManager.GetString("ContractSettingsOpenHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose who can see the contract.
+        /// </summary>
+        public static string ContractSettingsVisibilityPlaceholder {
+            get {
+                return ResourceManager.GetString("ContractSettingsVisibilityPlaceholder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Leave a date empty to accept signatures without that limit..
+        /// </summary>
+        public static string ContractSettingsWindowHint {
+            get {
+                return ResourceManager.GetString("ContractSettingsWindowHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Accept signatures from.
+        /// </summary>
+        public static string ContractSettingsSignAfter {
+            get {
+                return ResourceManager.GetString("ContractSettingsSignAfter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Accept signatures until.
+        /// </summary>
+        public static string ContractSettingsSignBefore {
+            get {
+                return ResourceManager.GetString("ContractSettingsSignBefore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No date.
+        /// </summary>
+        public static string ContractSettingsChooseDate {
+            get {
+                return ResourceManager.GetString("ContractSettingsChooseDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Clear.
+        /// </summary>
+        public static string ContractSettingsClear {
+            get {
+                return ResourceManager.GetString("ContractSettingsClear", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Validity and archiving.
+        /// </summary>
+        public static string ContractSettingsValidity {
+            get {
+                return ResourceManager.GetString("ContractSettingsValidity", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The validity starts when the contract is created. The archive times count from when it ends..
+        /// </summary>
+        public static string ContractSettingsValidityHint {
+            get {
+                return ResourceManager.GetString("ContractSettingsValidityHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The duration must be longer than zero..
+        /// </summary>
+        public static string ContractSettingsDurationInvalid {
+            get {
+                return ResourceManager.GetString("ContractSettingsDurationInvalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Archive times can't be negative..
+        /// </summary>
+        public static string ContractSettingsArchiveInvalid {
+            get {
+                return ResourceManager.GetString("ContractSettingsArchiveInvalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The signing window must end after it starts..
+        /// </summary>
+        public static string ContractSettingsWindowOrder {
+            get {
+                return ResourceManager.GetString("ContractSettingsWindowOrder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The end of the signing window has already passed..
+        /// </summary>
+        public static string ContractSettingsWindowPassed {
+            get {
+                return ResourceManager.GetString("ContractSettingsWindowPassed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You need an approved ID to sign contracts..
+        /// </summary>
+        public static string ContractGuardIdentityNotApproved {
+            get {
+                return ResourceManager.GetString("ContractGuardIdentityNotApproved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to View my ID.
+        /// </summary>
+        public static string ContractGuardOpenIdentity {
+            get {
+                return ResourceManager.GetString("ContractGuardOpenIdentity", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have already signed this contract in this role..
+        /// </summary>
+        public static string ContractGuardAlreadySigned {
+            get {
+                return ResourceManager.GetString("ContractGuardAlreadySigned", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can't sign yet.
+        /// </summary>
+        public static string ContractGuardTitle {
+            get {
+                return ResourceManager.GetString("ContractGuardTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Before you sign.
+        /// </summary>
+        public static string ContractSummaryTitle {
+            get {
+                return ResourceManager.GetString("ContractSummaryTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can sign as.
+        /// </summary>
+        public static string ContractSummaryRoles {
+            get {
+                return ResourceManager.GetString("ContractSummaryRoles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Next, read the full text, choose your role and confirm with your PIN or biometrics..
+        /// </summary>
+        public static string ContractSummaryStepsHint {
+            get {
+                return ResourceManager.GetString("ContractSummaryStepsHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You signed the contract.
+        /// </summary>
+        public static string ContractSignResultSuccessTitle {
+            get {
+                return ResourceManager.GetString("ContractSignResultSuccessTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't sign the contract.
+        /// </summary>
+        public static string ContractSignResultFailedTitle {
+            get {
+                return ResourceManager.GetString("ContractSignResultFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The contract now has all the signatures it needs..
+        /// </summary>
+        public static string ContractSignResultSigned {
+            get {
+                return ResourceManager.GetString("ContractSignResultSigned", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting for 1 more signature..
+        /// </summary>
+        public static string ContractSignResultWaitingOne {
+            get {
+                return ResourceManager.GetString("ContractSignResultWaitingOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting for {0} more signatures..
+        /// </summary>
+        public static string ContractSignResultWaitingMany {
+            get {
+                return ResourceManager.GetString("ContractSignResultWaitingMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your signature was added..
+        /// </summary>
+        public static string ContractSignResultAdded {
+            get {
+                return ResourceManager.GetString("ContractSignResultAdded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Try again.
+        /// </summary>
+        public static string ContractSignTryAgain {
+            get {
+                return ResourceManager.GetString("ContractSignTryAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Done.
+        /// </summary>
+        public static string ContractSignDone {
+            get {
+                return ResourceManager.GetString("ContractSignDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not signed.
+        /// </summary>
+        public static string ContractSignNotSigned {
+            get {
+                return ResourceManager.GetString("ContractSignNotSigned", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not invited yet.
+        /// </summary>
+        public static string InviteNotSentTitle {
+            get {
+                return ResourceManager.GetString("InviteNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can't see the identity of {0} yet, so they weren't invited. Once they accept your request, you can invite them from the contract..
+        /// </summary>
+        public static string InviteWaitingForIdentity {
+            get {
+                return ResourceManager.GetString("InviteWaitingForIdentity", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nobody can be invited yet. To invite someone whose identity you can't see, request their identity under Parties first..
+        /// </summary>
+        public static string InviteNobodyReachable {
+            get {
+                return ResourceManager.GetString("InviteNobodyReachable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Request their identity to invite them..
+        /// </summary>
+        public static string InviteRequestIdentityHint {
+            get {
+                return ResourceManager.GetString("InviteRequestIdentityHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Try again.
+        /// </summary>
+        public static string TryAgain {
+            get {
+                return ResourceManager.GetString("TryAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1}.
+        /// </summary>
+        public static string TokenOrdinalOfBatch {
+            get {
+                return ResourceManager.GetString("TokenOrdinalOfBatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This token is no longer in your wallet..
+        /// </summary>
+        public static string TokenNoLongerInWallet {
+            get {
+                return ResourceManager.GetString("TokenNoLongerInWallet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unverified copy. This token couldn't be checked with its Neuron..
+        /// </summary>
+        public static string TokenUnverifiedCopy {
+            get {
+                return ResourceManager.GetString("TokenUnverifiedCopy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This token has changed since it was shared..
+        /// </summary>
+        public static string TokenChangedSinceShared {
+            get {
+                return ResourceManager.GetString("TokenChangedSinceShared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This token isn't public, so {0} may not be able to open it..
+        /// </summary>
+        public static string TokenShareNotPublic {
+            get {
+                return ResourceManager.GetString("TokenShareNotPublic", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to View definition.
+        /// </summary>
+        public static string ViewDefinition {
+            get {
+                return ResourceManager.GetString("ViewDefinition", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to View XML.
+        /// </summary>
+        public static string ViewXml {
+            get {
+                return ResourceManager.GetString("ViewXml", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to State: {0}.
+        /// </summary>
+        public static string TokenStateBody {
+            get {
+                return ResourceManager.GetString("TokenStateBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The state machine has ended..
+        /// </summary>
+        public static string TokenStateEnded {
+            get {
+                return ResourceManager.GetString("TokenStateEnded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You're not allowed to do this with this token..
+        /// </summary>
+        public static string NotAllowedForToken {
+            get {
+                return ResourceManager.GetString("NotAllowedForToken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This token couldn't be found..
+        /// </summary>
+        public static string TokenNotFound {
+            get {
+                return ResourceManager.GetString("TokenNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The token's Neuron can't be reached right now..
+        /// </summary>
+        public static string TokenNeuronUnreachable {
+            get {
+                return ResourceManager.GetString("TokenNeuronUnreachable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add.
+        /// </summary>
+        public static string Add {
+            get {
+                return ResourceManager.GetString("Add", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Destroyed.
+        /// </summary>
+        public static string Destroyed {
+            get {
+                return ResourceManager.GetString("Destroyed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Transferred.
+        /// </summary>
+        public static string Transferred {
+            get {
+                return ResourceManager.GetString("Transferred", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Donated.
+        /// </summary>
+        public static string Donated {
+            get {
+                return ResourceManager.GetString("Donated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Seller.
+        /// </summary>
+        public static string Seller {
+            get {
+                return ResourceManager.GetString("Seller", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Donor.
+        /// </summary>
+        public static string Donor {
+            get {
+                return ResourceManager.GetString("Donor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Personal.
+        /// </summary>
+        public static string NoteIsPersonal {
+            get {
+                return ResourceManager.GetString("NoteIsPersonal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tokens.
+        /// </summary>
+        public static string Tokens {
+            get {
+                return ResourceManager.GetString("Tokens", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See all.
+        /// </summary>
+        public static string SeeAll {
+            get {
+                return ResourceManager.GetString("SeeAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have no tokens yet..
+        /// </summary>
+        public static string NoTokensYet {
+            get {
+                return ResourceManager.GetString("NoTokensYet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose a token.
+        /// </summary>
+        public static string ChooseAToken {
+            get {
+                return ResourceManager.GetString("ChooseAToken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Search tokens.
+        /// </summary>
+        public static string SearchTokens {
+            get {
+                return ResourceManager.GetString("SearchTokens", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Search covers your first {0} tokens..
+        /// </summary>
+        public static string TokenSearchLimited {
+            get {
+                return ResourceManager.GetString("TokenSearchLimited", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Searching all your tokens….
+        /// </summary>
+        public static string TokenSearchLoading {
+            get {
+                return ResourceManager.GetString("TokenSearchLoading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No tokens match your search..
+        /// </summary>
+        public static string NoMatchingTokens {
+            get {
+                return ResourceManager.GetString("NoMatchingTokens", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your tokens couldn't be loaded..
+        /// </summary>
+        public static string TokensLoadFailed {
+            get {
+                return ResourceManager.GetString("TokensLoadFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} tokens worth {1} {2}.
+        /// </summary>
+        public static string TokenCountAndValue {
+            get {
+                return ResourceManager.GetString("TokenCountAndValue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 token worth {0} {1}.
+        /// </summary>
+        public static string OneTokenAndValue {
+            get {
+                return ResourceManager.GetString("OneTokenAndValue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} unread.
+        /// </summary>
+        public static string TokenUnreadCount {
+            get {
+                return ResourceManager.GetString("TokenUnreadCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Expired.
+        /// </summary>
+        public static string Expired {
+            get {
+                return ResourceManager.GetString("Expired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Expires today.
+        /// </summary>
+        public static string ExpiresToday {
+            get {
+                return ResourceManager.GetString("ExpiresToday", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Expires tomorrow.
+        /// </summary>
+        public static string ExpiresTomorrow {
+            get {
+                return ResourceManager.GetString("ExpiresTomorrow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Expires in {0} days.
+        /// </summary>
+        public static string ExpiresInDays {
+            get {
+                return ResourceManager.GetString("ExpiresInDays", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Yours.
+        /// </summary>
+        public static string TokenYours {
+            get {
+                return ResourceManager.GetString("TokenYours", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Owned by {0}.
+        /// </summary>
+        public static string TokenOwnedBy {
+            get {
+                return ResourceManager.GetString("TokenOwnedBy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ownership and dates.
+        /// </summary>
+        public static string OwnershipAndDates {
+            get {
+                return ResourceManager.GetString("OwnershipAndDates", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Technical details.
+        /// </summary>
+        public static string TechnicalDetails {
+            get {
+                return ResourceManager.GetString("TechnicalDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Notes and history.
+        /// </summary>
+        public static string NotesAndHistory {
+            get {
+                return ResourceManager.GetString("NotesAndHistory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sell.
+        /// </summary>
+        public static string Sell {
+            get {
+                return ResourceManager.GetString("Sell", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Consign to auction.
+        /// </summary>
+        public static string ConsignToAuction {
+            get {
+                return ResourceManager.GetString("ConsignToAuction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This token has expired, so it can't be sold or given away..
+        /// </summary>
+        public static string TokenExpiredNoTransfer {
+            get {
+                return ResourceManager.GetString("TokenExpiredNoTransfer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tags.
+        /// </summary>
+        public static string Tags {
+            get {
+                return ResourceManager.GetString("Tags", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to State machine ID.
+        /// </summary>
+        public static string MachineId {
+            get {
+                return ResourceManager.GetString("MachineId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to State machine.
+        /// </summary>
+        public static string StateMachine {
+            get {
+                return ResourceManager.GetString("StateMachine", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only the current owner sees personal notes. They are removed when the token changes owner..
+        /// </summary>
+        public static string PersonalNoteHelp {
+            get {
+                return ResourceManager.GetString("PersonalNoteHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No events yet..
+        /// </summary>
+        public static string NoEventsYet {
+            get {
+                return ResourceManager.GetString("NoEventsYet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create token.
+        /// </summary>
+        public static string CreateToken {
+            get {
+                return ResourceManager.GetString("CreateToken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open on web.
+        /// </summary>
+        public static string OpenOnWeb {
+            get {
+                return ResourceManager.GetString("OpenOnWeb", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share link.
+        /// </summary>
+        public static string ShareLink {
+            get {
+                return ResourceManager.GetString("ShareLink", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Give.
+        /// </summary>
+        public static string Give {
+            get {
+                return ResourceManager.GetString("Give", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Destroy.
+        /// </summary>
+        public static string Destroy {
+            get {
+                return ResourceManager.GetString("Destroy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Destroy {0}? This can't be undone..
+        /// </summary>
+        public static string DestroyTokenConfirm {
+            get {
+                return ResourceManager.GetString("DestroyTokenConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The command didn't work. Please try again..
+        /// </summary>
+        public static string NoteCommandFailed {
+            get {
+                return ResourceManager.GetString("NoteCommandFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} sent.
+        /// </summary>
+        public static string NoteCommandSent {
+            get {
+                return ResourceManager.GetString("NoteCommandSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This contact hasn't shared their identity with you..
+        /// </summary>
+        public static string ContactHasNoLegalId {
+            get {
+                return ResourceManager.GetString("ContactHasNoLegalId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan a token template's QR code, or ask your provider for one..
+        /// </summary>
+        public static string NoCreationTemplates {
+            get {
+                return ResourceManager.GetString("NoCreationTemplates", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Token created.
+        /// </summary>
+        public static string TokenCreated {
+            get {
+                return ResourceManager.GetString("TokenCreated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} tokens created.
+        /// </summary>
+        public static string TokensCreatedCount {
+            get {
+                return ResourceManager.GetString("TokensCreatedCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tokens this contract created.
+        /// </summary>
+        public static string TokensCreatedByContract {
+            get {
+                return ResourceManager.GetString("TokensCreatedByContract", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This action isn&apos;t available right now..
+        /// </summary>
+        public static string NoteCommandNotAvailable {
+            get {
+                return ResourceManager.GetString("NoteCommandNotAvailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No templates match your search..
+        /// </summary>
+        public static string NoMatchingTemplates {
+            get {
+                return ResourceManager.GetString("NoMatchingTemplates", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan QR.
+        /// </summary>
+        public static string ScanQR {
+            get {
+                return ResourceManager.GetString("ScanQR", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Search again.
+        /// </summary>
+        public static string SearchAgain {
+            get {
+                return ResourceManager.GetString("SearchAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Search templates.
+        /// </summary>
+        public static string SearchTemplates {
+            get {
+                return ResourceManager.GetString("SearchTemplates", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Created {0}.
+        /// </summary>
+        public static string TemplateCreatedOn {
+            get {
+                return ResourceManager.GetString("TemplateCreatedOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hide versions of {0}.
+        /// </summary>
+        public static string TemplateHideVersions {
+            get {
+                return ResourceManager.GetString("TemplateHideVersions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New.
+        /// </summary>
+        public static string TemplateNew {
+            get {
+                return ResourceManager.GetString("TemplateNew", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to newest {0}.
+        /// </summary>
+        public static string TemplateNewestOn {
+            get {
+                return ResourceManager.GetString("TemplateNewestOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You fill in the details on the next step..
+        /// </summary>
+        public static string TemplatePickerDescription {
+            get {
+                return ResourceManager.GetString("TemplatePickerDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pick a template.
+        /// </summary>
+        public static string TemplatePickerHeading {
+            get {
+                return ResourceManager.GetString("TemplatePickerHeading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This QR code isn&apos;t a template you can use here..
+        /// </summary>
+        public static string TemplateQrNotUsable {
+            get {
+                return ResourceManager.GetString("TemplateQrNotUsable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share the QR code for {0}.
+        /// </summary>
+        public static string TemplateShareDescription {
+            get {
+                return ResourceManager.GetString("TemplateShareDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show versions of {0}.
+        /// </summary>
+        public static string TemplateShowVersions {
+            get {
+                return ResourceManager.GetString("TemplateShowVersions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use the version from {0}.
+        /// </summary>
+        public static string TemplateUseVersion {
+            get {
+                return ResourceManager.GetString("TemplateUseVersion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} versions.
+        /// </summary>
+        public static string TemplateVersionCount {
+            get {
+                return ResourceManager.GetString("TemplateVersionCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Newest.
+        /// </summary>
+        public static string TemplateVersionNewest {
+            get {
+                return ResourceManager.GetString("TemplateVersionNewest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Checking for new templates.
+        /// </summary>
+        public static string TemplatesChecking {
+            get {
+                return ResourceManager.GetString("TemplatesChecking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Looking for templates.
+        /// </summary>
+        public static string TemplatesLooking {
+            get {
+                return ResourceManager.GetString("TemplatesLooking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There are none available to you right now..
+        /// </summary>
+        public static string TemplatesNoneDescription {
+            get {
+                return ResourceManager.GetString("TemplatesNoneDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No templates yet.
+        /// </summary>
+        public static string TemplatesNoneHeading {
+            get {
+                return ResourceManager.GetString("TemplatesNoneHeading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When someone shares a template with you, it shows up here. You can also scan its QR code..
+        /// </summary>
+        public static string TemplatesNoneHint {
+            get {
+                return ResourceManager.GetString("TemplatesNoneHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Up to date.
+        /// </summary>
+        public static string TemplatesUpToDate {
+            get {
+                return ResourceManager.GetString("TemplatesUpToDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Loading your tokens.
+        /// </summary>
+        public static string TokensLoading {
+            get {
+                return ResourceManager.GetString("TokensLoading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Loading more tokens….
+        /// </summary>
+        public static string TokensLoadingMore {
+            get {
+                return ResourceManager.GetString("TokensLoadingMore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} more tokens loaded.
+        /// </summary>
+        public static string TokensLoadedAnnouncement {
+            get {
+                return ResourceManager.GetString("TokensLoadedAnnouncement", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} tokens.
+        /// </summary>
+        public static string TokenFamilyCount {
+            get {
+                return ResourceManager.GetString("TokenFamilyCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show more.
+        /// </summary>
+        public static string ShowMore {
+            get {
+                return ResourceManager.GetString("ShowMore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show less.
+        /// </summary>
+        public static string ShowLess {
+            get {
+                return ResourceManager.GetString("ShowLess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Clear.
+        /// </summary>
+        public static string Clear {
+            get {
+                return ResourceManager.GetString("Clear", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Refresh.
+        /// </summary>
+        public static string Refresh {
+            get {
+                return ResourceManager.GetString("Refresh", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No tokens yet.
+        /// </summary>
+        public static string TokensEmptyHeading {
+            get {
+                return ResourceManager.GetString("TokensEmptyHeading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tokens you create or receive show up here..
+        /// </summary>
+        public static string TokensEmptyDescription {
+            get {
+                return ResourceManager.GetString("TokensEmptyDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create one from a template, or ask someone to send you one..
+        /// </summary>
+        public static string TokensEmptyHint {
+            get {
+                return ResourceManager.GetString("TokensEmptyHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ended.
+        /// </summary>
+        public static string StateEnded {
+            get {
+                return ResourceManager.GetString("StateEnded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All {0} values.
+        /// </summary>
+        public static string AllVariables {
+            get {
+                return ResourceManager.GetString("AllVariables", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No actions now.
+        /// </summary>
+        public static string NoActionsNow {
+            get {
+                return ResourceManager.GetString("NoActionsNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} has ended, so there is nothing more to run. Its history is still here..
+        /// </summary>
+        public static string NoActionsEnded {
+            get {
+                return ResourceManager.GetString("NoActionsEnded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to None of its actions can be run in the current state..
+        /// </summary>
+        public static string NoActionsInState {
+            get {
+                return ResourceManager.GetString("NoActionsInState", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What it holds now.
+        /// </summary>
+        public static string PresentReportDescription {
+            get {
+                return ResourceManager.GetString("PresentReportDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to How the values changed over time.
+        /// </summary>
+        public static string HistoryReportDescription {
+            get {
+                return ResourceManager.GetString("HistoryReportDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The flow as the server draws it.
+        /// </summary>
+        public static string StatesReportDescription {
+            get {
+                return ResourceManager.GetString("StatesReportDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to More.
+        /// </summary>
+        public static string More {
+            get {
+                return ResourceManager.GetString("More", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Run.
+        /// </summary>
+        public static string Run {
+            get {
+                return ResourceManager.GetString("Run", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Asks for values..
+        /// </summary>
+        public static string NoteCommandAsksForValues {
+            get {
+                return ResourceManager.GetString("NoteCommandAsksForValues", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to was {0}.
+        /// </summary>
+        public static string ValueWas {
+            get {
+                return ResourceManager.GetString("ValueWas", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tap to open, or long press to copy..
+        /// </summary>
+        public static string TapToOpenLongPressToCopy {
+            get {
+                return ResourceManager.GetString("TapToOpenLongPressToCopy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Long press to copy..
+        /// </summary>
+        public static string LongPressToCopy {
+            get {
+                return ResourceManager.GetString("LongPressToCopy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Destroy token.
+        /// </summary>
+        public static string DestroyToken {
+            get {
+                return ResourceManager.GetString("DestroyToken", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Contents.
+        /// </summary>
+        public static string MarkdownContents {
+            get {
+                return ResourceManager.GetString("MarkdownContents", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Current section.
+        /// </summary>
+        public static string MarkdownCurrentSection {
+            get {
+                return ResourceManager.GetString("MarkdownCurrentSection", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy.
+        /// </summary>
+        public static string MarkdownCopy {
+            get {
+                return ResourceManager.GetString("MarkdownCopy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copied.
+        /// </summary>
+        public static string MarkdownCopied {
+            get {
+                return ResourceManager.GetString("MarkdownCopied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Code.
+        /// </summary>
+        public static string MarkdownCode {
+            get {
+                return ResourceManager.GetString("MarkdownCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Token.
+        /// </summary>
+        public static string MarkdownToken {
+            get {
+                return ResourceManager.GetString("MarkdownToken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Contract.
+        /// </summary>
+        public static string MarkdownContract {
+            get {
+                return ResourceManager.GetString("MarkdownContract", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Done.
+        /// </summary>
+        public static string MarkdownTaskDone {
+            get {
+                return ResourceManager.GetString("MarkdownTaskDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not done.
+        /// </summary>
+        public static string MarkdownTaskNotDone {
+            get {
+                return ResourceManager.GetString("MarkdownTaskNotDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan.
+        /// </summary>
+        public static string MainTabScan {
+            get {
+                return ResourceManager.GetString("MainTabScan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, {1} new.
+        /// </summary>
+        public static string MainTabWithCount {
+            get {
+                return ResourceManager.GetString("MainTabWithCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, selected.
+        /// </summary>
+        public static string MainTabSelected {
+            get {
+                return ResourceManager.GetString("MainTabSelected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Profile and settings.
+        /// </summary>
+        public static string HomeProfileAndSettings {
+            get {
+                return ResourceManager.GetString("HomeProfileAndSettings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Notifications, {0} unread.
+        /// </summary>
+        public static string HomeNotificationsUnread {
+            get {
+                return ResourceManager.GetString("HomeNotificationsUnread", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to More in the app.
+        /// </summary>
+        public static string HomeMoreInApp {
+            get {
+                return ResourceManager.GetString("HomeMoreInApp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No internet. Showing what is saved on this phone..
+        /// </summary>
+        public static string ConnectionBarOffline {
+            get {
+                return ResourceManager.GetString("ConnectionBarOffline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connecting.
+        /// </summary>
+        public static string ConnectionBarConnecting {
+            get {
+                return ResourceManager.GetString("ConnectionBarConnecting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't reach {0}. Trying again soon..
+        /// </summary>
+        public static string ConnectionBarUnreachable {
+            get {
+                return ResourceManager.GetString("ConnectionBarUnreachable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Try now.
+        /// </summary>
+        public static string ConnectionBarTryNow {
+            get {
+                return ResourceManager.GetString("ConnectionBarTryNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, {1} need you.
+        /// </summary>
+        public static string MainTabNeedsYou {
+            get {
+                return ResourceManager.GetString("MainTabNeedsYou", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connected again.
+        /// </summary>
+        public static string ConnectionBarConnectedAgain {
+            get {
+                return ResourceManager.GetString("ConnectionBarConnectedAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Expanded.
+        /// </summary>
+        public static string Expanded {
+            get {
+                return ResourceManager.GetString("Expanded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Collapsed.
+        /// </summary>
+        public static string Collapsed {
+            get {
+                return ResourceManager.GetString("Collapsed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy chat address.
+        /// </summary>
+        public static string ContactCopyChatAddress {
+            get {
+                return ResourceManager.GetString("ContactCopyChatAddress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy ID number.
+        /// </summary>
+        public static string ContactCopyIdNumber {
+            get {
+                return ResourceManager.GetString("ContactCopyIdNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Groups.
+        /// </summary>
+        public static string ChatsFilterGroups {
+            get {
+                return ResourceManager.GetString("ChatsFilterGroups", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You're in no groups yet..
+        /// </summary>
+        public static string ChatsNoGroups {
+            get {
+                return ResourceManager.GetString("ChatsNoGroups", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New chat or group.
+        /// </summary>
+        public static string ChatsNewChatOrGroup {
+            get {
+                return ResourceManager.GetString("ChatsNewChatOrGroup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter your PIN.
+        /// </summary>
+        public static string UnlockPinTitle {
+            get {
+                return ResourceManager.GetString("UnlockPinTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unlock.
+        /// </summary>
+        public static string UnlockButton {
+            get {
+                return ResourceManager.GetString("UnlockButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm your signature.
+        /// </summary>
+        public static string UnlockSignTitle {
+            get {
+                return ResourceManager.GetString("UnlockSignTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter your PIN to sign. A signature can't be taken back..
+        /// </summary>
+        public static string UnlockSignPinBody {
+            get {
+                return ResourceManager.GetString("UnlockSignPinBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A signature can't be taken back..
+        /// </summary>
+        public static string UnlockSignWarning {
+            get {
+                return ResourceManager.GetString("UnlockSignWarning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unlock Neuro-Access.
+        /// </summary>
+        public static string UnlockBiometricsTitle {
+            get {
+                return ResourceManager.GetString("UnlockBiometricsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sign with Neuro-Access.
+        /// </summary>
+        public static string UnlockBiometricsSignTitle {
+            get {
+                return ResourceManager.GetString("UnlockBiometricsSignTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use your fingerprint or face..
+        /// </summary>
+        public static string UnlockBiometricsOrFace {
+            get {
+                return ResourceManager.GetString("UnlockBiometricsOrFace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use PIN instead.
+        /// </summary>
+        public static string UnlockUsePinInstead {
+            get {
+                return ResourceManager.GetString("UnlockUsePinInstead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use fingerprint.
+        /// </summary>
+        public static string UnlockUseBiometrics {
+            get {
+                return ResourceManager.GetString("UnlockUseBiometrics", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to PIN.
+        /// </summary>
+        public static string UnlockPinLabel {
+            get {
+                return ResourceManager.GetString("UnlockPinLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show PIN.
+        /// </summary>
+        public static string UnlockShowPin {
+            get {
+                return ResourceManager.GetString("UnlockShowPin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hide PIN.
+        /// </summary>
+        public static string UnlockHidePin {
+            get {
+                return ResourceManager.GetString("UnlockHidePin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wrong PIN..
+        /// </summary>
+        public static string UnlockWrongPin {
+            get {
+                return ResourceManager.GetString("UnlockWrongPin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn on fingerprint to set a new PIN.
+        /// </summary>
+        public static string ForgotPinTurnOnTitle {
+            get {
+                return ResourceManager.GetString("ForgotPinTurnOnTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uses the fingerprint or face already set up on this phone. From then on it unlocks the app, with your new PIN as backup..
+        /// </summary>
+        public static string ForgotPinTurnOnBody {
+            get {
+                return ResourceManager.GetString("ForgotPinTurnOnBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn on fingerprint.
+        /// </summary>
+        public static string ForgotPinTurnOnButton {
+            get {
+                return ResourceManager.GetString("ForgotPinTurnOnButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use your fingerprint to set a new PIN.
+        /// </summary>
+        public static string ForgotPinUseTitle {
+            get {
+                return ResourceManager.GetString("ForgotPinUseTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uses the fingerprint or face already set up on this phone. It keeps unlocking the app, with your new PIN as backup..
+        /// </summary>
+        public static string ForgotPinUseBody {
+            get {
+                return ResourceManager.GetString("ForgotPinUseBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Set a new PIN.
+        /// </summary>
+        public static string ForgotPinUseButton {
+            get {
+                return ResourceManager.GetString("ForgotPinUseButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No fingerprint or face on this phone?.
+        /// </summary>
+        public static string ForgotPinNoBiometricsTitle {
+            get {
+                return ResourceManager.GetString("ForgotPinNoBiometricsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add one in the phone's settings, then come back here..
+        /// </summary>
+        public static string ForgotPinNoBiometricsBody {
+            get {
+                return ResourceManager.GetString("ForgotPinNoBiometricsBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We couldn't confirm it's you, so your PIN has not changed..
+        /// </summary>
+        public static string ForgotPinNotVerified {
+            get {
+                return ResourceManager.GetString("ForgotPinNotVerified", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm it's you.
+        /// </summary>
+        public static string ResetPinBiometricsTitle {
+            get {
+                return ResourceManager.GetString("ResetPinBiometricsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Starting.
+        /// </summary>
+        public static string StartupStarting {
+            get {
+                return ResourceManager.GetString("StartupStarting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This is taking longer than usual. Check that you're online..
+        /// </summary>
+        public static string StartupSlow {
+            get {
+                return ResourceManager.GetString("StartupSlow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app couldn't start.
+        /// </summary>
+        public static string StartupErrorTitle {
+            get {
+                return ResourceManager.GetString("StartupErrorTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Try again first. If it keeps happening, update the app from the app store, or send the details to support..
+        /// </summary>
+        public static string StartupErrorBody {
+            get {
+                return ResourceManager.GetString("StartupErrorBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy details for support.
+        /// </summary>
+        public static string StartupErrorCopy {
+            get {
+                return ResourceManager.GetString("StartupErrorCopy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app still couldn't start. Close it and open it again..
+        /// </summary>
+        public static string StartupErrorStillFailing {
+            get {
+                return ResourceManager.GetString("StartupErrorStillFailing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wrong PIN. {0} more tries, then the app locks until {1}..
+        /// </summary>
+        public static string UnlockWrongPinTriesUntil {
+            get {
+                return ResourceManager.GetString("UnlockWrongPinTriesUntil", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wrong PIN. One more try, then the app locks until {0}..
+        /// </summary>
+        public static string UnlockWrongPinLastTryUntil {
+            get {
+                return ResourceManager.GetString("UnlockWrongPinLastTryUntil", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wrong PIN. {0} more tries, then the app locks for good..
+        /// </summary>
+        public static string UnlockWrongPinTriesForGood {
+            get {
+                return ResourceManager.GetString("UnlockWrongPinTriesForGood", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wrong PIN. One more try, then the app locks for good..
+        /// </summary>
+        public static string UnlockWrongPinLastTryForGood {
+            get {
+                return ResourceManager.GetString("UnlockWrongPinLastTryForGood", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use Face ID.
+        /// </summary>
+        public static string UnlockUseFaceId {
+            get {
+                return ResourceManager.GetString("UnlockUseFaceId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn on Face ID to set a new PIN.
+        /// </summary>
+        public static string ForgotPinTurnOnFaceIdTitle {
+            get {
+                return ResourceManager.GetString("ForgotPinTurnOnFaceIdTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn on Face ID.
+        /// </summary>
+        public static string ForgotPinTurnOnFaceIdButton {
+            get {
+                return ResourceManager.GetString("ForgotPinTurnOnFaceIdButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use Face ID to set a new PIN.
+        /// </summary>
+        public static string ForgotPinUseFaceIdTitle {
+            get {
+                return ResourceManager.GetString("ForgotPinUseFaceIdTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There is no PIN for the app on this phone, and the phone can't confirm it's you with a strong fingerprint or face check. Close the app and open it again to choose a PIN..
+        /// </summary>
+        public static string UnlockNoPinNoStrongBiometrics {
+            get {
+                return ResourceManager.GetString("UnlockNoPinNoStrongBiometrics", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app can't read its PIN lock right now, so it stays locked. Close the app and open it again..
+        /// </summary>
+        public static string UnlockLockUnreadable {
+            get {
+                return ResourceManager.GetString("UnlockLockUnreadable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan a code.
+        /// </summary>
+        public static string ScanTitle {
+            get {
+                return ResourceManager.GetString("ScanTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Point your camera at a code from a website, a shop, a person or a thing..
+        /// </summary>
+        public static string ScanHint {
+            get {
+                return ResourceManager.GetString("ScanHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can scan codes to.
+        /// </summary>
+        public static string ScanCanDoTitle {
+            get {
+                return ResourceManager.GetString("ScanCanDoTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sign in to a website.
+        /// </summary>
+        public static string ScanKindSignIn {
+            get {
+                return ResourceManager.GetString("ScanKindSignIn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add a person.
+        /// </summary>
+        public static string ScanKindPerson {
+            get {
+                return ResourceManager.GetString("ScanKindPerson", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pay or get paid.
+        /// </summary>
+        public static string ScanKindPayment {
+            get {
+                return ResourceManager.GetString("ScanKindPayment", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open a contract.
+        /// </summary>
+        public static string ScanKindContract {
+            get {
+                return ResourceManager.GetString("ScanKindContract", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Get a token.
+        /// </summary>
+        public static string ScanKindToken {
+            get {
+                return ResourceManager.GetString("ScanKindToken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connect a thing.
+        /// </summary>
+        public static string ScanKindThing {
+            get {
+                return ResourceManager.GetString("ScanKindThing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use an invitation.
+        /// </summary>
+        public static string ScanKindInvitation {
+            get {
+                return ResourceManager.GetString("ScanKindInvitation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter a code.
+        /// </summary>
+        public static string ScanEnterCode {
+            get {
+                return ResourceManager.GetString("ScanEnterCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Type or paste the code.
+        /// </summary>
+        public static string ScanEnterCodeHint {
+            get {
+                return ResourceManager.GetString("ScanEnterCodeHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Allow the camera in your phone's settings to scan codes..
+        /// </summary>
+        public static string ScanCameraPermission {
+            get {
+                return ResourceManager.GetString("ScanCameraPermission", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't open this code.
+        /// </summary>
+        public static string ScanCantOpenTitle {
+            get {
+                return ResourceManager.GetString("ScanCantOpenTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It isn't a code for this app. It holds this text:.
+        /// </summary>
+        public static string ScanCantOpenText {
+            get {
+                return ResourceManager.GetString("ScanCantOpenText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This code is for this app, but it can't be opened here..
+        /// </summary>
+        public static string ScanCantOpenAppCode {
+            get {
+                return ResourceManager.GetString("ScanCantOpenAppCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy text.
+        /// </summary>
+        public static string ScanCopyText {
+            get {
+                return ResourceManager.GetString("ScanCopyText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan again.
+        /// </summary>
+        public static string ScanAgain {
+            get {
+                return ResourceManager.GetString("ScanAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Get your ID to use this code.
+        /// </summary>
+        public static string ScanNeedsIdGetTitle {
+            get {
+                return ResourceManager.GetString("ScanNeedsIdGetTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Renew your ID to use this code.
+        /// </summary>
+        public static string ScanNeedsIdRenewTitle {
+            get {
+                return ResourceManager.GetString("ScanNeedsIdRenewTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID is being checked.
+        /// </summary>
+        public static string ScanNeedsIdCheckingTitle {
+            get {
+                return ResourceManager.GetString("ScanNeedsIdCheckingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This code adds a person..
+        /// </summary>
+        public static string ScanNeedsIdPerson {
+            get {
+                return ResourceManager.GetString("ScanNeedsIdPerson", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This code opens a contract..
+        /// </summary>
+        public static string ScanNeedsIdContract {
+            get {
+                return ResourceManager.GetString("ScanNeedsIdContract", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This code connects a thing..
+        /// </summary>
+        public static string ScanNeedsIdThing {
+            get {
+                return ResourceManager.GetString("ScanNeedsIdThing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This code is for a payment..
+        /// </summary>
+        public static string ScanNeedsIdPayment {
+            get {
+                return ResourceManager.GetString("ScanNeedsIdPayment", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This code opens a token..
+        /// </summary>
+        public static string ScanNeedsIdToken {
+            get {
+                return ResourceManager.GetString("ScanNeedsIdToken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This code opens a chat..
+        /// </summary>
+        public static string ScanNeedsIdChat {
+            get {
+                return ResourceManager.GetString("ScanNeedsIdChat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You need a valid Basic ID or Personal ID to use it..
+        /// </summary>
+        public static string ScanNeedsIdMissing {
+            get {
+                return ResourceManager.GetString("ScanNeedsIdMissing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to To use it, you need a valid ID, and yours expired on {0}..
+        /// </summary>
+        public static string ScanNeedsIdExpired {
+            get {
+                return ResourceManager.GetString("ScanNeedsIdExpired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can use it once your ID is approved..
+        /// </summary>
+        public static string ScanNeedsIdChecking {
+            get {
+                return ResourceManager.GetString("ScanNeedsIdChecking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Get your ID.
+        /// </summary>
+        public static string ScanGetId {
+            get {
+                return ResourceManager.GetString("ScanGetId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Renew your ID.
+        /// </summary>
+        public static string ScanRenewId {
+            get {
+                return ResourceManager.GetString("ScanRenewId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See your application.
+        /// </summary>
+        public static string ScanSeeApplication {
+            get {
+                return ResourceManager.GetString("ScanSeeApplication", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Codes you can scan here.
+        /// </summary>
+        public static string ScanPurposeTitle {
+            get {
+                return ResourceManager.GetString("ScanPurposeTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A code to sign in to a website.
+        /// </summary>
+        public static string ScanCodeSignIn {
+            get {
+                return ResourceManager.GetString("ScanCodeSignIn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A person's ID.
+        /// </summary>
+        public static string ScanCodePerson {
+            get {
+                return ResourceManager.GetString("ScanCodePerson", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A payment.
+        /// </summary>
+        public static string ScanCodePayment {
+            get {
+                return ResourceManager.GetString("ScanCodePayment", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A contract.
+        /// </summary>
+        public static string ScanCodeContract {
+            get {
+                return ResourceManager.GetString("ScanCodeContract", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A token.
+        /// </summary>
+        public static string ScanCodeToken {
+            get {
+                return ResourceManager.GetString("ScanCodeToken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A thing.
+        /// </summary>
+        public static string ScanCodeThing {
+            get {
+                return ResourceManager.GetString("ScanCodeThing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An invitation.
+        /// </summary>
+        public static string ScanCodeInvitation {
+            get {
+                return ResourceManager.GetString("ScanCodeInvitation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add.
+        /// </summary>
+        public static string WalletAdd {
+            get {
+                return ResourceManager.GetString("WalletAdd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add credits.
+        /// </summary>
+        public static string WalletAddMoney {
+            get {
+                return ResourceManager.GetString("WalletAddMoney", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cash out.
+        /// </summary>
+        public static string WalletCashOut {
+            get {
+                return ResourceManager.GetString("WalletCashOut", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cash out {0}.
+        /// </summary>
+        public static string WalletCashOutAmount {
+            get {
+                return ResourceManager.GetString("WalletCashOutAmount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Balance.
+        /// </summary>
+        public static string WalletBalance {
+            get {
+                return ResourceManager.GetString("WalletBalance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What is the wallet?.
+        /// </summary>
+        public static string WalletWhatIsIt {
+            get {
+                return ResourceManager.GetString("WalletWhatIsIt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your wallet holds your credits and your tokens. You can add credits with a payment service, send credits to people, and ask people to pay you..
+        /// </summary>
+        public static string WalletExplanation {
+            get {
+                return ResourceManager.GetString("WalletExplanation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Credits in a payment code you made stay in your balance until the person uses the code. Until then they show as waiting to be picked up. If the code expires first, nothing is taken. Reserved credits are held for a payment you agreed to, and can't be used until that payment is done..
+        /// </summary>
+        public static string WalletReservedExplanation {
+            get {
+                return ResourceManager.GetString("WalletReservedExplanation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Loading tokens.
+        /// </summary>
+        public static string WalletTokensLoading {
+            get {
+                return ResourceManager.GetString("WalletTokensLoading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your tokens show here when you are online..
+        /// </summary>
+        public static string WalletTokensOffline {
+            get {
+                return ResourceManager.GetString("WalletTokensOffline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Loading payments.
+        /// </summary>
+        public static string WalletHistoryLoading {
+            get {
+                return ResourceManager.GetString("WalletHistoryLoading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your payments couldn't be loaded..
+        /// </summary>
+        public static string WalletHistoryLoadFailed {
+            get {
+                return ResourceManager.GetString("WalletHistoryLoadFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your payments show here when you are online..
+        /// </summary>
+        public static string WalletHistoryOffline {
+            get {
+                return ResourceManager.GetString("WalletHistoryOffline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting to be picked up.
+        /// </summary>
+        public static string WalletPaymentWaiting {
+            get {
+                return ResourceManager.GetString("WalletPaymentWaiting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This payment can't be opened..
+        /// </summary>
+        public static string WalletPaymentUnreadable {
+            get {
+                return ResourceManager.GetString("WalletPaymentUnreadable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pay with.
+        /// </summary>
+        public static string WalletPayWith {
+            get {
+                return ResourceManager.GetString("WalletPayWith", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Loading payment services.
+        /// </summary>
+        public static string WalletServicesLoading {
+            get {
+                return ResourceManager.GetString("WalletServicesLoading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The payment services couldn't be loaded..
+        /// </summary>
+        public static string WalletServicesLoadFailed {
+            get {
+                return ResourceManager.GetString("WalletServicesLoadFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connect to the internet to add credits with a payment service..
+        /// </summary>
+        public static string WalletAddMoneyOffline {
+            get {
+                return ResourceManager.GetString("WalletAddMoneyOffline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No payment service can add credits to your wallet yet. You can still ask someone to pay you..
+        /// </summary>
+        public static string WalletAddMoneyNoServices {
+            get {
+                return ResourceManager.GetString("WalletAddMoneyNoServices", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uses a purchase contract.
+        /// </summary>
+        public static string WalletServiceUsesContract {
+            get {
+                return ResourceManager.GetString("WalletServiceUsesContract", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask someone to pay you.
+        /// </summary>
+        public static string WalletAskSomeone {
+            get {
+                return ResourceManager.GetString("WalletAskSomeone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Make a code or link a person can pay.
+        /// </summary>
+        public static string WalletAskSomeoneHint {
+            get {
+                return ResourceManager.GetString("WalletAskSomeoneHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The payment service opens a page to take the payment. When it's done, come back here and the credits are in your wallet..
+        /// </summary>
+        public static string WalletAddMoneyHowItWorks {
+            get {
+                return ResourceManager.GetString("WalletAddMoneyHowItWorks", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Finish the payment on the page that opened. This page shows when the credits are in your wallet..
+        /// </summary>
+        public static string WalletAddMoneyWaiting {
+            get {
+                return ResourceManager.GetString("WalletAddMoneyWaiting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} was added to your wallet..
+        /// </summary>
+        public static string WalletMoneyAdded {
+            get {
+                return ResourceManager.GetString("WalletMoneyAdded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The payment didn't go through..
+        /// </summary>
+        public static string WalletAddMoneyFailed {
+            get {
+                return ResourceManager.GetString("WalletAddMoneyFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Done.
+        /// </summary>
+        public static string WalletDone {
+            get {
+                return ResourceManager.GetString("WalletDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter an amount, such as {0}..
+        /// </summary>
+        public static string WalletAmountInvalid {
+            get {
+                return ResourceManager.GetString("WalletAmountInvalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter an amount above zero..
+        /// </summary>
+        public static string WalletAmountNotPositive {
+            get {
+                return ResourceManager.GetString("WalletAmountNotPositive", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use at most {0} decimals..
+        /// </summary>
+        public static string WalletAmountTooManyDecimals {
+            get {
+                return ResourceManager.GetString("WalletAmountTooManyDecimals", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to That's more than you have available..
+        /// </summary>
+        public static string WalletAmountTooMuch {
+            get {
+                return ResourceManager.GetString("WalletAmountTooMuch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Available.
+        /// </summary>
+        public static string WalletAvailable {
+            get {
+                return ResourceManager.GetString("WalletAvailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pay out to.
+        /// </summary>
+        public static string WalletPayOutTo {
+            get {
+                return ResourceManager.GetString("WalletPayOutTo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pick where the credits go..
+        /// </summary>
+        public static string WalletPayOutPick {
+            get {
+                return ResourceManager.GetString("WalletPayOutPick", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You confirm with your PIN..
+        /// </summary>
+        public static string WalletConfirmWithPin {
+            get {
+                return ResourceManager.GetString("WalletConfirmWithPin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connect to the internet to cash out..
+        /// </summary>
+        public static string WalletCashOutOffline {
+            get {
+                return ResourceManager.GetString("WalletCashOutOffline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No payment service can cash out your wallet yet..
+        /// </summary>
+        public static string WalletCashOutNoServices {
+            get {
+                return ResourceManager.GetString("WalletCashOutNoServices", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The payment service is paying out the credits. This page shows when it's done..
+        /// </summary>
+        public static string WalletCashOutWaiting {
+            get {
+                return ResourceManager.GetString("WalletCashOutWaiting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} was paid out..
+        /// </summary>
+        public static string WalletCashedOut {
+            get {
+                return ResourceManager.GetString("WalletCashedOut", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The credits couldn't be paid out. If they left your wallet, they are put back..
+        /// </summary>
+        public static string WalletCashOutFailed {
+            get {
+                return ResourceManager.GetString("WalletCashOutFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Made.
+        /// </summary>
+        public static string WalletMade {
+            get {
+                return ResourceManager.GetString("WalletMade", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The credits are taken from your wallet when {0} uses the code. Until then they stay in your balance. If the code expires first, nothing is taken..
+        /// </summary>
+        public static string WalletPendingInfo {
+            get {
+                return ResourceManager.GetString("WalletPendingInfo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show code.
+        /// </summary>
+        public static string WalletShowCode {
+            get {
+                return ResourceManager.GetString("WalletShowCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send it again.
+        /// </summary>
+        public static string WalletSendAgain {
+            get {
+                return ResourceManager.GetString("WalletSendAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Accept this payment?.
+        /// </summary>
+        public static string WalletAcceptTitle {
+            get {
+                return ResourceManager.GetString("WalletAcceptTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pays you with a code.
+        /// </summary>
+        public static string WalletPaysWithCode {
+            get {
+                return ResourceManager.GetString("WalletPaysWithCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Code made.
+        /// </summary>
+        public static string WalletCodeMade {
+            get {
+                return ResourceManager.GetString("WalletCodeMade", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Accepting moves the credits into your wallet. You need a connection..
+        /// </summary>
+        public static string WalletAcceptInfo {
+            get {
+                return ResourceManager.GetString("WalletAcceptInfo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This code has expired, so it can't be accepted..
+        /// </summary>
+        public static string WalletCodeExpired {
+            get {
+                return ResourceManager.GetString("WalletCodeExpired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You need a connection to accept the payment..
+        /// </summary>
+        public static string WalletAcceptOffline {
+            get {
+                return ResourceManager.GetString("WalletAcceptOffline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The credits are in your wallet..
+        /// </summary>
+        public static string WalletPaymentAccepted {
+            get {
+                return ResourceManager.GetString("WalletPaymentAccepted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The payment couldn't be accepted..
+        /// </summary>
+        public static string WalletPaymentNotAccepted {
+            get {
+                return ResourceManager.GetString("WalletPaymentNotAccepted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The payment couldn't be sent..
+        /// </summary>
+        public static string WalletPaymentNotSent {
+            get {
+                return ResourceManager.GetString("WalletPaymentNotSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Balance after.
+        /// </summary>
+        public static string WalletBalanceAfter {
+            get {
+                return ResourceManager.GetString("WalletBalanceAfter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy transaction number.
+        /// </summary>
+        public static string WalletCopyTransaction {
+            get {
+                return ResourceManager.GetString("WalletCopyTransaction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open chat with {0}.
+        /// </summary>
+        public static string WalletOpenChat {
+            get {
+                return ResourceManager.GetString("WalletOpenChat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Paid.
+        /// </summary>
+        public static string WalletPaid {
+            get {
+                return ResourceManager.GetString("WalletPaid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} to {1}.
+        /// </summary>
+        public static string WalletPaidSummary {
+            get {
+                return ResourceManager.GetString("WalletPaidSummary", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reserved: {0}.
+        /// </summary>
+        public static string WalletReservedAmount {
+            get {
+                return ResourceManager.GetString("WalletReservedAmount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting to be picked up: {0}.
+        /// </summary>
+        public static string WalletWaitingAmount {
+            get {
+                return ResourceManager.GetString("WalletWaitingAmount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Loading balance.
+        /// </summary>
+        public static string WalletBalanceLoading {
+            get {
+                return ResourceManager.GetString("WalletBalanceLoading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your balance shows when you are online..
+        /// </summary>
+        public static string WalletBalanceOffline {
+            get {
+                return ResourceManager.GetString("WalletBalanceOffline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your balance couldn't be loaded..
+        /// </summary>
+        public static string WalletBalanceLoadFailed {
+            get {
+                return ResourceManager.GetString("WalletBalanceLoadFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Payment services need an approved ID..
+        /// </summary>
+        public static string WalletNeedsId {
+            get {
+                return ResourceManager.GetString("WalletNeedsId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Payment services need a country in your ID..
+        /// </summary>
+        public static string WalletIdNeedsCountry {
+            get {
+                return ResourceManager.GetString("WalletIdNeedsCountry", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your account has been turned off, so payment services can't be used..
+        /// </summary>
+        public static string WalletAccountDisabled {
+            get {
+                return ResourceManager.GetString("WalletAccountDisabled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This code has already been used..
+        /// </summary>
+        public static string WalletCodeAlreadyUsed {
+            get {
+                return ResourceManager.GetString("WalletCodeAlreadyUsed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There aren't enough credits in the wallet that pays..
+        /// </summary>
+        public static string WalletNotEnoughMoney {
+            get {
+                return ResourceManager.GetString("WalletNotEnoughMoney", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The payment was cancelled..
+        /// </summary>
+        public static string WalletPaymentCancelled {
+            get {
+                return ResourceManager.GetString("WalletPaymentCancelled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This code expired before it was picked up. Nothing was taken from your wallet..
+        /// </summary>
+        public static string WalletPendingExpiredInfo {
+            get {
+                return ResourceManager.GetString("WalletPendingExpiredInfo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You need a connection to send it again..
+        /// </summary>
+        public static string WalletSendAgainOffline {
+            get {
+                return ResourceManager.GetString("WalletSendAgainOffline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Loading.
+        /// </summary>
+        public static string HomeLoading {
+            get {
+                return ResourceManager.GetString("HomeLoading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shortcuts.
+        /// </summary>
+        public static string HomeShortcuts {
+            get {
+                return ResourceManager.GetString("HomeShortcuts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send credits.
+        /// </summary>
+        public static string HomeSendMoney {
+            get {
+                return ResourceManager.GetString("HomeSendMoney", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Request credits.
+        /// </summary>
+        public static string HomeRequestMoney {
+            get {
+                return ResourceManager.GetString("HomeRequestMoney", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New contract.
+        /// </summary>
+        public static string HomeNewContract {
+            get {
+                return ResourceManager.GetString("HomeNewContract", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sending and requesting credits need a connection..
+        /// </summary>
+        public static string HomeMoneyNeedsConnection {
+            get {
+                return ResourceManager.GetString("HomeMoneyNeedsConnection", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Digital things you own, like tickets and shares.
+        /// </summary>
+        public static string HomeTokensHint {
+            get {
+                return ResourceManager.GetString("HomeTokensHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Smart things.
+        /// </summary>
+        public static string HomeSmartThings {
+            get {
+                return ResourceManager.GetString("HomeSmartThings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sensors, meters and locks you can read or control.
+        /// </summary>
+        public static string HomeSmartThingsHint {
+            get {
+                return ResourceManager.GetString("HomeSmartThingsHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Preview.
+        /// </summary>
+        public static string HomePreview {
+            get {
+                return ResourceManager.GetString("HomePreview", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Smart things is a preview. To try it, tap your picture at the top and turn on Beta..
+        /// </summary>
+        public static string HomeSmartThingsPreviewInfo {
+            get {
+                return ResourceManager.GetString("HomeSmartThingsPreviewInfo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Basic ID.
+        /// </summary>
+        public static string IdCardChipBasic {
+            get {
+                return ResourceManager.GetString("IdCardChipBasic", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Get your Personal ID.
+        /// </summary>
+        public static string IdCardBasicTitle {
+            get {
+                return ResourceManager.GetString("IdCardBasicTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Checking.
+        /// </summary>
+        public static string IdCardChipChecking {
+            get {
+                return ResourceManager.GetString("IdCardChipChecking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We're checking your ID.
+        /// </summary>
+        public static string IdCardCheckingTitle {
+            get {
+                return ResourceManager.GetString("IdCardCheckingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You'll get a notification when it's approved. Chats and contacts work in the meantime..
+        /// </summary>
+        public static string IdCardCheckingBody {
+            get {
+                return ResourceManager.GetString("IdCardCheckingBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See status.
+        /// </summary>
+        public static string IdCardSeeStatus {
+            get {
+                return ResourceManager.GetString("IdCardSeeStatus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Needs changes.
+        /// </summary>
+        public static string IdCardChipNeedsChanges {
+            get {
+                return ResourceManager.GetString("IdCardChipNeedsChanges", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID application needs changes.
+        /// </summary>
+        public static string IdCardNeedsChangesTitle {
+            get {
+                return ResourceManager.GetString("IdCardNeedsChangesTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The reviewer asked you to change something. Fix it and send it again..
+        /// </summary>
+        public static string IdCardNeedsChangesBody {
+            get {
+                return ResourceManager.GetString("IdCardNeedsChangesBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to “{0}” Fix it and send it again..
+        /// </summary>
+        public static string IdCardNeedsChangesReason {
+            get {
+                return ResourceManager.GetString("IdCardNeedsChangesReason", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Verified ID.
+        /// </summary>
+        public static string IdCardChipVerified {
+            get {
+                return ResourceManager.GetString("IdCardChipVerified", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Valid until {0}.
+        /// </summary>
+        public static string IdCardValidUntil {
+            get {
+                return ResourceManager.GetString("IdCardValidUntil", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Renew.
+        /// </summary>
+        public static string IdCardRenew {
+            get {
+                return ResourceManager.GetString("IdCardRenew", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show my ID.
+        /// </summary>
+        public static string IdCardShowMyId {
+            get {
+                return ResourceManager.GetString("IdCardShowMyId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not sent.
+        /// </summary>
+        public static string IdCardChipNotSent {
+            get {
+                return ResourceManager.GetString("IdCardChipNotSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Finish your application.
+        /// </summary>
+        public static string IdCardNotSentTitle {
+            get {
+                return ResourceManager.GetString("IdCardNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Continue where you left off..
+        /// </summary>
+        public static string IdCardNotSentBody {
+            get {
+                return ResourceManager.GetString("IdCardNotSentBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your details are being confirmed.
+        /// </summary>
+        public static string IdCardWaitingTitle {
+            get {
+                return ResourceManager.GetString("IdCardWaitingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 confirmation so far..
+        /// </summary>
+        public static string IdCardWaitingBodyOne {
+            get {
+                return ResourceManager.GetString("IdCardWaitingBodyOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} confirmations so far..
+        /// </summary>
+        public static string IdCardWaitingBodyMany {
+            get {
+                return ResourceManager.GetString("IdCardWaitingBodyMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Finishing.
+        /// </summary>
+        public static string IdCardChipFinishing {
+            get {
+                return ResourceManager.GetString("IdCardChipFinishing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Almost ready, we're making your ID.
+        /// </summary>
+        public static string IdCardFinishingTitle {
+            get {
+                return ResourceManager.GetString("IdCardFinishingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your application was approved. This takes a minute..
+        /// </summary>
+        public static string IdCardFinishingBody {
+            get {
+                return ResourceManager.GetString("IdCardFinishingBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not approved.
+        /// </summary>
+        public static string IdCardChipNotApproved {
+            get {
+                return ResourceManager.GetString("IdCardChipNotApproved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID wasn't approved.
+        /// </summary>
+        public static string IdCardNotApprovedTitle {
+            get {
+                return ResourceManager.GetString("IdCardNotApprovedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can apply again with another document..
+        /// </summary>
+        public static string IdCardNotApprovedBody {
+            get {
+                return ResourceManager.GetString("IdCardNotApprovedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to “{0}” You can apply again with another document..
+        /// </summary>
+        public static string IdCardNotApprovedReason {
+            get {
+                return ResourceManager.GetString("IdCardNotApprovedReason", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Apply again.
+        /// </summary>
+        public static string IdCardApplyAgain {
+            get {
+                return ResourceManager.GetString("IdCardApplyAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Expired {0}.
+        /// </summary>
+        public static string IdCardChipExpiredOn {
+            get {
+                return ResourceManager.GetString("IdCardChipExpiredOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID has expired.
+        /// </summary>
+        public static string IdCardExpiredTitle {
+            get {
+                return ResourceManager.GetString("IdCardExpiredTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can't sign or pay until you renew. Your contracts and chats are kept..
+        /// </summary>
+        public static string IdCardExpiredBody {
+            get {
+                return ResourceManager.GetString("IdCardExpiredBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Blocked.
+        /// </summary>
+        public static string IdCardChipBlocked {
+            get {
+                return ResourceManager.GetString("IdCardChipBlocked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID is blocked.
+        /// </summary>
+        public static string IdCardBlockedTitle {
+            get {
+                return ResourceManager.GetString("IdCardBlockedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It was reported as misused. Nobody can use it any more, you included..
+        /// </summary>
+        public static string IdCardBlockedBody {
+            get {
+                return ResourceManager.GetString("IdCardBlockedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Replaced.
+        /// </summary>
+        public static string IdCardChipReplaced {
+            get {
+                return ResourceManager.GetString("IdCardChipReplaced", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID was replaced.
+        /// </summary>
+        public static string IdCardReplacedTitle {
+            get {
+                return ResourceManager.GetString("IdCardReplacedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It can't be used any more. Get a new ID to sign and pay again..
+        /// </summary>
+        public static string IdCardReplacedBody {
+            get {
+                return ResourceManager.GetString("IdCardReplacedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Get a new ID.
+        /// </summary>
+        public static string IdCardGetNewId {
+            get {
+                return ResourceManager.GetString("IdCardGetNewId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID applications.
+        /// </summary>
+        public static string IdApplications {
+            get {
+                return ResourceManager.GetString("IdApplications", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your applications for a Personal ID, and their state..
+        /// </summary>
+        public static string IdApplicationsDescription {
+            get {
+                return ResourceManager.GetString("IdApplicationsDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Test reading an ID chip.
+        /// </summary>
+        public static string TestNfcReading {
+            get {
+                return ResourceManager.GetString("TestNfcReading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check that your phone can read the chip in a passport or ID card..
+        /// </summary>
+        public static string TestNfcReadingDescription {
+            get {
+                return ResourceManager.GetString("TestNfcReadingDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Some of this page couldn't be loaded..
+        /// </summary>
+        public static string HomeLoadFailed {
+            get {
+                return ResourceManager.GetString("HomeLoadFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The fingerprints or faces on this phone have changed, so enter your PIN this time. After that you can use them again..
+        /// </summary>
+        public static string UnlockBiometricsChanged {
+            get {
+                return ResourceManager.GetString("UnlockBiometricsChanged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The fingerprints or faces on this phone have changed, so to keep your ID safe they can't be used to set a new PIN..
+        /// </summary>
+        public static string ForgotPinBiometricsChanged {
+            get {
+                return ResourceManager.GetString("ForgotPinBiometricsChanged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What are contracts?.
+        /// </summary>
+        public static string ContractsWhatAreThey {
+            get {
+                return ResourceManager.GetString("ContractsWhatAreThey", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A contract is an agreement that you and others sign with your IDs. Tap New to start one from a template..
+        /// </summary>
+        public static string ContractsExplanation {
+            get {
+                return ResourceManager.GetString("ContractsExplanation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Contracts that need you come first, then those waiting for others, the active ones, and those that have ended..
+        /// </summary>
+        public static string ContractsListExplanation {
+            get {
+                return ResourceManager.GetString("ContractsListExplanation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Search contracts.
+        /// </summary>
+        public static string ContractsSearch {
+            get {
+                return ResourceManager.GetString("ContractsSearch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New.
+        /// </summary>
+        public static string ContractsNew {
+            get {
+                return ResourceManager.GetString("ContractsNew", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Loading contracts.
+        /// </summary>
+        public static string ContractsLoading {
+            get {
+                return ResourceManager.GetString("ContractsLoading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your contracts couldn't be loaded..
+        /// </summary>
+        public static string ContractsLoadFailed {
+            get {
+                return ResourceManager.GetString("ContractsLoadFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your contracts show here when you are online..
+        /// </summary>
+        public static string ContractsOffline {
+            get {
+                return ResourceManager.GetString("ContractsOffline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sign now.
+        /// </summary>
+        public static string ContractChipSignNow {
+            get {
+                return ResourceManager.GetString("ContractChipSignNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to From {0}.
+        /// </summary>
+        public static string ContractRowFrom {
+            get {
+                return ResourceManager.GetString("ContractRowFrom", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sign by {0}.
+        /// </summary>
+        public static string ContractRowSignBy {
+            get {
+                return ResourceManager.GetString("ContractRowSignBy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Signed {0}.
+        /// </summary>
+        public static string ContractRowSignedOn {
+            get {
+                return ResourceManager.GetString("ContractRowSignedOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The review was added to your ID application..
+        /// </summary>
+        public static string PeerReviewAdded {
+            get {
+                return ResourceManager.GetString("PeerReviewAdded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use a comma for decimals, as in {0}..
+        /// </summary>
+        public static string WalletAmountUseComma {
+            get {
+                return ResourceManager.GetString("WalletAmountUseComma", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use a point for decimals, as in {0}..
+        /// </summary>
+        public static string WalletAmountUsePoint {
+            get {
+                return ResourceManager.GetString("WalletAmountUsePoint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check the amount. Write it as in {0}..
+        /// </summary>
+        public static string WalletAmountBadFormat {
+            get {
+                return ResourceManager.GetString("WalletAmountBadFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send {0} to {1}.
+        /// </summary>
+        public static string WalletConfirmSend {
+            get {
+                return ResourceManager.GetString("WalletConfirmSend", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Make a code that pays {0} to {1}.
+        /// </summary>
+        public static string WalletConfirmCode {
+            get {
+                return ResourceManager.GetString("WalletConfirmCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Accept {0} from {1}.
+        /// </summary>
+        public static string WalletConfirmAccept {
+            get {
+                return ResourceManager.GetString("WalletConfirmAccept", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add {0} with {1}.
+        /// </summary>
+        public static string WalletConfirmAdd {
+            get {
+                return ResourceManager.GetString("WalletConfirmAdd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cash out {0} with {1}.
+        /// </summary>
+        public static string WalletConfirmCashOut {
+            get {
+                return ResourceManager.GetString("WalletConfirmCashOut", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The payment didn't go through. The payment service said: {0}.
+        /// </summary>
+        public static string WalletAddMoneyFailedBecause {
+            get {
+                return ResourceManager.GetString("WalletAddMoneyFailedBecause", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The credits couldn't be paid out. If they left your wallet, they are put back. The payment service said: {0}.
+        /// </summary>
+        public static string WalletCashOutFailedBecause {
+            get {
+                return ResourceManager.GetString("WalletCashOutFailedBecause", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send.
+        /// </summary>
+        public static string WalletSend {
+            get {
+                return ResourceManager.GetString("WalletSend", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Request.
+        /// </summary>
+        public static string WalletRequest {
+            get {
+                return ResourceManager.GetString("WalletRequest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Total value: {0}.
+        /// </summary>
+        public static string WalletTokensWorth {
+            get {
+                return ResourceManager.GetString("WalletTokensWorth", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Calculator.
+        /// </summary>
+        public static string WalletCalculator {
+            get {
+                return ResourceManager.GetString("WalletCalculator", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Profile.
+        /// </summary>
+        public static string SettingsTitle {
+            get {
+                return ResourceManager.GetString("SettingsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID.
+        /// </summary>
+        public static string SettingsYourId {
+            get {
+                return ResourceManager.GetString("SettingsYourId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Personal details.
+        /// </summary>
+        public static string SettingsPersonalDetails {
+            get {
+                return ResourceManager.GetString("SettingsPersonalDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What your ID says about you.
+        /// </summary>
+        public static string SettingsPersonalDetailsHint {
+            get {
+                return ResourceManager.GetString("SettingsPersonalDetailsHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Apply for another ID, or see how one is going.
+        /// </summary>
+        public static string SettingsIdApplicationsHint {
+            get {
+                return ResourceManager.GetString("SettingsIdApplicationsHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to App.
+        /// </summary>
+        public static string SettingsApp {
+            get {
+                return ResourceManager.GetString("SettingsApp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Appearance.
+        /// </summary>
+        public static string SettingsAppearance {
+            get {
+                return ResourceManager.GetString("SettingsAppearance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Same as phone.
+        /// </summary>
+        public static string SettingsAppearancePhone {
+            get {
+                return ResourceManager.GetString("SettingsAppearancePhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Light.
+        /// </summary>
+        public static string SettingsAppearanceLight {
+            get {
+                return ResourceManager.GetString("SettingsAppearanceLight", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dark.
+        /// </summary>
+        public static string SettingsAppearanceDark {
+            get {
+                return ResourceManager.GetString("SettingsAppearanceDark", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to In use.
+        /// </summary>
+        public static string SettingsAppearanceInUse {
+            get {
+                return ResourceManager.GetString("SettingsAppearanceInUse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Language.
+        /// </summary>
+        public static string SettingsLanguage {
+            get {
+                return ResourceManager.GetString("SettingsLanguage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Security.
+        /// </summary>
+        public static string SettingsSecurity {
+            get {
+                return ResourceManager.GetString("SettingsSecurity", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unlock with fingerprint.
+        /// </summary>
+        public static string SettingsUnlockFingerprint {
+            get {
+                return ResourceManager.GetString("SettingsUnlockFingerprint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unlock with face.
+        /// </summary>
+        public static string SettingsUnlockFace {
+            get {
+                return ResourceManager.GetString("SettingsUnlockFace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fingerprint first, with your PIN as backup.
+        /// </summary>
+        public static string SettingsUnlockFingerprintOn {
+            get {
+                return ResourceManager.GetString("SettingsUnlockFingerprintOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Face first, with your PIN as backup.
+        /// </summary>
+        public static string SettingsUnlockFaceOn {
+            get {
+                return ResourceManager.GetString("SettingsUnlockFaceOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Off, the app asks for your PIN.
+        /// </summary>
+        public static string SettingsUnlockOff {
+            get {
+                return ResourceManager.GetString("SettingsUnlockOff", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The PIN you unlock and sign with.
+        /// </summary>
+        public static string SettingsChangePinHint {
+            get {
+                return ResourceManager.GetString("SettingsChangePinHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Block screenshots and screen recording.
+        /// </summary>
+        public static string SettingsBlockScreenshots {
+            get {
+                return ResourceManager.GetString("SettingsBlockScreenshots", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Blocked.
+        /// </summary>
+        public static string SettingsScreenshotsBlocked {
+            get {
+                return ResourceManager.GetString("SettingsScreenshotsBlocked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Allowed.
+        /// </summary>
+        public static string SettingsScreenshotsAllowed {
+            get {
+                return ResourceManager.GetString("SettingsScreenshotsAllowed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID on this phone.
+        /// </summary>
+        public static string SettingsIdOnPhone {
+            get {
+                return ResourceManager.GetString("SettingsIdOnPhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Move to a new phone.
+        /// </summary>
+        public static string SettingsMovePhone {
+            get {
+                return ResourceManager.GetString("SettingsMovePhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Take your ID with you to another phone.
+        /// </summary>
+        public static string SettingsMovePhoneHint {
+            get {
+                return ResourceManager.GetString("SettingsMovePhoneHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Move your ID to a new phone? It's removed from this phone when the move is done. Make sure nobody else can see your screen meanwhile..
+        /// </summary>
+        public static string SettingsMovePhoneConfirm {
+            get {
+                return ResourceManager.GetString("SettingsMovePhoneConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Report ID as misused.
+        /// </summary>
+        public static string SettingsReportMisused {
+            get {
+                return ResourceManager.GetString("SettingsReportMisused", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Report your ID as misused? It's blocked for good, so nobody can use it, you included. Then you apply for a new ID..
+        /// </summary>
+        public static string SettingsReportMisusedConfirm {
+            get {
+                return ResourceManager.GetString("SettingsReportMisusedConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Start over with a new ID.
+        /// </summary>
+        public static string SettingsStartOver {
+            get {
+                return ResourceManager.GetString("SettingsStartOver", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove this ID from the app and apply again.
+        /// </summary>
+        public static string SettingsStartOverHint {
+            get {
+                return ResourceManager.GetString("SettingsStartOverHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You're offline. Changing your PIN, moving your ID, reporting it and starting over need a connection..
+        /// </summary>
+        public static string SettingsNeedsConnection {
+            get {
+                return ResourceManager.GetString("SettingsNeedsConnection", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Try new features.
+        /// </summary>
+        public static string SettingsTryFeatures {
+            get {
+                return ResourceManager.GetString("SettingsTryFeatures", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show parts that are still being finished, like smart things.
+        /// </summary>
+        public static string SettingsTryFeaturesHint {
+            get {
+                return ResourceManager.GetString("SettingsTryFeaturesHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Free up space.
+        /// </summary>
+        public static string SettingsFreeUpSpace {
+            get {
+                return ResourceManager.GetString("SettingsFreeUpSpace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove saved images and attachments.
+        /// </summary>
+        public static string SettingsFreeUpSpaceHint {
+            get {
+                return ResourceManager.GetString("SettingsFreeUpSpaceHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to About the app.
+        /// </summary>
+        public static string SettingsAbout {
+            get {
+                return ResourceManager.GetString("SettingsAbout", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Version {0}.
+        /// </summary>
+        public static string SettingsVersion {
+            get {
+                return ResourceManager.GetString("SettingsVersion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Build.
+        /// </summary>
+        public static string SettingsAboutBuild {
+            get {
+                return ResourceManager.GetString("SettingsAboutBuild", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to System.
+        /// </summary>
+        public static string SettingsAboutSystem {
+            get {
+                return ResourceManager.GetString("SettingsAboutSystem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Phone.
+        /// </summary>
+        public static string SettingsAboutPhone {
+            get {
+                return ResourceManager.GetString("SettingsAboutPhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID couldn't be loaded..
+        /// </summary>
+        public static string SettingsIdLoadFailed {
+            get {
+                return ResourceManager.GetString("SettingsIdLoadFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Saved images and files.
+        /// </summary>
+        public static string FreeSpaceSavedFiles {
+            get {
+                return ResourceManager.GetString("FreeSpaceSavedFiles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pictures and attachments from chats, contracts and tokens. They download again when you open them..
+        /// </summary>
+        public static string FreeSpaceSavedFilesBody {
+            get {
+                return ResourceManager.GetString("FreeSpaceSavedFilesBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Free up {0}.
+        /// </summary>
+        public static string FreeSpaceFreeUp {
+            get {
+                return ResourceManager.GetString("FreeSpaceFreeUp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove saved images and files?.
+        /// </summary>
+        public static string FreeSpaceConfirmTitle {
+            get {
+                return ResourceManager.GetString("FreeSpaceConfirmTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This removes {0} of pictures and attachments from this phone. They download again when you open them. Your ID, your ID applications, chats and contracts stay..
+        /// </summary>
+        public static string FreeSpaceConfirmBody {
+            get {
+                return ResourceManager.GetString("FreeSpaceConfirmBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} freed up.
+        /// </summary>
+        public static string FreeSpaceDone {
+            get {
+                return ResourceManager.GetString("FreeSpaceDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Removing saved images and files.
+        /// </summary>
+        public static string FreeSpaceWorking {
+            get {
+                return ResourceManager.GetString("FreeSpaceWorking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We couldn't work out what is saved..
+        /// </summary>
+        public static string FreeSpaceLoadFailed {
+            get {
+                return ResourceManager.GetString("FreeSpaceLoadFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your unfinished Personal ID application.
+        /// </summary>
+        public static string FreeSpaceApplicationTitle {
+            get {
+                return ResourceManager.GetString("FreeSpaceApplicationTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}% done, saved {1}. Freeing up space keeps it..
+        /// </summary>
+        public static string FreeSpaceApplicationBody {
+            get {
+                return ResourceManager.GetString("FreeSpaceApplicationBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Freeing up space keeps it..
+        /// </summary>
+        public static string FreeSpaceApplicationKept {
+            get {
+                return ResourceManager.GetString("FreeSpaceApplicationKept", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete.
+        /// </summary>
+        public static string FreeSpaceDeleteApplication {
+            get {
+                return ResourceManager.GetString("FreeSpaceDeleteApplication", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete your unfinished application?.
+        /// </summary>
+        public static string FreeSpaceDeleteApplicationTitle {
+            get {
+                return ResourceManager.GetString("FreeSpaceDeleteApplicationTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What you filled in is removed from this phone. You can't undo this..
+        /// </summary>
+        public static string FreeSpaceDeleteApplicationBody {
+            get {
+                return ResourceManager.GetString("FreeSpaceDeleteApplicationBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Application deleted.
+        /// </summary>
+        public static string FreeSpaceApplicationDeleted {
+            get {
+                return ResourceManager.GetString("FreeSpaceApplicationDeleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 contract.
+        /// </summary>
+        public static string ContractCountOne {
+            get {
+                return ResourceManager.GetString("ContractCountOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The review is kept on this phone, so you can add it later from your ID application. The app also asks you again the next time it starts..
+        /// </summary>
+        public static string PeerReviewKept {
+            get {
+                return ResourceManager.GetString("PeerReviewKept", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The review from {0} can't be added to your ID application. You can ask someone to review it..
+        /// </summary>
+        public static string PeerReviewCantBeAdded {
+            get {
+                return ResourceManager.GetString("PeerReviewCantBeAdded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This review can't be added to your ID application. You can ask someone to review it..
+        /// </summary>
+        public static string PeerReviewCantBeAddedUnnamed {
+            get {
+                return ResourceManager.GetString("PeerReviewCantBeAddedUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You need to be online to add the review. It is kept on this phone, so you can add it later..
+        /// </summary>
+        public static string PeerReviewOffline {
+            get {
+                return ResourceManager.GetString("PeerReviewOffline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Earlier.
+        /// </summary>
+        public static string NotificationsEarlier {
+            get {
+                return ResourceManager.GetString("NotificationsEarlier", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to For: {0}.
+        /// </summary>
+        public static string NotificationsForPurpose {
+            get {
+                return ResourceManager.GetString("NotificationsForPurpose", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No notifications match your search..
+        /// </summary>
+        public static string NotificationsNoMatch {
+            get {
+                return ResourceManager.GetString("NotificationsNoMatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your notifications couldn't be loaded..
+        /// </summary>
+        public static string NotificationsLoadFailed {
+            get {
+                return ResourceManager.GetString("NotificationsLoadFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Someone.
+        /// </summary>
+        public static string PetitionSomeone {
+            get {
+                return ResourceManager.GetString("PetitionSomeone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Name and photo.
+        /// </summary>
+        public static string PetitionSharedNameAndPhoto {
+            get {
+                return ResourceManager.GetString("PetitionSharedNameAndPhoto", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Date of birth.
+        /// </summary>
+        public static string PetitionSharedBirthDate {
+            get {
+                return ResourceManager.GetString("PetitionSharedBirthDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Organization.
+        /// </summary>
+        public static string PetitionSharedOrganization {
+            get {
+                return ResourceManager.GetString("PetitionSharedOrganization", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Phone and email.
+        /// </summary>
+        public static string PetitionSharedPhoneAndEmail {
+            get {
+                return ResourceManager.GetString("PetitionSharedPhoneAndEmail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} asks to see your ID.
+        /// </summary>
+        public static string PetitionIdentityAsks {
+            get {
+                return ResourceManager.GetString("PetitionIdentityAsks", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} isn't in your contacts. Only share if you know why they are asking..
+        /// </summary>
+        public static string PetitionIdentityNotInContacts {
+            get {
+                return ResourceManager.GetString("PetitionIdentityNotInContacts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Why {0} asks.
+        /// </summary>
+        public static string PetitionWhyAsks {
+            get {
+                return ResourceManager.GetString("PetitionWhyAsks", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What {0} will see.
+        /// </summary>
+        public static string PetitionIdentityWhatTheySee {
+            get {
+                return ResourceManager.GetString("PetitionIdentityWhatTheySee", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show your ID to {0}.
+        /// </summary>
+        public static string PetitionShareIdDetails {
+            get {
+                return ResourceManager.GetString("PetitionShareIdDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See their ID first.
+        /// </summary>
+        public static string PetitionSeeTheirId {
+            get {
+                return ResourceManager.GetString("PetitionSeeTheirId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Say no.
+        /// </summary>
+        public static string PetitionSayNo {
+            get {
+                return ResourceManager.GetString("PetitionSayNo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share my ID.
+        /// </summary>
+        public static string PetitionShareMyId {
+            get {
+                return ResourceManager.GetString("PetitionShareMyId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} asks you to sign.
+        /// </summary>
+        public static string PetitionSignatureAsks {
+            get {
+                return ResourceManager.GetString("PetitionSignatureAsks", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sign for {0}.
+        /// </summary>
+        public static string PetitionSignDetails {
+            get {
+                return ResourceManager.GetString("PetitionSignDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show {0} to {1}.
+        /// </summary>
+        public static string PetitionContractShareDetails {
+            get {
+                return ResourceManager.GetString("PetitionContractShareDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm the details of {0}.
+        /// </summary>
+        public static string PeerReviewHeading {
+            get {
+                return ResourceManager.GetString("PeerReviewHeading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is applying for an ID and named you as someone who knows them..
+        /// </summary>
+        public static string PeerReviewIntro {
+            get {
+                return ResourceManager.GetString("PeerReviewIntro", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to I don't know {0}, say no.
+        /// </summary>
+        public static string PeerReviewDontKnow {
+            get {
+                return ResourceManager.GetString("PeerReviewDontKnow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Is this a photo of {0}?.
+        /// </summary>
+        public static string PeerReviewQuestionPhoto {
+            get {
+                return ResourceManager.GetString("PeerReviewQuestionPhoto", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Is this their full name?.
+        /// </summary>
+        public static string PeerReviewQuestionName {
+            get {
+                return ResourceManager.GetString("PeerReviewQuestionName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Is this the right personal number for {0}?.
+        /// </summary>
+        public static string PeerReviewQuestionPnr {
+            get {
+                return ResourceManager.GetString("PeerReviewQuestionPnr", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Is this the right nationality for {0}?.
+        /// </summary>
+        public static string PeerReviewQuestionNationality {
+            get {
+                return ResourceManager.GetString("PeerReviewQuestionNationality", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Is this the right date of birth for {0}?.
+        /// </summary>
+        public static string PeerReviewQuestionBirthDate {
+            get {
+                return ResourceManager.GetString("PeerReviewQuestionBirthDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Is this the right gender for {0}?.
+        /// </summary>
+        public static string PeerReviewQuestionGender {
+            get {
+                return ResourceManager.GetString("PeerReviewQuestionGender", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Is this the right address for {0}?.
+        /// </summary>
+        public static string PeerReviewQuestionAddress {
+            get {
+                return ResourceManager.GetString("PeerReviewQuestionAddress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Are these the right organization details for {0}?.
+        /// </summary>
+        public static string PeerReviewQuestionOrganization {
+            get {
+                return ResourceManager.GetString("PeerReviewQuestionOrganization", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm and sign with your PIN.
+        /// </summary>
+        public static string PeerReviewSignStep {
+            get {
+                return ResourceManager.GetString("PeerReviewSignStep", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1} details checked.
+        /// </summary>
+        public static string PeerReviewProgress {
+            get {
+                return ResourceManager.GetString("PeerReviewProgress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Correct.
+        /// </summary>
+        public static string PeerReviewCorrect {
+            get {
+                return ResourceManager.GetString("PeerReviewCorrect", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Asked now.
+        /// </summary>
+        public static string PeerReviewAskedNow {
+            get {
+                return ResourceManager.GetString("PeerReviewAskedNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Still to check.
+        /// </summary>
+        public static string PeerReviewToCome {
+            get {
+                return ResourceManager.GetString("PeerReviewToCome", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Close, you can finish later.
+        /// </summary>
+        public static string PeerReviewCloseDescription {
+            get {
+                return ResourceManager.GetString("PeerReviewCloseDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Loading the photo..
+        /// </summary>
+        public static string PeerReviewPhotoLoading {
+            get {
+                return ResourceManager.GetString("PeerReviewPhotoLoading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Yes, that's right.
+        /// </summary>
+        public static string PeerReviewYes {
+            get {
+                return ResourceManager.GetString("PeerReviewYes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No, or I'm not sure.
+        /// </summary>
+        public static string PeerReviewNoOrUnsure {
+            get {
+                return ResourceManager.GetString("PeerReviewNoOrUnsure", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sign with PIN.
+        /// </summary>
+        public static string PeerReviewSignWithPin {
+            get {
+                return ResourceManager.GetString("PeerReviewSignWithPin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Review sent.
+        /// </summary>
+        public static string PeerReviewSent {
+            get {
+                return ResourceManager.GetString("PeerReviewSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You sign for all the details at once. If one is wrong, or you're not sure, the only answer is no. The ID provider sees your name..
+        /// </summary>
+        public static string PeerReviewAllAtOnce {
+            get {
+                return ResourceManager.GetString("PeerReviewAllAtOnce", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sign in.
+        /// </summary>
+        public static string SignInTitle {
+            get {
+                return ResourceManager.GetString("SignInTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They will get.
+        /// </summary>
+        public static string SignInTheyWillGet {
+            get {
+                return ResourceManager.GetString("SignInTheyWillGet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You need an approved ID to sign in to websites..
+        /// </summary>
+        public static string SignInNeedsApprovedId {
+            get {
+                return ResourceManager.GetString("SignInNeedsApprovedId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} couldn't be reached. Try again, or start the sign-in on the website again..
+        /// </summary>
+        public static string SignInFailed {
+            get {
+                return ResourceManager.GetString("SignInFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} asks you to confirm their details.
+        /// </summary>
+        public static string NotificationPeerReviewTitle {
+            get {
+                return ResourceManager.GetString("NotificationPeerReviewTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm their details for their ID application..
+        /// </summary>
+        public static string NotificationPeerReviewBody {
+            get {
+                return ResourceManager.GetString("NotificationPeerReviewBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirming your details.
+        /// </summary>
+        public static string PeerReviewTitle {
+            get {
+                return ResourceManager.GetString("PeerReviewTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter a number, such as {0}..
+        /// </summary>
+        public static string NumberInvalid {
+            get {
+                return ResourceManager.GetString("NumberInvalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use a comma for decimals, as in {0}..
+        /// </summary>
+        public static string NumberUseComma {
+            get {
+                return ResourceManager.GetString("NumberUseComma", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use a point for decimals, as in {0}..
+        /// </summary>
+        public static string NumberUsePoint {
+            get {
+                return ResourceManager.GetString("NumberUsePoint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check the number. Write it as in {0}..
+        /// </summary>
+        public static string NumberBadFormat {
+            get {
+                return ResourceManager.GetString("NumberBadFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There is nothing to free up right now..
+        /// </summary>
+        public static string FreeSpaceNothing {
+            get {
+                return ResourceManager.GetString("FreeSpaceNothing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The application changed in the meantime, so nothing was deleted..
+        /// </summary>
+        public static string FreeSpaceApplicationChanged {
+            get {
+                return ResourceManager.GetString("FreeSpaceApplicationChanged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} KB.
+        /// </summary>
+        public static string FreeSpaceKilobytes {
+            get {
+                return ResourceManager.GetString("FreeSpaceKilobytes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} MB.
+        /// </summary>
+        public static string FreeSpaceMegabytes {
+            get {
+                return ResourceManager.GetString("FreeSpaceMegabytes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} GB.
+        /// </summary>
+        public static string FreeSpaceGigabytes {
+            get {
+                return ResourceManager.GetString("FreeSpaceGigabytes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm the payment.
+        /// </summary>
+        public static string UnlockPayTitle {
+            get {
+                return ResourceManager.GetString("UnlockPayTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter your PIN to confirm..
+        /// </summary>
+        public static string UnlockPayPinBody {
+            get {
+                return ResourceManager.GetString("UnlockPayPinBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm with Neuro-Access.
+        /// </summary>
+        public static string UnlockBiometricsPayTitle {
+            get {
+                return ResourceManager.GetString("UnlockBiometricsPayTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The application also holds.
+        /// </summary>
+        public static string PeerReviewAlsoHolds {
+            get {
+                return ResourceManager.GetString("PeerReviewAlsoHolds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Email address.
+        /// </summary>
+        public static string PeerReviewEmailAddress {
+            get {
+                return ResourceManager.GetString("PeerReviewEmailAddress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This application has details the app can't show you, or none to confirm, so you can only say no..
+        /// </summary>
+        public static string PeerReviewCannotConfirm {
+            get {
+                return ResourceManager.GetString("PeerReviewCannotConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This sign-in code can't be read. Scan it again from the website..
+        /// </summary>
+        public static string SignInCodeUnreadable {
+            get {
+                return ResourceManager.GetString("SignInCodeUnreadable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check and send.
+        /// </summary>
+        public static string KycCheckAndSendTitle {
+            get {
+                return ResourceManager.GetString("KycCheckAndSendTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What you sent.
+        /// </summary>
+        public static string KycWhatYouSentTitle {
+            get {
+                return ResourceManager.GetString("KycWhatYouSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send again.
+        /// </summary>
+        public static string KycSendAgain {
+            get {
+                return ResourceManager.GetString("KycSendAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send your application for a Personal ID to be checked..
+        /// </summary>
+        public static string KycSendPinDetails {
+            get {
+                return ResourceManager.GetString("KycSendPinDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your details go to your ID provider to be checked..
+        /// </summary>
+        public static string KycSendPrivacyNote {
+            get {
+                return ResourceManager.GetString("KycSendPrivacyNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Read from your document's chip. These details are verified, so they can't be changed here..
+        /// </summary>
+        public static string KycVerifiedFromChip {
+            get {
+                return ResourceManager.GetString("KycVerifiedFromChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change these details, then send your application again. Everything else is kept..
+        /// </summary>
+        public static string KycNeedsChangesSummary {
+            get {
+                return ResourceManager.GetString("KycNeedsChangesSummary", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to “{0}”.
+        /// </summary>
+        public static string KycQuotedReason {
+            get {
+                return ResourceManager.GetString("KycQuotedReason", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your application.
+        /// </summary>
+        public static string KycYourApplication {
+            get {
+                return ResourceManager.GetString("KycYourApplication", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fix 1 thing and send it again.
+        /// </summary>
+        public static string KycFixOneThingTitle {
+            get {
+                return ResourceManager.GetString("KycFixOneThingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fix {0} things and send it again.
+        /// </summary>
+        public static string KycFixThingsTitle {
+            get {
+                return ResourceManager.GetString("KycFixThingsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID provider checked your application and needs a few changes. Everything else is kept..
+        /// </summary>
+        public static string KycNeedsChangesBody {
+            get {
+                return ResourceManager.GetString("KycNeedsChangesBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Take a new photo.
+        /// </summary>
+        public static string KycTakeNewPhoto {
+            get {
+                return ResourceManager.GetString("KycTakeNewPhoto", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change.
+        /// </summary>
+        public static string KycChangeDetail {
+            get {
+                return ResourceManager.GetString("KycChangeDetail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check and send again.
+        /// </summary>
+        public static string KycFixAndSend {
+            get {
+                return ResourceManager.GetString("KycFixAndSend", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See what you sent.
+        /// </summary>
+        public static string KycSeeWhatYouSent {
+            get {
+                return ResourceManager.GetString("KycSeeWhatYouSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It has taken over from your basic ID..
+        /// </summary>
+        public static string KycStatusApprovedBody {
+            get {
+                return ResourceManager.GetString("KycStatusApprovedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This application is closed.
+        /// </summary>
+        public static string KycStatusReplacedTitle {
+            get {
+                return ResourceManager.GetString("KycStatusReplacedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It was withdrawn, or replaced by a newer one..
+        /// </summary>
+        public static string KycStatusReplacedBody {
+            get {
+                return ResourceManager.GetString("KycStatusReplacedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sent.
+        /// </summary>
+        public static string KycTimelineSent {
+            get {
+                return ResourceManager.GetString("KycTimelineSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We'll tell you..
+        /// </summary>
+        public static string KycTimelineReadyBody {
+            get {
+                return ResourceManager.GetString("KycTimelineReadyBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to done.
+        /// </summary>
+        public static string KycTimelineDone {
+            get {
+                return ResourceManager.GetString("KycTimelineDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to now.
+        /// </summary>
+        public static string KycTimelineNow {
+            get {
+                return ResourceManager.GetString("KycTimelineNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to later.
+        /// </summary>
+        public static string KycTimelineLater {
+            get {
+                return ResourceManager.GetString("KycTimelineLater", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to If you want, {0} people who know you and have a digital ID can confirm your details..
+        /// </summary>
+        public static string KycPeersDescription {
+            get {
+                return ResourceManager.GetString("KycPeersDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to If you want, 1 person who knows you and has a digital ID can confirm your details..
+        /// </summary>
+        public static string KycPeersDescriptionOne {
+            get {
+                return ResourceManager.GetString("KycPeersDescriptionOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask someone in your contacts.
+        /// </summary>
+        public static string KycAskContact {
+            get {
+                return ResourceManager.GetString("KycAskContact", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan their ID code.
+        /// </summary>
+        public static string KycScanPeerCode {
+            get {
+                return ResourceManager.GetString("KycScanPeerCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask {0} to confirm your details..
+        /// </summary>
+        public static string KycAskPeerPinDetails {
+            get {
+                return ResourceManager.GetString("KycAskPeerPinDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask this person to confirm your details..
+        /// </summary>
+        public static string KycAskPeerPinDetailsUnnamed {
+            get {
+                return ResourceManager.GetString("KycAskPeerPinDetailsUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} was asked to confirm your details..
+        /// </summary>
+        public static string KycAskPeerSent {
+            get {
+                return ResourceManager.GetString("KycAskPeerSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The request to confirm your details was sent..
+        /// </summary>
+        public static string KycAskPeerSentUnnamed {
+            get {
+                return ResourceManager.GetString("KycAskPeerSentUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Withdraw the application.
+        /// </summary>
+        public static string KycWithdraw {
+            get {
+                return ResourceManager.GetString("KycWithdraw", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Withdraw your application? Your ID provider stops checking it, and you can apply again later..
+        /// </summary>
+        public static string KycWithdrawConfirm {
+            get {
+                return ResourceManager.GetString("KycWithdrawConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Withdraw your application for a Personal ID..
+        /// </summary>
+        public static string KycWithdrawPinDetails {
+            get {
+                return ResourceManager.GetString("KycWithdrawPinDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to My things.
+        /// </summary>
+        public static string ThingsMyThings {
+            get {
+                return ResourceManager.GetString("ThingsMyThings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose a thing.
+        /// </summary>
+        public static string ThingsChooseThing {
+            get {
+                return ResourceManager.GetString("ThingsChooseThing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What are smart things?.
+        /// </summary>
+        public static string ThingsWhatAreThey {
+            get {
+                return ResourceManager.GetString("ThingsWhatAreThey", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Smart things are sensors, meters, locks and other devices on the internet. Add one by scanning the code on it. Then you can read it, control it and chat with it..
+        /// </summary>
+        public static string ThingsExplanation {
+            get {
+                return ResourceManager.GetString("ThingsExplanation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When someone asks to use one of your things, it shows under Needs you. You decide what they can see or change, and who else the answer applies to..
+        /// </summary>
+        public static string ThingsAccessExplanation {
+            get {
+                return ResourceManager.GetString("ThingsAccessExplanation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add a thing.
+        /// </summary>
+        public static string ThingsAddThing {
+            get {
+                return ResourceManager.GetString("ThingsAddThing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No things yet.
+        /// </summary>
+        public static string ThingsEmptyTitle {
+            get {
+                return ResourceManager.GetString("ThingsEmptyTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan the code on a thing to add it..
+        /// </summary>
+        public static string ThingsEmptyBody {
+            get {
+                return ResourceManager.GetString("ThingsEmptyBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Yours.
+        /// </summary>
+        public static string ThingsYours {
+            get {
+                return ResourceManager.GetString("ThingsYours", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shared with you.
+        /// </summary>
+        public static string ThingsSharedWithYou {
+            get {
+                return ResourceManager.GetString("ThingsSharedWithYou", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Yours.
+        /// </summary>
+        public static string ThingYours {
+            get {
+                return ResourceManager.GetString("ThingYours", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shared with you.
+        /// </summary>
+        public static string ThingShared {
+            get {
+                return ResourceManager.GetString("ThingShared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting for owner.
+        /// </summary>
+        public static string ThingStatusWaiting {
+            get {
+                return ResourceManager.GetString("ThingStatusWaiting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not connected.
+        /// </summary>
+        public static string ThingStatusNotConnected {
+            get {
+                return ResourceManager.GetString("ThingStatusNotConnected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Readings.
+        /// </summary>
+        public static string ThingReadings {
+            get {
+                return ResourceManager.GetString("ThingReadings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Controls.
+        /// </summary>
+        public static string ThingControls {
+            get {
+                return ResourceManager.GetString("ThingControls", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See all readings.
+        /// </summary>
+        public static string ThingSeeAllReadings {
+            get {
+                return ResourceManager.GetString("ThingSeeAllReadings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Updated {0}.
+        /// </summary>
+        public static string ThingUpdatedAt {
+            get {
+                return ResourceManager.GetString("ThingUpdatedAt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Warning.
+        /// </summary>
+        public static string ThingReadingWarning {
+            get {
+                return ResourceManager.GetString("ThingReadingWarning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Error.
+        /// </summary>
+        public static string ThingReadingError {
+            get {
+                return ResourceManager.GetString("ThingReadingError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Estimated.
+        /// </summary>
+        public static string ThingReadingEstimated {
+            get {
+                return ResourceManager.GetString("ThingReadingEstimated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Missing.
+        /// </summary>
+        public static string ThingReadingMissing {
+            get {
+                return ResourceManager.GetString("ThingReadingMissing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Place.
+        /// </summary>
+        public static string ThingPlace {
+            get {
+                return ResourceManager.GetString("ThingPlace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to © OpenStreetMap contributors.
+        /// </summary>
+        public static string ThingMapAttribution {
+            get {
+                return ResourceManager.GetString("ThingMapAttribution", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is offline right now. Try again when it is online..
+        /// </summary>
+        public static string ThingIsOffline {
+            get {
+                return ResourceManager.GetString("ThingIsOffline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Access.
+        /// </summary>
+        public static string ThingAccessHeading {
+            get {
+                return ResourceManager.GetString("ThingAccessHeading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to When someone asks to use {0}, you decide..
+        /// </summary>
+        public static string ThingAccessIntro {
+            get {
+                return ResourceManager.GetString("ThingAccessIntro", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Answers given on this phone.
+        /// </summary>
+        public static string ThingAccessDecisionsHere {
+            get {
+                return ResourceManager.GetString("ThingAccessDecisionsHere", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Allowed.
+        /// </summary>
+        public static string ThingAccessAllowed {
+            get {
+                return ResourceManager.GetString("ThingAccessAllowed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Denied.
+        /// </summary>
+        public static string ThingAccessDenied {
+            get {
+                return ResourceManager.GetString("ThingAccessDenied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset access.
+        /// </summary>
+        public static string ThingAccessReset {
+            get {
+                return ResourceManager.GetString("ThingAccessReset", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset access to {0}? Every answer given is forgotten, so everyone must ask again..
+        /// </summary>
+        public static string ThingAccessResetQuestion {
+            get {
+                return ResourceManager.GetString("ThingAccessResetQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset access to {0}.
+        /// </summary>
+        public static string ThingAccessResetDetails {
+            get {
+                return ResourceManager.GetString("ThingAccessResetDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Access reset. Everyone must ask again..
+        /// </summary>
+        public static string ThingAccessResetDone {
+            get {
+                return ResourceManager.GetString("ThingAccessResetDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connect.
+        /// </summary>
+        public static string ThingAccessKindConnect {
+            get {
+                return ResourceManager.GetString("ThingAccessKindConnect", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add to My things.
+        /// </summary>
+        public static string ThingMenuAdd {
+            get {
+                return ResourceManager.GetString("ThingMenuAdd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Asks the owner to let you connect.
+        /// </summary>
+        public static string ThingMenuAddHint {
+            get {
+                return ResourceManager.GetString("ThingMenuAddHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove from My things.
+        /// </summary>
+        public static string ThingMenuRemove {
+            get {
+                return ResourceManager.GetString("ThingMenuRemove", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You stop seeing when it is online.
+        /// </summary>
+        public static string ThingMenuRemoveHint {
+            get {
+                return ResourceManager.GetString("ThingMenuRemoveHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to So others can find it.
+        /// </summary>
+        public static string ThingMenuCopyLinkHint {
+            get {
+                return ResourceManager.GetString("ThingMenuCopyLinkHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Release this thing.
+        /// </summary>
+        public static string ThingMenuRelease {
+            get {
+                return ResourceManager.GetString("ThingMenuRelease", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Someone else can then claim it.
+        /// </summary>
+        public static string ThingMenuReleaseHint {
+            get {
+                return ResourceManager.GetString("ThingMenuReleaseHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Release {0}? It leaves My things, and someone else can claim it..
+        /// </summary>
+        public static string ThingReleaseQuestion {
+            get {
+                return ResourceManager.GetString("ThingReleaseQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Release {0}.
+        /// </summary>
+        public static string ThingReleaseDetails {
+            get {
+                return ResourceManager.GetString("ThingReleaseDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} was released. Someone else can now claim it..
+        /// </summary>
+        public static string ThingReleased {
+            get {
+                return ResourceManager.GetString("ThingReleased", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This code belongs to a thing. Add it to make it yours, and decide who may use it..
+        /// </summary>
+        public static string ThingClaimIntro {
+            get {
+                return ResourceManager.GetString("ThingClaimIntro", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Others can find it.
+        /// </summary>
+        public static string ThingClaimFindable {
+            get {
+                return ResourceManager.GetString("ThingClaimFindable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lists it in the directory, so others can find it and ask to use it. This can't be turned on later..
+        /// </summary>
+        public static string ThingClaimFindableHint {
+            get {
+                return ResourceManager.GetString("ThingClaimFindableHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} wants to connect to {1}.
+        /// </summary>
+        public static string ThingAccessConnectTitle {
+            get {
+                return ResourceManager.GetString("ThingAccessConnectTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} wants readings from {1}.
+        /// </summary>
+        public static string ThingAccessReadTitle {
+            get {
+                return ResourceManager.GetString("ThingAccessReadTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} wants to see readings from {1}.
+        /// </summary>
+        public static string ThingAccessReadHeading {
+            get {
+                return ResourceManager.GetString("ThingAccessReadHeading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} wants to control {1}.
+        /// </summary>
+        public static string ThingAccessControlTitle {
+            get {
+                return ResourceManager.GetString("ThingAccessControlTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You decide if they can connect.
+        /// </summary>
+        public static string ThingAccessConnectBody {
+            get {
+                return ResourceManager.GetString("ThingAccessConnectBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You decide what they can see.
+        /// </summary>
+        public static string ThingAccessReadBody {
+            get {
+                return ResourceManager.GetString("ThingAccessReadBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You decide what they can change.
+        /// </summary>
+        public static string ThingAccessControlBody {
+            get {
+                return ResourceManager.GetString("ThingAccessControlBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Let {0} connect to {1}.
+        /// </summary>
+        public static string ThingAccessConnectDetails {
+            get {
+                return ResourceManager.GetString("ThingAccessConnectDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Let {0} see readings from {1}.
+        /// </summary>
+        public static string ThingAccessReadDetails {
+            get {
+                return ResourceManager.GetString("ThingAccessReadDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Let {0} control {1}.
+        /// </summary>
+        public static string ThingAccessControlDetails {
+            get {
+                return ResourceManager.GetString("ThingAccessControlDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to anyone at {0}.
+        /// </summary>
+        public static string ThingAccessSubjectDomain {
+            get {
+                return ResourceManager.GetString("ThingAccessSubjectDomain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to anyone.
+        /// </summary>
+        public static string ThingAccessSubjectAnyone {
+            get {
+                return ResourceManager.GetString("ThingAccessSubjectAnyone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only {0}.
+        /// </summary>
+        public static string ThingAccessScopeCaller {
+            get {
+                return ResourceManager.GetString("ThingAccessScopeCaller", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Anyone at {0}.
+        /// </summary>
+        public static string ThingAccessScopeDomain {
+            get {
+                return ResourceManager.GetString("ThingAccessScopeDomain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Anyone.
+        /// </summary>
+        public static string ThingAccessScopeAnyone {
+            get {
+                return ResourceManager.GetString("ThingAccessScopeAnyone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Selected.
+        /// </summary>
+        public static string ThingAccessSelected {
+            get {
+                return ResourceManager.GetString("ThingAccessSelected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What they can see.
+        /// </summary>
+        public static string ThingAccessWhatTheySee {
+            get {
+                return ResourceManager.GetString("ThingAccessWhatTheySee", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What they can change.
+        /// </summary>
+        public static string ThingAccessWhatTheyChange {
+            get {
+                return ResourceManager.GetString("ThingAccessWhatTheyChange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Who it applies to.
+        /// </summary>
+        public static string ThingAccessWhoItAppliesTo {
+            get {
+                return ResourceManager.GetString("ThingAccessWhoItAppliesTo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to To undo this later, reset access on the thing's page..
+        /// </summary>
+        public static string ThingAccessUndoHint {
+            get {
+                return ResourceManager.GetString("ThingAccessUndoHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to If you allow it, they can see when {0} is online and chat with it..
+        /// </summary>
+        public static string ThingAccessConnectHint {
+            get {
+                return ResourceManager.GetString("ThingAccessConnectHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can answer when the app is connected again..
+        /// </summary>
+        public static string ThingAccessOffline {
+            get {
+                return ResourceManager.GetString("ThingAccessOffline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Allow.
+        /// </summary>
+        public static string ThingAccessAllow {
+            get {
+                return ResourceManager.GetString("ThingAccessAllow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Deny.
+        /// </summary>
+        public static string ThingAccessDeny {
+            get {
+                return ResourceManager.GetString("ThingAccessDeny", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Asked at {0}.
+        /// </summary>
+        public static string ThingAccessAskedAt {
+            get {
+                return ResourceManager.GetString("ThingAccessAskedAt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Asked yesterday.
+        /// </summary>
+        public static string ThingAccessAskedYesterday {
+            get {
+                return ResourceManager.GetString("ThingAccessAskedYesterday", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Asked on {0}.
+        /// </summary>
+        public static string ThingAccessAskedOn {
+            get {
+                return ResourceManager.GetString("ThingAccessAskedOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Now.
+        /// </summary>
+        public static string ThingReadingsNow {
+            get {
+                return ResourceManager.GetString("ThingReadingsNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Status.
+        /// </summary>
+        public static string ThingReadingsStatus {
+            get {
+                return ResourceManager.GetString("ThingReadingsStatus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to History.
+        /// </summary>
+        public static string ThingReadingsHistory {
+            get {
+                return ResourceManager.GetString("ThingReadingsHistory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Identity.
+        /// </summary>
+        public static string ThingReadingsIdentity {
+            get {
+                return ResourceManager.GetString("ThingReadingsIdentity", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Calculated.
+        /// </summary>
+        public static string ThingReadingsCalculated {
+            get {
+                return ResourceManager.GetString("ThingReadingsCalculated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Peaks.
+        /// </summary>
+        public static string ThingReadingsPeaks {
+            get {
+                return ResourceManager.GetString("ThingReadingsPeaks", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}'s ID.
+        /// </summary>
+        public static string IdTheirIdTitle {
+            get {
+                return ResourceManager.GetString("IdTheirIdTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Born {0}.
+        /// </summary>
+        public static string IdBornOn {
+            get {
+                return ResourceManager.GetString("IdBornOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to About this ID.
+        /// </summary>
+        public static string IdAboutThisId {
+            get {
+                return ResourceManager.GetString("IdAboutThisId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Renew or change details.
+        /// </summary>
+        public static string IdRenewOrChange {
+            get {
+                return ResourceManager.GetString("IdRenewOrChange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You're offline. Moving your ID and reporting it need a connection..
+        /// </summary>
+        public static string IdNeedsConnection {
+            get {
+                return ResourceManager.GetString("IdNeedsConnection", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share your ID.
+        /// </summary>
+        public static string IdShareTitle {
+            get {
+                return ResourceManager.GetString("IdShareTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share the code.
+        /// </summary>
+        public static string IdShareCode {
+            get {
+                return ResourceManager.GetString("IdShareCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy {0}.
+        /// </summary>
+        public static string IdCopyField {
+            get {
+                return ResourceManager.GetString("IdCopyField", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Report and block it.
+        /// </summary>
+        public static string IdReportConfirm {
+            get {
+                return ResourceManager.GetString("IdReportConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Start over.
+        /// </summary>
+        public static string IdStartOverConfirm {
+            get {
+                return ResourceManager.GetString("IdStartOverConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Move my ID.
+        /// </summary>
+        public static string IdMovePhoneConfirm {
+            get {
+                return ResourceManager.GetString("IdMovePhoneConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Block your ID for good.
+        /// </summary>
+        public static string IdReportMisusedDetails {
+            get {
+                return ResourceManager.GetString("IdReportMisusedDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove your ID from the app and start over.
+        /// </summary>
+        public static string IdStartOverDetails {
+            get {
+                return ResourceManager.GetString("IdStartOverDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open photo.
+        /// </summary>
+        public static string IdOpenPhoto {
+            get {
+                return ResourceManager.GetString("IdOpenPhoto", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The status can't be shown right now.
+        /// </summary>
+        public static string KycStatusErrorTitle {
+            get {
+                return ResourceManager.GetString("KycStatusErrorTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check your connection and try again..
+        /// </summary>
+        public static string KycStatusErrorBody {
+            get {
+                return ResourceManager.GetString("KycStatusErrorBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change {0}.
+        /// </summary>
+        public static string KycChangeDetailOf {
+            get {
+                return ResourceManager.GetString("KycChangeDetailOf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Take a new photo for {0}.
+        /// </summary>
+        public static string KycTakeNewPhotoOf {
+            get {
+                return ResourceManager.GetString("KycTakeNewPhotoOf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID is being made. This takes a minute..
+        /// </summary>
+        public static string KycTimelineFinishingBody {
+            get {
+                return ResourceManager.GetString("KycTimelineFinishingBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Organization.
+        /// </summary>
+        public static string KycOrganizationTitle {
+            get {
+                return ResourceManager.GetString("KycOrganizationTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Organization address.
+        /// </summary>
+        public static string KycOrganizationAddressTitle {
+            get {
+                return ResourceManager.GetString("KycOrganizationAddressTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Organization representative.
+        /// </summary>
+        public static string KycOrganizationRepresentativeTitle {
+            get {
+                return ResourceManager.GetString("KycOrganizationRepresentativeTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This covers all its values, of the kinds you choose..
+        /// </summary>
+        public static string ThingAccessAllValues {
+            get {
+                return ResourceManager.GetString("ThingAccessAllValues", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This covers all its settings..
+        /// </summary>
+        public static string ThingAccessAllSettings {
+            get {
+                return ResourceManager.GetString("ThingAccessAllSettings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This request can't be answered any more. The thing may have been released, or its access reset. They can ask again..
+        /// </summary>
+        public static string ThingAccessNoLongerWaiting {
+            get {
+                return ResourceManager.GetString("ThingAccessNoLongerWaiting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This request was saved by an earlier version of the app and can't be answered here. To let them ask again, reset access on the thing's page..
+        /// </summary>
+        public static string ThingAccessOldRequest {
+            get {
+                return ResourceManager.GetString("ThingAccessOldRequest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can do this when the app is connected again..
+        /// </summary>
+        public static string ThingNeedsConnection {
+            get {
+                return ResourceManager.GetString("ThingNeedsConnection", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add {0} as yours.
+        /// </summary>
+        public static string ThingClaimDetails {
+            get {
+                return ResourceManager.GetString("ThingClaimDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add this thing as yours.
+        /// </summary>
+        public static string ThingClaimThisDetails {
+            get {
+                return ResourceManager.GetString("ThingClaimThisDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have no things to share yet..
+        /// </summary>
+        public static string ThingsEmptyPickBody {
+            get {
+                return ResourceManager.GetString("ThingsEmptyPickBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connecting. Moving your ID and reporting it work once the app is connected..
+        /// </summary>
+        public static string IdWaitsForConnection {
+            get {
+                return ResourceManager.GetString("IdWaitsForConnection", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share your whole ID.
+        /// </summary>
+        public static string IdShareDetails {
+            get {
+                return ResourceManager.GetString("IdShareDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send your whole ID to {0}.
+        /// </summary>
+        public static string IdSendDetails {
+            get {
+                return ResourceManager.GetString("IdSendDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send your ID to {0}?.
+        /// </summary>
+        public static string IdSendTitle {
+            get {
+                return ResourceManager.GetString("IdSendTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} gets your whole ID with your contact request and can keep a copy..
+        /// </summary>
+        public static string IdSendContactBody {
+            get {
+                return ResourceManager.GetString("IdSendContactBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} gets your whole ID in the chat and can keep a copy..
+        /// </summary>
+        public static string IdSendChatBody {
+            get {
+                return ResourceManager.GetString("IdSendChatBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID can't be shown now. Only an approved ID that hasn't expired can be shown..
+        /// </summary>
+        public static string IdCantShowNow {
+            get {
+                return ResourceManager.GetString("IdCantShowNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Verified by {0}.
+        /// </summary>
+        public static string IdVerifiedBy {
+            get {
+                return ResourceManager.GetString("IdVerifiedBy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your other ID.
+        /// </summary>
+        public static string IdYourOtherIdTitle {
+            get {
+                return ResourceManager.GetString("IdYourOtherIdTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Issued by.
+        /// </summary>
+        public static string IdIssuedBy {
+            get {
+                return ResourceManager.GetString("IdIssuedBy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Older IDs.
+        /// </summary>
+        public static string IdOlderIds {
+            get {
+                return ResourceManager.GetString("IdOlderIds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID from {0}.
+        /// </summary>
+        public static string IdOlderIdTitle {
+            get {
+                return ResourceManager.GetString("IdOlderIdTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Older ID.
+        /// </summary>
+        public static string IdOlderIdUndated {
+            get {
+                return ResourceManager.GetString("IdOlderIdUndated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No ID in the app yet.
+        /// </summary>
+        public static string IdNoIdTitle {
+            get {
+                return ResourceManager.GetString("IdNoIdTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Apply for an ID to show who you are, sign and pay..
+        /// </summary>
+        public static string IdNoIdBody {
+            get {
+                return ResourceManager.GetString("IdNoIdBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tap to copy.
+        /// </summary>
+        public static string IdTapToCopy {
+            get {
+                return ResourceManager.GetString("IdTapToCopy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Report it as misused.
+        /// </summary>
+        public static string IdReportItAsMisused {
+            get {
+                return ResourceManager.GetString("IdReportItAsMisused", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Blocks this ID for good, if your phone is stolen or someone used it.
+        /// </summary>
+        public static string IdReportItAsMisusedHint {
+            get {
+                return ResourceManager.GetString("IdReportItAsMisusedHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The rest of this request is still on its way. You can answer it when it has arrived, which happens once the app is connected..
+        /// </summary>
+        public static string ThingAccessArriving {
+            get {
+                return ResourceManager.GetString("ThingAccessArriving", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to With every value on, they can also read values the thing adds later..
+        /// </summary>
+        public static string ThingAccessAllValuesLater {
+            get {
+                return ResourceManager.GetString("ThingAccessAllValuesLater", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to With every setting on, they can also change settings the thing adds later..
+        /// </summary>
+        public static string ThingAccessAllSettingsLater {
+            get {
+                return ResourceManager.GetString("ThingAccessAllSettingsLater", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} could not be released. Try again later..
+        /// </summary>
+        public static string ThingReleaseFailed {
+            get {
+                return ResourceManager.GetString("ThingReleaseFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} could not be released. It must be online and accept being released. Make sure it is online, then try again..
+        /// </summary>
+        public static string ThingReleaseFailedUnreachable {
+            get {
+                return ResourceManager.GetString("ThingReleaseFailedUnreachable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} could not be released, because the server does not list it as yours..
+        /// </summary>
+        public static string ThingReleaseFailedNotFound {
+            get {
+                return ResourceManager.GetString("ThingReleaseFailedNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Account.
+        /// </summary>
+        public static string SignUpAccountLabel {
+            get {
+                return ResourceManager.GetString("SignUpAccountLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Back to the code.
+        /// </summary>
+        public static string SignUpBackToCode {
+            get {
+                return ResourceManager.GetString("SignUpBackToCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It's quicker than typing your PIN. Your PIN still works, and you can change this in Profile..
+        /// </summary>
+        public static string SignUpBioBody {
+            get {
+                return ResourceManager.GetString("SignUpBioBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unlock with your fingerprint or face.
+        /// </summary>
+        public static string SignUpBioTitleAny {
+            get {
+                return ResourceManager.GetString("SignUpBioTitleAny", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unlock with your face.
+        /// </summary>
+        public static string SignUpBioTitleFace {
+            get {
+                return ResourceManager.GetString("SignUpBioTitleFace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unlock with Face ID.
+        /// </summary>
+        public static string SignUpBioTitleFaceId {
+            get {
+                return ResourceManager.GetString("SignUpBioTitleFaceId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn on.
+        /// </summary>
+        public static string SignUpBioTurnOn {
+            get {
+                return ResourceManager.GetString("SignUpBioTurnOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn on face unlock.
+        /// </summary>
+        public static string SignUpBioTurnOnFace {
+            get {
+                return ResourceManager.GetString("SignUpBioTurnOnFace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wrong email? Change it.
+        /// </summary>
+        public static string SignUpChangeEmail {
+            get {
+                return ResourceManager.GetString("SignUpChangeEmail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wrong number? Change it.
+        /// </summary>
+        public static string SignUpChangeNumber {
+            get {
+                return ResourceManager.GetString("SignUpChangeNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Checking the code.
+        /// </summary>
+        public static string SignUpCodeChecking {
+            get {
+                return ResourceManager.GetString("SignUpCodeChecking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to That code has run out. Ask for a new code..
+        /// </summary>
+        public static string SignUpCodeExpired {
+            get {
+                return ResourceManager.GetString("SignUpCodeExpired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We couldn't check the code. Check that you're online and try again..
+        /// </summary>
+        public static string SignUpCodeFailed {
+            get {
+                return ResourceManager.GetString("SignUpCodeFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 6-digit code.
+        /// </summary>
+        public static string SignUpCodeLabel {
+            get {
+                return ResourceManager.GetString("SignUpCodeLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We sent a 6-digit code by email to {0}..
+        /// </summary>
+        public static string SignUpCodeSentEmail {
+            get {
+                return ResourceManager.GetString("SignUpCodeSentEmail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We sent a 6-digit code by text message to {0}..
+        /// </summary>
+        public static string SignUpCodeSentPhone {
+            get {
+                return ResourceManager.GetString("SignUpCodeSentPhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter the code we sent you.
+        /// </summary>
+        public static string SignUpCodeTitle {
+            get {
+                return ResourceManager.GetString("SignUpCodeTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to That code isn't right, and a code can only be tried once. Ask for a new one..
+        /// </summary>
+        public static string SignUpCodeWrong {
+            get {
+                return ResourceManager.GetString("SignUpCodeWrong", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Country code, +{0}.
+        /// </summary>
+        public static string SignUpCountryCode {
+            get {
+                return ResourceManager.GetString("SignUpCountryCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You're all set.
+        /// </summary>
+        public static string SignUpDoneTitle {
+            get {
+                return ResourceManager.GetString("SignUpDoneTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We'll send you a code by email to check that the address is yours..
+        /// </summary>
+        public static string SignUpEmailBody {
+            get {
+                return ResourceManager.GetString("SignUpEmailBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your email address.
+        /// </summary>
+        public static string SignUpEmailTitle {
+            get {
+                return ResourceManager.GetString("SignUpEmailTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to From my old phone.
+        /// </summary>
+        public static string SignUpFromOldPhone {
+            get {
+                return ResourceManager.GetString("SignUpFromOldPhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to I have an invite code.
+        /// </summary>
+        public static string SignUpHaveInviteCode {
+            get {
+                return ResourceManager.GetString("SignUpHaveInviteCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Help.
+        /// </summary>
+        public static string SignUpHelp {
+            get {
+                return ResourceManager.GetString("SignUpHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invite code.
+        /// </summary>
+        public static string SignUpInviteCodeLabel {
+            get {
+                return ResourceManager.GetString("SignUpInviteCodeLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Language, {0}.
+        /// </summary>
+        public static string SignUpLanguage {
+            get {
+                return ResourceManager.GetString("SignUpLanguage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can ask for a new code in {0}.
+        /// </summary>
+        public static string SignUpNewCodeIn {
+            get {
+                return ResourceManager.GetString("SignUpNewCodeIn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New PIN.
+        /// </summary>
+        public static string SignUpNewPinLabel {
+            get {
+                return ResourceManager.GetString("SignUpNewPinLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose a new PIN.
+        /// </summary>
+        public static string SignUpNewPinTitle {
+            get {
+                return ResourceManager.GetString("SignUpNewPinTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Setting up your ID goes on by itself once you're back online..
+        /// </summary>
+        public static string SignUpOfflineBody {
+            get {
+                return ResourceManager.GetString("SignUpOfflineBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You're offline.
+        /// </summary>
+        public static string SignUpOfflineTitle {
+            get {
+                return ResourceManager.GetString("SignUpOfflineTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to On your old phone, choose Move to a new phone. Then scan the code it shows..
+        /// </summary>
+        public static string SignUpOldPhoneSteps {
+            get {
+                return ResourceManager.GetString("SignUpOldPhoneSteps", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We'll send you a code by text message to check that the number is yours..
+        /// </summary>
+        public static string SignUpPhoneBody {
+            get {
+                return ResourceManager.GetString("SignUpPhoneBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your phone number.
+        /// </summary>
+        public static string SignUpPhoneTitle {
+            get {
+                return ResourceManager.GetString("SignUpPhoneTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You use it to unlock the app and to confirm what you do in it..
+        /// </summary>
+        public static string SignUpPinBody {
+            get {
+                return ResourceManager.GetString("SignUpPinBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hide PIN.
+        /// </summary>
+        public static string SignUpPinHide {
+            get {
+                return ResourceManager.GetString("SignUpPinHide", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Repeat the PIN.
+        /// </summary>
+        public static string SignUpPinRepeat {
+            get {
+                return ResourceManager.GetString("SignUpPinRepeat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show PIN.
+        /// </summary>
+        public static string SignUpPinShow {
+            get {
+                return ResourceManager.GetString("SignUpPinShow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose a PIN.
+        /// </summary>
+        public static string SignUpPinTitle {
+            get {
+                return ResourceManager.GetString("SignUpPinTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use digits only.
+        /// </summary>
+        public static string SignUpPinUseDigits {
+            get {
+                return ResourceManager.GetString("SignUpPinUseDigits", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use letters too.
+        /// </summary>
+        public static string SignUpPinUseLetters {
+            get {
+                return ResourceManager.GetString("SignUpPinUseLetters", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your phone number and email are part of your digital ID. They may be visible to others when you share your ID or sign a contract.
+        /// </summary>
+        public static string SignUpPrivacyNote {
+            get {
+                return ResourceManager.GetString("SignUpPrivacyNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This code chooses your ID provider. They check who you are and keep your account..
+        /// </summary>
+        public static string SignUpProviderBody {
+            get {
+                return ResourceManager.GetString("SignUpProviderBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID provider.
+        /// </summary>
+        public static string SignUpProviderLabel {
+            get {
+                return ResourceManager.GetString("SignUpProviderLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sign up with {0}?.
+        /// </summary>
+        public static string SignUpProviderTitle {
+            get {
+                return ResourceManager.GetString("SignUpProviderTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save PIN.
+        /// </summary>
+        public static string SignUpSavePin {
+            get {
+                return ResourceManager.GetString("SignUpSavePin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send a new code.
+        /// </summary>
+        public static string SignUpSendNewCode {
+            get {
+                return ResourceManager.GetString("SignUpSendNewCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This usually takes a few seconds..
+        /// </summary>
+        public static string SignUpSettingUpBody {
+            get {
+                return ResourceManager.GetString("SignUpSettingUpBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Setting up your ID.
+        /// </summary>
+        public static string SignUpSettingUpTitle {
+            get {
+                return ResourceManager.GetString("SignUpSettingUpTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check that you're online, then try again..
+        /// </summary>
+        public static string SignUpSetupFailedBody {
+            get {
+                return ResourceManager.GetString("SignUpSetupFailedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We couldn't set up your ID.
+        /// </summary>
+        public static string SignUpSetupFailedTitle {
+            get {
+                return ResourceManager.GetString("SignUpSetupFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This is taking longer than usual. Check that you're online..
+        /// </summary>
+        public static string SignUpSetupSlow {
+            get {
+                return ResourceManager.GetString("SignUpSetupSlow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Signing up with {0}.
+        /// </summary>
+        public static string SignUpSigningUpWith {
+            get {
+                return ResourceManager.GetString("SignUpSigningUpWith", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sign up, step {0} of {1}.
+        /// </summary>
+        public static string SignUpStepOf {
+            get {
+                return ResourceManager.GetString("SignUpStepOf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This code moves your account and ID from your old phone. You then choose a PIN for this phone..
+        /// </summary>
+        public static string SignUpTransferBody {
+            get {
+                return ResourceManager.GetString("SignUpTransferBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Move your account to this phone?.
+        /// </summary>
+        public static string SignUpTransferTitle {
+            get {
+                return ResourceManager.GetString("SignUpTransferTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It's the name of your account. You can't change it later..
+        /// </summary>
+        public static string SignUpUsernameBody {
+            get {
+                return ResourceManager.GetString("SignUpUsernameBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Creating your account.
+        /// </summary>
+        public static string SignUpUsernameCreating {
+            get {
+                return ResourceManager.GetString("SignUpUsernameCreating", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This one is free.
+        /// </summary>
+        public static string SignUpUsernameFree {
+            get {
+                return ResourceManager.GetString("SignUpUsernameFree", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A username can't have spaces or signs such as @, / or :..
+        /// </summary>
+        public static string SignUpUsernameNotAllowed {
+            get {
+                return ResourceManager.GetString("SignUpUsernameNotAllowed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Someone already has this username..
+        /// </summary>
+        public static string SignUpUsernameTaken {
+            get {
+                return ResourceManager.GetString("SignUpUsernameTaken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pick a username.
+        /// </summary>
+        public static string SignUpUsernameTitle {
+            get {
+                return ResourceManager.GetString("SignUpUsernameTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You could use this one.
+        /// </summary>
+        public static string SignUpUsernameTry {
+            get {
+                return ResourceManager.GetString("SignUpUsernameTry", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use {0}.
+        /// </summary>
+        public static string SignUpUsernameUse {
+            get {
+                return ResourceManager.GetString("SignUpUsernameUse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This page moves on by itself once your ID is approved..
+        /// </summary>
+        public static string SignUpWaitingBody {
+            get {
+                return ResourceManager.GetString("SignUpWaitingBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID provider is checking your details.
+        /// </summary>
+        public static string SignUpWaitingTitle {
+            get {
+                return ResourceManager.GetString("SignUpWaitingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your application changed while you confirmed, so nothing was done..
+        /// </summary>
+        public static string KycApplicationChangedWhileConfirming {
+            get {
+                return ResourceManager.GetString("KycApplicationChangedWhileConfirming", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Replace your application waiting for review with a new one..
+        /// </summary>
+        public static string KycReplacePinDetails {
+            get {
+                return ResourceManager.GetString("KycReplacePinDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We couldn't check your applications with your ID provider, so nothing was sent. Check your connection and try again..
+        /// </summary>
+        public static string KycCantCheckApplications {
+            get {
+                return ResourceManager.GetString("KycCantCheckApplications", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You already have an application waiting for review, so a new one wasn't sent..
+        /// </summary>
+        public static string KycApplicationAlreadyWaiting {
+            get {
+                return ResourceManager.GetString("KycApplicationAlreadyWaiting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Get told when it's ready.
+        /// </summary>
+        public static string KycNotifyTitle {
+            get {
+                return ResourceManager.GetString("KycNotifyTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn on notifications, so you don't have to check..
+        /// </summary>
+        public static string KycNotifyBody {
+            get {
+                return ResourceManager.GetString("KycNotifyBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn on notifications.
+        /// </summary>
+        public static string KycNotifyButton {
+            get {
+                return ResourceManager.GetString("KycNotifyButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 thing left to fix.
+        /// </summary>
+        public static string KycFixesLeftOne {
+            get {
+                return ResourceManager.GetString("KycFixesLeftOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} things left to fix.
+        /// </summary>
+        public static string KycFixesLeft {
+            get {
+                return ResourceManager.GetString("KycFixesLeft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Something is wrong.
+        /// </summary>
+        public static string KycChipWrongButton {
+            get {
+                return ResourceManager.GetString("KycChipWrongButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Are the details wrong?.
+        /// </summary>
+        public static string KycChipWrongTitle {
+            get {
+                return ResourceManager.GetString("KycChipWrongTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Details read from the chip are verified, so they can't be changed here..
+        /// </summary>
+        public static string KycChipWrongBody {
+            get {
+                return ResourceManager.GetString("KycChipWrongBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan your document again.
+        /// </summary>
+        public static string KycChipWrongScanAgain {
+            get {
+                return ResourceManager.GetString("KycChipWrongScanAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Read the chip again, for example from another document..
+        /// </summary>
+        public static string KycChipWrongScanAgainHint {
+            get {
+                return ResourceManager.GetString("KycChipWrongScanAgainHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Type your details in.
+        /// </summary>
+        public static string KycChipWrongTypeIn {
+            get {
+                return ResourceManager.GetString("KycChipWrongTypeIn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID provider then checks them without the chip..
+        /// </summary>
+        public static string KycChipWrongTypeInHint {
+            get {
+                return ResourceManager.GetString("KycChipWrongTypeInHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Born {0}.
+        /// </summary>
+        public static string KycSummaryBorn {
+            get {
+                return ResourceManager.GetString("KycSummaryBorn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Passport, chip read.
+        /// </summary>
+        public static string KycSummaryPassportChipRead {
+            get {
+                return ResourceManager.GetString("KycSummaryPassportChipRead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID card, chip read.
+        /// </summary>
+        public static string KycSummaryIdCardChipRead {
+            get {
+                return ResourceManager.GetString("KycSummaryIdCardChipRead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Document chip read.
+        /// </summary>
+        public static string KycSummaryChipRead {
+            get {
+                return ResourceManager.GetString("KycSummaryChipRead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't replace this application.
+        /// </summary>
+        public static string KycReplaceNotPossibleTitle {
+            get {
+                return ResourceManager.GetString("KycReplaceNotPossibleTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This application carries a chip check made for it, and a new application needs one of its own. To send one without these details, withdraw this application on its status page and apply again; you'll read your document's chip again. Nothing was changed..
+        /// </summary>
+        public static string KycReplaceNeedsChipCheck {
+            get {
+                return ResourceManager.GetString("KycReplaceNeedsChipCheck", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not sent yet.
+        /// </summary>
+        public static string KycReplaceNotSentTitle {
+            get {
+                return ResourceManager.GetString("KycReplaceNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your application waiting for review was withdrawn, but the new one couldn't be sent. Check it and send it again..
+        /// </summary>
+        public static string KycReplaceNotSent {
+            get {
+                return ResourceManager.GetString("KycReplaceNotSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send your ID?.
+        /// </summary>
+        public static string IdSendTitleUnnamed {
+            get {
+                return ResourceManager.GetString("IdSendTitleUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They get your whole ID with your contact request and can keep a copy..
+        /// </summary>
+        public static string IdSendContactBodyUnnamed {
+            get {
+                return ResourceManager.GetString("IdSendContactBodyUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They get your whole ID in the chat and can keep a copy..
+        /// </summary>
+        public static string IdSendChatBodyUnnamed {
+            get {
+                return ResourceManager.GetString("IdSendChatBodyUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They can open the photo and attached files for an hour.
+        /// </summary>
+        public static string IdSharedFilesForAnHour {
+            get {
+                return ResourceManager.GetString("IdSharedFilesForAnHour", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Other details and files.
+        /// </summary>
+        public static string IdSharedOtherDetailsAndFiles {
+            get {
+                return ResourceManager.GetString("IdSharedOtherDetailsAndFiles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask {0} to show their ID?.
+        /// </summary>
+        public static string IdRequestTitle {
+            get {
+                return ResourceManager.GetString("IdRequestTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask to see this ID?.
+        /// </summary>
+        public static string IdRequestTitleUnnamed {
+            get {
+                return ResourceManager.GetString("IdRequestTitleUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask {0} people to show their ID?.
+        /// </summary>
+        public static string IdRequestTitleMany {
+            get {
+                return ResourceManager.GetString("IdRequestTitleMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They see your whole ID too..
+        /// </summary>
+        public static string IdRequestBody {
+            get {
+                return ResourceManager.GetString("IdRequestBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask {0} for their ID?.
+        /// </summary>
+        public static string IdRequestPaymentTitle {
+            get {
+                return ResourceManager.GetString("IdRequestPaymentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask the recipient for their ID?.
+        /// </summary>
+        public static string IdRequestPaymentTitleUnnamed {
+            get {
+                return ResourceManager.GetString("IdRequestPaymentTitleUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to To encrypt the message, the app needs the recipient's ID, so they must be asked for it. They see your whole ID too. The payment isn't sent now: pay again once they have answered, or send the message unencrypted..
+        /// </summary>
+        public static string IdRequestPaymentBody {
+            get {
+                return ResourceManager.GetString("IdRequestPaymentBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask {0} to show their ID.
+        /// </summary>
+        public static string IdRequestDetails {
+            get {
+                return ResourceManager.GetString("IdRequestDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask to see this ID.
+        /// </summary>
+        public static string IdRequestDetailsUnnamed {
+            get {
+                return ResourceManager.GetString("IdRequestDetailsUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask {0} people to show their ID.
+        /// </summary>
+        public static string IdRequestDetailsMany {
+            get {
+                return ResourceManager.GetString("IdRequestDetailsMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask {0} for their ID, to encrypt the payment's message.
+        /// </summary>
+        public static string IdRequestPaymentDetails {
+            get {
+                return ResourceManager.GetString("IdRequestPaymentDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You allowed this on {0}, for {1}..
+        /// </summary>
+        public static string ThingAccessAnsweredAllowed {
+            get {
+                return ResourceManager.GetString("ThingAccessAnsweredAllowed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You said no to this on {0}, for {1}..
+        /// </summary>
+        public static string ThingAccessAnsweredDenied {
+            get {
+                return ResourceManager.GetString("ThingAccessAnsweredDenied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This request has already been answered, or no longer waits for an answer..
+        /// </summary>
+        public static string ThingAccessAnsweredUnknown {
+            get {
+                return ResourceManager.GetString("ThingAccessAnsweredUnknown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The first answer stays in force. To change it, reset access on the thing's page..
+        /// </summary>
+        public static string ThingAccessAnsweredHint {
+            get {
+                return ResourceManager.GetString("ThingAccessAnsweredHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This request could not be loaded. It may have been answered on another device, or it expired. They can ask again..
+        /// </summary>
+        public static string ThingAccessLost {
+            get {
+                return ResourceManager.GetString("ThingAccessLost", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove without answering.
+        /// </summary>
+        public static string ThingAccessRemove {
+            get {
+                return ResourceManager.GetString("ThingAccessRemove", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove this request without answering? {0} is not told, and can ask again..
+        /// </summary>
+        public static string ThingAccessRemoveQuestion {
+            get {
+                return ResourceManager.GetString("ThingAccessRemoveQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add {0} to contacts.
+        /// </summary>
+        public static string ThingAccessAddContact {
+            get {
+                return ResourceManager.GetString("ThingAccessAddContact", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} was added to your contacts..
+        /// </summary>
+        public static string ThingAccessContactAdded {
+            get {
+                return ResourceManager.GetString("ThingAccessContactAdded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to About {0}.
+        /// </summary>
+        public static string ThingAccessAboutCaller {
+            get {
+                return ResourceManager.GetString("ThingAccessAboutCaller", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose all.
+        /// </summary>
+        public static string ThingAccessChooseAll {
+            get {
+                return ResourceManager.GetString("ThingAccessChooseAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Clear all.
+        /// </summary>
+        public static string ThingAccessClearAll {
+            get {
+                return ResourceManager.GetString("ThingAccessClearAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Anyone who shows the user token {0}, not verified.
+        /// </summary>
+        public static string ThingAccessScopeUser {
+            get {
+                return ResourceManager.GetString("ThingAccessScopeUser", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Anyone who shows the service token {0}, not verified.
+        /// </summary>
+        public static string ThingAccessScopeService {
+            get {
+                return ResourceManager.GetString("ThingAccessScopeService", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Anyone who shows the device token {0}, not verified.
+        /// </summary>
+        public static string ThingAccessScopeDevice {
+            get {
+                return ResourceManager.GetString("ThingAccessScopeDevice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to anyone who shows the user token {0}, not verified.
+        /// </summary>
+        public static string ThingAccessSubjectUser {
+            get {
+                return ResourceManager.GetString("ThingAccessSubjectUser", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to anyone who shows the service token {0}, not verified.
+        /// </summary>
+        public static string ThingAccessSubjectService {
+            get {
+                return ResourceManager.GetString("ThingAccessSubjectService", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to anyone who shows the device token {0}, not verified.
+        /// </summary>
+        public static string ThingAccessSubjectDevice {
+            get {
+                return ResourceManager.GetString("ThingAccessSubjectDevice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The server has not confirmed that {0} was released. The release may still go through once the thing answers, so open it again later to check..
+        /// </summary>
+        public static string ThingReleaseNotConfirmed {
+            get {
+                return ResourceManager.GetString("ThingReleaseNotConfirmed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Live.
+        /// </summary>
+        public static string ThingLive {
+            get {
+                return ResourceManager.GetString("ThingLive", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 thing.
+        /// </summary>
+        public static string ThingsBehindOne {
+            get {
+                return ResourceManager.GetString("ThingsBehindOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} things.
+        /// </summary>
+        public static string ThingsBehindMany {
+            get {
+                return ResourceManager.GetString("ThingsBehindMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See when it is online.
+        /// </summary>
+        public static string ThingMenuFollow {
+            get {
+                return ResourceManager.GetString("ThingMenuFollow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Asks the owner again to let you see when it is online.
+        /// </summary>
+        public static string ThingMenuFollowHint {
+            get {
+                return ResourceManager.GetString("ThingMenuFollowHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stop seeing when it is online.
+        /// </summary>
+        public static string ThingMenuUnfollow {
+            get {
+                return ResourceManager.GetString("ThingMenuUnfollow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It stays in My things, and you can ask again.
+        /// </summary>
+        public static string ThingMenuUnfollowHint {
+            get {
+                return ResourceManager.GetString("ThingMenuUnfollowHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 unread message.
+        /// </summary>
+        public static string ThingChatUnreadOne {
+            get {
+                return ResourceManager.GetString("ThingChatUnreadOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} unread messages.
+        /// </summary>
+        public static string ThingChatUnreadMany {
+            get {
+                return ResourceManager.GetString("ThingChatUnreadMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 request waiting.
+        /// </summary>
+        public static string ThingRequestsWaitingOne {
+            get {
+                return ResourceManager.GetString("ThingRequestsWaitingOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} requests waiting.
+        /// </summary>
+        public static string ThingRequestsWaitingMany {
+            get {
+                return ResourceManager.GetString("ThingRequestsWaitingMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID provider requires your document's chip to be read for each application, and that can't be done while this one waits for review. To send one without these details, withdraw this application on its status page and apply again; you'll read your document's chip again. Nothing was changed..
+        /// </summary>
+        public static string KycReplaceChipRequired {
+            get {
+                return ResourceManager.GetString("KycReplaceChipRequired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your document was scanned, so a new application reads its chip first, and that can't be done while this one waits for review. To send one without these details, withdraw this application on its status page and apply again; you'll read your document's chip again. Nothing was changed..
+        /// </summary>
+        public static string KycReplaceChipReadFirst {
+            get {
+                return ResourceManager.GetString("KycReplaceChipReadFirst", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Another application of yours is waiting for review, so this one can't be replaced now. Nothing was changed..
+        /// </summary>
+        public static string KycReplaceOtherApplicationWaiting {
+            get {
+                return ResourceManager.GetString("KycReplaceOtherApplicationWaiting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send code.
+        /// </summary>
+        public static string SignUpSendCode {
+            get {
+                return ResourceManager.GetString("SignUpSendCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send code ({0}).
+        /// </summary>
+        public static string SignUpSendCodeIn {
+            get {
+                return ResourceManager.GetString("SignUpSendCodeIn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your earlier application couldn't be continued, so a new one is being sent..
+        /// </summary>
+        public static string SignUpSetupRestarted {
+            get {
+                return ResourceManager.GetString("SignUpSetupRestarted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Getting ready.
+        /// </summary>
+        public static string SignUpWelcomeBusy {
+            get {
+                return ResourceManager.GetString("SignUpWelcomeBusy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to fingerprint unlock.
+        /// </summary>
+        public static string SignUpBioFingerprintName {
+            get {
+                return ResourceManager.GetString("SignUpBioFingerprintName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to face unlock.
+        /// </summary>
+        public static string SignUpBioFaceName {
+            get {
+                return ResourceManager.GetString("SignUpBioFaceName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Details.
+        /// </summary>
+        public static string SignUpDetails {
+            get {
+                return ResourceManager.GetString("SignUpDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy details for support.
+        /// </summary>
+        public static string SignUpCopyDetails {
+            get {
+                return ResourceManager.GetString("SignUpCopyDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Details copied.
+        /// </summary>
+        public static string SignUpDetailsCopied {
+            get {
+                return ResourceManager.GetString("SignUpDetailsCopied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Step: {0}.
+        /// </summary>
+        public static string SignUpDetailsStep {
+            get {
+                return ResourceManager.GetString("SignUpDetailsStep", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The ID provider didn't answer in time..
+        /// </summary>
+        public static string SignUpSetupTimedOut {
+            get {
+                return ResourceManager.GetString("SignUpSetupTimedOut", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This phone already has an approved ID, so an invite code can't be used now..
+        /// </summary>
+        public static string SignUpInviteNotNow {
+            get {
+                return ResourceManager.GetString("SignUpInviteNotNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Finish sharing your ID first, then try again..
+        /// </summary>
+        public static string IdShareBusy {
+            get {
+                return ResourceManager.GetString("IdShareBusy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Everyone in {0} gets your whole ID in the chat, also people who join later, and can keep a copy..
+        /// </summary>
+        public static string IdSendGroupBody {
+            get {
+                return ResourceManager.GetString("IdSendGroupBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Everyone in the group gets your whole ID in the chat, also people who join later, and can keep a copy..
+        /// </summary>
+        public static string IdSendGroupBodyUnnamed {
+            get {
+                return ResourceManager.GetString("IdSendGroupBodyUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send your whole ID to everyone in {0}.
+        /// </summary>
+        public static string IdSendGroupDetails {
+            get {
+                return ResourceManager.GetString("IdSendGroupDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send your whole ID to everyone in the group.
+        /// </summary>
+        public static string IdSendGroupDetailsUnnamed {
+            get {
+                return ResourceManager.GetString("IdSendGroupDetailsUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask the recipient for their ID, to encrypt the payment's message.
+        /// </summary>
+        public static string IdRequestPaymentDetailsUnnamed {
+            get {
+                return ResourceManager.GetString("IdRequestPaymentDetailsUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The message can't be encrypted, as the app has no ID for the recipient to encrypt it with. Nothing was paid. Turn off encryption to send the message as it is..
+        /// </summary>
+        public static string WalletCantEncrypt {
+            get {
+                return ResourceManager.GetString("WalletCantEncrypt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not invited yet: the app has no address for {0} until they show their ID..
+        /// </summary>
+        public static string InviteNotSentNotice {
+            get {
+                return ResourceManager.GetString("InviteNotSentNotice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show their code.
+        /// </summary>
+        public static string IdShowTheirCode {
+            get {
+                return ResourceManager.GetString("IdShowTheirCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They can open the photo for an hour.
+        /// </summary>
+        public static string IdSharedPhotoForAnHour {
+            get {
+                return ResourceManager.GetString("IdSharedPhotoForAnHour", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They can open the attached files for an hour.
+        /// </summary>
+        public static string IdSharedFilesOnlyForAnHour {
+            get {
+                return ResourceManager.GetString("IdSharedFilesOnlyForAnHour", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Other details.
+        /// </summary>
+        public static string IdSharedOtherDetails {
+            get {
+                return ResourceManager.GetString("IdSharedOtherDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Attached files.
+        /// </summary>
+        public static string IdSharedAttachedFiles {
+            get {
+                return ResourceManager.GetString("IdSharedAttachedFiles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Anyone can show a token, since the server does not check it. For a token, you can only say no..
+        /// </summary>
+        public static string ThingAccessTokenDenyOnly {
+            get {
+                return ResourceManager.GetString("ThingAccessTokenDenyOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The server did not confirm your answer in time. It may still have been received, so only the same answer can be sent again. To undo an allow, reset access on the thing's page..
+        /// </summary>
+        public static string ThingAccessUnconfirmed {
+            get {
+                return ResourceManager.GetString("ThingAccessUnconfirmed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This code moves your account and ID from your old phone. It replaces the account {0}, which a sign-up that wasn't finished made on this phone..
+        /// </summary>
+        public static string SignUpTransferReplaceBody {
+            get {
+                return ResourceManager.GetString("SignUpTransferReplaceBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Opens the keyboard to type the code.
+        /// </summary>
+        public static string SignUpCodeHint {
+            get {
+                return ResourceManager.GetString("SignUpCodeHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show 1 more token.
+        /// </summary>
+        public static string ThingAccessMoreTokensOne {
+            get {
+                return ResourceManager.GetString("ThingAccessMoreTokensOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show {0} more tokens.
+        /// </summary>
+        public static string ThingAccessMoreTokensMany {
+            get {
+                return ResourceManager.GetString("ThingAccessMoreTokensMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unverified ID.
+        /// </summary>
+        public static string IdUnverifiedTitle {
+            get {
+                return ResourceManager.GetString("IdUnverifiedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unverified.
+        /// </summary>
+        public static string IdUnverifiedChip {
+            get {
+                return ResourceManager.GetString("IdUnverifiedChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This ID doesn't check out with the service that issued it, so the app doesn't show what it says. It may be forged..
+        /// </summary>
+        public static string IdUnverifiedBody {
+            get {
+                return ResourceManager.GetString("IdUnverifiedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This ID doesn't check out with the service that issued it, so nobody was added and nothing was sent. It may be forged..
+        /// </summary>
+        public static string ContactScanNotChecked {
+            get {
+                return ResourceManager.GetString("ContactScanNotChecked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Start over with this provider?.
+        /// </summary>
+        public static string SignUpStartOverTitle {
+            get {
+                return ResourceManager.GetString("SignUpStartOverTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your sign-up on this phone isn't finished. Starting over discards it, with its account, and you sign up again with the provider this code chooses..
+        /// </summary>
+        public static string SignUpStartOverBody {
+            get {
+                return ResourceManager.GetString("SignUpStartOverBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Discarded account.
+        /// </summary>
+        public static string SignUpStartOverAccountLabel {
+            get {
+                return ResourceManager.GetString("SignUpStartOverAccountLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Start over with this provider.
+        /// </summary>
+        public static string SignUpStartOverButton {
+            get {
+                return ResourceManager.GetString("SignUpStartOverButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The account from your old phone couldn't be reached. Nothing on this phone was changed. Check that you're online, then scan the code from your old phone again..
+        /// </summary>
+        public static string SignUpMoveNotReached {
+            get {
+                return ResourceManager.GetString("SignUpMoveNotReached", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The provider refused to move the account from your old phone. Nothing on this phone was changed. Scan the code from your old phone again, and if it's refused again, contact the provider..
+        /// </summary>
+        public static string SignUpMoveRefused {
+            get {
+                return ResourceManager.GetString("SignUpMoveRefused", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Moving the account from your old phone took too long and was stopped. Nothing on this phone was changed. Check that you're online, then scan the code from your old phone again..
+        /// </summary>
+        public static string SignUpMoveTimedOut {
+            get {
+                return ResourceManager.GetString("SignUpMoveTimedOut", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The account from your old phone couldn't be moved. Nothing on this phone was changed. Scan the code from your old phone again..
+        /// </summary>
+        public static string SignUpMoveFailed {
+            get {
+                return ResourceManager.GetString("SignUpMoveFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your account is on this phone now. Some older IDs on the account couldn't be closed. That doesn't affect the ID you use on this phone..
+        /// </summary>
+        public static string SignUpMoveCleanupFailed {
+            get {
+                return ResourceManager.GetString("SignUpMoveCleanupFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID on this phone was approved, so the account from your old phone wasn't moved. Nothing on this phone was changed..
+        /// </summary>
+        public static string SignUpMoveApprovedKept {
+            get {
+                return ResourceManager.GetString("SignUpMoveApprovedKept", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app can't check this ID right now, as it's offline or the service that issued it didn't answer, so it doesn't show what the ID says yet. It checks again once it's back online..
+        /// </summary>
+        public static string IdNotCheckedBody {
+            get {
+                return ResourceManager.GetString("IdNotCheckedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app is offline, so it shows this ID as it was when it last checked it, on {0}. Nothing can be sent from here until it's back online..
+        /// </summary>
+        public static string IdCheckedEarlierBody {
+            get {
+                return ResourceManager.GetString("IdCheckedEarlierBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Last checked {0}.
+        /// </summary>
+        public static string IdLastChecked {
+            get {
+                return ResourceManager.GetString("IdLastChecked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app couldn't check this ID just now, as it's offline or the service that issued it didn't answer. Nobody has been added and nothing has been sent..
+        /// </summary>
+        public static string ContactScanCouldNotCheck {
+            get {
+                return ResourceManager.GetString("ContactScanCouldNotCheck", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This ID isn't valid now: it has expired, been replaced or isn't approved. Nobody was added and nothing was sent. Ask them for the code of their current ID..
+        /// </summary>
+        public static string ContactScanNotCurrent {
+            get {
+                return ResourceManager.GetString("ContactScanNotCurrent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Read from your document. These details can't be changed here..
+        /// </summary>
+        public static string KycLockedFromScan {
+            get {
+                return ResourceManager.GetString("KycLockedFromScan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't be changed.
+        /// </summary>
+        public static string KycLockedDetail {
+            get {
+                return ResourceManager.GetString("KycLockedDetail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Details read from your document can't be changed here..
+        /// </summary>
+        public static string KycScanWrongBody {
+            get {
+                return ResourceManager.GetString("KycScanWrongBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan it again, or scan another document..
+        /// </summary>
+        public static string KycScanWrongScanAgainHint {
+            get {
+                return ResourceManager.GetString("KycScanWrongScanAgainHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Document scanned. You chose to go on without the chip..
+        /// </summary>
+        public static string KycTravelDocumentSummarySkipped {
+            get {
+                return ResourceManager.GetString("KycTravelDocumentSummarySkipped", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Edit.
+        /// </summary>
+        public static string NotificationsEdit {
+            get {
+                return ResourceManager.GetString("NotificationsEdit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Done.
+        /// </summary>
+        public static string NotificationsEditDone {
+            get {
+                return ResourceManager.GetString("NotificationsEditDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove notification: {0}.
+        /// </summary>
+        public static string NotificationsRemoveItem {
+            get {
+                return ResourceManager.GetString("NotificationsRemoveItem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Undo.
+        /// </summary>
+        public static string NotificationsUndo {
+            get {
+                return ResourceManager.GetString("NotificationsUndo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Notification removed..
+        /// </summary>
+        public static string NotificationsRemovedOne {
+            get {
+                return ResourceManager.GetString("NotificationsRemovedOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} notifications removed..
+        /// </summary>
+        public static string NotificationsRemovedMany {
+            get {
+                return ResourceManager.GetString("NotificationsRemovedMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove this request?.
+        /// </summary>
+        public static string NotificationsRemoveRequestTitle {
+            get {
+                return ResourceManager.GetString("NotificationsRemoveRequestTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It isn't answered, and the one who asked isn't told..
+        /// </summary>
+        public static string NotificationsRemoveRequestText {
+            get {
+                return ResourceManager.GetString("NotificationsRemoveRequestText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can still answer it in Contracts..
+        /// </summary>
+        public static string NotificationsRemoveRequestInContracts {
+            get {
+                return ResourceManager.GetString("NotificationsRemoveRequestInContracts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can still answer it in Contacts..
+        /// </summary>
+        public static string NotificationsRemoveRequestInContacts {
+            get {
+                return ResourceManager.GetString("NotificationsRemoveRequestInContacts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can still answer it in My things..
+        /// </summary>
+        public static string NotificationsRemoveRequestInThings {
+            get {
+                return ResourceManager.GetString("NotificationsRemoveRequestInThings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can't answer it later..
+        /// </summary>
+        public static string NotificationsRemoveRequestOnlyHere {
+            get {
+                return ResourceManager.GetString("NotificationsRemoveRequestOnlyHere", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Agreements you sign with your ID.
+        /// </summary>
+        public static string HomeContractsHint {
+            get {
+                return ResourceManager.GetString("HomeContractsHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} need you.
+        /// </summary>
+        public static string HomeContractsNeedYou {
+            get {
+                return ResourceManager.GetString("HomeContractsNeedYou", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show more.
+        /// </summary>
+        public static string IdShowMore {
+            get {
+                return ResourceManager.GetString("IdShowMore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show less.
+        /// </summary>
+        public static string IdShowLess {
+            get {
+                return ResourceManager.GetString("IdShowLess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See all details.
+        /// </summary>
+        public static string IdSeeAllDetails {
+            get {
+                return ResourceManager.GetString("IdSeeAllDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Whoever scans this code can ask for your ID. If you say yes, or you have shared it with them before, they get all of it and can keep a copy. Tap the code to make it bigger..
+        /// </summary>
+        public static string IdShowCodeBody {
+            get {
+                return ResourceManager.GetString("IdShowCodeBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The code for your ID. Tap to make it bigger..
+        /// </summary>
+        public static string IdCodeDescription {
+            get {
+                return ResourceManager.GetString("IdCodeDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The code for your ID, made bigger. Tap to close..
+        /// </summary>
+        public static string IdCodeLargeDescription {
+            get {
+                return ResourceManager.GetString("IdCodeLargeDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Photo of {0}.
+        /// </summary>
+        public static string IdPhotoOf {
+            get {
+                return ResourceManager.GetString("IdPhotoOf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The photo in the ID.
+        /// </summary>
+        public static string IdPhotoInId {
+            get {
+                return ResourceManager.GetString("IdPhotoInId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nationality: {0}.
+        /// </summary>
+        public static string IdCardNationality {
+            get {
+                return ResourceManager.GetString("IdCardNationality", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting for {0}….
+        /// </summary>
+        public static string SignInWaitingFor {
+            get {
+                return ResourceManager.GetString("SignInWaitingFor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} hasn't sent a sign-in request. If you scanned this code before, the request is under Needs you. Otherwise reload the code on the website and scan it again..
+        /// </summary>
+        public static string SignInNotArrived {
+            get {
+                return ResourceManager.GetString("SignInNotArrived", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only sign if you trust who is asking, or started this yourself..
+        /// </summary>
+        public static string PetitionSignTrustWarning {
+            get {
+                return ResourceManager.GetString("PetitionSignTrustWarning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} isn't in your contacts. Only sign if you trust them or started this yourself..
+        /// </summary>
+        public static string PetitionSignNotInContacts {
+            get {
+                return ResourceManager.GetString("PetitionSignNotInContacts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See who is asking.
+        /// </summary>
+        public static string PetitionSeeWhoIsAsking {
+            get {
+                return ResourceManager.GetString("PetitionSeeWhoIsAsking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Photo and attached files.
+        /// </summary>
+        public static string PetitionSharedPhotoAndFiles {
+            get {
+                return ResourceManager.GetString("PetitionSharedPhotoAndFiles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}'s server receives your whole ID..
+        /// </summary>
+        public static string PetitionServerGetsWholeId {
+            get {
+                return ResourceManager.GetString("PetitionServerGetsWholeId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose a file..
+        /// </summary>
+        public static string ParameterFileRequired {
+            get {
+                return ResourceManager.GetString("ParameterFileRequired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Read the contract.
+        /// </summary>
+        public static string ContractRead {
+            get {
+                return ResourceManager.GetString("ContractRead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to With what you've filled in so far.
+        /// </summary>
+        public static string ContractReadSoFar {
+            get {
+                return ResourceManager.GetString("ContractReadSoFar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to With what you've filled in.
+        /// </summary>
+        public static string ContractReadAllFilled {
+            get {
+                return ResourceManager.GetString("ContractReadAllFilled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Back to fill in.
+        /// </summary>
+        public static string ContractBackToFill {
+            get {
+                return ResourceManager.GetString("ContractBackToFill", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Back to who signs.
+        /// </summary>
+        public static string ContractBackToWhoSigns {
+            get {
+                return ResourceManager.GetString("ContractBackToWhoSigns", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Back to check and create.
+        /// </summary>
+        public static string ContractBackToCheck {
+            get {
+                return ResourceManager.GetString("ContractBackToCheck", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to In the contract.
+        /// </summary>
+        public static string ContractInTheContract {
+            get {
+                return ResourceManager.GetString("ContractInTheContract", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to In the contract, {0} places.
+        /// </summary>
+        public static string ContractInTheContractPlaces {
+            get {
+                return ResourceManager.GetString("ContractInTheContractPlaces", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ({0}, not filled in).
+        /// </summary>
+        public static string ContractBlankSpoken {
+            get {
+                return ResourceManager.GetString("ContractBlankSpoken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to In review.
+        /// </summary>
+        public static string IdCardChipWaitingConfirmation {
+            get {
+                return ResourceManager.GetString("IdCardChipWaitingConfirmation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Some details still need confirming.
+        /// </summary>
+        public static string IdCardWaitingConfirmationTitle {
+            get {
+                return ResourceManager.GetString("IdCardWaitingConfirmationTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See what's not confirmed yet, and how to speed it up if you want..
+        /// </summary>
+        public static string IdCardWaitingConfirmationBody {
+            get {
+                return ResourceManager.GetString("IdCardWaitingConfirmationBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Checking your details.
+        /// </summary>
+        public static string KycCheckingTitle {
+            get {
+                return ResourceManager.GetString("KycCheckingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID provider is checking your details automatically. You can use the rest of the app while you wait..
+        /// </summary>
+        public static string KycCheckingBody {
+            get {
+                return ResourceManager.GetString("KycCheckingBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Speed it up.
+        /// </summary>
+        public static string KycFasterTitle {
+            get {
+                return ResourceManager.GetString("KycFasterTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Optional. Get the unconfirmed details confirmed instead of waiting..
+        /// </summary>
+        public static string KycFasterBody {
+            get {
+                return ResourceManager.GetString("KycFasterBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Opens a web page or another app.
+        /// </summary>
+        public static string KycServiceOpensSubtitle {
+            get {
+                return ResourceManager.GetString("KycServiceOpensSubtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to People who know you.
+        /// </summary>
+        public static string KycPeopleChoiceTitle {
+            get {
+                return ResourceManager.GetString("KycPeopleChoiceTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} people with a digital ID confirm your details.
+        /// </summary>
+        public static string KycPeopleChoiceBody {
+            get {
+                return ResourceManager.GetString("KycPeopleChoiceBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 person with a digital ID confirms your details.
+        /// </summary>
+        public static string KycPeopleChoiceBodyOne {
+            get {
+                return ResourceManager.GetString("KycPeopleChoiceBodyOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to People you asked.
+        /// </summary>
+        public static string KycAskedTitle {
+            get {
+                return ResourceManager.GetString("KycAskedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1} confirmations so far.
+        /// </summary>
+        public static string KycAskedCount {
+            get {
+                return ResourceManager.GetString("KycAskedCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting.
+        /// </summary>
+        public static string KycAskedWaiting {
+            get {
+                return ResourceManager.GetString("KycAskedWaiting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirmed.
+        /// </summary>
+        public static string KycAskedConfirmed {
+            get {
+                return ResourceManager.GetString("KycAskedConfirmed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Said no.
+        /// </summary>
+        public static string KycAskedDeclined {
+            get {
+                return ResourceManager.GetString("KycAskedDeclined", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't confirm.
+        /// </summary>
+        public static string KycAskedFailed {
+            get {
+                return ResourceManager.GetString("KycAskedFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Asked {0}.
+        /// </summary>
+        public static string KycAskedAt {
+            get {
+                return ResourceManager.GetString("KycAskedAt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirmed {0}.
+        /// </summary>
+        public static string KycAskedConfirmedAt {
+            get {
+                return ResourceManager.GetString("KycAskedConfirmedAt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Answered {0}.
+        /// </summary>
+        public static string KycAskedAnsweredAt {
+            get {
+                return ResourceManager.GetString("KycAskedAnsweredAt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Someone you asked.
+        /// </summary>
+        public static string KycAskedUnnamed {
+            get {
+                return ResourceManager.GetString("KycAskedUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask someone else.
+        /// </summary>
+        public static string KycAskSomeoneElse {
+            get {
+                return ResourceManager.GetString("KycAskSomeoneElse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm with {0}.
+        /// </summary>
+        public static string KycServiceSheetTitle {
+            get {
+                return ResourceManager.GetString("KycServiceSheetTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID provider offers {0} as a way to confirm your details. It may ask you some questions here in the app, or open a web page or another app; come back here when you're done..
+        /// </summary>
+        public static string KycServiceSheetBody {
+            get {
+                return ResourceManager.GetString("KycServiceSheetBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to If it can't confirm you, nothing changes. Your application keeps waiting, and you can try another way..
+        /// </summary>
+        public static string KycServiceSheetNoRisk {
+            get {
+                return ResourceManager.GetString("KycServiceSheetNoRisk", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Continue to {0}.
+        /// </summary>
+        public static string KycServiceSheetContinue {
+            get {
+                return ResourceManager.GetString("KycServiceSheetContinue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not now.
+        /// </summary>
+        public static string KycServiceSheetNotNow {
+            get {
+                return ResourceManager.GetString("KycServiceSheetNotNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Checking with {0}.
+        /// </summary>
+        public static string KycServiceWaitingTitle {
+            get {
+                return ResourceManager.GetString("KycServiceWaitingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Finish there, then come back here..
+        /// </summary>
+        public static string KycServiceWaitingBody {
+            get {
+                return ResourceManager.GetString("KycServiceWaitingBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting for {0}.
+        /// </summary>
+        public static string KycServiceWaitingFor {
+            get {
+                return ResourceManager.GetString("KycServiceWaitingFor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open {0} again.
+        /// </summary>
+        public static string KycServiceOpenAgain {
+            get {
+                return ResourceManager.GetString("KycServiceOpenAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel and choose another way.
+        /// </summary>
+        public static string KycServiceCancel {
+            get {
+                return ResourceManager.GetString("KycServiceCancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} couldn't confirm you.
+        /// </summary>
+        public static string KycServiceFailedTitle {
+            get {
+                return ResourceManager.GetString("KycServiceFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your application is still waiting. Try another way, or wait for your ID provider..
+        /// </summary>
+        public static string KycServiceFailedBody {
+            get {
+                return ResourceManager.GetString("KycServiceFailedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose another way.
+        /// </summary>
+        public static string KycServiceChooseAnother {
+            get {
+                return ResourceManager.GetString("KycServiceChooseAnother", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Checked automatically.
+        /// </summary>
+        public static string KycTimelineAutomatic {
+            get {
+                return ResourceManager.GetString("KycTimelineAutomatic", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to In progress.
+        /// </summary>
+        public static string KycTimelineInProgress {
+            get {
+                return ResourceManager.GetString("KycTimelineInProgress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not confirmed.
+        /// </summary>
+        public static string KycNotConfirmedTitle {
+            get {
+                return ResourceManager.GetString("KycNotConfirmedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} didn't confirm your details. Your application is still waiting, and you can ask someone else..
+        /// </summary>
+        public static string KycPersonDeclined {
+            get {
+                return ResourceManager.GetString("KycPersonDeclined", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your details weren't confirmed. Your application is still waiting, and you can ask someone else..
+        /// </summary>
+        public static string KycPersonDeclinedUnnamed {
+            get {
+                return ResourceManager.GetString("KycPersonDeclinedUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} confirmed your details.
+        /// </summary>
+        public static string KycReviewAddTitle {
+            get {
+                return ResourceManager.GetString("KycReviewAddTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add the confirmation to your application? You confirm with your PIN..
+        /// </summary>
+        public static string KycReviewAddBody {
+            get {
+                return ResourceManager.GetString("KycReviewAddBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your applications.
+        /// </summary>
+        public static string KycListTitle {
+            get {
+                return ResourceManager.GetString("KycListTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Earlier.
+        /// </summary>
+        public static string KycListEarlier {
+            get {
+                return ResourceManager.GetString("KycListEarlier", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sent {0}.
+        /// </summary>
+        public static string KycListSent {
+            get {
+                return ResourceManager.GetString("KycListSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Approved {0}.
+        /// </summary>
+        public static string KycListApproved {
+            get {
+                return ResourceManager.GetString("KycListApproved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Made at sign-up, {0}.
+        /// </summary>
+        public static string KycListMadeAtSignUp {
+            get {
+                return ResourceManager.GetString("KycListMadeAtSignUp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Started {0}.
+        /// </summary>
+        public static string KycListStarted {
+            get {
+                return ResourceManager.GetString("KycListStarted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Withdrawn.
+        /// </summary>
+        public static string KycChipWithdrawn {
+            get {
+                return ResourceManager.GetString("KycChipWithdrawn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not added yet.
+        /// </summary>
+        public static string KycAskedAccepted {
+            get {
+                return ResourceManager.GetString("KycAskedAccepted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} answers need a fix.
+        /// </summary>
+        public static string FormAnswersNeedFix {
+            get {
+                return ResourceManager.GetString("FormAnswersNeedFix", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The values below are read back from {0}..
+        /// </summary>
+        public static string FormAppliedReadBack {
+            get {
+                return ResourceManager.GetString("FormAppliedReadBack", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Changes applied..
+        /// </summary>
+        public static string FormAppliedTitle {
+            get {
+                return ResourceManager.GetString("FormAppliedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Apply {0} changes.
+        /// </summary>
+        public static string FormApplyChanges {
+            get {
+                return ResourceManager.GetString("FormApplyChanges", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Apply changes.
+        /// </summary>
+        public static string FormApplyNoChanges {
+            get {
+                return ResourceManager.GetString("FormApplyNoChanges", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Apply 1 change.
+        /// </summary>
+        public static string FormApplyOneChange {
+            get {
+                return ResourceManager.GetString("FormApplyOneChange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Applying {0} changes.
+        /// </summary>
+        public static string FormApplyingChanges {
+            get {
+                return ResourceManager.GetString("FormApplyingChanges", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Applying 1 change.
+        /// </summary>
+        public static string FormApplyingOneChange {
+            get {
+                return ResourceManager.GetString("FormApplyingOneChange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Changed.
+        /// </summary>
+        public static string FormChanged {
+            get {
+                return ResourceManager.GetString("FormChanged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose.
+        /// </summary>
+        public static string FormChoose {
+            get {
+                return ResourceManager.GetString("FormChoose", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Clear {0}.
+        /// </summary>
+        public static string FormClearAnswer {
+            get {
+                return ResourceManager.GetString("FormClearAnswer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Blue.
+        /// </summary>
+        public static string FormColorBlue {
+            get {
+                return ResourceManager.GetString("FormColorBlue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Colour code.
+        /// </summary>
+        public static string FormColorCode {
+            get {
+                return ResourceManager.GetString("FormColorCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Green.
+        /// </summary>
+        public static string FormColorGreen {
+            get {
+                return ResourceManager.GetString("FormColorGreen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Opacity.
+        /// </summary>
+        public static string FormColorOpacity {
+            get {
+                return ResourceManager.GetString("FormColorOpacity", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Red.
+        /// </summary>
+        public static string FormColorRed {
+            get {
+                return ResourceManager.GetString("FormColorRed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This contact has no chat address..
+        /// </summary>
+        public static string FormContactHasNoAddress {
+            get {
+                return ResourceManager.GetString("FormContactHasNoAddress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lower {0}.
+        /// </summary>
+        public static string FormDecrease {
+            get {
+                return ResourceManager.GetString("FormDecrease", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}. Changed.
+        /// </summary>
+        public static string FormDescriptionChanged {
+            get {
+                return ResourceManager.GetString("FormDescriptionChanged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Done.
+        /// </summary>
+        public static string FormDone {
+            get {
+                return ResourceManager.GetString("FormDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The lowest allowed is {0}.
+        /// </summary>
+        public static string FormErrorAtLeast {
+            get {
+                return ResourceManager.GetString("FormErrorAtLeast", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The highest allowed is {0}.
+        /// </summary>
+        public static string FormErrorAtMost {
+            get {
+                return ResourceManager.GetString("FormErrorAtMost", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This answer can't be checked on this phone.
+        /// </summary>
+        public static string FormErrorCantCheck {
+            get {
+                return ResourceManager.GetString("FormErrorCantCheck", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose an answer.
+        /// </summary>
+        public static string FormErrorChoice {
+            get {
+                return ResourceManager.GetString("FormErrorChoice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter a colour code with 6 characters, like FFB347.
+        /// </summary>
+        public static string FormErrorColor {
+            get {
+                return ResourceManager.GetString("FormErrorColor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter a colour code with 8 characters, like FFB347FF.
+        /// </summary>
+        public static string FormErrorColorAlpha {
+            get {
+                return ResourceManager.GetString("FormErrorColorAlpha", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pick both a date and a time.
+        /// </summary>
+        public static string FormErrorDateAndTime {
+            get {
+                return ResourceManager.GetString("FormErrorDateAndTime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter whole hours, minutes and seconds.
+        /// </summary>
+        public static string FormErrorDuration {
+            get {
+                return ResourceManager.GetString("FormErrorDuration", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check how this answer is written.
+        /// </summary>
+        public static string FormErrorFormat {
+            get {
+                return ResourceManager.GetString("FormErrorFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose one of the options.
+        /// </summary>
+        public static string FormErrorNotAnOption {
+            get {
+                return ResourceManager.GetString("FormErrorNotAnOption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter a number.
+        /// </summary>
+        public static string FormErrorNumber {
+            get {
+                return ResourceManager.GetString("FormErrorNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter a number from {0} to {1}.
+        /// </summary>
+        public static string FormErrorNumberRange {
+            get {
+                return ResourceManager.GetString("FormErrorNumberRange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This value isn't allowed.
+        /// </summary>
+        public static string FormErrorOutOfRange {
+            get {
+                return ResourceManager.GetString("FormErrorOutOfRange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter a value from {0} to {1}.
+        /// </summary>
+        public static string FormErrorRange {
+            get {
+                return ResourceManager.GetString("FormErrorRange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fill this in.
+        /// </summary>
+        public static string FormErrorRequired {
+            get {
+                return ResourceManager.GetString("FormErrorRequired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn this on to continue.
+        /// </summary>
+        public static string FormErrorSwitch {
+            get {
+                return ResourceManager.GetString("FormErrorSwitch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to At least {0} are needed.
+        /// </summary>
+        public static string FormErrorTooFew {
+            get {
+                return ResourceManager.GetString("FormErrorTooFew", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to At least 1 is needed.
+        /// </summary>
+        public static string FormErrorTooFewOne {
+            get {
+                return ResourceManager.GetString("FormErrorTooFewOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to At most {0} are allowed.
+        /// </summary>
+        public static string FormErrorTooMany {
+            get {
+                return ResourceManager.GetString("FormErrorTooMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to At most 1 is allowed.
+        /// </summary>
+        public static string FormErrorTooManyOne {
+            get {
+                return ResourceManager.GetString("FormErrorTooManyOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter a whole number.
+        /// </summary>
+        public static string FormErrorWholeNumber {
+            get {
+                return ResourceManager.GetString("FormErrorWholeNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hide.
+        /// </summary>
+        public static string FormHideSecret {
+            get {
+                return ResourceManager.GetString("FormHideSecret", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Raise {0}.
+        /// </summary>
+        public static string FormIncrease {
+            get {
+                return ResourceManager.GetString("FormIncrease", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No options match your search..
+        /// </summary>
+        public static string FormNoOptionsMatch {
+            get {
+                return ResourceManager.GetString("FormNoOptionsMatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 answer needs a fix.
+        /// </summary>
+        public static string FormOneAnswerNeedsFix {
+            get {
+                return ResourceManager.GetString("FormOneAnswerNeedsFix", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, not selected.
+        /// </summary>
+        public static string FormOptionNotSelected {
+            get {
+                return ResourceManager.GetString("FormOptionNotSelected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, selected.
+        /// </summary>
+        public static string FormOptionSelected {
+            get {
+                return ResourceManager.GetString("FormOptionSelected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Page {0}.
+        /// </summary>
+        public static string FormPageNumber {
+            get {
+                return ResourceManager.GetString("FormPageNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pick a contact.
+        /// </summary>
+        public static string FormPickContact {
+            get {
+                return ResourceManager.GetString("FormPickContact", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pick a date.
+        /// </summary>
+        public static string FormPickDate {
+            get {
+                return ResourceManager.GetString("FormPickDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pick a time.
+        /// </summary>
+        public static string FormPickTime {
+            get {
+                return ResourceManager.GetString("FormPickTime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, {1}, can't be changed.
+        /// </summary>
+        public static string FormReadOnlySpoken {
+            get {
+                return ResourceManager.GetString("FormReadOnlySpoken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Required.
+        /// </summary>
+        public static string FormRequired {
+            get {
+                return ResourceManager.GetString("FormRequired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sending.
+        /// </summary>
+        public static string FormSending {
+            get {
+                return ResourceManager.GetString("FormSending", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show.
+        /// </summary>
+        public static string FormShowSecret {
+            get {
+                return ResourceManager.GetString("FormShowSecret", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, needs a fix.
+        /// </summary>
+        public static string FormTabNeedsFix {
+            get {
+                return ResourceManager.GetString("FormTabNeedsFix", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The form went on for more steps than the app allows, so it was closed..
+        /// </summary>
+        public static string FormTooManySteps {
+            get {
+                return ResourceManager.GetString("FormTooManySteps", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Undo my changes.
+        /// </summary>
+        public static string FormUndoChanges {
+            get {
+                return ResourceManager.GetString("FormUndoChanges", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to h.
+        /// </summary>
+        public static string FormUnitHours {
+            get {
+                return ResourceManager.GetString("FormUnitHours", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to min.
+        /// </summary>
+        public static string FormUnitMinutes {
+            get {
+                return ResourceManager.GetString("FormUnitMinutes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to s.
+        /// </summary>
+        public static string FormUnitSeconds {
+            get {
+                return ResourceManager.GetString("FormUnitSeconds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Control.
+        /// </summary>
+        public static string ThingControlSubtitle {
+            get {
+                return ResourceManager.GetString("ThingControlSubtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1} changes applied.
+        /// </summary>
+        public static string ThingControlSomeApplied {
+            get {
+                return ResourceManager.GetString("ThingControlSomeApplied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No changes applied.
+        /// </summary>
+        public static string ThingControlNoneApplied {
+            get {
+                return ResourceManager.GetString("ThingControlNoneApplied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The owner hasn't allowed you to change {0}..
+        /// </summary>
+        public static string ThingControlNotAllowed {
+            get {
+                return ResourceManager.GetString("ThingControlNotAllowed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Some changes may already be applied. Check the values below and try again..
+        /// </summary>
+        public static string ThingControlMayBeApplied {
+            get {
+                return ResourceManager.GetString("ThingControlMayBeApplied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} didn't accept this value.
+        /// </summary>
+        public static string ThingControlValueRefused {
+            get {
+                return ResourceManager.GetString("ThingControlValueRefused", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You aren't allowed to change {0}.
+        /// </summary>
+        public static string ThingControlForbidden {
+            get {
+                return ResourceManager.GetString("ThingControlForbidden", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't reach {0}.
+        /// </summary>
+        public static string ThingControlUnreachable {
+            get {
+                return ResourceManager.GetString("ThingControlUnreachable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your changes are kept. Try again when it's online..
+        /// </summary>
+        public static string ThingControlChangesKept {
+            get {
+                return ResourceManager.GetString("ThingControlChangesKept", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} couldn't apply the changes.
+        /// </summary>
+        public static string ThingControlFailed {
+            get {
+                return ResourceManager.GetString("ThingControlFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This control has changed. Close and open it again..
+        /// </summary>
+        public static string ThingControlOutOfDate {
+            get {
+                return ResourceManager.GetString("ThingControlOutOfDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Questions from {0}.
+        /// </summary>
+        public static string KycServiceFormTitle {
+            get {
+                return ResourceManager.GetString("KycServiceFormTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to From {0}.
+        /// </summary>
+        public static string KycServiceFormSource {
+            get {
+                return ResourceManager.GetString("KycServiceFormSource", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your answers go to {0} only. They help confirm your application with your ID provider..
+        /// </summary>
+        public static string KycServiceFormIntro {
+            get {
+                return ResourceManager.GetString("KycServiceFormIntro", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send to {0}.
+        /// </summary>
+        public static string KycServiceFormSend {
+            get {
+                return ResourceManager.GetString("KycServiceFormSend", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sent to {0}.
+        /// </summary>
+        public static string KycServiceFormSent {
+            get {
+                return ResourceManager.GetString("KycServiceFormSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Getting questions from {0}.
+        /// </summary>
+        public static string KycServiceGettingQuestions {
+            get {
+                return ResourceManager.GetString("KycServiceGettingQuestions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't reach {0}.
+        /// </summary>
+        public static string KycServiceFormFailedTitle {
+            get {
+                return ResourceManager.GetString("KycServiceFormFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your answers are kept. Try again, or continue in the browser..
+        /// </summary>
+        public static string KycServiceFormFailedText {
+            get {
+                return ResourceManager.GetString("KycServiceFormFailedText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Continue in the browser.
+        /// </summary>
+        public static string KycServiceFormBrowser {
+            get {
+                return ResourceManager.GetString("KycServiceFormBrowser", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} asks you to check some answers.
+        /// </summary>
+        public static string KycServiceFormCheckTitle {
+            get {
+                return ResourceManager.GetString("KycServiceFormCheckTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fix the marked answers, then send again..
+        /// </summary>
+        public static string KycServiceFormCheckText {
+            get {
+                return ResourceManager.GetString("KycServiceFormCheckText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing was sent.
+        /// </summary>
+        public static string KycServiceFormEndedTitle {
+            get {
+                return ResourceManager.GetString("KycServiceFormEndedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} no longer works on your application..
+        /// </summary>
+        public static string KycServiceFormEndedText {
+            get {
+                return ResourceManager.GetString("KycServiceFormEndedText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} couldn't take your answers.
+        /// </summary>
+        public static string KycServiceFormRefusedTitle {
+            get {
+                return ResourceManager.GetString("KycServiceFormRefusedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} has more questions.
+        /// </summary>
+        public static string KycServiceFormMoreTitle {
+            get {
+                return ResourceManager.GetString("KycServiceFormMoreTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Continue in the browser to answer them..
+        /// </summary>
+        public static string KycServiceFormMoreText {
+            get {
+                return ResourceManager.GetString("KycServiceFormMoreText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask someone to confirm you.
+        /// </summary>
+        public static string ContactPickPeerTitle {
+            get {
+                return ResourceManager.GetString("ContactPickPeerTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They confirm the details that aren't confirmed yet..
+        /// </summary>
+        public static string ContactPickPeerSubtitle {
+            get {
+                return ResourceManager.GetString("ContactPickPeerSubtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only contacts with a digital ID are listed..
+        /// </summary>
+        public static string ContactPickOnlyDigitalIds {
+            get {
+                return ResourceManager.GetString("ContactPickOnlyDigitalIds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send credits to.
+        /// </summary>
+        public static string ContactPickSendCreditsTitle {
+            get {
+                return ResourceManager.GetString("ContactPickSendCreditsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose who gets the credits..
+        /// </summary>
+        public static string ContactPickSendCreditsSubtitle {
+            get {
+                return ResourceManager.GetString("ContactPickSendCreditsSubtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Request credits from.
+        /// </summary>
+        public static string ContactPickRequestCreditsTitle {
+            get {
+                return ResourceManager.GetString("ContactPickRequestCreditsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They get the request as a chat message..
+        /// </summary>
+        public static string ContactPickRequestCreditsSubtitle {
+            get {
+                return ResourceManager.GetString("ContactPickRequestCreditsSubtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Start a chat with.
+        /// </summary>
+        public static string ContactPickChatTitle {
+            get {
+                return ResourceManager.GetString("ContactPickChatTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share a contact.
+        /// </summary>
+        public static string ContactPickShareContactTitle {
+            get {
+                return ResourceManager.GetString("ContactPickShareContactTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Give the token to.
+        /// </summary>
+        public static string ContactPickGiveTokenTitle {
+            get {
+                return ResourceManager.GetString("ContactPickGiveTokenTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share the token with.
+        /// </summary>
+        public static string ContactPickShareTokenTitle {
+            get {
+                return ResourceManager.GetString("ContactPickShareTokenTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They get a link to the token in a chat..
+        /// </summary>
+        public static string ContactPickShareTokenSubtitle {
+            get {
+                return ResourceManager.GetString("ContactPickShareTokenSubtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to For someone who isn't in your contacts.
+        /// </summary>
+        public static string ContactPickScanSubtitle {
+            get {
+                return ResourceManager.GetString("ContactPickScanSubtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to None of your contacts has a digital ID yet.
+        /// </summary>
+        public static string ContactPickNoDigitalIds {
+            get {
+                return ResourceManager.GetString("ContactPickNoDigitalIds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan their code instead..
+        /// </summary>
+        public static string ContactPickScanInstead {
+            get {
+                return ResourceManager.GetString("ContactPickScanInstead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have no contacts yet.
+        /// </summary>
+        public static string ContactsNoneYet {
+            get {
+                return ResourceManager.GetString("ContactsNoneYet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No contacts match “{0}”.
+        /// </summary>
+        public static string ContactsNoMatch {
+            get {
+                return ResourceManager.GetString("ContactsNoMatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sent {0}..
+        /// </summary>
+        public static string HomeApplicationSent {
+            get {
+                return ResourceManager.GetString("HomeApplicationSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is checking your details..
+        /// </summary>
+        public static string HomeApplicationCheckedBy {
+            get {
+                return ResourceManager.GetString("HomeApplicationCheckedBy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} confirmed your details..
+        /// </summary>
+        public static string HomeApplicationConfirmedOne {
+            get {
+                return ResourceManager.GetString("HomeApplicationConfirmedOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} confirmed your details..
+        /// </summary>
+        public static string HomeApplicationConfirmedMany {
+            get {
+                return ResourceManager.GetString("HomeApplicationConfirmedMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Waiting for {0}..
+        /// </summary>
+        public static string HomeApplicationWaitingFor {
+            get {
+                return ResourceManager.GetString("HomeApplicationWaitingFor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can also confirm it yourself to speed it up..
+        /// </summary>
+        public static string HomeApplicationSpeedUpOne {
+            get {
+                return ResourceManager.GetString("HomeApplicationSpeedUpOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can also confirm them yourself to speed it up..
+        /// </summary>
+        public static string HomeApplicationSpeedUpMany {
+            get {
+                return ResourceManager.GetString("HomeApplicationSpeedUpMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} more.
+        /// </summary>
+        public static string HomeApplicationMore {
+            get {
+                return ResourceManager.GetString("HomeApplicationMore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} and {1}.
+        /// </summary>
+        public static string HomeApplicationAnd {
+            get {
+                return ResourceManager.GetString("HomeApplicationAnd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Automatic check.
+        /// </summary>
+        public static string KycProgressAutomaticCheck {
+            get {
+                return ResourceManager.GetString("KycProgressAutomaticCheck", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ready.
+        /// </summary>
+        public static string KycProgressReady {
+            get {
+                return ResourceManager.GetString("KycProgressReady", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Already confirmed.
+        /// </summary>
+        public static string KycAlreadyConfirmed {
+            get {
+                return ResourceManager.GetString("KycAlreadyConfirmed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} and more.
+        /// </summary>
+        public static string KycConfirmedAndMore {
+            get {
+                return ResourceManager.GetString("KycConfirmedAndMore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unlock with your fingerprint.
+        /// </summary>
+        public static string SignUpBioTitleFingerprint {
+            get {
+                return ResourceManager.GetString("SignUpBioTitleFingerprint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unlock with Face ID.
+        /// </summary>
+        public static string SettingsUnlockFaceId {
+            get {
+                return ResourceManager.GetString("SettingsUnlockFaceId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Face ID first, with your PIN as backup.
+        /// </summary>
+        public static string SettingsUnlockFaceIdOn {
+            get {
+                return ResourceManager.GetString("SettingsUnlockFaceIdOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unlock with fingerprint or face.
+        /// </summary>
+        public static string SettingsUnlockFingerprintOrFace {
+            get {
+                return ResourceManager.GetString("SettingsUnlockFingerprintOrFace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fingerprint or face first, with your PIN as backup.
+        /// </summary>
+        public static string SettingsUnlockFingerprintOrFaceOn {
+            get {
+                return ResourceManager.GetString("SettingsUnlockFingerprintOrFaceOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID provider checked your application and needs a few changes. Your passport's chip is read again before you send it..
+        /// </summary>
+        public static string KycNeedsChangesBodyPassportChip {
+            get {
+                return ResourceManager.GetString("KycNeedsChangesBodyPassportChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID provider checked your application and needs a few changes. Your ID's chip is read again before you send it..
+        /// </summary>
+        public static string KycNeedsChangesBodyIdChip {
+            get {
+                return ResourceManager.GetString("KycNeedsChangesBodyIdChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change these details, then read your passport's chip again and send..
+        /// </summary>
+        public static string KycNeedsChangesSummaryPassportChip {
+            get {
+                return ResourceManager.GetString("KycNeedsChangesSummaryPassportChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change these details, then read your ID's chip again and send..
+        /// </summary>
+        public static string KycNeedsChangesSummaryIdChip {
+            get {
+                return ResourceManager.GetString("KycNeedsChangesSummaryIdChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Passport, chip read again before sending.
+        /// </summary>
+        public static string KycSummaryPassportChipReadAgain {
+            get {
+                return ResourceManager.GetString("KycSummaryPassportChipReadAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID card, chip read again before sending.
+        /// </summary>
+        public static string KycSummaryIdCardChipReadAgain {
+            get {
+                return ResourceManager.GetString("KycSummaryIdCardChipReadAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Document chip read again before sending.
+        /// </summary>
+        public static string KycSummaryChipReadAgain {
+            get {
+                return ResourceManager.GetString("KycSummaryChipReadAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Read the chip and send.
+        /// </summary>
+        public static string KycReadChipAndSend {
+            get {
+                return ResourceManager.GetString("KycReadChipAndSend", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID is being approved. This takes a moment..
+        /// </summary>
+        public static string KycIdBeingApproved {
+            get {
+                return ResourceManager.GetString("KycIdBeingApproved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Photo too large.
+        /// </summary>
+        public static string KycPhotoTooLargeTitle {
+            get {
+                return ResourceManager.GetString("KycPhotoTooLargeTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This photo is too large to send. Take it again..
+        /// </summary>
+        public static string KycPhotoTooLargeMessage {
+            get {
+                return ResourceManager.GetString("KycPhotoTooLargeMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to One of your photos is too large to send. Take it again, then send your application..
+        /// </summary>
+        public static string KycApplicationPhotoTooLargeMessage {
+            get {
+                return ResourceManager.GetString("KycApplicationPhotoTooLargeMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID provider checked your application and needs a few changes. Your document's chip is read again before you send it..
+        /// </summary>
+        public static string KycNeedsChangesBodyDocumentChip {
+            get {
+                return ResourceManager.GetString("KycNeedsChangesBodyDocumentChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change these details, then read your document's chip again and send..
+        /// </summary>
+        public static string KycNeedsChangesSummaryDocumentChip {
+            get {
+                return ResourceManager.GetString("KycNeedsChangesSummaryDocumentChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The reviewer asked you to change something. Fix it, then read your passport's chip again and send..
+        /// </summary>
+        public static string KycNeedsChangesFallbackPassportChip {
+            get {
+                return ResourceManager.GetString("KycNeedsChangesFallbackPassportChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The reviewer asked you to change something. Fix it, then read your ID's chip again and send..
+        /// </summary>
+        public static string KycNeedsChangesFallbackIdChip {
+            get {
+                return ResourceManager.GetString("KycNeedsChangesFallbackIdChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The reviewer asked you to change something. Fix it, then read your document's chip again and send..
+        /// </summary>
+        public static string KycNeedsChangesFallbackDocumentChip {
+            get {
+                return ResourceManager.GetString("KycNeedsChangesFallbackDocumentChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to English.
+        /// </summary>
+        public static string LanguageNameEnglish {
+            get {
+                return ResourceManager.GetString("LanguageNameEnglish", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Swedish.
+        /// </summary>
+        public static string LanguageNameSwedish {
+            get {
+                return ResourceManager.GetString("LanguageNameSwedish", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Spanish.
+        /// </summary>
+        public static string LanguageNameSpanish {
+            get {
+                return ResourceManager.GetString("LanguageNameSpanish", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to French.
+        /// </summary>
+        public static string LanguageNameFrench {
+            get {
+                return ResourceManager.GetString("LanguageNameFrench", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to German.
+        /// </summary>
+        public static string LanguageNameGerman {
+            get {
+                return ResourceManager.GetString("LanguageNameGerman", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Danish.
+        /// </summary>
+        public static string LanguageNameDanish {
+            get {
+                return ResourceManager.GetString("LanguageNameDanish", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Norwegian.
+        /// </summary>
+        public static string LanguageNameNorwegian {
+            get {
+                return ResourceManager.GetString("LanguageNameNorwegian", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Finnish.
+        /// </summary>
+        public static string LanguageNameFinnish {
+            get {
+                return ResourceManager.GetString("LanguageNameFinnish", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Serbian.
+        /// </summary>
+        public static string LanguageNameSerbian {
+            get {
+                return ResourceManager.GetString("LanguageNameSerbian", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Portuguese.
+        /// </summary>
+        public static string LanguageNamePortuguese {
+            get {
+                return ResourceManager.GetString("LanguageNamePortuguese", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Romanian.
+        /// </summary>
+        public static string LanguageNameRomanian {
+            get {
+                return ResourceManager.GetString("LanguageNameRomanian", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Russian.
+        /// </summary>
+        public static string LanguageNameRussian {
+            get {
+                return ResourceManager.GetString("LanguageNameRussian", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uses your fingerprint, face or PIN. Then you can invite the others to sign..
+        /// </summary>
+        public static string ContractCreateUsesAuth {
+            get {
+                return ResourceManager.GetString("ContractCreateUsesAuth", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 detail not filled in yet.
+        /// </summary>
+        public static string ContractDetailNotFilled {
+            get {
+                return ResourceManager.GetString("ContractDetailNotFilled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} details not filled in yet.
+        /// </summary>
+        public static string ContractDetailsNotFilled {
+            get {
+                return ResourceManager.GetString("ContractDetailsNotFilled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hidden.
+        /// </summary>
+        public static string ContractDetailHidden {
+            get {
+                return ResourceManager.GetString("ContractDetailHidden", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, hidden from you.
+        /// </summary>
+        public static string ContractDetailHiddenSpoken {
+            get {
+                return ResourceManager.GetString("ContractDetailHiddenSpoken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, not saved in the contract.
+        /// </summary>
+        public static string ContractDetailNotSavedSpoken {
+            get {
+                return ResourceManager.GetString("ContractDetailNotSavedSpoken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only people in the contract see this.
+        /// </summary>
+        public static string ParameterOnlyPeopleInContract {
+            get {
+                return ResourceManager.GetString("ParameterOnlyPeopleInContract", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not saved in the contract.
+        /// </summary>
+        public static string ParameterNotSavedInContract {
+            get {
+                return ResourceManager.GetString("ParameterNotSavedInContract", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: {1}.
+        /// </summary>
+        public static string ContractDetailTitleValue {
+            get {
+                return ResourceManager.GetString("ContractDetailTitleValue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It's stored encrypted. The people you invite get the key with the invitation. Anyone else who opens the contract sees it hidden..
+        /// </summary>
+        public static string ContractDetailEncryptedNote {
+            get {
+                return ResourceManager.GetString("ContractDetailEncryptedNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It's only used when the contract is created and isn't saved in it..
+        /// </summary>
+        public static string ContractDetailTransientNote {
+            get {
+                return ResourceManager.GetString("ContractDetailTransientNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It comes from {0}'s ID when they sign. Anyone who can open the contract sees it..
+        /// </summary>
+        public static string ContractDetailRoleNote {
+            get {
+                return ResourceManager.GetString("ContractDetailRoleNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}'s {1}.
+        /// </summary>
+        public static string ContractRoleDetail {
+            get {
+                return ResourceManager.GetString("ContractRoleDetail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to From their IDs, when they sign.
+        /// </summary>
+        public static string ContractRoleReferencesTitle {
+            get {
+                return ResourceManager.GetString("ContractRoleReferencesTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Anyone who can open the contract sees these..
+        /// </summary>
+        public static string ContractRoleReferencesSubtitle {
+            get {
+                return ResourceManager.GetString("ContractRoleReferencesSubtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to From your ID, when you sign.
+        /// </summary>
+        public static string ContractRoleReferenceFromYou {
+            get {
+                return ResourceManager.GetString("ContractRoleReferenceFromYou", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to From {0}'s ID, when they sign.
+        /// </summary>
+        public static string ContractRoleReferenceFromRole {
+            get {
+                return ResourceManager.GetString("ContractRoleReferenceFromRole", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to One detail is hidden because you don't have this contract's key. Signing doesn't need it..
+        /// </summary>
+        public static string ContractHiddenDetail {
+            get {
+                return ResourceManager.GetString("ContractHiddenDetail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} details are hidden because you don't have this contract's key. Signing doesn't need it..
+        /// </summary>
+        public static string ContractHiddenDetails {
+            get {
+                return ResourceManager.GetString("ContractHiddenDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, encrypted.
+        /// </summary>
+        public static string ContractDetailEncryptedSpoken {
+            get {
+                return ResourceManager.GetString("ContractDetailEncryptedSpoken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, from their ID when they sign.
+        /// </summary>
+        public static string ContractDetailRoleSpoken {
+            get {
+                return ResourceManager.GetString("ContractDetailRoleSpoken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It's stored encrypted. Only people with the contract's key can see it..
+        /// </summary>
+        public static string ContractDetailEncryptedNoteReader {
+            get {
+                return ResourceManager.GetString("ContractDetailEncryptedNoteReader", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, {1}, open map.
+        /// </summary>
+        public static string ContractDetailGeoSpoken {
+            get {
+                return ResourceManager.GetString("ContractDetailGeoSpoken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Map showing {0}.
+        /// </summary>
+        public static string ContractGeoMapDescription {
+            get {
+                return ResourceManager.GetString("ContractGeoMapDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uses Face ID or your PIN. Then you can invite the others to sign..
+        /// </summary>
+        public static string ContractCreateUsesFaceId {
+            get {
+                return ResourceManager.GetString("ContractCreateUsesFaceId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uses your face or PIN. Then you can invite the others to sign..
+        /// </summary>
+        public static string ContractCreateUsesFace {
+            get {
+                return ResourceManager.GetString("ContractCreateUsesFace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uses your fingerprint or PIN. Then you can invite the others to sign..
+        /// </summary>
+        public static string ContractCreateUsesFingerprint {
+            get {
+                return ResourceManager.GetString("ContractCreateUsesFingerprint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uses your PIN. Then you can invite the others to sign..
+        /// </summary>
+        public static string ContractCreateUsesPin {
+            get {
+                return ResourceManager.GetString("ContractCreateUsesPin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open in another app.
+        /// </summary>
+        public static string ContractGeoOpenInMaps {
+            get {
+                return ResourceManager.GetString("ContractGeoOpenInMaps", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No app on this phone can show the place..
+        /// </summary>
+        public static string ContractGeoNoMapsApp {
+            get {
+                return ResourceManager.GetString("ContractGeoNoMapsApp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Back to the place.
+        /// </summary>
+        public static string ContractGeoRecenter {
+            get {
+                return ResourceManager.GetString("ContractGeoRecenter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to File.
+        /// </summary>
+        public static string FileGeneric {
+            get {
+                return ResourceManager.GetString("FileGeneric", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, opens in another app.
+        /// </summary>
+        public static string FileOpensInAnotherApp {
+            get {
+                return ResourceManager.GetString("FileOpensInAnotherApp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, opens the photo.
+        /// </summary>
+        public static string FileOpensPhotoSpoken {
+            get {
+                return ResourceManager.GetString("FileOpensPhotoSpoken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, {1}, opens in another app.
+        /// </summary>
+        public static string FileOpensInAnotherAppSpoken {
+            get {
+                return ResourceManager.GetString("FileOpensInAnotherAppSpoken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to From {0}'s ID, added when they signed on {1}.
+        /// </summary>
+        public static string ContractFileFromSigner {
+            get {
+                return ResourceManager.GetString("ContractFileFromSigner", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to From your ID, added when you signed on {0}.
+        /// </summary>
+        public static string ContractFileFromYou {
+            get {
+                return ResourceManager.GetString("ContractFileFromYou", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to To sign as {1}, your ID needs “{0}”.
+        /// </summary>
+        public static string ContractErrorMissingFile {
+            get {
+                return ResourceManager.GetString("ContractErrorMissingFile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose file.
+        /// </summary>
+        public static string ContractFileChoose {
+            get {
+                return ResourceManager.GetString("ContractFileChoose", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This file is empty..
+        /// </summary>
+        public static string ContractFileEmpty {
+            get {
+                return ResourceManager.GetString("ContractFileEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This file's type isn't accepted here. It has to be {0}..
+        /// </summary>
+        public static string ContractFileWrongType {
+            get {
+                return ResourceManager.GetString("ContractFileWrongType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This file is too large to send. Your server takes at most {0}..
+        /// </summary>
+        public static string ContractFileTooLargeToSend {
+            get {
+                return ResourceManager.GetString("ContractFileTooLargeToSend", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This file is too large. It can be at most {0}..
+        /// </summary>
+        public static string ContractFileTooLarge {
+            get {
+                return ResourceManager.GetString("ContractFileTooLarge", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This file is {0}. It has to be at least {1}..
+        /// </summary>
+        public static string ContractFileTooSmall {
+            get {
+                return ResourceManager.GetString("ContractFileTooSmall", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app can't read this picture's size, which the contract limits..
+        /// </summary>
+        public static string ContractFilePictureUnreadable {
+            get {
+                return ResourceManager.GetString("ContractFilePictureUnreadable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This picture is {0} pixels wide. It has to be at least {1}..
+        /// </summary>
+        public static string ContractFileTooNarrow {
+            get {
+                return ResourceManager.GetString("ContractFileTooNarrow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This picture is {0} pixels wide. It can be at most {1}..
+        /// </summary>
+        public static string ContractFileTooWide {
+            get {
+                return ResourceManager.GetString("ContractFileTooWide", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This picture is {0} pixels high. It has to be at least {1}..
+        /// </summary>
+        public static string ContractFileTooShort {
+            get {
+                return ResourceManager.GetString("ContractFileTooShort", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This picture is {0} pixels high. It can be at most {1}..
+        /// </summary>
+        public static string ContractFileTooTall {
+            get {
+                return ResourceManager.GetString("ContractFileTooTall", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to a picture.
+        /// </summary>
+        public static string ContractFileAnyPicture {
+            get {
+                return ResourceManager.GetString("ContractFileAnyPicture", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} to {1}.
+        /// </summary>
+        public static string ContractFileSizeRange {
+            get {
+                return ResourceManager.GetString("ContractFileSizeRange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to at most {0}.
+        /// </summary>
+        public static string ContractFileSizeAtMost {
+            get {
+                return ResourceManager.GetString("ContractFileSizeAtMost", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to at least {0}.
+        /// </summary>
+        public static string ContractFileSizeAtLeast {
+            get {
+                return ResourceManager.GetString("ContractFileSizeAtLeast", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Adding {0} ({1} of {2}).
+        /// </summary>
+        public static string ContractFileAdding {
+            get {
+                return ResourceManager.GetString("ContractFileAdding", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} wasn't added.
+        /// </summary>
+        public static string ContractFileNotAdded {
+            get {
+                return ResourceManager.GetString("ContractFileNotAdded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The contract is created, but nobody has signed it, so the file can still be added..
+        /// </summary>
+        public static string ContractFileNotAddedText {
+            get {
+                return ResourceManager.GetString("ContractFileNotAddedText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose another file.
+        /// </summary>
+        public static string ContractFileChooseOther {
+            get {
+                return ResourceManager.GetString("ContractFileChooseOther", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Finish later.
+        /// </summary>
+        public static string ContractFileFinishLater {
+            get {
+                return ResourceManager.GetString("ContractFileFinishLater", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Finish later keeps the contract unsigned. Open it from Contracts to add the file, sign it and invite the others..
+        /// </summary>
+        public static string ContractFileFinishLaterHint {
+            get {
+                return ResourceManager.GetString("ContractFileFinishLaterHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create, add files and sign as {0}.
+        /// </summary>
+        public static string ContractCreateAddFilesAndSignAs {
+            get {
+                return ResourceManager.GetString("ContractCreateAddFilesAndSignAs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create and add files.
+        /// </summary>
+        public static string ContractCreateAndAddFiles {
+            get {
+                return ResourceManager.GetString("ContractCreateAndAddFiles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Files.
+        /// </summary>
+        public static string ContractFilesSection {
+            get {
+                return ResourceManager.GetString("ContractFilesSection", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to File missing.
+        /// </summary>
+        public static string ContractFileMissing {
+            get {
+                return ResourceManager.GetString("ContractFileMissing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add file.
+        /// </summary>
+        public static string ContractFileAdd {
+            get {
+                return ResourceManager.GetString("ContractFileAdd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, {1}. Opens the file.
+        /// </summary>
+        public static string ContractFileRowSpoken {
+            get {
+                return ResourceManager.GetString("ContractFileRowSpoken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, file missing.
+        /// </summary>
+        public static string ContractFileMissingSpoken {
+            get {
+                return ResourceManager.GetString("ContractFileMissingSpoken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check your connection or ask the sender for a copy..
+        /// </summary>
+        public static string ContractFileCantOpen {
+            get {
+                return ResourceManager.GetString("ContractFileCantOpen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We couldn't verify this contract. For your safety, its files are blocked..
+        /// </summary>
+        public static string ContractFileNotChecked {
+            get {
+                return ResourceManager.GetString("ContractFileNotChecked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} was added..
+        /// </summary>
+        public static string ContractFileAdded {
+            get {
+                return ResourceManager.GetString("ContractFileAdded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} hasn't been added to the contract yet. Only its creator can add it, before anyone signs..
+        /// </summary>
+        public static string ContractGuardFileMissing {
+            get {
+                return ResourceManager.GetString("ContractGuardFileMissing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to XML.
+        /// </summary>
+        public static string XmlViewXml {
+            get {
+                return ResourceManager.GetString("XmlViewXml", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save or share.
+        /// </summary>
+        public static string XmlViewSaveOrShare {
+            get {
+                return ResourceManager.GetString("XmlViewSaveOrShare", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show all.
+        /// </summary>
+        public static string XmlViewShowAll {
+            get {
+                return ResourceManager.GetString("XmlViewShowAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} matches.
+        /// </summary>
+        public static string XmlViewMatches {
+            get {
+                return ResourceManager.GetString("XmlViewMatches", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 match.
+        /// </summary>
+        public static string XmlViewOneMatch {
+            get {
+                return ResourceManager.GetString("XmlViewOneMatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No matches.
+        /// </summary>
+        public static string XmlViewNoMatches {
+            get {
+                return ResourceManager.GetString("XmlViewNoMatches", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1}.
+        /// </summary>
+        public static string XmlViewMatchOf {
+            get {
+                return ResourceManager.GetString("XmlViewMatchOf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Previous match.
+        /// </summary>
+        public static string XmlViewPreviousMatch {
+            get {
+                return ResourceManager.GetString("XmlViewPreviousMatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Next match.
+        /// </summary>
+        public static string XmlViewNextMatch {
+            get {
+                return ResourceManager.GetString("XmlViewNextMatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Search in this file.
+        /// </summary>
+        public static string XmlViewSearchPlaceholder {
+            get {
+                return ResourceManager.GetString("XmlViewSearchPlaceholder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Clear search.
+        /// </summary>
+        public static string XmlViewClearSearch {
+            get {
+                return ResourceManager.GetString("XmlViewClearSearch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} {1} of {2}.
+        /// </summary>
+        public static string XmlViewItemOf {
+            get {
+                return ResourceManager.GetString("XmlViewItemOf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Binary data, {0}.
+        /// </summary>
+        public static string XmlViewBinaryData {
+            get {
+                return ResourceManager.GetString("XmlViewBinaryData", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Image, {0}.
+        /// </summary>
+        public static string XmlViewPicture {
+            get {
+                return ResourceManager.GetString("XmlViewPicture", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Text, {0} characters.
+        /// </summary>
+        public static string XmlViewLongText {
+            get {
+                return ResourceManager.GetString("XmlViewLongText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Image, {0}, {1} by {2}, {3}.
+        /// </summary>
+        public static string XmlViewPictureSpoken {
+            get {
+                return ResourceManager.GetString("XmlViewPictureSpoken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The {0}.
+        /// </summary>
+        public static string XmlViewRoleCaption {
+            get {
+                return ResourceManager.GetString("XmlViewRoleCaption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This file isn't valid XML, so it can't be shown as details. Here is its text..
+        /// </summary>
+        public static string XmlViewNotValid {
+            get {
+                return ResourceManager.GetString("XmlViewNotValid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, from {1}.
+        /// </summary>
+        public static string XmlViewFromHost {
+            get {
+                return ResourceManager.GetString("XmlViewFromHost", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Definition.
+        /// </summary>
+        public static string XmlViewDefinition {
+            get {
+                return ResourceManager.GetString("XmlViewDefinition", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to View their ID.
+        /// </summary>
+        public static string ContractPersonViewId {
+            get {
+                return ResourceManager.GetString("ContractPersonViewId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask to see their ID.
+        /// </summary>
+        public static string ContractPersonAskForId {
+            get {
+                return ResourceManager.GetString("ContractPersonAskForId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They choose whether to share it.
+        /// </summary>
+        public static string ContractPersonAskForIdHint {
+            get {
+                return ResourceManager.GetString("ContractPersonAskForIdHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Signature details.
+        /// </summary>
+        public static string ContractPersonSignatureDetails {
+            get {
+                return ResourceManager.GetString("ContractPersonSignatureDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Time, ID used and signature check.
+        /// </summary>
+        public static string ContractPersonSignatureDetailsHint {
+            get {
+                return ResourceManager.GetString("ContractPersonSignatureDetailsHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send them the contract again.
+        /// </summary>
+        public static string ContractPersonSendAgain {
+            get {
+                return ResourceManager.GetString("ContractPersonSendAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Message.
+        /// </summary>
+        public static string ContractPersonMessage {
+            get {
+                return ResourceManager.GetString("ContractPersonMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy legal ID.
+        /// </summary>
+        public static string ContractPersonCopyLegalId {
+            get {
+                return ResourceManager.GetString("ContractPersonCopyLegalId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Signed.
+        /// </summary>
+        public static string ContractPersonSigned {
+            get {
+                return ResourceManager.GetString("ContractPersonSigned", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} at {1}.
+        /// </summary>
+        public static string ContractPersonSignedTime {
+            get {
+                return ResourceManager.GetString("ContractPersonSignedTime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, {1}, {2}. Show options.
+        /// </summary>
+        public static string ContractPersonRowSpoken {
+            get {
+                return ResourceManager.GetString("ContractPersonRowSpoken", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, {1}, {2}. Open your ID.
+        /// </summary>
+        public static string ContractPersonRowSpokenYou {
+            get {
+                return ResourceManager.GetString("ContractPersonRowSpokenYou", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ran out of time.
+        /// </summary>
+        public static string IdCardChipRanOutOfTime {
+            get {
+                return ResourceManager.GetString("IdCardChipRanOutOfTime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your application ran out of time.
+        /// </summary>
+        public static string IdCardRanOutOfTimeTitle {
+            get {
+                return ResourceManager.GetString("IdCardRanOutOfTimeTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It wasn't finished in time. Apply again to get your Personal ID..
+        /// </summary>
+        public static string IdCardRanOutOfTimeBody {
+            get {
+                return ResourceManager.GetString("IdCardRanOutOfTimeBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Application ran out of time.
+        /// </summary>
+        public static string NotificationApplicationRanOutOfTimeTitle {
+            get {
+                return ResourceManager.GetString("NotificationApplicationRanOutOfTimeTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your Personal ID application ran out of time. Apply again..
+        /// </summary>
+        public static string NotificationApplicationRanOutOfTimeBody {
+            get {
+                return ResourceManager.GetString("NotificationApplicationRanOutOfTimeBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An operator is reviewing your application.
+        /// </summary>
+        public static string KycOperatorReviewTitle {
+            get {
+                return ResourceManager.GetString("KycOperatorReviewTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An operator checks the details that aren't confirmed yet. You don't have to do anything..
+        /// </summary>
+        public static string KycOperatorReviewBody {
+            get {
+                return ResourceManager.GetString("KycOperatorReviewBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Checking automatically..
+        /// </summary>
+        public static string HomeApplicationCheckingAutomatically {
+            get {
+                return ResourceManager.GetString("HomeApplicationCheckingAutomatically", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An operator is reviewing your {0}..
+        /// </summary>
+        public static string HomeApplicationOperatorOne {
+            get {
+                return ResourceManager.GetString("HomeApplicationOperatorOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An operator is reviewing your {0}..
+        /// </summary>
+        public static string HomeApplicationOperatorMany {
+            get {
+                return ResourceManager.GetString("HomeApplicationOperatorMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your basic ID.
+        /// </summary>
+        public static string IdCardBasicIdTitle {
+            get {
+                return ResourceManager.GetString("IdCardBasicIdTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your phone number and email are verified. A Personal ID also lets you prove your name..
+        /// </summary>
+        public static string IdCardBasicIdBody {
+            get {
+                return ResourceManager.GetString("IdCardBasicIdBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm your phone number and email again to keep using it..
+        /// </summary>
+        public static string IdCardBasicExpiresSoonBody {
+            get {
+                return ResourceManager.GetString("IdCardBasicExpiresSoonBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your basic ID has expired.
+        /// </summary>
+        public static string IdCardBasicExpiredTitle {
+            get {
+                return ResourceManager.GetString("IdCardBasicExpiredTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm your phone number and email again to get a new one..
+        /// </summary>
+        public static string IdCardBasicExpiredBody {
+            get {
+                return ResourceManager.GetString("IdCardBasicExpiredBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It was reported as misused. Confirm your phone number and email to get a new ID..
+        /// </summary>
+        public static string IdCardBlockedNewIdBody {
+            get {
+                return ResourceManager.GetString("IdCardBlockedNewIdBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No ID.
+        /// </summary>
+        public static string IdCardChipNoId {
+            get {
+                return ResourceManager.GetString("IdCardChipNoId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No ID on this phone.
+        /// </summary>
+        public static string IdCardNoIdTitle {
+            get {
+                return ResourceManager.GetString("IdCardNoIdTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm your phone number and email to get a basic ID..
+        /// </summary>
+        public static string IdCardNoIdBody {
+            get {
+                return ResourceManager.GetString("IdCardNoIdBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm phone and email.
+        /// </summary>
+        public static string IdCardConfirmPhoneAndEmail {
+            get {
+                return ResourceManager.GetString("IdCardConfirmPhoneAndEmail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Being checked.
+        /// </summary>
+        public static string HomeApplicationRowChecking {
+            get {
+                return ResourceManager.GetString("HomeApplicationRowChecking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to In review.
+        /// </summary>
+        public static string HomeApplicationRowInReview {
+            get {
+                return ResourceManager.GetString("HomeApplicationRowInReview", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not approved.
+        /// </summary>
+        public static string HomeApplicationRowNotApproved {
+            get {
+                return ResourceManager.GetString("HomeApplicationRowNotApproved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ran out of time.
+        /// </summary>
+        public static string HomeApplicationRowRanOutOfTime {
+            get {
+                return ResourceManager.GetString("HomeApplicationRowRanOutOfTime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Almost ready.
+        /// </summary>
+        public static string HomeApplicationRowFinishing {
+            get {
+                return ResourceManager.GetString("HomeApplicationRowFinishing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stop using this Personal ID.
+        /// </summary>
+        public static string IdStopPersonal {
+            get {
+                return ResourceManager.GetString("IdStopPersonal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Go back to your basic ID.
+        /// </summary>
+        public static string IdStopPersonalHint {
+            get {
+                return ResourceManager.GetString("IdStopPersonalHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stop using your Personal ID?.
+        /// </summary>
+        public static string IdStopPersonalTitle {
+            get {
+                return ResourceManager.GetString("IdStopPersonalTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It stops working for good, and you go back to your basic ID with your phone and email. You can apply for a new Personal ID at any time..
+        /// </summary>
+        public static string IdStopPersonalBody {
+            get {
+                return ResourceManager.GetString("IdStopPersonalBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your new application that is in review is withdrawn too..
+        /// </summary>
+        public static string IdStopPersonalInReview {
+            get {
+                return ResourceManager.GetString("IdStopPersonalInReview", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your new application that is being checked is withdrawn too..
+        /// </summary>
+        public static string IdStopPersonalChecking {
+            get {
+                return ResourceManager.GetString("IdStopPersonalChecking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your new application is withdrawn too..
+        /// </summary>
+        public static string IdStopPersonalApplication {
+            get {
+                return ResourceManager.GetString("IdStopPersonalApplication", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stop using it.
+        /// </summary>
+        public static string IdStopPersonalConfirm {
+            get {
+                return ResourceManager.GetString("IdStopPersonalConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stop using your Personal ID for good.
+        /// </summary>
+        public static string IdStopPersonalDetails {
+            get {
+                return ResourceManager.GetString("IdStopPersonalDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You're back on your basic ID.
+        /// </summary>
+        public static string IdStopPersonalBackOnBasic {
+            get {
+                return ResourceManager.GetString("IdStopPersonalBackOnBasic", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You're back on your earlier ID.
+        /// </summary>
+        public static string IdStopPersonalBackOnEarlier {
+            get {
+                return ResourceManager.GetString("IdStopPersonalBackOnEarlier", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm and send.
+        /// </summary>
+        public static string KycConfirmAndSend {
+            get {
+                return ResourceManager.GetString("KycConfirmAndSend", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm and read the chip.
+        /// </summary>
+        public static string KycConfirmAndReadChip {
+            get {
+                return ResourceManager.GetString("KycConfirmAndReadChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm your phone and email.
+        /// </summary>
+        public static string KycContactCardTitle {
+            get {
+                return ResourceManager.GetString("KycContactCardTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Last confirmed {0}. We send a code to each, then your application goes straight away..
+        /// </summary>
+        public static string KycContactCardBody {
+            get {
+                return ResourceManager.GetString("KycContactCardBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We send a code to each, then your application goes straight away..
+        /// </summary>
+        public static string KycContactCardBodyNoDate {
+            get {
+                return ResourceManager.GetString("KycContactCardBodyNoDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm your phone.
+        /// </summary>
+        public static string KycConfirmPhoneTitle {
+            get {
+                return ResourceManager.GetString("KycConfirmPhoneTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm your email.
+        /// </summary>
+        public static string KycConfirmEmailTitle {
+            get {
+                return ResourceManager.GetString("KycConfirmEmailTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter the code we sent to {0}..
+        /// </summary>
+        public static string KycConfirmCodeSent {
+            get {
+                return ResourceManager.GetString("KycConfirmCodeSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Then the same for {0}, and your application is sent..
+        /// </summary>
+        public static string KycConfirmThenEmail {
+            get {
+                return ResourceManager.GetString("KycConfirmThenEmail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Then your application is sent..
+        /// </summary>
+        public static string KycConfirmThenSend {
+            get {
+                return ResourceManager.GetString("KycConfirmThenSend", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sending the code.
+        /// </summary>
+        public static string KycConfirmSendingCode {
+            get {
+                return ResourceManager.GetString("KycConfirmSendingCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your phone or email couldn't be confirmed.
+        /// </summary>
+        public static string KycContactRejectedTitle {
+            get {
+                return ResourceManager.GetString("KycContactRejectedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your phone and email need fresh codes. Confirm them and send again. Your details and photos are kept..
+        /// </summary>
+        public static string KycContactRejectedBody {
+            get {
+                return ResourceManager.GetString("KycContactRejectedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your phone and email need fresh codes. Confirm them, read your passport chip again, and send. Your details and photos are kept..
+        /// </summary>
+        public static string KycContactRejectedBodyPassportChip {
+            get {
+                return ResourceManager.GetString("KycContactRejectedBodyPassportChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your phone and email need fresh codes. Confirm them, read your ID's chip again, and send. Your details and photos are kept..
+        /// </summary>
+        public static string KycContactRejectedBodyIdChip {
+            get {
+                return ResourceManager.GetString("KycContactRejectedBodyIdChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your phone and email need fresh codes. Confirm them, read your document's chip again, and send. Your details and photos are kept..
+        /// </summary>
+        public static string KycContactRejectedBodyDocumentChip {
+            get {
+                return ResourceManager.GetString("KycContactRejectedBodyDocumentChip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID was reported as misused, so it can't sign. Apply for a new ID first..
+        /// </summary>
+        public static string IdBurnedKeyCantSign {
+            get {
+                return ResourceManager.GetString("IdBurnedKeyCantSign", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connection paused until {0}..
+        /// </summary>
+        public static string ServerPausedBar {
+            get {
+                return ResourceManager.GetString("ServerPausedBar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}.
+        /// </summary>
+        public static string ServerUntilTodayAt {
+            get {
+                return ResourceManager.GetString("ServerUntilTodayAt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to tomorrow at {0}.
+        /// </summary>
+        public static string ServerUntilTomorrowAt {
+            get {
+                return ResourceManager.GetString("ServerUntilTomorrowAt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} at {1}.
+        /// </summary>
+        public static string ServerUntilDateAt {
+            get {
+                return ResourceManager.GetString("ServerUntilDateAt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to later today.
+        /// </summary>
+        public static string ServerUntilLaterToday {
+            get {
+                return ResourceManager.GetString("ServerUntilLaterToday", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to tomorrow.
+        /// </summary>
+        public static string ServerUntilTomorrow {
+            get {
+                return ResourceManager.GetString("ServerUntilTomorrow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}.
+        /// </summary>
+        public static string ServerUntilDate {
+            get {
+                return ResourceManager.GetString("ServerUntilDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to at {0}.
+        /// </summary>
+        public static string ServerAtTodayAt {
+            get {
+                return ResourceManager.GetString("ServerAtTodayAt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to tomorrow at {0}.
+        /// </summary>
+        public static string ServerAtTomorrowAt {
+            get {
+                return ResourceManager.GetString("ServerAtTomorrowAt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to on {0} at {1}.
+        /// </summary>
+        public static string ServerAtDateAt {
+            get {
+                return ResourceManager.GetString("ServerAtDateAt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to later today.
+        /// </summary>
+        public static string ServerAtLaterToday {
+            get {
+                return ResourceManager.GetString("ServerAtLaterToday", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to tomorrow.
+        /// </summary>
+        public static string ServerAtTomorrow {
+            get {
+                return ResourceManager.GetString("ServerAtTomorrow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to on {0}.
+        /// </summary>
+        public static string ServerAtDate {
+            get {
+                return ResourceManager.GetString("ServerAtDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't connect from this network..
+        /// </summary>
+        public static string ServerBlockedBar {
+            get {
+                return ResourceManager.GetString("ServerBlockedBar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your account is turned off..
+        /// </summary>
+        public static string ServerTurnedOffBar {
+            get {
+                return ResourceManager.GetString("ServerTurnedOffBar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This phone lost access..
+        /// </summary>
+        public static string ServerLostAccessBar {
+            get {
+                return ResourceManager.GetString("ServerLostAccessBar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connection paused.
+        /// </summary>
+        public static string ServerPausedTitle {
+            get {
+                return ResourceManager.GetString("ServerPausedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There were too many failed attempts to connect from this network, so it's paused for a while..
+        /// </summary>
+        public static string ServerPausedBody {
+            get {
+                return ResourceManager.GetString("ServerPausedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app connects again by itself {0}. Everything saved on this phone stays readable..
+        /// </summary>
+        public static string ServerPausedAgain {
+            get {
+                return ResourceManager.GetString("ServerPausedAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't connect from this network.
+        /// </summary>
+        public static string ServerBlockedTitle {
+            get {
+                return ResourceManager.GetString("ServerBlockedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There were too many failed attempts to connect from this network, so it's blocked. Support can lift the block..
+        /// </summary>
+        public static string ServerBlockedBody {
+            get {
+                return ResourceManager.GetString("ServerBlockedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Account.
+        /// </summary>
+        public static string ServerDetailAccount {
+            get {
+                return ResourceManager.GetString("ServerDetailAccount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Network address.
+        /// </summary>
+        public static string ServerDetailNetwork {
+            get {
+                return ResourceManager.GetString("ServerDetailNetwork", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Blocked since.
+        /// </summary>
+        public static string ServerDetailBlockedSince {
+            get {
+                return ResourceManager.GetString("ServerDetailBlockedSince", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Today, {0}.
+        /// </summary>
+        public static string ServerSinceToday {
+            get {
+                return ResourceManager.GetString("ServerSinceToday", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, {1}.
+        /// </summary>
+        public static string ServerSinceDate {
+            get {
+                return ResourceManager.GetString("ServerSinceDate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Email support.
+        /// </summary>
+        public static string ServerEmailSupport {
+            get {
+                return ResourceManager.GetString("ServerEmailSupport", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy details.
+        /// </summary>
+        public static string ServerCopyDetails {
+            get {
+                return ResourceManager.GetString("ServerCopyDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy details for support.
+        /// </summary>
+        public static string ServerCopyDetailsForSupport {
+            get {
+                return ResourceManager.GetString("ServerCopyDetailsForSupport", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your account is turned off.
+        /// </summary>
+        public static string ServerTurnedOffTitle {
+            get {
+                return ResourceManager.GetString("ServerTurnedOffTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can't sign contracts, pay or chat until it's turned on again. Everything saved on this phone stays readable..
+        /// </summary>
+        public static string ServerTurnedOffBody {
+            get {
+                return ResourceManager.GetString("ServerTurnedOffBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check again.
+        /// </summary>
+        public static string ServerCheckAgain {
+            get {
+                return ResourceManager.GetString("ServerCheckAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check again at {0}.
+        /// </summary>
+        public static string ServerCheckAgainAt {
+            get {
+                return ResourceManager.GetString("ServerCheckAgainAt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This phone lost access.
+        /// </summary>
+        public static string ServerLostAccessTitle {
+            get {
+                return ResourceManager.GetString("ServerLostAccessTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your account was moved to another phone, or removed. If you didn't do this, contact support right away..
+        /// </summary>
+        public static string ServerLostAccessBody {
+            get {
+                return ResourceManager.GetString("ServerLostAccessBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Start over on this phone.
+        /// </summary>
+        public static string ServerStartOverHere {
+            get {
+                return ResourceManager.GetString("ServerStartOverHere", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connection problem.
+        /// </summary>
+        public static string ServerSupportSubject {
+            get {
+                return ResourceManager.GetString("ServerSupportSubject", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Provider.
+        /// </summary>
+        public static string ServerDetailsProvider {
+            get {
+                return ResourceManager.GetString("ServerDetailsProvider", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The server's words.
+        /// </summary>
+        public static string ServerDetailsServerText {
+            get {
+                return ResourceManager.GetString("ServerDetailsServerText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to First seen.
+        /// </summary>
+        public static string ServerDetailsFirstSeen {
+            get {
+                return ResourceManager.GetString("ServerDetailsFirstSeen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to App.
+        /// </summary>
+        public static string ServerDetailsApp {
+            get {
+                return ResourceManager.GetString("ServerDetailsApp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Too many wrong codes from this network. You can ask for a new code {0}..
+        /// </summary>
+        public static string SignUpCodesPaused {
+            get {
+                return ResourceManager.GetString("SignUpCodesPaused", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can't get codes on this network. Support can lift the block..
+        /// </summary>
+        public static string SignUpCodesBlocked {
+            get {
+                return ResourceManager.GetString("SignUpCodesBlocked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Too many failed attempts from this network. You can sign up again {0}..
+        /// </summary>
+        public static string SignUpNetworkPaused {
+            get {
+                return ResourceManager.GetString("SignUpNetworkPaused", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can't sign up on this network. Support can lift the block..
+        /// </summary>
+        public static string SignUpNetworkBlocked {
+            get {
+                return ResourceManager.GetString("SignUpNetworkBlocked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not confirmed yet.
+        /// </summary>
+        public static string KycNotConfirmedYet {
+            get {
+                return ResourceManager.GetString("KycNotConfirmedYet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your provider might not accept it.
+        /// </summary>
+        public static string KycSendAgainWarning {
+            get {
+                return ResourceManager.GetString("KycSendAgainWarning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send again without these details?.
+        /// </summary>
+        public static string KycSendAgainConfirmTitle {
+            get {
+                return ResourceManager.GetString("KycSendAgainConfirmTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your provider might not accept your application without these details, and might reject it..
+        /// </summary>
+        public static string KycSendAgainConfirmBody {
+            get {
+                return ResourceManager.GetString("KycSendAgainConfirmBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The application waiting for review is withdrawn, and a new one is sent in its place..
+        /// </summary>
+        public static string KycSendAgainConfirmNote {
+            get {
+                return ResourceManager.GetString("KycSendAgainConfirmNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send again anyway.
+        /// </summary>
+        public static string KycSendAgainConfirmButton {
+            get {
+                return ResourceManager.GetString("KycSendAgainConfirmButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Optional details.
+        /// </summary>
+        public static string KycShowsStepTitle {
+            get {
+                return ResourceManager.GetString("KycShowsStepTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can turn off any you don't want to share. Services that need them may not work for you..
+        /// </summary>
+        public static string KycShowsStepBody {
+            get {
+                return ResourceManager.GetString("KycShowsStepBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Always on your ID.
+        /// </summary>
+        public static string KycShowsAlwaysOnId {
+            get {
+                return ResourceManager.GetString("KycShowsAlwaysOnId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID shows.
+        /// </summary>
+        public static string KycShowsCardTitle {
+            get {
+                return ResourceManager.GetString("KycShowsCardTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Left off: {0}.
+        /// </summary>
+        public static string KycShowsLeftOff {
+            get {
+                return ResourceManager.GetString("KycShowsLeftOff", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change.
+        /// </summary>
+        public static string KycShowsChange {
+            get {
+                return ResourceManager.GetString("KycShowsChange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change what your ID shows.
+        /// </summary>
+        public static string KycShowsChangeDescription {
+            get {
+                return ResourceManager.GetString("KycShowsChangeDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Loading earlier messages.
+        /// </summary>
+        public static string ChatLoadingOlder {
+            get {
+                return ResourceManager.GetString("ChatLoadingOlder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This picture can't be shown.
+        /// </summary>
+        public static string PictureCannotBeShown {
+            get {
+                return ResourceManager.GetString("PictureCannotBeShown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}, picture.
+        /// </summary>
+        public static string TokenPictureDescription {
+            get {
+                return ResourceManager.GetString("TokenPictureDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Opens full size.
+        /// </summary>
+        public static string TokenPictureOpensFullSize {
+            get {
+                return ResourceManager.GetString("TokenPictureOpensFullSize", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Token picture.
+        /// </summary>
+        public static string TokenPictureUnnamed {
+            get {
+                return ResourceManager.GetString("TokenPictureUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Welcome to.
+        /// </summary>
+        public static string SignUpWelcomeTo {
+            get {
+                return ResourceManager.GetString("SignUpWelcomeTo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to How do you want to start?.
+        /// </summary>
+        public static string SignUpWelcomeQuestion {
+            get {
+                return ResourceManager.GetString("SignUpWelcomeQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to I'm new.
+        /// </summary>
+        public static string SignUpImNew {
+            get {
+                return ResourceManager.GetString("SignUpImNew", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change phone number.
+        /// </summary>
+        public static string ChangeContactPhoneTitle {
+            get {
+                return ResourceManager.GetString("ChangeContactPhoneTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change email address.
+        /// </summary>
+        public static string ChangeContactEMailTitle {
+            get {
+                return ResourceManager.GetString("ChangeContactEMailTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your phone number is part of your ID, so changing it gives you a new ID. It replaces your current one, and some services may ask you to apply again..
+        /// </summary>
+        public static string ChangeContactPhoneIntro {
+            get {
+                return ResourceManager.GetString("ChangeContactPhoneIntro", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your email address is part of your ID, so changing it gives you a new ID. It replaces your current one, and some services may ask you to apply again..
+        /// </summary>
+        public static string ChangeContactEMailIntro {
+            get {
+                return ResourceManager.GetString("ChangeContactEMailIntro", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your number now is {0}..
+        /// </summary>
+        public static string ChangeContactCurrentPhone {
+            get {
+                return ResourceManager.GetString("ChangeContactCurrentPhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your email address now is {0}..
+        /// </summary>
+        public static string ChangeContactCurrentEMail {
+            get {
+                return ResourceManager.GetString("ChangeContactCurrentEMail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New phone number.
+        /// </summary>
+        public static string ChangeContactNewPhone {
+            get {
+                return ResourceManager.GetString("ChangeContactNewPhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New email address.
+        /// </summary>
+        public static string ChangeContactNewEMail {
+            get {
+                return ResourceManager.GetString("ChangeContactNewEMail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This is the number you have now..
+        /// </summary>
+        public static string ChangeContactSamePhone {
+            get {
+                return ResourceManager.GetString("ChangeContactSamePhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This is the email address you have now..
+        /// </summary>
+        public static string ChangeContactSameEMail {
+            get {
+                return ResourceManager.GetString("ChangeContactSameEMail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose country.
+        /// </summary>
+        public static string ChangeContactChooseCountry {
+            get {
+                return ResourceManager.GetString("ChangeContactChooseCountry", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your new ID shows a country, and it has to match the calling code of your phone number. Choose the country your number belongs to..
+        /// </summary>
+        public static string ChangeContactCountryHint {
+            get {
+                return ResourceManager.GetString("ChangeContactCountryHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your phone number doesn't start with +{0}. Choose the country it belongs to..
+        /// </summary>
+        public static string ChangeContactCountryMismatch {
+            get {
+                return ResourceManager.GetString("ChangeContactCountryMismatch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your new ID will show {0} as your country, to match your phone number..
+        /// </summary>
+        public static string ChangeContactCountryNotice {
+            get {
+                return ResourceManager.GetString("ChangeContactCountryNotice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Next, you confirm your new number and your email address with a code each..
+        /// </summary>
+        public static string ChangeContactCodesNotePhone {
+            get {
+                return ResourceManager.GetString("ChangeContactCodesNotePhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Next, you confirm your new email address and your phone number with a code each..
+        /// </summary>
+        public static string ChangeContactCodesNoteEMail {
+            get {
+                return ResourceManager.GetString("ChangeContactCodesNoteEMail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Next, you confirm it with a code..
+        /// </summary>
+        public static string ChangeContactCodeNote {
+            get {
+                return ResourceManager.GetString("ChangeContactCodeNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New ID with {0}.
+        /// </summary>
+        public static string ChangeContactPinDetails {
+            get {
+                return ResourceManager.GetString("ChangeContactPinDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can change this once your ID is approved..
+        /// </summary>
+        public static string ChangeContactNotApproved {
+            get {
+                return ResourceManager.GetString("ChangeContactNotApproved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An application for an ID is being checked. You can change this once it is done..
+        /// </summary>
+        public static string ChangeContactWaitingApplication {
+            get {
+                return ResourceManager.GetString("ChangeContactWaitingApplication", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Checking your new ID.
+        /// </summary>
+        public static string ChangeContactWorkingTitle {
+            get {
+                return ResourceManager.GetString("ChangeContactWorkingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This usually takes a moment. Your current ID keeps working until the new one is approved..
+        /// </summary>
+        public static string ChangeContactWorkingBody {
+            get {
+                return ResourceManager.GetString("ChangeContactWorkingBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This is taking longer than usual.
+        /// </summary>
+        public static string ChangeContactSlowTitle {
+            get {
+                return ResourceManager.GetString("ChangeContactSlowTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can close this page. The change goes on, and Profile shows when it is done..
+        /// </summary>
+        public static string ChangeContactSlowBody {
+            get {
+                return ResourceManager.GetString("ChangeContactSlowBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stop the change.
+        /// </summary>
+        public static string ChangeContactStop {
+            get {
+                return ResourceManager.GetString("ChangeContactStop", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The change could not be stopped. Check your connection and try again..
+        /// </summary>
+        public static string ChangeContactStopFailed {
+            get {
+                return ResourceManager.GetString("ChangeContactStopFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your new ID is ready.
+        /// </summary>
+        public static string ChangeContactReadyTitle {
+            get {
+                return ResourceManager.GetString("ChangeContactReadyTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It has the phone number {0}, and it replaces your earlier ID..
+        /// </summary>
+        public static string ChangeContactReadyPhone {
+            get {
+                return ResourceManager.GetString("ChangeContactReadyPhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It has the email address {0}, and it replaces your earlier ID..
+        /// </summary>
+        public static string ChangeContactReadyEMail {
+            get {
+                return ResourceManager.GetString("ChangeContactReadyEMail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your phone number was not changed.
+        /// </summary>
+        public static string ChangeContactRejectedPhoneTitle {
+            get {
+                return ResourceManager.GetString("ChangeContactRejectedPhoneTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your email address was not changed.
+        /// </summary>
+        public static string ChangeContactRejectedEMailTitle {
+            get {
+                return ResourceManager.GetString("ChangeContactRejectedEMailTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The codes could not be matched to your phone number and email address. Your current ID still works. Try again to get new codes..
+        /// </summary>
+        public static string ChangeContactRejectedCodes {
+            get {
+                return ResourceManager.GetString("ChangeContactRejectedCodes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New IDs can't be given for {0} right now. Your current ID still works..
+        /// </summary>
+        public static string ChangeContactRejectedCountry {
+            get {
+                return ResourceManager.GetString("ChangeContactRejectedCountry", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The new ID was not approved. Your current ID still works, and you can try again..
+        /// </summary>
+        public static string ChangeContactRejectedOther {
+            get {
+                return ResourceManager.GetString("ChangeContactRejectedOther", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The change could not be sent. Your current ID still works. Check your connection and try again..
+        /// </summary>
+        public static string ChangeContactFailed {
+            get {
+                return ResourceManager.GetString("ChangeContactFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Done.
+        /// </summary>
+        public static string ChangeContactDone {
+            get {
+                return ResourceManager.GetString("ChangeContactDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Email.
+        /// </summary>
+        public static string SettingsEMail {
+            get {
+                return ResourceManager.GetString("SettingsEMail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not added.
+        /// </summary>
+        public static string SettingsContactNotAdded {
+            get {
+                return ResourceManager.GetString("SettingsContactNotAdded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Changing to {0}.
+        /// </summary>
+        public static string SettingsContactChanging {
+            get {
+                return ResourceManager.GetString("SettingsContactChanging", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not right now.
+        /// </summary>
+        public static string KycContactChangeWaitingTitle {
+            get {
+                return ResourceManager.GetString("KycContactChangeWaitingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your phone number or email address is being changed. You can apply once the change is done..
+        /// </summary>
+        public static string KycContactChangeWaiting {
+            get {
+                return ResourceManager.GetString("KycContactChangeWaiting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Whoever scans this code or opens its link can ask for your ID. If you say yes, or you have shared it with them before, they get every detail on your ID and can keep a copy..
+        /// </summary>
+        public static string IdShareBody {
+            get {
+                return ResourceManager.GetString("IdShareBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copy details for support.
+        /// </summary>
+        public static string AlertCopyDetails {
+            get {
+                return ResourceManager.GetString("AlertCopyDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Details copied.
+        /// </summary>
+        public static string AlertDetailsCopied {
+            get {
+                return ResourceManager.GetString("AlertDetailsCopied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't confirm it's you.
+        /// </summary>
+        public static string AlertNoPinTitle {
+            get {
+                return ResourceManager.GetString("AlertNoPinTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The PIN reset couldn't start.
+        /// </summary>
+        public static string AlertPinResetFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertPinResetFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app couldn't save the first step, so nothing was changed..
+        /// </summary>
+        public static string AlertPinResetFailedBody {
+            get {
+                return ResourceManager.GetString("AlertPinResetFailedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app is locked.
+        /// </summary>
+        public static string AlertAppLockedTitle {
+            get {
+                return ResourceManager.GetString("AlertAppLockedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset your PIN?.
+        /// </summary>
+        public static string AlertResetPinTitle {
+            get {
+                return ResourceManager.GetString("AlertResetPinTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to First confirm it's you with your fingerprint or face. Then you choose a new PIN..
+        /// </summary>
+        public static string AlertResetPinBody {
+            get {
+                return ResourceManager.GetString("AlertResetPinBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset PIN.
+        /// </summary>
+        public static string AlertResetPinAction {
+            get {
+                return ResourceManager.GetString("AlertResetPinAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't check the PIN.
+        /// </summary>
+        public static string AlertPinCheckFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertPinCheckFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't check your fingerprint or face.
+        /// </summary>
+        public static string AlertBiometricCheckFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertBiometricCheckFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the PIN reset.
+        /// </summary>
+        public static string AlertPinHelpFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertPinHelpFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Copied.
+        /// </summary>
+        public static string AlertCopied {
+            get {
+                return ResourceManager.GetString("AlertCopied", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete.
+        /// </summary>
+        public static string AlertDeleteAction {
+            get {
+                return ResourceManager.GetString("AlertDeleteAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove.
+        /// </summary>
+        public static string AlertRemoveAction {
+            get {
+                return ResourceManager.GetString("AlertRemoveAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not now.
+        /// </summary>
+        public static string AlertNotNowAction {
+            get {
+                return ResourceManager.GetString("AlertNotNowAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No connection.
+        /// </summary>
+        public static string AlertNoConnectionTitle {
+            get {
+                return ResourceManager.GetString("AlertNoConnectionTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the contract.
+        /// </summary>
+        public static string AlertContractNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It couldn't be read right now. Try again later..
+        /// </summary>
+        public static string AlertContractNotOpenedBody {
+            get {
+                return ResourceManager.GetString("AlertContractNotOpenedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app couldn't connect. Check your connection and try again..
+        /// </summary>
+        public static string AlertContractOfflineBody {
+            get {
+                return ResourceManager.GetString("AlertContractOfflineBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't update the contract.
+        /// </summary>
+        public static string AlertContractNotUpdatedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractNotUpdatedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The contract shown is unchanged. Try again later..
+        /// </summary>
+        public static string AlertContractNotUpdatedBody {
+            get {
+                return ResourceManager.GetString("AlertContractNotUpdatedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the machine-readable part.
+        /// </summary>
+        public static string AlertContractMachineReadableNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractMachineReadableNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The proposal wasn't sent.
+        /// </summary>
+        public static string AlertContractProposalNotSentTitle {
+            get {
+                return ResourceManager.GetString("AlertContractProposalNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app doesn't know how to reach this person..
+        /// </summary>
+        public static string AlertContractProposalNoAddressBody {
+            get {
+                return ResourceManager.GetString("AlertContractProposalNoAddressBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send a proposal.
+        /// </summary>
+        public static string AlertContractProposalTitle {
+            get {
+                return ResourceManager.GetString("AlertContractProposalTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send proposal.
+        /// </summary>
+        public static string AlertContractSendProposalAction {
+            get {
+                return ResourceManager.GetString("AlertContractSendProposalAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nobody can be invited yet.
+        /// </summary>
+        public static string AlertContractNobodyToInviteTitle {
+            get {
+                return ResourceManager.GetString("AlertContractNobodyToInviteTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to To invite someone whose ID you can't see, ask to see their ID under Parties first..
+        /// </summary>
+        public static string AlertContractNobodyToInviteBody {
+            get {
+                return ResourceManager.GetString("AlertContractNobodyToInviteBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Decline the invitation?.
+        /// </summary>
+        public static string AlertContractDeclineTitle {
+            get {
+                return ResourceManager.GetString("AlertContractDeclineTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The contract is removed from your list..
+        /// </summary>
+        public static string AlertContractDeclineBody {
+            get {
+                return ResourceManager.GetString("AlertContractDeclineBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Decline invitation.
+        /// </summary>
+        public static string AlertContractDeclineAction {
+            get {
+                return ResourceManager.GetString("AlertContractDeclineAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove the contract from your list?.
+        /// </summary>
+        public static string AlertContractRemoveTitle {
+            get {
+                return ResourceManager.GetString("AlertContractRemoveTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It's only removed from this phone. The contract itself isn't changed..
+        /// </summary>
+        public static string AlertContractRemoveBody {
+            get {
+                return ResourceManager.GetString("AlertContractRemoveBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove from list.
+        /// </summary>
+        public static string AlertContractRemoveAction {
+            get {
+                return ResourceManager.GetString("AlertContractRemoveAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Withdraw the contract?.
+        /// </summary>
+        public static string AlertContractWithdrawTitle {
+            get {
+                return ResourceManager.GetString("AlertContractWithdrawTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It's cancelled for everyone in it. This can't be undone..
+        /// </summary>
+        public static string AlertContractWithdrawBody {
+            get {
+                return ResourceManager.GetString("AlertContractWithdrawBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Contract withdrawn.
+        /// </summary>
+        public static string AlertContractWithdrawnDone {
+            get {
+                return ResourceManager.GetString("AlertContractWithdrawnDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't withdraw the contract.
+        /// </summary>
+        public static string AlertContractNotWithdrawnTitle {
+            get {
+                return ResourceManager.GetString("AlertContractNotWithdrawnTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete the contract?.
+        /// </summary>
+        public static string AlertContractDeleteTitle {
+            get {
+                return ResourceManager.GetString("AlertContractDeleteTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It's deleted for everyone in it. This can't be undone..
+        /// </summary>
+        public static string AlertContractDeleteBody {
+            get {
+                return ResourceManager.GetString("AlertContractDeleteBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Contract deleted.
+        /// </summary>
+        public static string AlertContractDeletedDone {
+            get {
+                return ResourceManager.GetString("AlertContractDeletedDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't delete the contract.
+        /// </summary>
+        public static string AlertContractNotDeletedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractNotDeletedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't copy.
+        /// </summary>
+        public static string AlertContractNotCopiedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractNotCopiedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the file.
+        /// </summary>
+        public static string AlertContractFileNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractFileNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This file can't be used.
+        /// </summary>
+        public static string AlertContractFileNotUsableTitle {
+            get {
+                return ResourceManager.GetString("AlertContractFileNotUsableTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't add the file.
+        /// </summary>
+        public static string AlertContractFileNotAddedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractFileNotAddedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the template.
+        /// </summary>
+        public static string AlertContractTemplateNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractTemplateNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The template wasn't found, so no contract was started..
+        /// </summary>
+        public static string AlertContractTemplateMissingBody {
+            get {
+                return ResourceManager.GetString("AlertContractTemplateMissingBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The contract wasn't created.
+        /// </summary>
+        public static string AlertContractNotCreatedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractNotCreatedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't finish setting up the contract.
+        /// </summary>
+        public static string AlertContractNotFinishedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractNotFinishedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't add the signer.
+        /// </summary>
+        public static string AlertContractSignerNotAddedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractSignerNotAddedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the templates.
+        /// </summary>
+        public static string AlertContractTemplatesNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractTemplatesNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove the missing contract from your list?.
+        /// </summary>
+        public static string AlertContractMissingRemoveTitle {
+            get {
+                return ResourceManager.GetString("AlertContractMissingRemoveTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The contract can't be found. It may have been deleted..
+        /// </summary>
+        public static string AlertContractMissingRemoveBody {
+            get {
+                return ResourceManager.GetString("AlertContractMissingRemoveBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't use this code.
+        /// </summary>
+        public static string AlertContractTemplateQrTitle {
+            get {
+                return ResourceManager.GetString("AlertContractTemplateQrTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't find your location.
+        /// </summary>
+        public static string AlertContractLocationNotFoundTitle {
+            get {
+                return ResourceManager.GetString("AlertContractLocationNotFoundTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't show the person's details.
+        /// </summary>
+        public static string AlertContractPersonNotShownTitle {
+            get {
+                return ResourceManager.GetString("AlertContractPersonNotShownTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't share the place.
+        /// </summary>
+        public static string AlertContractPlaceNotSharedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractPlaceNotSharedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the ID.
+        /// </summary>
+        public static string AlertPetitionIdNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertPetitionIdNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The ID request wasn't sent.
+        /// </summary>
+        public static string AlertPetitionIdRequestNotSentTitle {
+            get {
+                return ResourceManager.GetString("AlertPetitionIdRequestNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Some ID requests weren't sent.
+        /// </summary>
+        public static string AlertPetitionIdRequestsPartlySentTitle {
+            get {
+                return ResourceManager.GetString("AlertPetitionIdRequestsPartlySentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your request to see the contract was declined.
+        /// </summary>
+        public static string AlertPetitionContractAccessDeclinedTitle {
+            get {
+                return ResourceManager.GetString("AlertPetitionContractAccessDeclinedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to One of the people who signed it said no. You can ask again later..
+        /// </summary>
+        public static string AlertPetitionContractAccessDeclinedBody {
+            get {
+                return ResourceManager.GetString("AlertPetitionContractAccessDeclinedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't ask for access yet.
+        /// </summary>
+        public static string AlertPetitionNoOneToAskTitle {
+            get {
+                return ResourceManager.GetString("AlertPetitionNoOneToAskTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask to see the contract.
+        /// </summary>
+        public static string AlertPetitionContractAccessTitle {
+            get {
+                return ResourceManager.GetString("AlertPetitionContractAccessTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send request.
+        /// </summary>
+        public static string AlertPetitionSendRequestAction {
+            get {
+                return ResourceManager.GetString("AlertPetitionSendRequestAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The request wasn't sent.
+        /// </summary>
+        public static string AlertPetitionRequestNotSentTitle {
+            get {
+                return ResourceManager.GetString("AlertPetitionRequestNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Request sent.
+        /// </summary>
+        public static string AlertPetitionRequestSentTitle {
+            get {
+                return ResourceManager.GetString("AlertPetitionRequestSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't check the review.
+        /// </summary>
+        public static string AlertPetitionReviewNotCheckedTitle {
+            get {
+                return ResourceManager.GetString("AlertPetitionReviewNotCheckedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't add the review.
+        /// </summary>
+        public static string AlertPetitionReviewNotAddedTitle {
+            get {
+                return ResourceManager.GetString("AlertPetitionReviewNotAddedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add {0} to your contacts?.
+        /// </summary>
+        public static string AlertPetitionAddContactTitle {
+            get {
+                return ResourceManager.GetString("AlertPetitionAddContactTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing is sent to them..
+        /// </summary>
+        public static string AlertPetitionAddContactBody {
+            get {
+                return ResourceManager.GetString("AlertPetitionAddContactBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add contact.
+        /// </summary>
+        public static string AlertPetitionAddContactAction {
+            get {
+                return ResourceManager.GetString("AlertPetitionAddContactAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't add {0} to your contacts.
+        /// </summary>
+        public static string AlertPetitionContactNotAddedTitle {
+            get {
+                return ResourceManager.GetString("AlertPetitionContactNotAddedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove {0} from your contacts?.
+        /// </summary>
+        public static string AlertPetitionRemoveContactTitle {
+            get {
+                return ResourceManager.GetString("AlertPetitionRemoveContactTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can add them again later..
+        /// </summary>
+        public static string AlertPetitionRemoveContactBody {
+            get {
+                return ResourceManager.GetString("AlertPetitionRemoveContactBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't remove {0} from your contacts.
+        /// </summary>
+        public static string AlertPetitionContactNotRemovedTitle {
+            get {
+                return ResourceManager.GetString("AlertPetitionContactNotRemovedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID's keys can't be read.
+        /// </summary>
+        public static string AlertSignatureKeysMissingTitle {
+            get {
+                return ResourceManager.GetString("AlertSignatureKeysMissingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Without them you can't sign anything until you apply for a new ID..
+        /// </summary>
+        public static string AlertSignatureKeysMissingBody {
+            get {
+                return ResourceManager.GetString("AlertSignatureKeysMissingBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Go on without keys.
+        /// </summary>
+        public static string AlertSignatureKeysContinueAction {
+            get {
+                return ResourceManager.GetString("AlertSignatureKeysContinueAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Close the app.
+        /// </summary>
+        public static string AlertSignatureKeysCloseAppAction {
+            get {
+                return ResourceManager.GetString("AlertSignatureKeysCloseAppAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID was marked as compromised.
+        /// </summary>
+        public static string AlertSignatureIdCompromisedTitle {
+            get {
+                return ResourceManager.GetString("AlertSignatureIdCompromisedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID is no longer valid.
+        /// </summary>
+        public static string AlertSignatureIdObsoletedTitle {
+            get {
+                return ResourceManager.GetString("AlertSignatureIdObsoletedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can't sign with it anymore. You can apply for a new ID..
+        /// </summary>
+        public static string AlertSignatureIdUnusableBody {
+            get {
+                return ResourceManager.GetString("AlertSignatureIdUnusableBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't give the token to this contact.
+        /// </summary>
+        public static string AlertTokenCantGiveTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenCantGiveTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} didn't work.
+        /// </summary>
+        public static string AlertTokenCommandFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenCommandFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app couldn't find the contract this needs. Nothing was changed..
+        /// </summary>
+        public static string AlertTokenContractMissingBody {
+            get {
+                return ResourceManager.GetString("AlertTokenContractMissingBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the contract.
+        /// </summary>
+        public static string AlertTokenContractNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenContractNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't start creating a token.
+        /// </summary>
+        public static string AlertTokenCreateNotStartedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenCreateNotStartedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the definition.
+        /// </summary>
+        public static string AlertTokenDefinitionNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenDefinitionNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Destroy token.
+        /// </summary>
+        public static string AlertTokenDestroyAction {
+            get {
+                return ResourceManager.GetString("AlertTokenDestroyAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You review the contract next. Once it's signed, this can't be undone..
+        /// </summary>
+        public static string AlertTokenDestroyBody {
+            get {
+                return ResourceManager.GetString("AlertTokenDestroyBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Destroy {0}?.
+        /// </summary>
+        public static string AlertTokenDestroyTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenDestroyTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the notes and history.
+        /// </summary>
+        public static string AlertTokenEventsNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenEventsNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Something went wrong with the token.
+        /// </summary>
+        public static string AlertTokenFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the file.
+        /// </summary>
+        public static string AlertTokenFileNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenFileNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't give the token away.
+        /// </summary>
+        public static string AlertTokenGiveFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenGiveFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the ID.
+        /// </summary>
+        public static string AlertTokenIdNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenIdNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the link.
+        /// </summary>
+        public static string AlertTokenLinkNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenLinkNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't share the link.
+        /// </summary>
+        public static string AlertTokenLinkNotSharedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenLinkNotSharedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open your tokens.
+        /// </summary>
+        public static string AlertTokenListNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenListNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the token.
+        /// </summary>
+        public static string AlertTokenNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't share the token.
+        /// </summary>
+        public static string AlertTokenNotSharedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenNotSharedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't add the note.
+        /// </summary>
+        public static string AlertTokenNoteNotAddedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenNoteNotAddedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the note's source.
+        /// </summary>
+        public static string AlertTokenNoteSourceNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenNoteSourceNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the picture.
+        /// </summary>
+        public static string AlertTokenPictureNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenPictureNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the report.
+        /// </summary>
+        public static string AlertTokenReportNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenReportNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share token.
+        /// </summary>
+        public static string AlertTokenShareAction {
+            get {
+                return ResourceManager.GetString("AlertTokenShareAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share the token with {0}?.
+        /// </summary>
+        public static string AlertTokenShareTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenShareTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't copy the value.
+        /// </summary>
+        public static string AlertTokenValueNotCopiedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenValueNotCopiedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the variable.
+        /// </summary>
+        public static string AlertTokenVariableNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenVariableNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't load the variables.
+        /// </summary>
+        public static string AlertTokenVariablesNotLoadedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenVariablesNotLoadedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the token's page.
+        /// </summary>
+        public static string AlertTokenWebPageNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertTokenWebPageNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't start adding credits.
+        /// </summary>
+        public static string AlertWalletAddCreditsNotStartedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletAddCreditsNotStartedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing more was paid..
+        /// </summary>
+        public static string AlertWalletAlreadySentBody {
+            get {
+                return ResourceManager.GetString("AlertWalletAlreadySentBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This payment was already sent.
+        /// </summary>
+        public static string AlertWalletAlreadySentTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletAlreadySentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the calculator.
+        /// </summary>
+        public static string AlertWalletCalculatorNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletCalculatorNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't encrypt the message.
+        /// </summary>
+        public static string AlertWalletCantEncryptTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletCantEncryptTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't pay this contact.
+        /// </summary>
+        public static string AlertWalletCantPayContactTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletCantPayContactTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't finish cashing out.
+        /// </summary>
+        public static string AlertWalletCashOutFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletCashOutFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't start cashing out.
+        /// </summary>
+        public static string AlertWalletCashOutNotStartedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletCashOutNotStartedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the chat.
+        /// </summary>
+        public static string AlertWalletChatNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletChatNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask for a new one. Nothing was paid..
+        /// </summary>
+        public static string AlertWalletCodeExpiredBody {
+            get {
+                return ResourceManager.GetString("AlertWalletCodeExpiredBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This payment code has expired.
+        /// </summary>
+        public static string AlertWalletCodeExpiredTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletCodeExpiredTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't make the payment code.
+        /// </summary>
+        public static string AlertWalletCodeNotMadeTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletCodeNotMadeTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't share the payment code.
+        /// </summary>
+        public static string AlertWalletCodeNotSharedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletCodeNotSharedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't show the payment code.
+        /// </summary>
+        public static string AlertWalletCodeNotShownTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletCodeNotShownTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app doesn't know this kind of code. Nothing was paid..
+        /// </summary>
+        public static string AlertWalletCodeUnknownBody {
+            get {
+                return ResourceManager.GetString("AlertWalletCodeUnknownBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It may be damaged or incomplete. Nothing was paid..
+        /// </summary>
+        public static string AlertWalletCodeUnreadableBody {
+            get {
+                return ResourceManager.GetString("AlertWalletCodeUnreadableBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't read the payment code.
+        /// </summary>
+        public static string AlertWalletCodeUnreadableTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletCodeUnreadableTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app doesn't know where to reach this contact..
+        /// </summary>
+        public static string AlertWalletContactNoAddressBody {
+            get {
+                return ResourceManager.GetString("AlertWalletContactNoAddressBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The credits weren't added.
+        /// </summary>
+        public static string AlertWalletCreditsNotAddedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletCreditsNotAddedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open your payments.
+        /// </summary>
+        public static string AlertWalletHistoryNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletHistoryNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open your ID.
+        /// </summary>
+        public static string AlertWalletIdNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletIdNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID request was declined.
+        /// </summary>
+        public static string AlertWalletIdRequestDeclinedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletIdRequestDeclinedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID request wasn't sent.
+        /// </summary>
+        public static string AlertWalletIdRequestNotSentTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletIdRequestNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing was paid. Once the recipient shares their ID, pay again to send the message encrypted..
+        /// </summary>
+        public static string AlertWalletIdRequestSentBody {
+            get {
+                return ResourceManager.GetString("AlertWalletIdRequestSentBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ID request sent.
+        /// </summary>
+        public static string AlertWalletIdRequestSentTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletIdRequestSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the wallet.
+        /// </summary>
+        public static string AlertWalletNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The payment wasn't accepted.
+        /// </summary>
+        public static string AlertWalletPaymentNotAcceptedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletPaymentNotAcceptedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the payment.
+        /// </summary>
+        public static string AlertWalletPaymentNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletPaymentNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The payment wasn't sent.
+        /// </summary>
+        public static string AlertWalletPaymentNotSentTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletPaymentNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check your payments in the wallet before you try again..
+        /// </summary>
+        public static string AlertWalletPaymentUnclearBody {
+            get {
+                return ResourceManager.GetString("AlertWalletPaymentUnclearBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The payment may not have gone through.
+        /// </summary>
+        public static string AlertWalletPaymentUnclearTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletPaymentUnclearTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app can't read this payment's code..
+        /// </summary>
+        public static string AlertWalletPaymentUnreadableBody {
+            get {
+                return ResourceManager.GetString("AlertWalletPaymentUnreadableBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't pick the recipient.
+        /// </summary>
+        public static string AlertWalletRecipientNotPickedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletRecipientNotPickedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't share the payment request.
+        /// </summary>
+        public static string AlertWalletRequestNotSharedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletRequestNotSharedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't start the payment request.
+        /// </summary>
+        public static string AlertWalletRequestNotStartedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletRequestNotStartedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't scan the code.
+        /// </summary>
+        public static string AlertWalletScanFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletScanFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the sender's page.
+        /// </summary>
+        public static string AlertWalletSenderNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletSenderNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't change the payment service.
+        /// </summary>
+        public static string AlertWalletServiceNotChangedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletServiceNotChangedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't load the payment services.
+        /// </summary>
+        public static string AlertWalletServicesNotLoadedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletServicesNotLoadedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't copy the XML.
+        /// </summary>
+        public static string AlertWalletXmlNotCopiedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletXmlNotCopiedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't share the XML.
+        /// </summary>
+        public static string AlertWalletXmlNotSharedTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletXmlNotSharedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't show the XML.
+        /// </summary>
+        public static string AlertWalletXmlNotShownTitle {
+            get {
+                return ResourceManager.GetString("AlertWalletXmlNotShownTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The message wasn't sent.
+        /// </summary>
+        public static string AlertChatSendFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertChatSendFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't copy the message.
+        /// </summary>
+        public static string AlertChatCopyFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertChatCopyFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The message wasn't forwarded.
+        /// </summary>
+        public static string AlertChatForwardFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertChatForwardFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't delete the message.
+        /// </summary>
+        public static string AlertChatDeleteMessageFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertChatDeleteMessageFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't share it in the chat.
+        /// </summary>
+        public static string AlertChatShareFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertChatShareFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Photos can't be sent.
+        /// </summary>
+        public static string AlertChatPhotosNotSupportedTitle {
+            get {
+                return ResourceManager.GetString("AlertChatPhotosNotSupportedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your account's server doesn't take uploaded files, so photos can't be sent to others..
+        /// </summary>
+        public static string AlertChatPhotosNotSupportedBody {
+            get {
+                return ResourceManager.GetString("AlertChatPhotosNotSupportedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't take a photo.
+        /// </summary>
+        public static string AlertChatCameraFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertChatCameraFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Taking photos may not work on this phone. Nothing was sent..
+        /// </summary>
+        public static string AlertChatCameraFailedBody {
+            get {
+                return ResourceManager.GetString("AlertChatCameraFailedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The photo wasn't sent.
+        /// </summary>
+        public static string AlertChatPhotoSendFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertChatPhotoSendFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the link.
+        /// </summary>
+        public static string AlertChatOpenLinkFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertChatOpenLinkFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the chat.
+        /// </summary>
+        public static string AlertChatOpenFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertChatOpenFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't start a new chat.
+        /// </summary>
+        public static string AlertChatNewFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertChatNewFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't delete the chat.
+        /// </summary>
+        public static string AlertChatDeleteFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertChatDeleteFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't change the chat.
+        /// </summary>
+        public static string AlertChatChangeFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertChatChangeFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete your notes?.
+        /// </summary>
+        public static string AlertChatDeleteNotesTitle {
+            get {
+                return ResourceManager.GetString("AlertChatDeleteNotesTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete chat.
+        /// </summary>
+        public static string AlertChatDeleteAction {
+            get {
+                return ResourceManager.GetString("AlertChatDeleteAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete notes.
+        /// </summary>
+        public static string AlertChatDeleteNotesAction {
+            get {
+                return ResourceManager.GetString("AlertChatDeleteNotesAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the contact.
+        /// </summary>
+        public static string AlertContactOpenFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactOpenFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add {0} to your contacts?.
+        /// </summary>
+        public static string AlertContactAddTitle {
+            get {
+                return ResourceManager.GetString("AlertContactAddTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They get a request to accept..
+        /// </summary>
+        public static string AlertContactAddBody {
+            get {
+                return ResourceManager.GetString("AlertContactAddBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add contact.
+        /// </summary>
+        public static string AlertContactAddAction {
+            get {
+                return ResourceManager.GetString("AlertContactAddAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't add the contact.
+        /// </summary>
+        public static string AlertContactAddFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactAddFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't add {0} to your contacts.
+        /// </summary>
+        public static string AlertContactAddNamedFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactAddNamedFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't stop seeing when {0} is online.
+        /// </summary>
+        public static string AlertContactStopSeeingFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactStopSeeingFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The request to {0} wasn't sent.
+        /// </summary>
+        public static string AlertContactRequestFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactRequestFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't let {0} see when you're online.
+        /// </summary>
+        public static string AlertContactLetSeeFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactLetSeeFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't stop {0} from seeing when you're online.
+        /// </summary>
+        public static string AlertContactStopLetSeeFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactStopLetSeeFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't start the payment.
+        /// </summary>
+        public static string AlertContactPayFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactPayFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the contract templates.
+        /// </summary>
+        public static string AlertContactContractFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactContractFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't share the contact.
+        /// </summary>
+        public static string AlertContactShareFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactShareFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't start the call.
+        /// </summary>
+        public static string AlertContactCallFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactCallFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open your email app.
+        /// </summary>
+        public static string AlertContactEmailFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactEmailFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the map.
+        /// </summary>
+        public static string AlertContactMapFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactMapFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Block {0}?.
+        /// </summary>
+        public static string AlertContactBlockTitle {
+            get {
+                return ResourceManager.GetString("AlertContactBlockTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't block {0}.
+        /// </summary>
+        public static string AlertContactBlockFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactBlockFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't unblock {0}.
+        /// </summary>
+        public static string AlertContactUnblockFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactUnblockFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove {0} from your contacts?.
+        /// </summary>
+        public static string AlertContactRemoveTitle {
+            get {
+                return ResourceManager.GetString("AlertContactRemoveTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your chat with them stays until you delete it..
+        /// </summary>
+        public static string AlertContactRemoveBody {
+            get {
+                return ResourceManager.GetString("AlertContactRemoveBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't remove {0} from your contacts.
+        /// </summary>
+        public static string AlertContactRemoveFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactRemoveFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restore your contacts from the backup?.
+        /// </summary>
+        public static string AlertContactRestoreTitle {
+            get {
+                return ResourceManager.GetString("AlertContactRestoreTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Contacts you already have get what the backup adds. Restored contacts aren't marked as verified..
+        /// </summary>
+        public static string AlertContactRestoreBody {
+            get {
+                return ResourceManager.GetString("AlertContactRestoreBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A backup of your contacts was found. Restored contacts aren't marked as verified..
+        /// </summary>
+        public static string AlertContactRestoreOfferBody {
+            get {
+                return ResourceManager.GetString("AlertContactRestoreOfferBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restore contacts.
+        /// </summary>
+        public static string AlertContactRestoreAction {
+            get {
+                return ResourceManager.GetString("AlertContactRestoreAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't restore your contacts.
+        /// </summary>
+        public static string AlertContactRestoreFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactRestoreFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This ID isn't valid now.
+        /// </summary>
+        public static string AlertContactScanNotCurrentTitle {
+            get {
+                return ResourceManager.GetString("AlertContactScanNotCurrentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nobody was added and nothing was sent. Ask them for the code of their current ID..
+        /// </summary>
+        public static string AlertContactScanNotCurrentBody {
+            get {
+                return ResourceManager.GetString("AlertContactScanNotCurrentBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This ID can't be added.
+        /// </summary>
+        public static string AlertContactNoChatAddressTitle {
+            get {
+                return ResourceManager.GetString("AlertContactNoChatAddressTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It has no chat address. Nobody was added and nothing was sent..
+        /// </summary>
+        public static string AlertContactNoChatAddressBody {
+            get {
+                return ResourceManager.GetString("AlertContactNoChatAddressBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't check this ID.
+        /// </summary>
+        public static string AlertContactScanCheckFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactScanCheckFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You may be offline, or the service that issued it didn't answer. Nobody was added and nothing was sent..
+        /// </summary>
+        public static string AlertContactScanCheckFailedBody {
+            get {
+                return ResourceManager.GetString("AlertContactScanCheckFailedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This ID doesn't check out.
+        /// </summary>
+        public static string AlertContactScanNotCheckedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactScanNotCheckedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The service that issued it doesn't confirm it, so it may be forged. Nobody was added and nothing was sent..
+        /// </summary>
+        public static string AlertContactScanNotCheckedBody {
+            get {
+                return ResourceManager.GetString("AlertContactScanNotCheckedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't pick the contact.
+        /// </summary>
+        public static string AlertContactPickFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactPickFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't turn on the backup.
+        /// </summary>
+        public static string AlertContactBackupOnFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactBackupOnFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't turn off the backup.
+        /// </summary>
+        public static string AlertContactBackupOffFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactBackupOffFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't back up your contacts.
+        /// </summary>
+        public static string AlertContactBackupFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactBackupFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete the contacts backup?.
+        /// </summary>
+        public static string AlertContactBackupDeleteTitle {
+            get {
+                return ResourceManager.GetString("AlertContactBackupDeleteTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your contacts on this phone stay. Backing up is turned off..
+        /// </summary>
+        public static string AlertContactBackupDeleteBody {
+            get {
+                return ResourceManager.GetString("AlertContactBackupDeleteBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete backup.
+        /// </summary>
+        public static string AlertContactBackupDeleteAction {
+            get {
+                return ResourceManager.GetString("AlertContactBackupDeleteAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't delete the backup.
+        /// </summary>
+        public static string AlertContactBackupDeleteFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactBackupDeleteFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't add the photo.
+        /// </summary>
+        public static string AlertContactPhotoFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactPhotoFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't use that picture.
+        /// </summary>
+        public static string AlertContactPhotoUnreadableTitle {
+            get {
+                return ResourceManager.GetString("AlertContactPhotoUnreadableTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app couldn't read it. Try another one..
+        /// </summary>
+        public static string AlertContactPhotoUnreadableBody {
+            get {
+                return ResourceManager.GetString("AlertContactPhotoUnreadableBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't save your card.
+        /// </summary>
+        public static string AlertContactCardSaveFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactCardSaveFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check the chat address.
+        /// </summary>
+        public static string AlertContactCheckAddressTitle {
+            get {
+                return ResourceManager.GetString("AlertContactCheckAddressTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is already in your contacts.
+        /// </summary>
+        public static string AlertContactAlreadyAddedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactAlreadyAddedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing was added. You can open them from your contact list..
+        /// </summary>
+        public static string AlertContactAlreadyAddedBody {
+            get {
+                return ResourceManager.GetString("AlertContactAlreadyAddedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check the birthday.
+        /// </summary>
+        public static string AlertContactCheckBirthdayTitle {
+            get {
+                return ResourceManager.GetString("AlertContactCheckBirthdayTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't save the contact.
+        /// </summary>
+        public static string AlertContactSaveFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactSaveFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Discard changes.
+        /// </summary>
+        public static string AlertContactDiscardAction {
+            get {
+                return ResourceManager.GetString("AlertContactDiscardAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't read the contact file.
+        /// </summary>
+        public static string AlertContactFileReadFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactFileReadFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This file can't be imported.
+        /// </summary>
+        public static string AlertContactImportFileTitle {
+            get {
+                return ResourceManager.GetString("AlertContactImportFileTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't import the contacts.
+        /// </summary>
+        public static string AlertContactImportFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactImportFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connect to the internet and try again..
+        /// </summary>
+        public static string AlertContactOfflineBody {
+            get {
+                return ResourceManager.GetString("AlertContactOfflineBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stop seeing when {0} is online?.
+        /// </summary>
+        public static string AlertContactStopSeeingTitle {
+            get {
+                return ResourceManager.GetString("AlertContactStopSeeingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to To see it again, you'll have to send them a new request..
+        /// </summary>
+        public static string AlertContactStopSeeingBody {
+            get {
+                return ResourceManager.GetString("AlertContactStopSeeingBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't load your contacts.
+        /// </summary>
+        public static string AlertContactLoadFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactLoadFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't share the contacts.
+        /// </summary>
+        public static string AlertContactExportFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertContactExportFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the group.
+        /// </summary>
+        public static string AlertGroupOpenFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupOpenFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Join this group?.
+        /// </summary>
+        public static string AlertGroupJoinTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupJoinTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The members will see your name in the group and your messages..
+        /// </summary>
+        public static string AlertGroupJoinBody {
+            get {
+                return ResourceManager.GetString("AlertGroupJoinBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Join group.
+        /// </summary>
+        public static string AlertGroupJoinAction {
+            get {
+                return ResourceManager.GetString("AlertGroupJoinAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't join {0}.
+        /// </summary>
+        public static string AlertGroupJoinFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupJoinFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't decline the invite to {0}.
+        /// </summary>
+        public static string AlertGroupDeclineFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupDeclineFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't change the group's notifications.
+        /// </summary>
+        public static string AlertGroupNotificationsFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupNotificationsFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't change who can add people.
+        /// </summary>
+        public static string AlertGroupMembersCanAddFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupMembersCanAddFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't save the group's name and description.
+        /// </summary>
+        public static string AlertGroupEditFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupEditFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't share the invite link.
+        /// </summary>
+        public static string AlertGroupShareLinkFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupShareLinkFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't change your name in the group.
+        /// </summary>
+        public static string AlertGroupMyNameFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupMyNameFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't leave the group.
+        /// </summary>
+        public static string AlertGroupLeaveFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupLeaveFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete group.
+        /// </summary>
+        public static string AlertGroupDeleteAction {
+            get {
+                return ResourceManager.GetString("AlertGroupDeleteAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't delete the group.
+        /// </summary>
+        public static string AlertGroupDeleteFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupDeleteFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't make {0} an admin.
+        /// </summary>
+        public static string AlertGroupMakeAdminFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupMakeAdminFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't remove {0} from the group.
+        /// </summary>
+        public static string AlertGroupRemoveMemberFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupRemoveMemberFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't show what you can do with {0}.
+        /// </summary>
+        public static string AlertGroupMemberOptionsFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupMemberOptionsFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't add the people to the group.
+        /// </summary>
+        public static string AlertGroupAddPeopleFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupAddPeopleFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't make the group.
+        /// </summary>
+        public static string AlertGroupCreateFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertGroupCreateFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the readings.
+        /// </summary>
+        public static string AlertThingReadingsFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingReadingsFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the controls.
+        /// </summary>
+        public static string AlertThingControlsFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingControlsFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the chat.
+        /// </summary>
+        public static string AlertThingChatFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingChatFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't show the thing's code.
+        /// </summary>
+        public static string AlertThingShareFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingShareFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't send the request to the owner.
+        /// </summary>
+        public static string AlertThingFollowFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingFollowFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't stop seeing when it's online.
+        /// </summary>
+        public static string AlertThingUnfollowFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingUnfollowFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset access to {0}?.
+        /// </summary>
+        public static string AlertThingResetTitle {
+            get {
+                return ResourceManager.GetString("AlertThingResetTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Every answer given is forgotten, and everyone must ask again. This can't be undone..
+        /// </summary>
+        public static string AlertThingResetBody {
+            get {
+                return ResourceManager.GetString("AlertThingResetBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't reset access.
+        /// </summary>
+        public static string AlertThingResetFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingResetFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Release {0}?.
+        /// </summary>
+        public static string AlertThingReleaseTitle {
+            get {
+                return ResourceManager.GetString("AlertThingReleaseTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It leaves My things, and someone else can claim it..
+        /// </summary>
+        public static string AlertThingReleaseBody {
+            get {
+                return ResourceManager.GetString("AlertThingReleaseBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Release.
+        /// </summary>
+        public static string AlertThingReleaseAction {
+            get {
+                return ResourceManager.GetString("AlertThingReleaseAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't release {0}.
+        /// </summary>
+        public static string AlertThingReleaseFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingReleaseFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The release isn't confirmed yet.
+        /// </summary>
+        public static string AlertThingReleaseUnconfirmedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingReleaseUnconfirmedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app isn't connected.
+        /// </summary>
+        public static string AlertThingNotConnectedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingNotConnectedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the request.
+        /// </summary>
+        public static string AlertThingRequestFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingRequestFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't add the thing.
+        /// </summary>
+        public static string AlertThingAddFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingAddFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't remove the thing.
+        /// </summary>
+        public static string AlertThingRemoveFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingRemoveFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't copy the link.
+        /// </summary>
+        public static string AlertThingCopyLinkFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingCopyLinkFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't add the contact.
+        /// </summary>
+        public static string AlertThingAddContactFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingAddContactFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It isn't answered. {0} isn't told, and can ask again..
+        /// </summary>
+        public static string AlertThingRemoveRequestBody {
+            get {
+                return ResourceManager.GetString("AlertThingRemoveRequestBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't remove the request.
+        /// </summary>
+        public static string AlertThingRemoveRequestFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingRemoveRequestFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This request can't be answered any more.
+        /// </summary>
+        public static string AlertThingNoLongerWaitingTitle {
+            get {
+                return ResourceManager.GetString("AlertThingNoLongerWaitingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The thing may have been released, or its access reset. They can ask again..
+        /// </summary>
+        public static string AlertThingNoLongerWaitingBody {
+            get {
+                return ResourceManager.GetString("AlertThingNoLongerWaitingBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your answer wasn't sent.
+        /// </summary>
+        public static string AlertThingAnswerNotSentTitle {
+            get {
+                return ResourceManager.GetString("AlertThingAnswerNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't answer the request.
+        /// </summary>
+        public static string AlertThingAnswerFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingAnswerFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This request can't be answered here.
+        /// </summary>
+        public static string AlertThingOldRequestTitle {
+            get {
+                return ResourceManager.GetString("AlertThingOldRequestTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An earlier version of the app saved it. To let them ask again, reset access on the thing's page..
+        /// </summary>
+        public static string AlertThingOldRequestBody {
+            get {
+                return ResourceManager.GetString("AlertThingOldRequestBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open this detail.
+        /// </summary>
+        public static string AlertThingDetailFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingDetailFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't add the thing as yours.
+        /// </summary>
+        public static string AlertThingClaimFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingClaimFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The thing wasn't added. Try again later..
+        /// </summary>
+        public static string AlertThingClaimFailedBody {
+            get {
+                return ResourceManager.GetString("AlertThingClaimFailedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the thing.
+        /// </summary>
+        public static string AlertThingOpenFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingOpenFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't scan the thing's code.
+        /// </summary>
+        public static string AlertThingScanFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingScanFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No thing found.
+        /// </summary>
+        public static string AlertThingNoneFoundTitle {
+            get {
+                return ResourceManager.GetString("AlertThingNoneFoundTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No thing matches this code..
+        /// </summary>
+        public static string AlertThingNoneFoundBody {
+            get {
+                return ResourceManager.GetString("AlertThingNoneFoundBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't search for things.
+        /// </summary>
+        public static string AlertThingSearchFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertThingSearchFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the notification.
+        /// </summary>
+        public static string AlertNotificationOpenFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertNotificationOpenFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't remove the notification.
+        /// </summary>
+        public static string AlertNotificationRemoveFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertNotificationRemoveFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't clear the notifications.
+        /// </summary>
+        public static string AlertNotificationClearFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertNotificationClearFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove request.
+        /// </summary>
+        public static string AlertNotificationRemoveRequestAction {
+            get {
+                return ResourceManager.GetString("AlertNotificationRemoveRequestAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't open this request.
+        /// </summary>
+        public static string AlertNotificationRequestGoneTitle {
+            get {
+                return ResourceManager.GetString("AlertNotificationRequestGoneTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't copy the link.
+        /// </summary>
+        public static string AlertQrCopyFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertQrCopyFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open your ID.
+        /// </summary>
+        public static string AlertQrOpenIdFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertQrOpenIdFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open your email app.
+        /// </summary>
+        public static string AlertHelpEmailFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertHelpEmailFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send an email to {0} instead..
+        /// </summary>
+        public static string AlertHelpEmailFailedBody {
+            get {
+                return ResourceManager.GetString("AlertHelpEmailFailedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't pick a contact.
+        /// </summary>
+        public static string AlertFormPickContactFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertFormPickContactFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't continue.
+        /// </summary>
+        public static string AlertFormContinueFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertFormContinueFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't show the form's result.
+        /// </summary>
+        public static string AlertFormResultFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertFormResultFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The form wasn't sent.
+        /// </summary>
+        public static string AlertFormSendFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertFormSendFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open this value.
+        /// </summary>
+        public static string AlertXmlOpenFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertXmlOpenFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't copy the text.
+        /// </summary>
+        public static string AlertXmlCopyFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertXmlCopyFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't copy the text.
+        /// </summary>
+        public static string AlertScanCopyFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertScanCopyFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the file.
+        /// </summary>
+        public static string AlertFileOpenFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertFileOpenFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't share the image.
+        /// </summary>
+        public static string AlertImageShareFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertImageShareFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't load more applications.
+        /// </summary>
+        public static string AlertApplicationMoreNotLoadedTitle {
+            get {
+                return ResourceManager.GetString("AlertApplicationMoreNotLoadedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't start the application.
+        /// </summary>
+        public static string AlertApplicationNotStartedTitle {
+            get {
+                return ResourceManager.GetString("AlertApplicationNotStartedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't stop the change.
+        /// </summary>
+        public static string AlertChangeContactNotStoppedTitle {
+            get {
+                return ResourceManager.GetString("AlertChangeContactNotStoppedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The change is still going on. Check your connection and try again..
+        /// </summary>
+        public static string AlertChangeContactNotStoppedBody {
+            get {
+                return ResourceManager.GetString("AlertChangeContactNotStoppedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing was sent. Connect to the internet and try again..
+        /// </summary>
+        public static string AlertChangeContactOfflineBody {
+            get {
+                return ResourceManager.GetString("AlertChangeContactOfflineBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The answer couldn't be checked. Nothing was changed on this phone, so try again..
+        /// </summary>
+        public static string AlertIdAnswerUncheckedBody {
+            get {
+                return ResourceManager.GetString("AlertIdAnswerUncheckedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The answer wasn't the one expected. Nothing was changed on this phone..
+        /// </summary>
+        public static string AlertIdAnswerUnexpectedBody {
+            get {
+                return ResourceManager.GetString("AlertIdAnswerUnexpectedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the chat.
+        /// </summary>
+        public static string AlertIdChatNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertIdChatNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't add the contact.
+        /// </summary>
+        public static string AlertIdContactNotAddedTitle {
+            get {
+                return ResourceManager.GetString("AlertIdContactNotAddedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't remove the contact.
+        /// </summary>
+        public static string AlertIdContactNotRemovedTitle {
+            get {
+                return ResourceManager.GetString("AlertIdContactNotRemovedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your contact request wasn't sent.
+        /// </summary>
+        public static string AlertIdContactRequestNotSentTitle {
+            get {
+                return ResourceManager.GetString("AlertIdContactRequestNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You're offline. Connect to the internet and try again..
+        /// </summary>
+        public static string AlertIdContactRequestOfflineBody {
+            get {
+                return ResourceManager.GetString("AlertIdContactRequestOfflineBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The connection was lost while it was being sent. Try again when you're back online..
+        /// </summary>
+        public static string AlertIdContactRequestConnectionLostBody {
+            get {
+                return ResourceManager.GetString("AlertIdContactRequestConnectionLostBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't move your ID.
+        /// </summary>
+        public static string AlertIdMoveFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertIdMoveFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The code for your new phone couldn't be made. Your ID stays on this phone, so try again..
+        /// </summary>
+        public static string AlertIdMoveNoCodeBody {
+            get {
+                return ResourceManager.GetString("AlertIdMoveNoCodeBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open your ID.
+        /// </summary>
+        public static string AlertIdNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertIdNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove {0} from your contacts?.
+        /// </summary>
+        public static string AlertIdRemoveContactTitle {
+            get {
+                return ResourceManager.GetString("AlertIdRemoveContactTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your chat stays until you delete it..
+        /// </summary>
+        public static string AlertIdRemoveContactBody {
+            get {
+                return ResourceManager.GetString("AlertIdRemoveContactBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't report your ID.
+        /// </summary>
+        public static string AlertIdReportFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertIdReportFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't share your ID.
+        /// </summary>
+        public static string AlertIdShareFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertIdShareFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't show your ID.
+        /// </summary>
+        public static string AlertIdShowFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertIdShowFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't start over.
+        /// </summary>
+        public static string AlertIdStartOverFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertIdStartOverFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't stop your Personal ID.
+        /// </summary>
+        public static string AlertIdStopFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertIdStopFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your earlier ID couldn't be checked right now. Nothing was changed, so try again later..
+        /// </summary>
+        public static string AlertIdStopEarlierIdUncheckedBody {
+            get {
+                return ResourceManager.GetString("AlertIdStopEarlierIdUncheckedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app couldn't find it. Nothing was changed..
+        /// </summary>
+        public static string AlertKycApplicationNotFoundBody {
+            get {
+                return ResourceManager.GetString("AlertKycApplicationNotFoundBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Its form couldn't be loaded. Try again later..
+        /// </summary>
+        public static string AlertKycFormNotLoadedBody {
+            get {
+                return ResourceManager.GetString("AlertKycFormNotLoadedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your application wasn't sent.
+        /// </summary>
+        public static string AlertKycApplicationNotSentTitle {
+            get {
+                return ResourceManager.GetString("AlertKycApplicationNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You're offline, so nothing was sent. Connect to the internet and try again..
+        /// </summary>
+        public static string AlertKycNotSentOfflineBody {
+            get {
+                return ResourceManager.GetString("AlertKycNotSentOfflineBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing was sent. Try again later..
+        /// </summary>
+        public static string AlertKycNotSentTryLaterBody {
+            get {
+                return ResourceManager.GetString("AlertKycNotSentTryLaterBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app couldn't sign it, so nothing was sent. Try again later..
+        /// </summary>
+        public static string AlertKycNotSignedBody {
+            get {
+                return ResourceManager.GetString("AlertKycNotSignedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't confirm that your application was sent.
+        /// </summary>
+        public static string AlertKycSendNotConfirmedTitle {
+            get {
+                return ResourceManager.GetString("AlertKycSendNotConfirmedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The answer didn't match your application. Try again later..
+        /// </summary>
+        public static string AlertKycSendNotConfirmedBody {
+            get {
+                return ResourceManager.GetString("AlertKycSendNotConfirmedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't clear the document's details.
+        /// </summary>
+        public static string AlertKycDocumentDetailsNotClearedTitle {
+            get {
+                return ResourceManager.GetString("AlertKycDocumentDetailsNotClearedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can't apply yet.
+        /// </summary>
+        public static string AlertKycCantApplyYetTitle {
+            get {
+                return ResourceManager.GetString("AlertKycCantApplyYetTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your application is no longer valid.
+        /// </summary>
+        public static string AlertKycApplicationObsoletedTitle {
+            get {
+                return ResourceManager.GetString("AlertKycApplicationObsoletedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your application was marked as misused.
+        /// </summary>
+        public static string AlertKycApplicationCompromisedTitle {
+            get {
+                return ResourceManager.GetString("AlertKycApplicationCompromisedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your application was rejected.
+        /// </summary>
+        public static string AlertKycApplicationRejectedTitle {
+            get {
+                return ResourceManager.GetString("AlertKycApplicationRejectedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your details are kept here, so you can check them and send a new application..
+        /// </summary>
+        public static string AlertKycApplicationEndedBody {
+            get {
+                return ResourceManager.GetString("AlertKycApplicationEndedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't confirm your phone and email.
+        /// </summary>
+        public static string AlertKycContactCheckNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertKycContactCheckNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your new application wasn't sent.
+        /// </summary>
+        public static string AlertKycReplacementNotSentTitle {
+            get {
+                return ResourceManager.GetString("AlertKycReplacementNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't check your application.
+        /// </summary>
+        public static string AlertKycStatusNotLoadedTitle {
+            get {
+                return ResourceManager.GetString("AlertKycStatusNotLoadedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your request wasn't sent.
+        /// </summary>
+        public static string AlertKycReviewRequestNotSentTitle {
+            get {
+                return ResourceManager.GetString("AlertKycReviewRequestNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The service's details couldn't be read. Try another way, or try again later..
+        /// </summary>
+        public static string AlertKycServiceUnreachableBody {
+            get {
+                return ResourceManager.GetString("AlertKycServiceUnreachableBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Camera access is off.
+        /// </summary>
+        public static string AlertKycCameraOffTitle {
+            get {
+                return ResourceManager.GetString("AlertKycCameraOffTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't take the photo.
+        /// </summary>
+        public static string AlertKycPhotoNotTakenTitle {
+            get {
+                return ResourceManager.GetString("AlertKycPhotoNotTakenTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't start the camera.
+        /// </summary>
+        public static string AlertKycCameraNotStartedTitle {
+            get {
+                return ResourceManager.GetString("AlertKycCameraNotStartedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Try again in a moment. If it still doesn't start, restart your phone..
+        /// </summary>
+        public static string AlertKycCameraNotStartedBody {
+            get {
+                return ResourceManager.GetString("AlertKycCameraNotStartedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't add the photo.
+        /// </summary>
+        public static string AlertKycPhotoNotAddedTitle {
+            get {
+                return ResourceManager.GetString("AlertKycPhotoNotAddedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Withdraw your application?.
+        /// </summary>
+        public static string AlertKycWithdrawTitle {
+            get {
+                return ResourceManager.GetString("AlertKycWithdrawTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID provider stops checking it. This can't be undone, but you can apply again later..
+        /// </summary>
+        public static string AlertKycWithdrawBody {
+            get {
+                return ResourceManager.GetString("AlertKycWithdrawBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your application wasn't withdrawn.
+        /// </summary>
+        public static string AlertKycNotWithdrawnTitle {
+            get {
+                return ResourceManager.GetString("AlertKycNotWithdrawnTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The page wasn't opened.
+        /// </summary>
+        public static string AlertKycServicePageNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertKycServicePageNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No code was sent. Connect to the internet and try again..
+        /// </summary>
+        public static string AlertKycCodeOfflineBody {
+            get {
+                return ResourceManager.GetString("AlertKycCodeOfflineBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No code was sent to your phone.
+        /// </summary>
+        public static string AlertKycPhoneCodeNotSentTitle {
+            get {
+                return ResourceManager.GetString("AlertKycPhoneCodeNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No code was sent to your email.
+        /// </summary>
+        public static string AlertKycEMailCodeNotSentTitle {
+            get {
+                return ResourceManager.GetString("AlertKycEMailCodeNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wait a moment, then try again..
+        /// </summary>
+        public static string AlertKycCodeNotSentBody {
+            get {
+                return ResourceManager.GetString("AlertKycCodeNotSentBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't read the tag.
+        /// </summary>
+        public static string AlertNfcTagNotReadTitle {
+            get {
+                return ResourceManager.GetString("AlertNfcTagNotReadTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Link written to the tag.
+        /// </summary>
+        public static string AlertNfcTagWrittenDone {
+            get {
+                return ResourceManager.GetString("AlertNfcTagWrittenDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't write to the tag.
+        /// </summary>
+        public static string AlertNfcTagNotWrittenTitle {
+            get {
+                return ResourceManager.GetString("AlertNfcTagNotWrittenTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The tag may be locked, or too small for the link. Try another tag..
+        /// </summary>
+        public static string AlertNfcTagNotWrittenBody {
+            get {
+                return ResourceManager.GetString("AlertNfcTagNotWrittenBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't share NFC.xml.
+        /// </summary>
+        public static string AlertNfcFileNotSharedTitle {
+            get {
+                return ResourceManager.GetString("AlertNfcFileNotSharedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Are you sure?.
+        /// </summary>
+        public static string AlertAppAreYouSureTitle {
+            get {
+                return ResourceManager.GetString("AlertAppAreYouSureTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Close app.
+        /// </summary>
+        public static string AlertAppCloseAppAction {
+            get {
+                return ResourceManager.GetString("AlertAppCloseAppAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Finish signing up first, then open the link again..
+        /// </summary>
+        public static string AlertAppFinishSignUpBody {
+            get {
+                return ResourceManager.GetString("AlertAppFinishSignUpBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can now scan other people's IDs.
+        /// </summary>
+        public static string AlertAppIdScanUnlockedTitle {
+            get {
+                return ResourceManager.GetString("AlertAppIdScanUnlockedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan the code on someone else's ID to ask for more details about them..
+        /// </summary>
+        public static string AlertAppIdScanUnlockedBody {
+            get {
+                return ResourceManager.GetString("AlertAppIdScanUnlockedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the link.
+        /// </summary>
+        public static string AlertAppLinkNotOpenedTitle {
+            get {
+                return ResourceManager.GetString("AlertAppLinkNotOpenedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app needs to restart.
+        /// </summary>
+        public static string AlertAppRepairRestartTitle {
+            get {
+                return ResourceManager.GetString("AlertAppRepairRestartTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Some saved data needs a repair, often because the app wasn't closed properly. The app closes now and repairs it when you open it again..
+        /// </summary>
+        public static string AlertAppRepairRestartBody {
+            get {
+                return ResourceManager.GetString("AlertAppRepairRestartBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open your application.
+        /// </summary>
+        public static string AlertHomeOpenApplicationFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertHomeOpenApplicationFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open your ID.
+        /// </summary>
+        public static string AlertHomeOpenIdFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertHomeOpenIdFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open the request.
+        /// </summary>
+        public static string AlertHomeOpenRequestFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertHomeOpenRequestFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't start a request for credits.
+        /// </summary>
+        public static string AlertHomeRequestMoneyFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertHomeRequestMoneyFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't scan the code.
+        /// </summary>
+        public static string AlertHomeScanFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertHomeScanFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your request may still have gone through. Check before you try again..
+        /// </summary>
+        public static string AlertNetworkMayHaveGoneThroughBody {
+            get {
+                return ResourceManager.GetString("AlertNetworkMayHaveGoneThroughBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Connect to the internet and try again. Nothing was sent..
+        /// </summary>
+        public static string AlertNetworkOfflineBody {
+            get {
+                return ResourceManager.GetString("AlertNetworkOfflineBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The request didn't go through.
+        /// </summary>
+        public static string AlertNetworkRequestFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertNetworkRequestFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The request didn't finish.
+        /// </summary>
+        public static string AlertNetworkStoppedTitle {
+            get {
+                return ResourceManager.GetString("AlertNetworkStoppedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The server didn't answer in time.
+        /// </summary>
+        public static string AlertNetworkTimedOutTitle {
+            get {
+                return ResourceManager.GetString("AlertNetworkTimedOutTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't create your account.
+        /// </summary>
+        public static string AlertOnboardingAccountFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertOnboardingAccountFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your account wasn't moved.
+        /// </summary>
+        public static string AlertOnboardingAccountNotMovedTitle {
+            get {
+                return ResourceManager.GetString("AlertOnboardingAccountNotMovedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your application was turned down.
+        /// </summary>
+        public static string AlertOnboardingApplicationRejectedTitle {
+            get {
+                return ResourceManager.GetString("AlertOnboardingApplicationRejectedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm your phone number again to send a new application..
+        /// </summary>
+        public static string AlertOnboardingApplicationRejectedBody {
+            get {
+                return ResourceManager.GetString("AlertOnboardingApplicationRejectedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The code wasn't sent.
+        /// </summary>
+        public static string AlertOnboardingCodeNotSentTitle {
+            get {
+                return ResourceManager.GetString("AlertOnboardingCodeNotSentTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't go on to the next step.
+        /// </summary>
+        public static string AlertOnboardingCodeStepFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertOnboardingCodeStepFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check the address and your connection, then try again..
+        /// </summary>
+        public static string AlertOnboardingEmailCodeNotSentBody {
+            get {
+                return ResourceManager.GetString("AlertOnboardingEmailCodeNotSentBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check the number and your connection, then try again..
+        /// </summary>
+        public static string AlertOnboardingPhoneCodeNotSentBody {
+            get {
+                return ResourceManager.GetString("AlertOnboardingPhoneCodeNotSentBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your ID can't be used.
+        /// </summary>
+        public static string AlertOnboardingIdUnusableTitle {
+            get {
+                return ResourceManager.GetString("AlertOnboardingIdUnusableTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It was reported as misused. Confirm your phone number again to get a new one..
+        /// </summary>
+        public static string AlertOnboardingIdMisusedBody {
+            get {
+                return ResourceManager.GetString("AlertOnboardingIdMisusedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It was closed. Confirm your phone number again to get a new one..
+        /// </summary>
+        public static string AlertOnboardingIdClosedBody {
+            get {
+                return ResourceManager.GetString("AlertOnboardingIdClosedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't use the invite code.
+        /// </summary>
+        public static string AlertOnboardingInviteFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertOnboardingInviteFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The code isn't complete or isn't valid. Check it, or ask for a new one..
+        /// </summary>
+        public static string AlertOnboardingInviteInvalidBody {
+            get {
+                return ResourceManager.GetString("AlertOnboardingInviteInvalidBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The invite code wasn't used.
+        /// </summary>
+        public static string AlertOnboardingInviteNotUsedTitle {
+            get {
+                return ResourceManager.GetString("AlertOnboardingInviteNotUsedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An invite code can only be used at the start of sign-up, before this phone has an account..
+        /// </summary>
+        public static string AlertOnboardingInviteTooLateBody {
+            get {
+                return ResourceManager.GetString("AlertOnboardingInviteTooLateBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The invite couldn't be read. Check your connection, then try the code again..
+        /// </summary>
+        public static string AlertOnboardingInviteUnreachableBody {
+            get {
+                return ResourceManager.GetString("AlertOnboardingInviteUnreachableBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't move your account.
+        /// </summary>
+        public static string AlertOnboardingMoveFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertOnboardingMoveFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No code was sent. Connect to the internet and try again..
+        /// </summary>
+        public static string AlertOnboardingNoCodeOfflineBody {
+            get {
+                return ResourceManager.GetString("AlertOnboardingNoCodeOfflineBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No provider is chosen for your account. Go back to the start of sign-up and try again..
+        /// </summary>
+        public static string AlertOnboardingNoProviderBody {
+            get {
+                return ResourceManager.GetString("AlertOnboardingNoProviderBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Some older IDs weren't closed.
+        /// </summary>
+        public static string AlertOnboardingOldIdsOpenTitle {
+            get {
+                return ResourceManager.GetString("AlertOnboardingOldIdsOpenTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't start sign-up.
+        /// </summary>
+        public static string AlertOnboardingStartFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertOnboardingStartFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You used a test code.
+        /// </summary>
+        public static string AlertOnboardingTestCodeTitle {
+            get {
+                return ResourceManager.GetString("AlertOnboardingTestCodeTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app stops working in about a week. Then you'll need to install it again to keep using it..
+        /// </summary>
+        public static string AlertOnboardingTestCodeBody {
+            get {
+                return ResourceManager.GetString("AlertOnboardingTestCodeBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't switch to a test number.
+        /// </summary>
+        public static string AlertOnboardingTestNumberTitle {
+            get {
+                return ResourceManager.GetString("AlertOnboardingTestNumberTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your number was confirmed with a real code, so a test number can't take its place..
+        /// </summary>
+        public static string AlertOnboardingTestNumberBody {
+            get {
+                return ResourceManager.GetString("AlertOnboardingTestNumberBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to PIN changed.
+        /// </summary>
+        public static string AlertPinChangeDone {
+            get {
+                return ResourceManager.GetString("AlertPinChangeDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't change your PIN.
+        /// </summary>
+        public static string AlertPinChangeFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertPinChangeFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your PIN wasn't changed. Check your connection, then try again..
+        /// </summary>
+        public static string AlertPinChangeFailedBody {
+            get {
+                return ResourceManager.GetString("AlertPinChangeFailedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Wrong current PIN.
+        /// </summary>
+        public static string AlertPinChangeWrongPinTitle {
+            get {
+                return ResourceManager.GetString("AlertPinChangeWrongPinTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your PIN wasn't changed. You have {0} more tries before the app locks..
+        /// </summary>
+        public static string AlertPinChangeTriesLeftBody {
+            get {
+                return ResourceManager.GetString("AlertPinChangeTriesLeftBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your PIN wasn't changed. You have one more try before the app locks..
+        /// </summary>
+        public static string AlertPinChangeLastTryBody {
+            get {
+                return ResourceManager.GetString("AlertPinChangeLastTryBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't show the answer to your request.
+        /// </summary>
+        public static string AlertServerAnswerFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertServerAnswerFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't copy the details.
+        /// </summary>
+        public static string AlertServerCopyFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertServerCopyFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send an email to {0} instead..
+        /// </summary>
+        public static string AlertServerEmailInsteadBody {
+            get {
+                return ResourceManager.GetString("AlertServerEmailInsteadBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't save a change to your ID.
+        /// </summary>
+        public static string AlertServerIdUpdateFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertServerIdUpdateFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't open your email app.
+        /// </summary>
+        public static string AlertServerNoEmailAppTitle {
+            get {
+                return ResourceManager.GetString("AlertServerNoEmailAppTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't start the PIN change.
+        /// </summary>
+        public static string AlertSettingsChangePinFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertSettingsChangePinFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't change the language.
+        /// </summary>
+        public static string AlertSettingsLanguageFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertSettingsLanguageFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There's no PIN yet.
+        /// </summary>
+        public static string AlertSettingsNoPinTitle {
+            get {
+                return ResourceManager.GetString("AlertSettingsNoPinTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose a PIN before you stop unlocking with your fingerprint or face..
+        /// </summary>
+        public static string AlertSettingsNoPinBody {
+            get {
+                return ResourceManager.GetString("AlertSettingsNoPinBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't share your ID.
+        /// </summary>
+        public static string AlertSettingsShareIdFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertSettingsShareIdFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete application.
+        /// </summary>
+        public static string AlertStorageDeleteApplicationAction {
+            get {
+                return ResourceManager.GetString("AlertStorageDeleteApplicationAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't delete the application.
+        /// </summary>
+        public static string AlertStorageDeleteApplicationFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertStorageDeleteApplicationFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't free up space.
+        /// </summary>
+        public static string AlertStorageFreeUpFailedTitle {
+            get {
+                return ResourceManager.GetString("AlertStorageFreeUpFailedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your PIN wasn't changed..
+        /// </summary>
+        public static string AlertPinChangeNotChangedBody {
+            get {
+                return ResourceManager.GetString("AlertPinChangeNotChangedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The contract may have been created.
+        /// </summary>
+        public static string AlertContractMaybeCreatedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractMaybeCreatedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The server didn't answer in time. Check your contracts before you try again..
+        /// </summary>
+        public static string AlertContractMaybeCreatedBody {
+            get {
+                return ResourceManager.GetString("AlertContractMaybeCreatedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open this link?.
+        /// </summary>
+        public static string AlertLinkOpenTitle {
+            get {
+                return ResourceManager.GetString("AlertLinkOpenTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to It opens outside the app. Only open it if you trust where it came from..
+        /// </summary>
+        public static string AlertLinkOpenBody {
+            get {
+                return ResourceManager.GetString("AlertLinkOpenBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open link.
+        /// </summary>
+        public static string AlertLinkOpenAction {
+            get {
+                return ResourceManager.GetString("AlertLinkOpenAction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app doesn't know this kind of code or link..
+        /// </summary>
+        public static string AlertLinkNotRecognizedBody {
+            get {
+                return ResourceManager.GetString("AlertLinkNotRecognizedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You need a valid Basic ID or Personal ID to open this link..
+        /// </summary>
+        public static string AlertLinkNeedsIdBody {
+            get {
+                return ResourceManager.GetString("AlertLinkNeedsIdBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The app couldn't reach what the link points to. Try again in a moment..
+        /// </summary>
+        public static string AlertLinkUnreachableBody {
+            get {
+                return ResourceManager.GetString("AlertLinkUnreachableBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Try again in a moment, or ask the sender for a new link..
+        /// </summary>
+        public static string AlertLinkNotOpenedBody {
+            get {
+                return ResourceManager.GetString("AlertLinkNotOpenedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Getting the payment service's terms.
+        /// </summary>
+        public static string ContractServiceTermsWaiting {
+            get {
+                return ResourceManager.GetString("ContractServiceTermsWaiting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Offer from the payment service.
+        /// </summary>
+        public static string ContractServiceOfferLabel {
+            get {
+                return ResourceManager.GetString("ContractServiceOfferLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose an offer.
+        /// </summary>
+        public static string ContractServiceOfferPlaceholder {
+            get {
+                return ResourceManager.GetString("ContractServiceOfferPlaceholder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Offer {0}.
+        /// </summary>
+        public static string ContractServiceOfferNumbered {
+            get {
+                return ResourceManager.GetString("ContractServiceOfferNumbered", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose an offer first.
+        /// </summary>
+        public static string AlertContractOfferMissingTitle {
+            get {
+                return ResourceManager.GetString("AlertContractOfferMissingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The payment service has more than one offer. Choose one at the top of the form, and its values are filled in..
+        /// </summary>
+        public static string AlertContractOfferMissingBody {
+            get {
+                return ResourceManager.GetString("AlertContractOfferMissingBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't get the payment service's terms.
+        /// </summary>
+        public static string AlertContractTermsNotReceivedTitle {
+            get {
+                return ResourceManager.GetString("AlertContractTermsNotReceivedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The contract needs them, so it was closed and nothing was signed. Try again in a moment..
+        /// </summary>
+        public static string AlertContractTermsNotReceivedBody {
+            get {
+                return ResourceManager.GetString("AlertContractTermsNotReceivedBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The payment service's terms don't fit the contract.
+        /// </summary>
+        public static string AlertContractTermsNotFitTitle {
+            get {
+                return ResourceManager.GetString("AlertContractTermsNotFitTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to These fields couldn't be filled in: {0}. The contract was closed, so nothing was signed..
+        /// </summary>
+        public static string AlertContractTermsNotFitBody {
+            get {
+                return ResourceManager.GetString("AlertContractTermsNotFitBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The contract couldn't be filled in.
+        /// </summary>
+        public static string AlertContractValuesNotFitTitle {
+            get {
+                return ResourceManager.GetString("AlertContractValuesNotFitTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The values it came with don't fit these fields: {0}. The contract was closed, so nothing was signed..
+        /// </summary>
+        public static string AlertContractValuesNotFitBody {
+            get {
+                return ResourceManager.GetString("AlertContractValuesNotFitBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The offer couldn't be filled in.
+        /// </summary>
+        public static string AlertContractOfferNotFilledTitle {
+            get {
+                return ResourceManager.GetString("AlertContractOfferNotFilledTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The contract was closed, so nothing was signed. Try again in a moment..
+        /// </summary>
+        public static string AlertContractOfferNotFilledBody {
+            get {
+                return ResourceManager.GetString("AlertContractOfferNotFilledBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Updated {0}.
+        /// </summary>
+        public static string WalletBalanceUpdated {
+            get {
+                return ResourceManager.GetString("WalletBalanceUpdated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You're offline, so this may not be your latest balance..
+        /// </summary>
+        public static string WalletBalanceOfflineNote {
+            get {
+                return ResourceManager.GetString("WalletBalanceOfflineNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add {0} as a contact?.
+        /// </summary>
+        public static string IdRequestAddContactTitle {
+            get {
+                return ResourceManager.GetString("IdRequestAddContactTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add them as a contact?.
+        /// </summary>
+        public static string IdRequestAddContactTitleUnnamed {
+            get {
+                return ResourceManager.GetString("IdRequestAddContactTitleUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to They're asked to share their ID, and they see yours..
+        /// </summary>
+        public static string IdRequestAddContactBody {
+            get {
+                return ResourceManager.GetString("IdRequestAddContactBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add {0} as a contact.
+        /// </summary>
+        public static string IdRequestAddContactDetails {
+            get {
+                return ResourceManager.GetString("IdRequestAddContactDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add them as a contact.
+        /// </summary>
+        public static string IdRequestAddContactDetailsUnnamed {
+            get {
+                return ResourceManager.GetString("IdRequestAddContactDetailsUnnamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} asks to see your ID and add you as a contact.
+        /// </summary>
+        public static string PetitionIdentityAsksAddContact {
+            get {
+                return ResourceManager.GetString("PetitionIdentityAsksAddContact", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Share my ID and add.
+        /// </summary>
+        public static string PetitionShareMyIdAndAdd {
+            get {
+                return ResourceManager.GetString("PetitionShareMyIdAndAdd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See what you share.
+        /// </summary>
+        public static string IdSeeWhatYouShare {
+            get {
+                return ResourceManager.GetString("IdSeeWhatYouShare", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What you share.
+        /// </summary>
+        public static string IdWhatYouShareTitle {
+            get {
+                return ResourceManager.GetString("IdWhatYouShareTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Everything on your ID. They can keep a copy..
+        /// </summary>
+        public static string IdWhatYouShareBody {
+            get {
+                return ResourceManager.GetString("IdWhatYouShareBody", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send request.
+        /// </summary>
+        public static string IdRequestSend {
+            get {
+                return ResourceManager.GetString("IdRequestSend", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Request sent to {0}.
+        /// </summary>
+        public static string IdRequestSentTo {
+            get {
+                return ResourceManager.GetString("IdRequestSentTo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Request sent.
+        /// </summary>
+        public static string IdRequestSentToast {
+            get {
+                return ResourceManager.GetString("IdRequestSentToast", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your whole ID.
+        /// </summary>
+        public static string PetitionIdentityWholeId {
+            get {
+                return ResourceManager.GetString("PetitionIdentityWholeId", resourceCulture);
+            }
+        }
+
+		/// <summary>
+		/// Looks up a localized string similar to Your contract was saved. {0}.
+		/// </summary>
+		public static string AlertContractSavedBody => ResourceManager.GetString("AlertContractSavedBody", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to More than {0} and less than {1}.
+		/// </summary>
+		public static string ParameterAboveBelow => ResourceManager.GetString("ParameterAboveBelow", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to More than {0} and up to {1}.
+		/// </summary>
+		public static string ParameterAboveThrough => ResourceManager.GetString("ParameterAboveThrough", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to At least {0} and less than {1}.
+		/// </summary>
+		public static string ParameterAtLeastBelow => ResourceManager.GetString("ParameterAtLeastBelow", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to After {0} and before {1}.
+		/// </summary>
+		public static string ParameterAfterBefore => ResourceManager.GetString("ParameterAfterBefore", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to After {0}, up to and including {1}.
+		/// </summary>
+		public static string ParameterAfterThrough => ResourceManager.GetString("ParameterAfterThrough", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to From {0} to just before {1}.
+		/// </summary>
+		public static string ParameterFromBefore => ResourceManager.GetString("ParameterFromBefore", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to 1 character.
+		/// </summary>
+		public static string ParameterOneCharacter => ResourceManager.GetString("ParameterOneCharacter", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to At least 1 character.
+		/// </summary>
+		public static string ParameterAtLeastOneCharacter => ResourceManager.GetString("ParameterAtLeastOneCharacter", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Up to 1 character.
+		/// </summary>
+		public static string ParameterAtMostOneCharacter => ResourceManager.GetString("ParameterAtMostOneCharacter", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Exactly {0} characters.
+		/// </summary>
+		public static string ParameterExactLength => ResourceManager.GetString("ParameterExactLength", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Missing from your ID.
+		/// </summary>
+		public static string ContractMissingIdDetails => ResourceManager.GetString("ContractMissingIdDetails", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Check “{0}” on your ID.
+		/// </summary>
+		public static string ContractErrorInvalidIdDetail => ResourceManager.GetString("ContractErrorInvalidIdDetail", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Try again later. If the problem continues, contact support.
+		/// </summary>
+		public static string ContractErrorTryLater => ResourceManager.GetString("ContractErrorTryLater", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to We didn’t get a reply. Check the contract before trying again.
+		/// </summary>
+		public static string ContractErrorNoReply => ResourceManager.GetString("ContractErrorNoReply", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Scan another document.
+		/// </summary>
+		public static string KycDocumentMrzScannerAnotherDocumentAction => ResourceManager.GetString("KycDocumentMrzScannerAnotherDocumentAction", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Use good light, avoid glare and hold the phone parallel to the document.
+		/// </summary>
+		public static string KycDocumentMrzScannerHelpDetail => ResourceManager.GetString("KycDocumentMrzScannerHelpDetail", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Having trouble?.
+		/// </summary>
+		public static string KycDocumentMrzScannerHelpStatus => ResourceManager.GetString("KycDocumentMrzScannerHelpStatus", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Document details captured.
+		/// </summary>
+		public static string KycDocumentMrzScannerSuccessDetail => ResourceManager.GetString("KycDocumentMrzScannerSuccessDetail", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Got it.
+		/// </summary>
+		public static string KycDocumentMrzScannerSuccessStatus => ResourceManager.GetString("KycDocumentMrzScannerSuccessStatus", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Keep the document flat and the bottom lines sharp.
+		/// </summary>
+		public static string KycDocumentMrzScannerTryAgainDetail => ResourceManager.GetString("KycDocumentMrzScannerTryAgainDetail", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Nothing was read. Try again when you're ready.
+		/// </summary>
+		public static string KycTravelDocumentNfcCancelledDescription => ResourceManager.GetString("KycTravelDocumentNfcCancelledDescription", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Scan cancelled.
+		/// </summary>
+		public static string KycTravelDocumentNfcCancelledTitle => ResourceManager.GetString("KycTravelDocumentNfcCancelledTitle", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Checking your document….
+		/// </summary>
+		public static string KycTravelDocumentNfcCheckingDocument => ResourceManager.GetString("KycTravelDocumentNfcCheckingDocument", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Checking document security….
+		/// </summary>
+		public static string KycTravelDocumentNfcCheckingSecurity => ResourceManager.GetString("KycTravelDocumentNfcCheckingSecurity", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Chip found.
+		/// </summary>
+		public static string KycTravelDocumentNfcDetected => ResourceManager.GetString("KycTravelDocumentNfcDetected", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Couldn't read the chip.
+		/// </summary>
+		public static string KycTravelDocumentNfcErrorTitle => ResourceManager.GetString("KycTravelDocumentNfcErrorTitle", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Can't find the chip? Remove any phone case and slide the card slowly across the back of your phone.
+		/// </summary>
+		public static string KycTravelDocumentNfcHelpIdCard => ResourceManager.GetString("KycTravelDocumentNfcHelpIdCard", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Can't find the chip? Remove any phone case and try the front cover, back cover, or photo page.
+		/// </summary>
+		public static string KycTravelDocumentNfcHelpPassport => ResourceManager.GetString("KycTravelDocumentNfcHelpPassport", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Getting ready.
+		/// </summary>
+		public static string KycTravelDocumentNfcPreparingTitle => ResourceManager.GetString("KycTravelDocumentNfcPreparingTitle", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Hold your ID card against the back of your phone.
+		/// </summary>
+		public static string KycTravelDocumentNfcReadyIdCard => ResourceManager.GetString("KycTravelDocumentNfcReadyIdCard", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Hold your passport against the back of your phone.
+		/// </summary>
+		public static string KycTravelDocumentNfcReadyPassport => ResourceManager.GetString("KycTravelDocumentNfcReadyPassport", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Opening a secure connection….
+		/// </summary>
+		public static string KycTravelDocumentNfcSecuring => ResourceManager.GetString("KycTravelDocumentNfcSecuring", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Scan cancelled.
+		/// </summary>
+		public static string TravelDocumentScan_IosNfcCancelled => ResourceManager.GetString("TravelDocumentScan_IosNfcCancelled", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to 🔵 🔵 ⚪ Checking your document. Keep holding still.
+		/// </summary>
+		public static string TravelDocumentScan_IosNfcCheckingDocument => ResourceManager.GetString("TravelDocumentScan_IosNfcCheckingDocument", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to 🔵 🔵 ⚪ Checking document security. Keep holding still.
+		/// </summary>
+		public static string TravelDocumentScan_IosNfcCheckingSecurity => ResourceManager.GetString("TravelDocumentScan_IosNfcCheckingSecurity", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Connection lost. Keep your iPhone against the document and try again.
+		/// </summary>
+		public static string TravelDocumentScan_IosNfcConnectionLost => ResourceManager.GetString("TravelDocumentScan_IosNfcConnectionLost", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to 🔵 ⚪ ⚪ Chip found. Keep holding still.
+		/// </summary>
+		public static string TravelDocumentScan_IosNfcDetected => ResourceManager.GetString("TravelDocumentScan_IosNfcDetected", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Could not read your document. Please try again.
+		/// </summary>
+		public static string TravelDocumentScan_IosNfcFailed => ResourceManager.GetString("TravelDocumentScan_IosNfcFailed", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to ⚪ ⚪ ⚪ Hold the top of your iPhone against the ID card.
+		/// </summary>
+		public static string TravelDocumentScan_IosNfcIntroIdCard => ResourceManager.GetString("TravelDocumentScan_IosNfcIntroIdCard", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to ⚪ ⚪ ⚪ Hold the top of your iPhone against the passport cover.
+		/// </summary>
+		public static string TravelDocumentScan_IosNfcIntroPassport => ResourceManager.GetString("TravelDocumentScan_IosNfcIntroPassport", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to 🔵 🔵 ⚪ Reading your document. Keep holding still.
+		/// </summary>
+		public static string TravelDocumentScan_IosNfcReading => ResourceManager.GetString("TravelDocumentScan_IosNfcReading", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Trying another scan method. Keep your document ready.
+		/// </summary>
+		public static string TravelDocumentScan_IosNfcRetrying => ResourceManager.GetString("TravelDocumentScan_IosNfcRetrying", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to 🔵 🔵 🔵 Document read. You can move your iPhone.
+		/// </summary>
+		public static string TravelDocumentScan_IosNfcSuccess => ResourceManager.GetString("TravelDocumentScan_IosNfcSuccess", resourceCulture);
+
+		/// <summary>
+		/// Looks up a localized string similar to Scan timed out. Keep your iPhone against the document and try again.
+		/// </summary>
+		public static string TravelDocumentScan_IosNfcTimedOut => ResourceManager.GetString("TravelDocumentScan_IosNfcTimedOut", resourceCulture);
     }
 }

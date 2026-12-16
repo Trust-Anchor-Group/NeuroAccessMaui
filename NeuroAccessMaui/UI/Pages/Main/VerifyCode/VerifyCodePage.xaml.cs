@@ -14,10 +14,24 @@ namespace NeuroAccessMaui.UI.Pages.Main.VerifyCode
 		/// Creates a new instance of the <see cref="VerifyCodePage"/> class.
 		/// </summary>
 		public VerifyCodePage()
+			: this(new VerifyCodeViewModel(ServiceRef.NavigationService.PopLatestArgs<VerifyCodeNavigationArgs>()))
+		{
+		}
+
+		/// <summary>
+		/// Creates the shared verification screen with an explicitly supplied view model without changing navigation construction.
+		/// </summary>
+		/// <param name="ViewModel">The view model used by the verification screen.</param>
+		/// <returns>A verification screen bound to the supplied view model.</returns>
+		public static VerifyCodePage CreateWithViewModel(VerifyCodeViewModel ViewModel)
+		{
+			ArgumentNullException.ThrowIfNull(ViewModel);
+			return new VerifyCodePage(ViewModel);
+		}
+
+		private VerifyCodePage(VerifyCodeViewModel ViewModel)
 		{
 			this.InitializeComponent();
-
-			VerifyCodeViewModel ViewModel = new(ServiceRef.NavigationService.PopLatestArgs<VerifyCodeNavigationArgs>());
 			this.ContentPageModel = ViewModel;
 
 			this.innerLabels = [
@@ -66,7 +80,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.VerifyCode
 				}
 				else
 				{
-					this.innerLabels[i].Text = "0\u2060"; // Added a "zero width no-break space" to make the disabled state to work right :)
+					this.innerLabels[i].Text = "0\ufeff"; // Added a "zero width no-break space" to make the disabled state to work right :)
 					VisualStateManager.GoToState(this.innerLabels[i], VisualStateManager.CommonStates.Disabled);
 				}
 			}

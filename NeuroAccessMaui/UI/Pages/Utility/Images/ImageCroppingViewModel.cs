@@ -1,7 +1,7 @@
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.UI.Controls;
-using System.Threading.Tasks;
 using Waher.Content.QR.Serialization;
 
 namespace NeuroAccessMaui.UI.Pages.Utility.Images
@@ -23,6 +23,12 @@ namespace NeuroAccessMaui.UI.Pages.Utility.Images
 		/// </summary>
 		[ObservableProperty]
 		private ImageCropperView? imageCropperView;
+
+		/// <summary>
+		/// If the cropper is closing, after Continue, Cancel or the phone's back button. Further taps are ignored, so the
+		/// cropper closes once and never also closes the page under it.
+		/// </summary>
+		private bool isClosing;
 
 		/// <summary>
 		/// Initializes a new instance of the <see cref="ImageCroppingViewModel"/> class.
@@ -66,17 +72,30 @@ namespace NeuroAccessMaui.UI.Pages.Utility.Images
 		[RelayCommand]
 		private async Task CropAsync()
 		{
-			if (this.ImageCropperView is null || this.args is null)
+			if (this.ImageCropperView is null || this.args is null || this.isClosing)
 				return;
-				
+
+			this.isClosing = true;
+
 			//Run the crop operation on a background thread.
-			await Task.Run(() => 
+			await Task.Run(() =>
 			{
-				byte[]? CroppedResult = this.ImageCropperView.PerformCrop();
-				this.args.CompletionSource?.TrySetResult(CroppedResult);
+				// No photo is the answer for Cancel, so a crop that gives none, or fails, is passed on as an error.
+				try
+				{
+					byte[]? CroppedResult = this.ImageCropperView.PerformCrop();
+					if (CroppedResult is null)
+						this.args.CompletionSource?.TrySetException(new InvalidOperationException("The photo could not be cropped."));
+					else
+						this.args.CompletionSource?.TrySetResult(CroppedResult);
+				}
+				catch (Exception Ex)
+				{
+					this.args.CompletionSource?.TrySetException(Ex);
+				}
 			});
 			// Then pop navigation.
-			await this.GoBack();
+			await base.GoBack();
 		}
 
 		/// <summary>
@@ -84,10 +103,35 @@ namespace NeuroAccessMaui.UI.Pages.Utility.Images
 		/// </summary>
 		/// <returns>A task representing the asynchronous cancel operation.</returns>
 		[RelayCommand]
-		private async Task CancelAsync()
+		private Task CancelAsync()
 		{
-			this.args?.CompletionSource?.SetResult(null);
-			await this.GoBack();
+			return this.GoBack();
+		}
+
+		/// <summary>
+		/// Closes the cropper. When no photo was cropped, as with Cancel or the phone's back button, it returns no photo, so
+		/// the page that opened the cropper keeps what it had.
+		/// </summary>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		public override async Task GoBack()
+		{
+			if (this.isClosing)
+				return;
+
+			this.isClosing = true;
+			this.args?.CompletionSource?.TrySetResult(null);
+			await base.GoBack();
+		}
+
+		/// <summary>
+		/// Returns no photo when the cropper is removed without being closed, such as when the app goes back to its start, so
+		/// the page that opened it never waits for ever.
+		/// </summary>
+		/// <returns>A task representing the asynchronous operation.</returns>
+		public override Task OnDisposeAsync()
+		{
+			this.args?.CompletionSource?.TrySetResult(null);
+			return base.OnDisposeAsync();
 		}
 
 		/// <summary>

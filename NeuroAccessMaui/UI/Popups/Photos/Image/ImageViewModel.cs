@@ -34,15 +34,15 @@ namespace NeuroAccessMaui.UI.Popups.Photos.Image
 		private bool isSwipeEnabled;
 
 		/// <summary>
-		/// Loads the attachments photos, if there are any.
+		/// Loads the photos of an ID, if there are any. <see cref="PhotosLoader"/> loads only photos it can check.
 		/// </summary>
-		/// <param name="attachments">The attachments to load.</param>
-		public void LoadPhotos(Attachment[] attachments)
+		/// <param name="Identity">The ID.</param>
+		public void LoadPhotos(LegalIdentity Identity)
 		{
 			this.photosLoader.CancelLoadPhotos();
 			this.IsSwipeEnabled = false;
 
-			_ = this.photosLoader.LoadPhotos(attachments, SignWith.LatestApprovedIdOrCurrentKeys, () =>
+			_ = this.photosLoader.LoadPhotos(Identity, SignWith.LatestApprovedIdOrCurrentKeys, () =>
 			{
 				MainThread.BeginInvokeOnMainThread(() => this.IsSwipeEnabled = this.Photos.Count > 1);
 			});

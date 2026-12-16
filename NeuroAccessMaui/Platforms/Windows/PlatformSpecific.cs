@@ -1,5 +1,6 @@
-using NeuroAccessMaui.Services.Push;
 using System.Diagnostics;
+using NeuroAccessMaui.Services.Authentication.Policy;
+using NeuroAccessMaui.Services.Push;
 using Waher.Networking.XMPP.Push;
 
 namespace NeuroAccessMaui.Services
@@ -151,6 +152,40 @@ namespace NeuroAccessMaui.Services
 		}
 
 		/// <inheritdoc/>
+		public bool SupportsStrongBiometricAuthentication => false;
+
+		/// <inheritdoc/>
+		public bool HasStrongBiometricHardware => false;
+
+		/// <inheritdoc/>
+		public Task<bool> AuthenticateUserStrongBiometricAsync(string Title, string? Subtitle, string Description, string Cancel, CancellationToken? CancellationToken)
+		{
+			return Task.FromResult(false); // Not implemented.
+		}
+
+		/// <inheritdoc/>
+		/// <remarks>
+		/// Biometrics are not supported on Windows, so nothing is bound.
+		/// </remarks>
+		public Task<string?> CreateBiometricBindingAsync()
+		{
+			return Task.FromResult<string?>(null);
+		}
+
+		/// <inheritdoc/>
+		public Task<BiometricBindingCheck> CheckBiometricBindingAsync(string? Binding)
+		{
+			return Task.FromResult(BiometricBindingCheck.NotBound);
+		}
+
+		/// <inheritdoc/>
+		public Task<BoundBiometricResult> AuthenticateUserBoundBiometricAsync(string? Binding, string Title, string? Subtitle, string Description,
+			string Cancel, CancellationToken? CancellationToken)
+		{
+			return Task.FromResult(BoundBiometricResult.Failed);
+		}
+
+		/// <inheritdoc/>
 		public Task<TokenInformation> GetPushNotificationToken()
 		{
 			// No push implementation for Windows at this time. Return empty token.
@@ -170,26 +205,22 @@ namespace NeuroAccessMaui.Services
 		public event EventHandler<KeyboardSizeMessage>? KeyboardSizeChanged;
 
 		/// <inheritdoc/>
+		/// <inheritdoc/>
+		public void SetScreenRotation(bool CanRotate)
+		{
+			// Windows windows aren't turned with the device.
+		}
+
 		public void HideKeyboard()
 		{
 			// No-op on Windows.
 		}
 		#endregion
 
-		#region Notifications (No-op placeholders)
-		public void ShowMessageNotification(string Title, string MessageBody, IDictionary<string, string> Data) { }
-		public void ShowIdentitiesNotification(string Title, string MessageBody, IDictionary<string, string> Data) { }
-		public void ShowPetitionNotification(string Title, string MessageBody, IDictionary<string, string> Data) { }
-		public void ShowContractsNotification(string Title, string MessageBody, IDictionary<string, string> Data) { }
-		public void ShowEDalerNotification(string Title, string MessageBody, IDictionary<string, string> Data) { }
-		public void ShowTokenNotification(string Title, string MessageBody, IDictionary<string, string> Data) { }
-		public void ShowProvisioningNotification(string Title, string MessageBody, IDictionary<string, string> Data) { }
-		#endregion
-
 		/// <inheritdoc/>
 		public Thickness GetInsets()
 		{
-			return new Thickness(0,16,0,0); // No safe area concept needed for desktop window.
+			return new Thickness(0, 16, 0, 0); // No safe area concept needed for desktop window.
 		}
 	}
 }

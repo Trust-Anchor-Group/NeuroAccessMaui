@@ -1,12 +1,16 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Extensions;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.Services.Contacts;
+using NeuroAccessMaui.Services.Contracts;
 using NeuroAccessMaui.Services.UI.Photos;
-using System.Collections.ObjectModel;
+using NeuroAccessMaui.Services.UI.Toasts;
+using NeuroAccessMaui.UI.Pages.Contracts.MyContracts.ObjectModels;
+using Waher.Networking.XMPP;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Security;
 
@@ -19,8 +23,7 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionContract
 	{
 		private readonly IAuthenticationService authenticationService = ServiceRef.Provider.GetRequiredService<IAuthenticationService>();
 
-		private readonly string? requestorFullJid;
-		private readonly string? petitionId;
+		private readonly ContractPetitionRequest? request;
 		private readonly PhotosLoader photosLoader;
 
 		/// <summary>
@@ -32,14 +35,17 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionContract
 			this.Photos = [];
 			this.photosLoader = new PhotosLoader(this.Photos);
 
-			if (Args is not null)
+			if (Args?.Request is not null)
 			{
-				this.RequestorIdentity = Args.RequestorIdentity;
-				this.requestorFullJid = Args.RequestorFullJid;
+				this.request = Args.Request;
+				this.RequestorIdentity = Args.Request.RequestorIdentity;
 				this.RequestedContract = Args.RequestedContract;
-				this.petitionId = Args.PetitionId;
-				this.Purpose = Args.Purpose;
+				this.Purpose = Args.Request.Purpose;
 			}
+
+			this.HasContract = this.RequestedContract is not null;
+			this.IsContractMissing = !this.HasContract;
+			this.ContractName = this.request?.ContractId;
 		}
 
 		/// <inheritdoc/>
@@ -51,6 +57,39 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionContract
 
 			if (this.RequestorIdentity?.Attachments is not null)
 				this.LoadPhotos();
+
+			await this.LoadNamesAsync();
+		}
+
+		/// <summary>
+		/// Shows who sent the request, and which contract it is about, with the names the user knows them by.
+		/// </summary>
+		private async Task LoadNamesAsync()
+		{
+			try
+			{
+				string? RequestorName = null;
+
+				if (this.RequestorIdentity is not null)
+					RequestorName = ContactInfo.GetFriendlyName(this.RequestorIdentity);
+
+				if (string.IsNullOrEmpty(RequestorName) && !string.IsNullOrEmpty(this.request?.RequestorFullJid))
+					RequestorName = await ContactInfo.GetFriendlyName(XmppClient.GetBareJID(this.request.RequestorFullJid));
+
+				string? ContractName = this.RequestedContract is not null ? await ContractModel.GetCategory(this.RequestedContract) : null;
+
+				MainThread.BeginInvokeOnMainThread(() =>
+				{
+					this.RequestorName = RequestorName;
+
+					if (!string.IsNullOrEmpty(ContractName))
+						this.ContractName = ContractName;
+				});
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+			}
 		}
 
 		private async void LoadPhotos()
@@ -59,7 +98,7 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionContract
 			{
 				if (this.RequestorIdentity?.Attachments is not null)
 				{
-					Photo? First = await this.photosLoader.LoadPhotos(this.RequestorIdentity.Attachments, SignWith.LatestApprovedId);
+					Photo? First = await this.photosLoader.LoadPhotos(this.RequestorIdentity, SignWith.LatestApprovedId);
 
 					this.FirstPhotoSource = First?.Source;
 					this.FirstPhotoRotation = First?.Rotation ?? 0;
@@ -100,11 +139,18 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionContract
 		[RelayCommand]
 		private async Task Accept()
 		{
-			if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.AcceptPetitionRequest, true))
+			if (this.request is null)
 				return;
 
-			bool Succeeded = await ServiceRef.NetworkService.TryRequest(() => ServiceRef.XmppService.SendPetitionContractResponse(
-				this.RequestedContract!.ContractId, this.petitionId!, this.requestorFullJid!, true));
+			string Details = ServiceRef.Localizer[nameof(AppResources.PetitionContractShareDetails), this.ContractName ?? this.request.ContractId.Value,
+				this.RequestorName ?? this.request.RequestorFullJid];
+
+			if (!await this.authenticationService.AuthenticateUserAsync(AuthenticationPurpose.AcceptPetitionRequest, true, Details))
+				return;
+
+			ContractPetitionRequest Request = this.request;
+			bool Succeeded = await ServiceRef.NetworkService.TryRequest(() =>
+				ServiceRef.ContractOrchestratorService.RespondToContractPetitionAsync(Request, true));
 
 			if (Succeeded)
 				await this.GoBack();
@@ -116,20 +162,30 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionContract
 		[RelayCommand]
 		private async Task Decline()
 		{
-			bool succeeded = await ServiceRef.NetworkService.TryRequest(() => ServiceRef.XmppService.SendPetitionContractResponse(
-				this.RequestedContract!.ContractId, this.petitionId!, this.requestorFullJid!, false));
+			if (this.request is null)
+				return;
 
-			if (succeeded)
+			ContractPetitionRequest Request = this.request;
+			bool Succeeded = await ServiceRef.NetworkService.TryRequest(() =>
+				ServiceRef.ContractOrchestratorService.RespondToContractPetitionAsync(Request, false));
+
+			if (Succeeded)
 				await this.GoBack();
 		}
 
 		/// <summary>
-		/// The command to bind to for ignoring the petition
+		/// Opens the requested contract, read-only, so the user can see what they are asked to share.
 		/// </summary>
 		[RelayCommand]
-		private async Task Ignore()
+		private async Task ViewContract()
 		{
-			await this.GoBack();
+			if (this.RequestedContract is null)
+				return;
+
+			await ServiceRef.ContractOrchestratorService.OpenContractAsync(this.RequestedContract, new ContractOpenOptions()
+			{
+				IsReadOnly = true
+			});
 		}
 
 		// Full name of requesting entity.
@@ -381,6 +437,30 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionContract
 		private string? purpose;
 
 		/// <summary>
+		/// The name of the person who sent the request.
+		/// </summary>
+		[ObservableProperty]
+		private string? requestorName;
+
+		/// <summary>
+		/// The name of the requested contract, or its ID until the name is known.
+		/// </summary>
+		[ObservableProperty]
+		private string? contractName;
+
+		/// <summary>
+		/// If the requested contract could be read.
+		/// </summary>
+		[ObservableProperty]
+		private bool hasContract;
+
+		/// <summary>
+		/// If the requested contract couldn't be read.
+		/// </summary>
+		[ObservableProperty]
+		private bool isContractMissing;
+
+		/// <summary>
 		/// Image source of the first photo in the identity of the requestor.
 		/// </summary>
 		[ObservableProperty]
@@ -406,9 +486,10 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionContract
 				this.State = this.RequestorIdentity.State;
 				this.From = this.RequestorIdentity.From.GetDateOrNullIfMinValue();
 				this.To = this.RequestorIdentity.To.GetDateOrNullIfMinValue();
-				this.FirstName = this.RequestorIdentity[Constants.XmppProperties.FirstName];
-				this.MiddleNames = this.RequestorIdentity[Constants.XmppProperties.MiddleNames];
-				this.LastNames = this.RequestorIdentity[Constants.XmppProperties.LastNames];
+				// Shown with capitals where names have them; the ID keeps them as they are.
+				this.FirstName = PersonName.Capitalize(this.RequestorIdentity[Constants.XmppProperties.FirstName]);
+				this.MiddleNames = PersonName.Capitalize(this.RequestorIdentity[Constants.XmppProperties.MiddleNames], false);
+				this.LastNames = PersonName.Capitalize(this.RequestorIdentity[Constants.XmppProperties.LastNames]);
 				this.PersonalNumber = this.RequestorIdentity[Constants.XmppProperties.PersonalNumber];
 				this.Address = this.RequestorIdentity[Constants.XmppProperties.Address];
 				this.Address2 = this.RequestorIdentity[Constants.XmppProperties.Address2];
@@ -521,25 +602,18 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionContract
 				if (Item is string Label)
 				{
 					if (Label == this.LegalId)
-					{
 						await Clipboard.SetTextAsync(Constants.UriSchemes.IotId + ":" + this.LegalId);
-						await ServiceRef.UiService.DisplayAlert(
-							ServiceRef.Localizer[nameof(AppResources.SuccessTitle)],
-							ServiceRef.Localizer[nameof(AppResources.IdCopiedSuccessfully)]);
-					}
 					else
-					{
 						await Clipboard.SetTextAsync(Label);
-						await ServiceRef.UiService.DisplayAlert(
-							ServiceRef.Localizer[nameof(AppResources.SuccessTitle)],
-							ServiceRef.Localizer[nameof(AppResources.TagValueCopiedToClipboard)]);
-					}
+
+					await ServiceRef.ToastService.ShowDoneAsync(ServiceRef.Localizer[nameof(AppResources.AlertCopied)]);
 				}
 			}
 			catch (Exception ex)
 			{
 				ServiceRef.LogService.LogException(ex);
-				await ServiceRef.UiService.DisplayException(ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertContractNotCopiedTitle)]);
 			}
 		}
 	}

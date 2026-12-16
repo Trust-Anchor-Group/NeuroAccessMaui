@@ -32,12 +32,15 @@
 						<Label HorizontalOptions="Center" VerticalOptions="Center" Text="{l:Localize PetitionContractInformationText}"
 								 Style="{DynamicResource InfoLabel}" />
 
-						<Label HorizontalOptions="Center" VerticalOptions="Center" FontSize="Large" Text="{l:Localize Purpose}"
+						<Label HorizontalOptions="Center" Style="{DynamicResource BoldItemTitleLabel}" Text="{Binding RequestorName}"
+								 IsVisible="{Binding RequestorName, Converter={converters:OnlyShowNonEmpty}}" />
+
+						<Label HorizontalOptions="Center" VerticalOptions="Center" FontSize="{StaticResource FontSize3xl}" Text="{l:Localize Purpose}"
 								 Style="{DynamicResource SectionTitleLabel}" />
 
-						<Label Style="{DynamicResource InfoLabel}" Text="{Binding Path=Purpose}" />
+						<Label Style="{DynamicResource InfoLabel}" Text="{Binding Path=Purpose}" TextType="Text" />
 
-						<Label HorizontalOptions="Center" VerticalOptions="Center" FontSize="Large" Text="{l:Localize LegalId}"
+						<Label HorizontalOptions="Center" VerticalOptions="Center" FontSize="{StaticResource FontSize3xl}" Text="{l:Localize LegalId}"
 								 Style="{DynamicResource SectionTitleLabel}" />
 
 						<VerticalStackLayout Margin="{DynamicResource LargeMargins}" Spacing="{DynamicResource SmallSpacing}"
@@ -60,6 +63,17 @@
 
 							<Label Style="{DynamicResource ValueLabel}" Text="{Binding State, Converter={converters:LocalizedState}}" />
 						</HorizontalStackLayout>
+					</VerticalStackLayout>
+				</Border>
+
+				<!-- Requested contract -->
+				<Border Style="{DynamicResource BorderSet}">
+					<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}">
+						<Label Style="{DynamicResource SectionTitleLabel}" Text="{l:Localize RequestedContract}"/>
+						<Label Style="{DynamicResource BoldItemTitleLabel}" Text="{Binding ContractName}" />
+						<Label Style="{DynamicResource InfoLabel}" Text="{l:Localize PetitionContractNotLoaded}" IsVisible="{Binding IsContractMissing}" />
+						<controls:TextButton LabelData="{l:Localize ViewContract}" Command="{Binding ViewContractCommand}"
+													Style="{DynamicResource SecondaryButton}" IsVisible="{Binding HasContract}" />
 					</VerticalStackLayout>
 				</Border>
 
@@ -252,15 +266,12 @@
 
 				<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}" Margin="{DynamicResource SmallSpacing}">
 					<Label HorizontalOptions="Center" VerticalOptions="Center" Text="{l:Localize Options}"
-							 FontSize="Large" Style="{DynamicResource SectionTitleLabel}"/>
+							 FontSize="{StaticResource FontSize3xl}" Style="{DynamicResource SectionTitleLabel}"/>
 
 					<controls:TextButton x:Name="AcceptButton" LabelData="{l:Localize Accept}" Command="{Binding AcceptCommand}"
 												Style="{DynamicResource FilledTextButton}" />
 
 					<controls:TextButton x:Name="DeclineButton" LabelData="{l:Localize Decline}" Command="{Binding DeclineCommand}"
-												Style="{DynamicResource FilledTextButton}" />
-
-					<controls:TextButton x:Name="IgnoreButton" LabelData="{l:Localize Ignore}" Command="{Binding IgnoreCommand}"
 												Style="{DynamicResource FilledTextButton}" />
 				</VerticalStackLayout>
 			</VerticalStackLayout>

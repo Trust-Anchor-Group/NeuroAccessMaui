@@ -1,5 +1,7 @@
 using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Services;
+using SkiaSharp;
+using Svg.Skia;
 using IServiceProvider = Waher.Networking.XMPP.Contracts.IServiceProvider;
 
 namespace NeuroAccessMaui.UI.Pages.Wallet.ServiceProviders
@@ -198,7 +200,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.ServiceProviders
 				else if (Uri.TryCreate(this.IconUrl, UriKind.Absolute, out Uri? ParsedUri))
 				{
 					if (isSvg)
-						this.iconSource = await ServiceRef.UiService.ConvertSvgUriToImageSource(this.IconUrl);
+						this.iconSource = await LoadSvgIconAsync(this.IconUrl);
 					else
 						this.iconSource = ImageSource.FromUri(ParsedUri);
 				}
@@ -218,6 +220,47 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.ServiceProviders
 			}
 
 			MainThread.BeginInvokeOnMainThread(() => this.OnPropertyChanged(nameof(this.IconUrlSource)));
+		}
+
+		/// <summary>
+		/// Downloads an SVG icon and draws it as a PNG image, since MAUI can't show SVG images from the web.
+		/// </summary>
+		/// <param name="SvgUri">Where the SVG icon is.</param>
+		/// <returns>The image, or null if it couldn't be downloaded or read.</returns>
+		private static async Task<ImageSource?> LoadSvgIconAsync(string SvgUri)
+		{
+			try
+			{
+				using HttpClient HttpClient = new();
+				using HttpResponseMessage Response = await HttpClient.GetAsync(SvgUri);
+				if (!Response.IsSuccessStatusCode)
+					return null;
+
+				byte[] ContentBytes = await Response.Content.ReadAsByteArrayAsync();
+				SKSvg Svg = new();
+				using (MemoryStream Stream = new(ContentBytes))
+				{
+					Svg.Load(Stream);
+				}
+
+				if (Svg.Picture is null)
+					return null;
+
+				using MemoryStream PngStream = new();
+				if (!Svg.Picture.ToImage(PngStream, SKColor.Parse("#00FFFFFF"), SKEncodedImageFormat.Png, 100, 1, 1, SKColorType.Rgba8888,
+					SKAlphaType.Premul, SKColorSpace.CreateSrgb()))
+				{
+					return null;
+				}
+
+				byte[] Png = PngStream.ToArray();
+				return ImageSource.FromStream(() => new MemoryStream(Png));
+			}
+			catch (Exception Ex)
+			{
+				ServiceRef.LogService.LogException(Ex);
+				return null;
+			}
 		}
 
 		/// <summary>

@@ -14,6 +14,7 @@ using Microsoft.Maui.Platform;
 using SkiaSharp.Views.Maui.Controls.Hosting;
 using SkiaSharp.Views.Maui.Controls;
 using NeuroAccessMaui.UI.Controls;
+using NeuroAccessMaui.UI.Controls.Inputs;
 using NeuroAccessMaui.Services.Xml;
 using NeuroAccessMaui.Services.UI;
 using NeuroAccessMaui.Services.UI.Popups;
@@ -25,9 +26,6 @@ using SkiaSharp.Views.Maui.Handlers;
 
 #if DEBUG
 using DotNet.Meteor.HotReload.Plugin;
-#endif
-#if ANDROID
-using Microsoft.Maui.Controls.Compatibility.Platform.Android;
 #endif
 #if IOS
 using UIKit;
@@ -52,18 +50,17 @@ namespace NeuroAccessMaui
 			// Build the Waher type inventory in parallel with MAUI startup instead of inside the App constructor.
 			RuntimeTypeInventory.EnsureStarted();
 
-			InitMauiControlsHandlers();
-
 			MauiAppBuilder Builder = MauiApp.CreateBuilder();
 
 			Builder.UseMauiApp<App>();
+			ConfigureControls(Builder);
 
 			Builder.ConfigureMauiHandlers(handlers =>
 			{
-				#if IOS || MACCATALYST
+#if IOS || MACCATALYST
 				handlers.AddHandler<Microsoft.Maui.Controls.CollectionView, Microsoft.Maui.Controls.Handlers.Items2.CollectionViewHandler2>();
 				handlers.AddHandler<Microsoft.Maui.Controls.CarouselView, Microsoft.Maui.Controls.Handlers.Items2.CarouselViewHandler2>();
-				#endif
+#endif
 				handlers.AddHandler<AutoHeightSKCanvasView, SKCanvasViewHandler>();
 				handlers.AddHandler(typeof(AspectRatioLayout), typeof(LayoutHandler));
 				handlers.AddHandler<NeuroAccessMaui.Camera.CameraView, NeuroAccessMaui.Camera.CameraViewHandler>();
@@ -80,7 +77,7 @@ namespace NeuroAccessMaui
 					}));
 #elif IOS
 				lifecycle.AddiOS(ios =>
-					ios.OnActivated(app =>
+					ios.SceneOnActivated(Scene =>
 					{
 						// App has resumed on iOS
 						App.RaiseAppActivated();
@@ -101,17 +98,6 @@ namespace NeuroAccessMaui
 			Builder.EnableHotReload();
 			Builder.Logging.AddDebug();
 #endif
-
-			Builder.ConfigureFonts(fonts =>
-			{
-				fonts.AddFont("SpaceGrotesk-Bold.ttf", "SpaceGroteskBold");
-				fonts.AddFont("SpaceGrotesk-SemiBold.ttf", "SpaceGroteskSemiBold");
-				fonts.AddFont("SpaceGrotesk-Medium.ttf", "SpaceGroteskMedium");
-				fonts.AddFont("SpaceGrotesk-Regular.ttf", "SpaceGroteskRegular");
-				fonts.AddFont("NHaasGroteskTXPro-75Bd.ttf", "HaasGroteskBold");
-				fonts.AddFont("NHaasGroteskTXPro-65Md.ttf", "HaasGroteskMedium");
-				fonts.AddFont("NHaasGroteskTXPro-55Rg.ttf", "HaasGroteskRegular");
-			});
 
 			// NuGets
 #if DEBUG
@@ -150,9 +136,37 @@ namespace NeuroAccessMaui
 		/// </summary>
 		public static MauiApp? Current => instance;
 
+		/// <summary>
+		/// Configures the fonts and native control mappings shared by hosts of the production views.
+		/// </summary>
+		/// <param name="Builder">The application hosting the controls.</param>
+		public static void ConfigureControls(MauiAppBuilder Builder)
+		{
+			Builder.ConfigureFonts(Fonts =>
+			{
+				Fonts.AddFont("SpaceGrotesk-Bold.ttf", "SpaceGroteskBold");
+				Fonts.AddFont("SpaceGrotesk-SemiBold.ttf", "SpaceGroteskSemiBold");
+				Fonts.AddFont("SpaceGrotesk-Medium.ttf", "SpaceGroteskMedium");
+				Fonts.AddFont("SpaceGrotesk-Regular.ttf", "SpaceGroteskRegular");
+				Fonts.AddFont("NHaasGroteskTXPro-75Bd.ttf", "HaasGroteskBold");
+				Fonts.AddFont("NHaasGroteskTXPro-65Md.ttf", "HaasGroteskMedium");
+				Fonts.AddFont("NHaasGroteskTXPro-55Rg.ttf", "HaasGroteskRegular");
+			});
+
+			InitMauiControlsHandlers();
+		}
+
 		private static void InitMauiControlsHandlers()
 		{
-			    // Layouts (Grid, StackLayout, etc.)
+			// Views marked as buttons get the button role for screen readers, again each time their semantics are set.
+			ViewHandler.ViewMapper.AppendToMapping(nameof(IView.Semantics), (Handler, View) => ButtonRole.Apply(Handler, View));
+
+			// Number fields read their text strictly themselves, so on Android MAUI's numeric filter must not change what is
+			// typed or pasted. The field's own key listener is set again after each mapping that sets the keyboard.
+			foreach (string Property in NumberInput.KeyboardMappings)
+				EntryHandler.Mapper.AppendToMapping(Property, (Handler, View) => NumberInput.Apply(Handler, View));
+
+			// Layouts (Grid, StackLayout, etc.)
 			LayoutHandler.Mapper.AppendToMapping("GlobalIgnoreSafeArea", (handler, view) =>
 			{
 				// Sets once at handler creation. CustomShell applies safe-area insets itself, so MAUI must not add its own.
@@ -216,19 +230,23 @@ namespace NeuroAccessMaui
 
 			EntryHandler.Mapper.AppendToMapping("NoUnderlineEntryHandler", (handler, view) =>
 			{
-				handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Colors.Transparent.ToAndroid());
+				handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Colors.Transparent.ToPlatform());
+			});
+			EditorHandler.Mapper.AppendToMapping("NoUnderlineEditorHandler", (Handler, View) =>
+			{
+				Handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Colors.Transparent.ToPlatform());
 			});
 			PickerHandler.Mapper.AppendToMapping("NoUnderlinePickerHandler", (handler, view) =>
 			{
-				handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Colors.Transparent.ToAndroid());
+				handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Colors.Transparent.ToPlatform());
 			});
 			TimePickerHandler.Mapper.AppendToMapping("NoUnderlineTimePickerHandler", (handler, view) =>
 			{
-				handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Colors.Transparent.ToAndroid());
+				handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Colors.Transparent.ToPlatform());
 			});
 			DatePickerHandler.Mapper.AppendToMapping("NoUnderlineDatePickerHandler", (handler, view) =>
 			{
-				handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Colors.Transparent.ToAndroid());
+				handler.PlatformView.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Colors.Transparent.ToPlatform());
 			});
 			ImageHandler.Mapper.PrependToMapping(nameof(Microsoft.Maui.IImage.Source), (handler, view) =>
 			{

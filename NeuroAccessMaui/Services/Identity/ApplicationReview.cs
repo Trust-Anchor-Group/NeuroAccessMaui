@@ -51,6 +51,27 @@ namespace NeuroAccessMaui.Services.Identity
 		/// Photos still pending validation.
 		/// </summary>
 		public string[] UnvalidatedPhotos { get; set; } = Array.Empty<string>();
+
+		/// <summary>
+		/// The identifier of the application the review is for, as the server names it in its message. Null for a review kept
+		/// by an earlier version of the app, which didn't keep it.
+		/// </summary>
+		public string? ApplicationId { get; set; }
+
+		/// <summary>
+		/// Claims the review confirmed.
+		/// </summary>
+		public string[] ValidatedClaims { get; set; } = Array.Empty<string>();
+
+		/// <summary>
+		/// Photos the review confirmed, by file name.
+		/// </summary>
+		public string[] ValidatedPhotos { get; set; } = Array.Empty<string>();
+
+		/// <summary>
+		/// Errors the review reported, such as a service that could not be reached, or a mistake in what the user sent.
+		/// </summary>
+		public ApplicationReviewError[] Errors { get; set; } = Array.Empty<ApplicationReviewError>();
 	}
 
 	/// <summary>

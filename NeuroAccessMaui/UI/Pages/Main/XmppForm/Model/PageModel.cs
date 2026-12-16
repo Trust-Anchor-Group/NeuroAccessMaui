@@ -286,7 +286,6 @@ namespace NeuroAccessMaui.UI.Pages.Main.XmppForm.Model
 
 				Border Frame = new()
 				{
-					Stroke = AppColors.PrimaryForeground,
 					Padding = new Thickness(10),
 					StrokeShape = new RoundRectangle
 					{
@@ -294,6 +293,9 @@ namespace NeuroAccessMaui.UI.Pages.Main.XmppForm.Model
 					},
 					Content = Layout
 				};
+
+				// A dynamic resource, so the frame follows a theme change.
+				Frame.SetDynamicResource(Border.StrokeProperty, "ContentPrimaryWL");
 
 				return Frame;
 			}

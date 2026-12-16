@@ -5,7 +5,6 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.EDalerReceived
 	/// <summary>
 	/// A page that displays information about eDaler received.
 	/// </summary>
-	[XamlCompilation(XamlCompilationOptions.Compile)]
 	public partial class EDalerReceivedPage
 	{
 		/// <summary>

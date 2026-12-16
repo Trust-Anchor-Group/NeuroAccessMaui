@@ -153,6 +153,22 @@ namespace NeuroAccessMaui.Services.Kyc
 				if (!string.IsNullOrWhiteSpace(Reference.FinalIdentityId))
 					return KycPreviewPromotionResult.NoChange("FinalIdentityAlreadySubmitted");
 
+				// An earlier attempt may have created the final identity and stopped before recording it. Promotion removes the
+				// preview, so look for that identity first: otherwise the preview cannot be read and the attempt never
+				// completes, or a second final identity is created.
+				LegalIdentity? ExistingFinalIdentity = await FindExistingFinalIdentityAsync(PreviewIdentityId).ConfigureAwait(false);
+				if (ExistingFinalIdentity is not null)
+				{
+					await this.kycService.ApplyFinalSubmissionAsync(Reference, ExistingFinalIdentity).ConfigureAwait(false);
+					if (Reference.IsFinalIdentity(ExistingFinalIdentity.Id) && Reference.FinalIdentityState == ExistingFinalIdentity.State)
+						await this.ApplyFinalIdentityToProfileAsync(ExistingFinalIdentity).ConfigureAwait(false);
+
+					ServiceRef.LogService.LogInformational("KycPreviewPromotionRecoveredExistingFinal",
+						new KeyValuePair<string, object?>("PreviewIdentityId", PreviewIdentityId),
+						new KeyValuePair<string, object?>("FinalIdentityId", ExistingFinalIdentity.Id ?? string.Empty));
+					return KycPreviewPromotionResult.Changed(ExistingFinalIdentity);
+				}
+
 				LegalIdentity? PreviewIdentity = ApprovedPreviewIdentity;
 				if (PreviewIdentity is null)
 				{
@@ -178,8 +194,7 @@ namespace NeuroAccessMaui.Services.Kyc
 				if (FinalContent.Stage != KycApplicationContentStage.FinalPromotion)
 					return KycPreviewPromotionResult.NoChange("UnexpectedPromotionContentStage");
 
-				List<Property> FinalProperties = FinalContent.Properties.ToList();
-				UsePreviewAgeAbove(FinalProperties, PreviewIdentity);
+				List<Property> FinalProperties = UsePreviewClaims(FinalContent.Properties, PreviewIdentity);
 				AddOrReplaceProperty(FinalProperties, Constants.XmppProperties.Preview, StripIdentityDomain(PreviewIdentity.Id));
 
 				LegalIdentity FinalIdentity = await ServiceRef.XmppService.AddLegalIdentity(
@@ -230,23 +245,36 @@ namespace NeuroAccessMaui.Services.Kyc
 		}
 
 		/// <summary>
-		/// Replaces a rebuilt AGEABOVE claim with the value the preview identity was approved with.
+		/// Limits the final application to claims the approved preview identity holds, with the names and values the preview was
+		/// approved with.
 		/// </summary>
 		/// <remarks>
-		/// AGEABOVE is derived from today's date, so a birthday between preview and promotion could otherwise raise it and make
-		/// the final application disagree with the approved preview.
+		/// The server rejects a final application if any of its claims differs from the preview. The final application is rebuilt
+		/// from the saved form, which can change after the preview is reserved at the document scan: fields copied from a previous
+		/// application can be edited, the chip read replaces values the camera read, AGEABOVE follows today's date, and COUNTRY and
+		/// NATIONALITY start from the phone number or a previous identity. Claims the preview lacks were never reviewed, so they are
+		/// left out, and claims the user left out of the final application stay out.
 		/// </remarks>
 		/// <param name="FinalProperties">The final application properties.</param>
 		/// <param name="PreviewIdentity">The approved preview identity.</param>
-		private static void UsePreviewAgeAbove(List<Property> FinalProperties, LegalIdentity PreviewIdentity)
+		/// <returns>The final application properties, copied from the preview identity.</returns>
+		private static List<Property> UsePreviewClaims(IEnumerable<Property> FinalProperties, LegalIdentity PreviewIdentity)
 		{
-			int Index = FinalProperties.FindIndex(Property => string.Equals(Property.Name, Constants.XmppProperties.AgeAbove, StringComparison.OrdinalIgnoreCase));
-			if (Index < 0)
-				return;
+			List<Property> Result = new List<Property>();
+			foreach (Property FinalProperty in FinalProperties)
+			{
+				if (Result.Exists(Property => string.Equals(Property.Name, FinalProperty.Name, StringComparison.OrdinalIgnoreCase)))
+					continue;
 
-			string PreviewAgeAbove = PreviewIdentity[Constants.XmppProperties.AgeAbove]?.Trim() ?? string.Empty;
-			if (!string.IsNullOrEmpty(PreviewAgeAbove))
-				FinalProperties[Index] = new Property(Constants.XmppProperties.AgeAbove, PreviewAgeAbove);
+				Property? PreviewProperty = PreviewIdentity.Properties?.FirstOrDefault(Property =>
+					string.Equals(Property.Name, FinalProperty.Name, StringComparison.OrdinalIgnoreCase));
+				if (PreviewProperty is null || string.IsNullOrWhiteSpace(PreviewProperty.Value))
+					continue;
+
+				Result.Add(new Property(PreviewProperty.Name, PreviewProperty.Value));
+			}
+
+			return Result;
 		}
 
 		private static void AddOrReplaceProperty(List<Property> Properties, string Name, string Value)
@@ -313,7 +341,47 @@ namespace NeuroAccessMaui.Services.Kyc
 			return Result;
 		}
 
-		private static string StripIdentityDomain(string IdentityId)
+		/// <summary>
+		/// Finds a final identity on the server that links back to the preview, created by an earlier promotion attempt.
+		/// </summary>
+		/// <remarks>
+		/// Errors are not caught: if the server's identities cannot be listed, promotion must stop rather than risk creating a
+		/// second final identity.
+		/// </remarks>
+		/// <param name="PreviewIdentityId">The preview identity identifier.</param>
+		/// <returns>The final identity, or <c>null</c> if there is none.</returns>
+		private static async Task<LegalIdentity?> FindExistingFinalIdentityAsync(string PreviewIdentityId)
+		{
+			string CleanPreviewIdentityId = StripIdentityDomain(PreviewIdentityId);
+			if (string.IsNullOrEmpty(CleanPreviewIdentityId))
+				return null;
+
+			LegalIdentity[] Identities = await ServiceRef.XmppService.GetLegalIdentities().ConfigureAwait(false);
+			foreach (LegalIdentity Candidate in Identities)
+			{
+				if (Candidate is null || string.IsNullOrWhiteSpace(Candidate.Id) ||
+					string.Equals(StripIdentityDomain(Candidate.Id), CleanPreviewIdentityId, StringComparison.OrdinalIgnoreCase))
+				{
+					continue;
+				}
+
+				string PreviewLink = Candidate[Constants.XmppProperties.Preview]?.Trim() ?? string.Empty;
+				if (PreviewLink.Length > 0 &&
+					string.Equals(StripIdentityDomain(PreviewLink), CleanPreviewIdentityId, StringComparison.OrdinalIgnoreCase))
+				{
+					return Candidate;
+				}
+			}
+
+			return null;
+		}
+
+		/// <summary>
+		/// Removes the domain part of an identity identifier.
+		/// </summary>
+		/// <param name="IdentityId">The identity identifier.</param>
+		/// <returns>The identifier without its domain.</returns>
+		internal static string StripIdentityDomain(string IdentityId)
 		{
 			string CleanIdentityId = IdentityId.Trim();
 			int AtIndex = CleanIdentityId.IndexOf('@');

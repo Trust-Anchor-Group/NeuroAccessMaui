@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using NeuroAccessMaui;
 using NeuroAccessMaui.Services.Identity;
 using NeuroAccessMaui.Services.Kyc.Models;
 using NeuroAccessMaui.Services.Kyc.ViewModels;
@@ -8,256 +7,91 @@ using Waher.Networking.XMPP.Contracts;
 
 namespace NeuroAccessMaui.Services.Kyc.Domain
 {
-    /// <summary>
-    /// Provides deterministic ordering for mapped properties and summary display items based on the KYC process definition.
-    /// </summary>
-    internal sealed class KycOrderingComparer : IComparer<string>
-    {
-        private readonly Dictionary<string, OrderKey> orderByKey;
-        private readonly PropertyOrderComparer propertyComparer;
-        private readonly DisplayQuadOrderComparer displayComparer;
+	/// <summary>
+	/// Orders properties and summary items by the first occurrence of their mapping in the form.
+	/// </summary>
+	internal sealed class KycOrderingComparer
+	{
+		private readonly Dictionary<string, int> positions = new(StringComparer.OrdinalIgnoreCase);
 
-        private KycOrderingComparer(Dictionary<string, OrderKey> OrderByKey)
-        {
-            this.orderByKey = OrderByKey;
-            this.propertyComparer = new PropertyOrderComparer(this);
-            this.displayComparer = new DisplayQuadOrderComparer(this);
-        }
+		/// <summary>
+		/// Assigns one position per mapping in page, field and mapping order. Composed dates share the
+		/// position of their first source. An explicit mapping or alias already seen always wins.
+		/// </summary>
+		/// <param name="Process">The form defining the order.</param>
+		internal KycOrderingComparer(KycProcess Process)
+		{
+			ArgumentNullException.ThrowIfNull(Process);
+			int Position = 0;
+			foreach (ObservableKycField Field in Process.Fields)
+			{
+				if (Field is null)
+					continue;
 
-        public static KycOrderingComparer Create(KycProcess Process)
-        {
-            if (Process is null)
-            {
-                throw new ArgumentNullException(nameof(Process));
-            }
+				foreach (KycMapping Mapping in Field.Mappings)
+				{
+					string? Key = Mapping?.Key?.Trim();
+					if (string.IsNullOrEmpty(Key) || !this.positions.TryAdd(Key, Position))
+						continue;
 
-            Dictionary<string, OrderKey> Map = BuildOrderMap(Process);
-            return new KycOrderingComparer(Map);
-        }
+					if (Key.Equals(Constants.XmppProperties.BirthDay, StringComparison.OrdinalIgnoreCase) ||
+						Key.Equals(Constants.XmppProperties.BirthMonth, StringComparison.OrdinalIgnoreCase) ||
+						Key.Equals(Constants.XmppProperties.BirthYear, StringComparison.OrdinalIgnoreCase))
+					{
+						this.positions.TryAdd(Constants.CustomXmppProperties.BirthDate, Position);
+					}
 
-        public IComparer<Property> PropertyComparer => this.propertyComparer;
+					if (Key.StartsWith("ORGREP", StringComparison.OrdinalIgnoreCase))
+						this.positions.TryAdd("ORGREPBDATE", Position);
 
-        public IComparer<DisplayQuad> DisplayComparer => this.displayComparer;
+					Position++;
+				}
+			}
+		}
 
-        public int Compare(string? Left, string? Right)
-        {
-            OrderKey LeftKey = this.GetOrderKey(Left);
-            OrderKey RightKey = this.GetOrderKey(Right);
+		/// <summary>
+		/// Sorts mapped properties first, followed by unknown names and then null entries.
+		/// </summary>
+		/// <param name="Left">First property.</param>
+		/// <param name="Right">Second property.</param>
+		/// <returns>The relative order of the properties.</returns>
+		internal int CompareProperties(Property? Left, Property? Right)
+		{
+			if (Left is null)
+				return Right is null ? 0 : 1;
+			if (Right is null)
+				return -1;
 
-            int Result = LeftKey.PageIndex.CompareTo(RightKey.PageIndex);
-            if (Result != 0)
-            {
-                return Result;
-            }
+			return this.CompareKeys(Left.Name, Right.Name);
+		}
 
-            Result = LeftKey.FieldIndex.CompareTo(RightKey.FieldIndex);
-            if (Result != 0)
-            {
-                return Result;
-            }
+		/// <summary>
+		/// Sorts summary items by the same mappings as the properties and breaks ties by label.
+		/// </summary>
+		/// <param name="Left">First item.</param>
+		/// <param name="Right">Second item.</param>
+		/// <returns>The relative order of the items.</returns>
+		internal int CompareItems(DisplayQuad? Left, DisplayQuad? Right)
+		{
+			if (Left is null)
+				return Right is null ? 0 : 1;
+			if (Right is null)
+				return -1;
 
-            Result = LeftKey.MappingIndex.CompareTo(RightKey.MappingIndex);
-            if (Result != 0)
-            {
-                return Result;
-            }
+			int Result = this.CompareKeys(Left.Mapping, Right.Mapping);
+			return Result != 0 ? Result : string.Compare(Left.Label, Right.Label, StringComparison.OrdinalIgnoreCase);
+		}
 
-            return string.Compare(LeftKey.Name, RightKey.Name, StringComparison.OrdinalIgnoreCase);
-        }
+		private int CompareKeys(string? Left, string? Right)
+		{
+			int LeftPosition = this.positions.GetValueOrDefault(Left ?? string.Empty, int.MaxValue);
+			int RightPosition = this.positions.GetValueOrDefault(Right ?? string.Empty, int.MaxValue);
+			int Order = LeftPosition.CompareTo(RightPosition);
+			if (Order != 0)
+				return Order;
 
-        private OrderKey GetOrderKey(string? Key)
-        {
-            if (string.IsNullOrWhiteSpace(Key))
-            {
-                return OrderKey.Unknown;
-            }
-
-            if (this.orderByKey.TryGetValue(Key, out OrderKey Existing))
-            {
-                return Existing;
-            }
-
-            string Normalized = Key.Trim();
-            return new OrderKey(int.MaxValue, int.MaxValue, int.MaxValue, Normalized);
-        }
-
-        private static Dictionary<string, OrderKey> BuildOrderMap(KycProcess process)
-        {
-            Dictionary<string, OrderKey> Map = new Dictionary<string, OrderKey>(StringComparer.OrdinalIgnoreCase);
-            for (int PageIndex = 0; PageIndex < process.Pages.Count; PageIndex++)
-            {
-                KycPage Page = process.Pages[PageIndex];
-                int FieldIndex = 0;
-
-                foreach (ObservableKycField Field in Page.AllFields)
-                {
-                    RegisterFieldMappings(Map, Field, PageIndex, FieldIndex);
-                    FieldIndex++;
-                }
-
-                foreach (KycSection Section in Page.AllSections)
-                {
-                    foreach (ObservableKycField Field in Section.AllFields)
-                    {
-                        RegisterFieldMappings(Map, Field, PageIndex, FieldIndex);
-                        FieldIndex++;
-                    }
-                }
-            }
-
-            return Map;
-        }
-
-        private static void RegisterFieldMappings(Dictionary<string, OrderKey> map, ObservableKycField field, int pageIndex, int fieldIndex)
-        {
-            if (field is null)
-            {
-                return;
-            }
-
-            for (int MappingIndex = 0; MappingIndex < field.Mappings.Count; MappingIndex++)
-            {
-                KycMapping Mapping = field.Mappings[MappingIndex];
-                if (Mapping is null)
-                {
-                    continue;
-                }
-
-                string Key = Mapping.Key ?? string.Empty;
-                if (string.IsNullOrWhiteSpace(Key))
-                {
-                    continue;
-                }
-
-                string TrimmedKey = Key.Trim();
-                if (map.ContainsKey(TrimmedKey))
-                {
-                    continue;
-                }
-
-                OrderKey Order = new OrderKey(pageIndex, fieldIndex, MappingIndex, TrimmedKey);
-                map[TrimmedKey] = Order;
-
-                HandleAliases(map, TrimmedKey, Order);
-            }
-        }
-
-        private static void HandleAliases(Dictionary<string, OrderKey> map, string key, OrderKey order)
-        {
-            if (key.Equals(Constants.XmppProperties.BirthDay, StringComparison.OrdinalIgnoreCase) ||
-                key.Equals(Constants.XmppProperties.BirthMonth, StringComparison.OrdinalIgnoreCase) ||
-                key.Equals(Constants.XmppProperties.BirthYear, StringComparison.OrdinalIgnoreCase))
-            {
-                RegisterAlias(map, Constants.CustomXmppProperties.BirthDate, order);
-            }
-
-            if (key.StartsWith("ORGREP", StringComparison.OrdinalIgnoreCase))
-            {
-                RegisterAlias(map, "ORGREPBDATE", order);
-            }
-        }
-
-        private static void RegisterAlias(Dictionary<string, OrderKey> map, string alias, OrderKey order)
-        {
-            if (string.IsNullOrWhiteSpace(alias))
-            {
-                return;
-            }
-
-            if (map.ContainsKey(alias))
-            {
-                return;
-            }
-
-            OrderKey AliasOrder = new OrderKey(order.PageIndex, order.FieldIndex, order.MappingIndex, alias.Trim());
-            map[alias] = AliasOrder;
-        }
-
-        private readonly struct OrderKey
-        {
-            public OrderKey(int pageIndex, int fieldIndex, int mappingIndex, string name)
-            {
-                this.PageIndex = pageIndex;
-                this.FieldIndex = fieldIndex;
-                this.MappingIndex = mappingIndex;
-                this.Name = name;
-            }
-
-            public int PageIndex { get; }
-
-            public int FieldIndex { get; }
-
-            public int MappingIndex { get; }
-
-            public string Name { get; }
-
-            public static OrderKey Unknown => new OrderKey(int.MaxValue, int.MaxValue, int.MaxValue, string.Empty);
-        }
-
-        private sealed class PropertyOrderComparer : IComparer<Property>
-        {
-            private readonly KycOrderingComparer owner;
-
-            public PropertyOrderComparer(KycOrderingComparer owner)
-            {
-                this.owner = owner;
-            }
-
-            public int Compare(Property? left, Property? right)
-            {
-                if (left is null && right is null)
-                {
-                    return 0;
-                }
-
-                if (left is null)
-                {
-                    return 1;
-                }
-
-                if (right is null)
-                {
-                    return -1;
-                }
-
-                return this.owner.Compare(left.Name, right.Name);
-            }
-        }
-
-        private sealed class DisplayQuadOrderComparer : IComparer<DisplayQuad>
-        {
-            private readonly KycOrderingComparer owner;
-
-            public DisplayQuadOrderComparer(KycOrderingComparer owner)
-            {
-                this.owner = owner;
-            }
-
-            public int Compare(DisplayQuad? left, DisplayQuad? right)
-            {
-                if (left is null && right is null)
-                {
-                    return 0;
-                }
-
-                if (left is null)
-                {
-                    return 1;
-                }
-
-                if (right is null)
-                {
-                    return -1;
-                }
-
-                int Result = this.owner.Compare(left.Mapping, right.Mapping);
-                if (Result != 0)
-                {
-                    return Result;
-                }
-
-                return string.Compare(left.Label, right.Label, StringComparison.OrdinalIgnoreCase);
-            }
-        }
-    }
+			// Aliases at one position and names absent from the form are ordered alphabetically.
+			return string.Compare(Left?.Trim() ?? string.Empty, Right?.Trim() ?? string.Empty, StringComparison.OrdinalIgnoreCase);
+		}
+	}
 }

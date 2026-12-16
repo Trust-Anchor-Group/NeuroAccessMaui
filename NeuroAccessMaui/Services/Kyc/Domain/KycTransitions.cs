@@ -1,103 +1,83 @@
-using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace NeuroAccessMaui.Services.Kyc.Domain
 {
 	/// <summary>
-	/// Pure transition helpers for KYC navigation &amp; flow. No side-effects, deterministic.
+	/// Computes navigation changes from the current step and the pages visible in the form.
 	/// </summary>
 	internal static class KycTransitions
 	{
 		/// <summary>
-		/// Computes next navigation snapshot when advancing from a form page.
+		/// Advances to the next visible page, or the summary after the form or ID contents.
 		/// </summary>
-		public static KycNavigationSnapshot Advance(KycProcessState State, IReadOnlyList<int> VisibleIndices)
+		/// <param name="Nav">Current navigation state.</param>
+		/// <param name="VisibleIndices">Visible page indices in form order.</param>
+		/// <param name="ApplicationSent">Whether the application has been submitted.</param>
+		/// <returns>The next step, keeping the anchor for the trip back.</returns>
+		internal static KycNavigationSnapshot Advance(KycNavigationSnapshot Nav, IReadOnlyList<int> VisibleIndices, bool ApplicationSent)
 		{
-			KycNavigationSnapshot nav = State.Navigation;
-			if (State.Navigation.State is KycFlowState.Summary or KycFlowState.PendingSummary)
-				return nav; // Already at summary; engine will decide apply action.
-			if (State.Navigation.State == KycFlowState.IdContents)
-				return nav with { State = State.ApplicationSent ? KycFlowState.PendingSummary : KycFlowState.Summary };
+			if (Nav.State is KycFlowState.Summary or KycFlowState.PendingSummary)
+				return Nav;
 
-			// Find next visible page after current
-			int Current = nav.CurrentPageIndex;
-			int Next = -1;
-			foreach (int idx in VisibleIndices)
+			if (Nav.State != KycFlowState.IdContents)
 			{
-				if (idx > Current) { Next = idx; break; }
+				foreach (int Index in VisibleIndices)
+				{
+					if (Index > Nav.CurrentPageIndex)
+						return Nav with { CurrentPageIndex = Index };
+				}
 			}
-			if (Next < 0)
-			{
-				// No further pages -> transition to summary
-				return nav with { State = State.ApplicationSent ? KycFlowState.PendingSummary : KycFlowState.Summary };
-			}
-			return nav with { CurrentPageIndex = Next };
+
+			return Nav with { State = ApplicationSent ? KycFlowState.PendingSummary : KycFlowState.Summary };
 		}
 
 		/// <summary>
-		/// Computes previous navigation snapshot when moving backward.
+		/// Returns from the summary or ID contents to the anchor, or steps back through the form.
 		/// </summary>
-		public static KycNavigationSnapshot Back(KycProcessState state, IReadOnlyList<int> visibleIndices)
+		/// <param name="Nav">Current navigation state.</param>
+		/// <param name="VisibleIndices">Visible page indices in form order.</param>
+		/// <returns>The previous step, or the same step at the start of the form.</returns>
+		internal static KycNavigationSnapshot Back(KycNavigationSnapshot Nav, IReadOnlyList<int> VisibleIndices)
 		{
-			KycNavigationSnapshot Nav = state.Navigation;
 			if (Nav.State is KycFlowState.Summary or KycFlowState.IdContents)
 			{
-				// Leave summary or the ID contents step, returning to anchor page
-				return Nav with { State = KycFlowState.Form, CurrentPageIndex = Nav.AnchorPageIndex >= 0 ? Nav.AnchorPageIndex : Nav.CurrentPageIndex };
+				int Anchor = Nav.AnchorPageIndex >= 0 ? Nav.AnchorPageIndex : Nav.CurrentPageIndex;
+				return Nav with { State = KycFlowState.Form, CurrentPageIndex = Anchor };
 			}
-			int Current = Nav.CurrentPageIndex;
-			int Prev = -1;
-			for (int i = visibleIndices.Count - 1; i >= 0; i--)
+
+			for (int i = VisibleIndices.Count - 1; i >= 0; i--)
 			{
-				int idx = visibleIndices[i];
-				if (idx < Current) { Prev = idx; break; }
+				if (VisibleIndices[i] < Nav.CurrentPageIndex)
+					return Nav with { CurrentPageIndex = VisibleIndices[i] };
 			}
-			if (Prev < 0)
-				return Nav; // At first page; caller decides to exit.
-			return Nav with { CurrentPageIndex = Prev };
+
+			return Nav;
 		}
 
 		/// <summary>
-		/// Enters the step where the user chooses which optional details the finished identity shows, preserving the anchor page.
+		/// Enters the step where the user chooses which optional details the finished identity shows.
 		/// </summary>
-		public static KycNavigationSnapshot EnterIdContents(KycNavigationSnapshot Nav, int AnchorPageIndex)
+		/// <param name="Nav">Current navigation state.</param>
+		/// <param name="AnchorPageIndex">Return page if none has been saved yet.</param>
+		/// <returns>The ID contents step with the original anchor preserved.</returns>
+		internal static KycNavigationSnapshot EnterIdContents(KycNavigationSnapshot Nav, int AnchorPageIndex)
 		{
 			int Anchor = Nav.AnchorPageIndex >= 0 ? Nav.AnchorPageIndex : AnchorPageIndex;
 			return Nav with { State = KycFlowState.IdContents, AnchorPageIndex = Anchor, CurrentPageIndex = Anchor >= 0 ? Anchor : Nav.CurrentPageIndex };
 		}
 
 		/// <summary>
-		/// Enters summary explicitly (e.g. via button) capturing anchor.
+		/// Opens the summary explicitly, saving the current page as the return point.
 		/// </summary>
-		public static KycNavigationSnapshot EnterSummary(KycProcessState state)
+		/// <param name="Nav">Current navigation state.</param>
+		/// <param name="ApplicationSent">Whether the application has been submitted.</param>
+		/// <returns>The summary for the application.</returns>
+		internal static KycNavigationSnapshot EnterSummary(KycNavigationSnapshot Nav, bool ApplicationSent)
 		{
-			KycNavigationSnapshot Nav = state.Navigation;
-			if (Nav.State == KycFlowState.Summary) return Nav;
-			return Nav with { State = state.ApplicationSent ? KycFlowState.PendingSummary : KycFlowState.Summary, AnchorPageIndex = Nav.CurrentPageIndex };
-		}
+			if (Nav.State == KycFlowState.Summary)
+				return Nav;
 
-		/// <summary>
-		/// Transition when editing a field from summary (drill down) preserving anchor.
-		/// </summary>
-		public static KycNavigationSnapshot EditFromSummary(KycProcessState state, int targetPageIndex)
-		{
-			KycNavigationSnapshot Nav = state.Navigation;
-			if (Nav.State != KycFlowState.Summary && Nav.State != KycFlowState.RejectedSummary)
-				return Nav; // Only allowed from summary flavors
-			return new KycNavigationSnapshot(targetPageIndex, Nav.AnchorPageIndex >= 0 ? Nav.AnchorPageIndex : Nav.CurrentPageIndex, KycFlowState.EditingFromSummary);
-		}
-
-		/// <summary>
-		/// Returns to summary after editing a field; if invalid pages remain, remain in form mode (caller handles scan for first invalid).
-		/// </summary>
-		public static KycNavigationSnapshot ReturnToSummary(KycProcessState state, bool hasInvalid)
-		{
-			KycNavigationSnapshot Nav = state.Navigation;
-			if (Nav.State != KycFlowState.EditingFromSummary) return Nav;
-			if (hasInvalid)
-				return Nav with { State = KycFlowState.Form }; // Caller may reposition to first invalid
-			return Nav with { State = KycFlowState.Summary, CurrentPageIndex = Nav.AnchorPageIndex >= 0 ? Nav.AnchorPageIndex : Nav.CurrentPageIndex };
+			return Nav with { State = ApplicationSent ? KycFlowState.PendingSummary : KycFlowState.Summary, AnchorPageIndex = Nav.CurrentPageIndex };
 		}
 	}
 }

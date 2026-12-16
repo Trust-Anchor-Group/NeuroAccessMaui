@@ -89,6 +89,12 @@ namespace NeuroAccessMaui.Services.Notification
 		public DateTime? ConsumedAt { get; set; }
 
 		/// <summary>
+		/// Gets or sets when the user removed the notification from the notification list, or null if they did not. Only a
+		/// request is kept once removed; see <see cref="NotificationRequests.DismissalOf"/>.
+		/// </summary>
+		public DateTime? DismissedAt { get; set; }
+
+		/// <summary>
 		/// Gets or sets the notification state.
 		/// </summary>
 		public NotificationState State { get; set; }

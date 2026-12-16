@@ -1,20 +1,13 @@
-using System;
-using System.Diagnostics;
-using System.Dynamic;
-using System.Globalization;
-using System.Reflection;
-using System.Threading.Tasks;
-using Microsoft.Extensions.Localization;
-using NeuroAccessMaui;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services.AppPermissions;
+using NeuroAccessMaui.Services.Authentication;
 using NeuroAccessMaui.Services.Cache.AttachmentCache;
 using NeuroAccessMaui.Services.Cache.InternetCache;
 using NeuroAccessMaui.Services.Contracts;
 using NeuroAccessMaui.Services.Crypto;
 using NeuroAccessMaui.Services.EventLog;
-using NeuroAccessMaui.Services.Intents;
 using NeuroAccessMaui.Services.Identity;
+using NeuroAccessMaui.Services.Intents;
 using NeuroAccessMaui.Services.Kyc;
 using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.Services.Network;
@@ -27,18 +20,18 @@ using NeuroAccessMaui.Services.Tag;
 using NeuroAccessMaui.Services.Theme;
 using NeuroAccessMaui.Services.ThingRegistries;
 using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.Services.UI.Alerts;
 using NeuroAccessMaui.Services.UI.Popups;
 using NeuroAccessMaui.Services.UI.Toasts;
 using NeuroAccessMaui.Services.Wallet;
-using NeuroAccessMaui.Services.Xmpp;
+using NeuroAccessMaui.Services.Wallet.Tokens;
 using NeuroAccessMaui.Services.Xml;
-using ZXing;
-using NeuroAccessMaui.Services.Authentication;
+using NeuroAccessMaui.Services.Xmpp;
 
 namespace NeuroAccessMaui.Services
 {
 	/// <summary>
-	/// Base class that references services in the app.
+	/// Provides access to the singletons registered with the process service provider.
 	/// </summary>
 	public static class ServiceRef
 	{
@@ -48,37 +41,9 @@ namespace NeuroAccessMaui.Services
 		/// </summary>
 		public static IServiceProvider Provider { get; private set; } = null!;
 
-		private static IXmppService? xmppService;
-		private static IUiService? uiService;
-		private static INavigationService? navigationService;
-		private static ITagProfile? tagProfile;
-		private static ILogService? logService;
-		private static INetworkService? networkService;
-		private static IContractOrchestratorService? contractOrchestratorService;
-		private static IThingRegistryOrchestratorService? thingRegistryOrchestratorService;
-		private static INeuroWalletOrchestratorService? neuroWalletOrchestratorService;
-		private static IIdentityApplicationGateService? identityApplicationGateService;
-		private static IAttachmentCacheService? attachmentCacheService;
-		private static ICryptoService? cryptoService;
-		private static ISettingsService? settingsService;
-		private static IStorageService? storageService;
-		private static INfcService? nfcService;
-		private static INotificationService? notificationService;
-		private static IPushNotificationService? pushNotificationService;
 		private static IReportingStringLocalizer? localizer;
 		private static IPlatformSpecific? platformSpecific;
-		private static IBarcodeReader? barcodeReader;
-		private static IPermissionService? permissionService;
-		private static IIntentService? intentService;
-		private static IInternetCacheService? internetCacheService;
-		private static IThemeService? themeService;
-		private static IKycService? kycService;
 		private static IXmlSchemaValidationService? xmlSchemaValidationService;
-		private static IPopupService? popupService;
-		private static IToastService? toastService;
-		private static IKeyboardInsetsService? keyboardInsetsService;
-
-		private static IAuthenticationService? authenticationService;
 
 		/// <summary>Retains the process service provider across application UI recreation.</summary>
 		/// <param name="provider">The process service provider.</param>
@@ -89,355 +54,170 @@ namespace NeuroAccessMaui.Services
 		}
 
 		/// <summary>
-		/// Service serializing and managing UI-related tasks.
-		/// </summary>
-		public static IUiService UiService
-		{
-			get
-			{
-				uiService ??= Provider.GetRequiredService<IUiService>();
-				return uiService;
-			}
-		}
-
-		/// <summary>
 		/// Popup service for presenting application popups.
 		/// </summary>
-		public static IPopupService PopupService
-		{
-			get
-			{
-				popupService ??= Provider.GetRequiredService<IPopupService>();
-				return popupService;
-			}
-		}
+		public static IPopupService PopupService => Provider.GetRequiredService<IPopupService>();
+
+		/// <summary>
+		/// Shows the app's own alerts: questions, confirms, errors, notices and prompts, in a sheet above the page and any open
+		/// sheet.
+		/// </summary>
+		public static IAlertService AlertService => Provider.GetRequiredService<IAlertService>();
 
 		/// <summary>
 		/// Toast service for transient notifications.
 		/// </summary>
-		public static IToastService ToastService
-		{
-			get
-			{
-				toastService ??= Provider.GetRequiredService<IToastService>();
-				return toastService;
-			}
-		}
+		public static IToastService ToastService => Provider.GetRequiredService<IToastService>();
 
 		/// <summary>
 		/// Provides the current keyboard inset state.
 		/// </summary>
-		public static IKeyboardInsetsService KeyboardInsetsService
-		{
-			get
-			{
-				keyboardInsetsService ??= Provider.GetRequiredService<IKeyboardInsetsService>();
-				return keyboardInsetsService;
-			}
-		}
+		public static IKeyboardInsetsService KeyboardInsetsService => Provider.GetRequiredService<IKeyboardInsetsService>();
 
 		/// <summary>
 		/// The navigation service for navigating between pages.
 		/// </summary>
-		public static INavigationService NavigationService
-		{
-			get
-			{
-				navigationService ??= Provider.GetRequiredService<INavigationService>();
-				return navigationService;
-			}
-		}
+		public static INavigationService NavigationService => Provider.GetRequiredService<INavigationService>();
 
 		/// <summary>
 		/// The XMPP service for XMPP communication.
 		/// </summary>
-		public static IXmppService XmppService
-		{
-			get
-			{
-				xmppService ??= Provider.GetRequiredService<IXmppService>();
-				return xmppService;
-			}
-		}
+		public static IXmppService XmppService => Provider.GetRequiredService<IXmppService>();
 
 		/// <summary>
 		/// TAG Profile service.
 		/// </summary>
-		public static ITagProfile TagProfile
-		{
-			get
-			{
-				tagProfile ??= Provider.GetRequiredService<ITagProfile>();
-				return tagProfile;
-			}
-		}
+		public static ITagProfile TagProfile => Provider.GetRequiredService<ITagProfile>();
 
 		/// <summary>
 		/// Log service.
 		/// </summary>
-		public static ILogService LogService
-		{
-			get
-			{
-				logService ??= Provider.GetRequiredService<ILogService>();
-				return logService;
-			}
-		}
+		public static ILogService LogService => Provider.GetRequiredService<ILogService>();
 
 		/// <summary>
 		/// Network service.
 		/// </summary>
-		public static INetworkService NetworkService
-		{
-			get
-			{
-				networkService ??= Provider.GetRequiredService<INetworkService>();
-				return networkService;
-			}
-		}
+		public static INetworkService NetworkService => Provider.GetRequiredService<INetworkService>();
 
 		/// <summary>
 		/// Contract orchestrator service.
 		/// </summary>
-		public static IContractOrchestratorService ContractOrchestratorService
-		{
-			get
-			{
-				contractOrchestratorService ??= Provider.GetRequiredService<IContractOrchestratorService>();
-				return contractOrchestratorService;
-			}
-		}
+		public static IContractOrchestratorService ContractOrchestratorService => Provider.GetRequiredService<IContractOrchestratorService>();
+
+		/// <summary>
+		/// Contract store, the only writer of stored contracts.
+		/// </summary>
+		public static IContractStore ContractStore => Provider.GetRequiredService<IContractStore>();
+
+		/// <summary>
+		/// Contract sync service, which reads contracts from the server and stores them.
+		/// </summary>
+		public static IContractSyncService ContractSyncService => Provider.GetRequiredService<IContractSyncService>();
 
 		/// <summary>
 		/// Thing Registry orchestrator service.
 		/// </summary>
-		public static IThingRegistryOrchestratorService ThingRegistryOrchestratorService
-		{
-			get
-			{
-				thingRegistryOrchestratorService ??= Provider.GetRequiredService<IThingRegistryOrchestratorService>();
-				return thingRegistryOrchestratorService;
-			}
-		}
+		public static IThingRegistryOrchestratorService ThingRegistryOrchestratorService => Provider.GetRequiredService<IThingRegistryOrchestratorService>();
 
 		/// <summary>
 		/// Neuro Wallet orchestrator service.
 		/// </summary>
-		public static INeuroWalletOrchestratorService NeuroWalletOrchestratorService
-		{
-			get
-			{
-				neuroWalletOrchestratorService ??= Provider.GetRequiredService<INeuroWalletOrchestratorService>();
-				return neuroWalletOrchestratorService;
-			}
-		}
+		public static INeuroWalletOrchestratorService NeuroWalletOrchestratorService => Provider.GetRequiredService<INeuroWalletOrchestratorService>();
+
+		/// <summary>
+		/// Counts unread notifications per token.
+		/// </summary>
+		public static ITokenUnreadTracker TokenUnreadTracker => Provider.GetRequiredService<ITokenUnreadTracker>();
+
+		/// <summary>
+		/// Remembers token names for notifications.
+		/// </summary>
+		public static TokenNameCache TokenNameCache => Provider.GetRequiredService<TokenNameCache>();
+
+		/// <summary>
+		/// Finds the contract templates for token actions, and prepares contracts from them.
+		/// </summary>
+		public static ITokenTemplateService TokenTemplateService => Provider.GetRequiredService<ITokenTemplateService>();
 
 		/// <summary>
 		/// Identity application gate service.
 		/// </summary>
-		public static IIdentityApplicationGateService IdentityApplicationGateService
-		{
-			get
-			{
-				identityApplicationGateService ??= Provider.GetRequiredService<IIdentityApplicationGateService>();
-				return identityApplicationGateService;
-			}
-		}
+		public static IIdentityApplicationGateService IdentityApplicationGateService => Provider.GetRequiredService<IIdentityApplicationGateService>();
 
 		/// <summary>
 		/// AttachmentCache service.
 		/// </summary>
-		public static IAttachmentCacheService AttachmentCacheService
-		{
-			get
-			{
-				attachmentCacheService ??= Provider.GetRequiredService<IAttachmentCacheService>();
-				return attachmentCacheService;
-			}
-		}
+		public static IAttachmentCacheService AttachmentCacheService => Provider.GetRequiredService<IAttachmentCacheService>();
 
 		/// <summary>
 		/// Crypto service.
 		/// </summary>
-		public static ICryptoService CryptoService
-		{
-			get
-			{
-				cryptoService ??= Provider.GetRequiredService<ICryptoService>();
-				return cryptoService;
-			}
-		}
+		public static ICryptoService CryptoService => Provider.GetRequiredService<ICryptoService>();
 
 		/// <summary>
 		/// Settings service.
 		/// </summary>
-		public static ISettingsService SettingsService
-		{
-			get
-			{
-				settingsService ??= Provider.GetRequiredService<ISettingsService>();
-				return settingsService;
-			}
-		}
+		public static ISettingsService SettingsService => Provider.GetRequiredService<ISettingsService>();
 
 		/// <summary>
 		/// Storage service.
 		/// </summary>
-		public static IStorageService StorageService
-		{
-			get
-			{
-				storageService ??= Provider.GetRequiredService<IStorageService>();
-				return storageService;
-			}
-		}
+		public static IStorageService StorageService => Provider.GetRequiredService<IStorageService>();
 
 		/// <summary>
 		/// Near-Field Communication (NFC) service.
 		/// </summary>
-		public static INfcService NfcService
-		{
-			get
-			{
-				nfcService ??= Provider.GetRequiredService<INfcService>();
-				return nfcService;
-			}
-		}
+		public static INfcService NfcService => Provider.GetRequiredService<INfcService>();
 
 		/// <summary>
 		/// Service for managing notifications for the user.
 		/// </summary>
-		public static INotificationService NotificationService
-		{
-			get
-			{
-				notificationService ??= Provider.GetRequiredService<INotificationService>();
-				return notificationService;
-			}
-		}
+		public static INotificationService NotificationService => Provider.GetRequiredService<INotificationService>();
 
 		/// <summary>
 		/// Service for managing push notifications from the network.
 		/// </summary>
-		public static IPushNotificationService PushNotificationService
-		{
-			get
-			{
-				pushNotificationService ??= Provider.GetRequiredService<IPushNotificationService>();
-				return pushNotificationService;
-			}
-		}
+		public static IPushNotificationService PushNotificationService => Provider.GetRequiredService<IPushNotificationService>();
 
 		/// <summary>
 		/// Permission Service
 		/// </summary>
-		public static IPermissionService PermissionService
-		{
-			get
-			{
-				permissionService ??= Provider.GetRequiredService<IPermissionService>();
-				return permissionService;
-			}
-		}
+		public static IPermissionService PermissionService => Provider.GetRequiredService<IPermissionService>();
 
 		/// <summary>
 		/// Localization service
 		/// </summary>
-		public static IReportingStringLocalizer Localizer
-		{
-			get
-			{
-				localizer ??= new ReportingStringLocalizer(LocalizationManager.GetStringLocalizer<AppResources>());
-				return localizer;
-			}
-		}
-
+		public static IReportingStringLocalizer Localizer =>
+			localizer ??= new ReportingStringLocalizer(LocalizationManager.GetStringLocalizer<AppResources>());
 
 		/// <summary>
-		/// Localization service
+		/// Native device features for the current platform.
 		/// </summary>
-		public static IPlatformSpecific PlatformSpecific
-		{
-			get
-			{
-				platformSpecific ??= ServiceHelper.GetService<IPlatformSpecific>();
-				return platformSpecific;
-			}
-		}
+		public static IPlatformSpecific PlatformSpecific =>
+			platformSpecific ??= ServiceHelper.GetService<IPlatformSpecific>();
 
+		/// <summary>Queues platform intents until the app is ready.</summary>
+		public static IIntentService IntentService => Provider.GetRequiredService<IIntentService>();
 
-		/// <summary>
-		/// Localization service
-		/// </summary>
-		public static IBarcodeReader BarcodeReader
-		{
-			get
-			{
-				barcodeReader ??= ServiceHelper.GetService<IBarcodeReader>();
-				return barcodeReader;
-			}
-		}
+		/// <summary>Caches downloaded resources.</summary>
+		public static IInternetCacheService InternetCacheService => Provider.GetRequiredService<IInternetCacheService>();
 
-		public static IIntentService IntentService
-		{
-			get
-			{
-				intentService ??= Provider.GetRequiredService<IIntentService>();
-				return intentService;
-			}
-		}
+		/// <summary>Applies the selected theme and provider branding.</summary>
+		public static IThemeService ThemeService => Provider.GetRequiredService<IThemeService>();
 
-		public static IInternetCacheService InternetCacheService
-		{
-			get
-			{
-				internetCacheService ??= Provider.GetRequiredService<IInternetCacheService>();
-				return internetCacheService;
-			}
-		}
-
-		public static IThemeService ThemeService
-		{
-			get
-			{
-				themeService ??= Provider.GetRequiredService<IThemeService>();
-				return themeService;
-			}
-		}
-
-		public static IKycService KycService
-		{
-			get
-			{
-				kycService ??= Provider.GetRequiredService<IKycService>();
-				return kycService;
-			}
-		}
+		/// <summary>Manages identity verification applications and their progress.</summary>
+		public static IKycService KycService => Provider.GetRequiredService<IKycService>();
 
 		/// <summary>
 		/// XML schema validation service.
 		/// </summary>
-		public static IXmlSchemaValidationService XmlSchemaValidationService
-		{
-			get
-			{
-				xmlSchemaValidationService ??= ServiceHelper.GetService<IXmlSchemaValidationService>();
-				return xmlSchemaValidationService;
-			}
-		}
+		public static IXmlSchemaValidationService XmlSchemaValidationService =>
+			xmlSchemaValidationService ??= ServiceHelper.GetService<IXmlSchemaValidationService>();
 
 		/// <summary>
 		/// Authentication service.
 		/// </summary>
 		/// <remarks>If the application does not use authentication, this service will throw exceptions when accessed.</remarks>
-		public static IAuthenticationService AuthenticationService
-		{
-
-			get
-			{
-				authenticationService ??= Provider.GetRequiredService<IAuthenticationService>();
-				return authenticationService;
-			}
-		}
+		public static IAuthenticationService AuthenticationService => Provider.GetRequiredService<IAuthenticationService>();
 	}
 }

@@ -5,6 +5,7 @@ using EDaler;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contacts;
+using NeuroAccessMaui.Services.Localization;
 using NeuroAccessMaui.UI.Popups.Transaction;
 using Waher.Networking.XMPP;
 using AccountEventModel = EDaler.AccountEvent;
@@ -40,9 +41,10 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TransactionHistory
 		public string? TransactionType => ServiceRef.Localizer[nameof(AppResources.Transfer)].Value;
 
 		/// <summary>
-		/// Gets a color representing the type of transaction. Incoming (Change &gt;= 0) is green, outgoing is black.
+		/// Gets the resource key of the colour that shows the type of transaction. Incoming (Change &gt;= 0) is green,
+		/// outgoing has the text colour. A key rather than a colour, so the amount follows the theme when it changes.
 		/// </summary>
-		public Color ChangeColor => this.Change >= 0 ? AppColors.TnPSuccessContent : AppColors.ContentPrimary;
+		public string ChangeColorKey => this.Change >= 0 ? "TnPSuccessContentWL" : "ContentPrimaryWL";
 
 		public string TimestampStr
 		{
@@ -61,7 +63,7 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.TransactionHistory
 				else if (Span.TotalDays < 1)
 					TimeString = ServiceRef.Localizer[nameof(AppResources.HoursAgoFormat), false, (int)Span.TotalHours];
 				else
-					TimeString = Dt.ToString("m", CultureInfo.CurrentCulture);
+					TimeString = Dt.ToString("m", LocalizationManager.Current.CurrentCulture);
 				return TimeString;
 				}
 			}

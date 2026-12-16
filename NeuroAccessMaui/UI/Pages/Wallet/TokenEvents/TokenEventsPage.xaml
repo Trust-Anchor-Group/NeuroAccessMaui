@@ -5,334 +5,673 @@
 							 xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
 							 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
 							 xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-							 xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
-							 xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
 							 xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
-							 xmlns:system="clr-namespace:System;assembly=netstandard"
 							 xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
 							 xmlns:converters="clr-namespace:NeuroAccessMaui.UI.Converters"
+							 xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
 							 xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet.TokenEvents"
 							 xmlns:events="clr-namespace:NeuroAccessMaui.UI.Pages.Wallet.TokenEvents.Events">
 	<VisualElement.Resources>
+		<!-- Event card parts -->
+		<Style x:Key="EventTitleLabel" TargetType="Label">
+			<Setter Property="FontFamily" Value="SpaceGroteskBold" />
+			<Setter Property="FontSize" Value="{StaticResource FontSizeMd}" />
+			<Setter Property="TextColor" Value="{DynamicResource ContentPrimaryWL}" />
+			<Setter Property="VerticalOptions" Value="Center" />
+			<Setter Property="SemanticProperties.HeadingLevel" Value="Level2" />
+		</Style>
+		<Style x:Key="EventTimeLabel" TargetType="Label">
+			<Setter Property="FontSize" Value="{StaticResource FontSizeXs}" />
+			<Setter Property="TextColor" Value="{DynamicResource ContentSecondaryWL}" />
+			<Setter Property="VerticalOptions" Value="Center" />
+			<Setter Property="HorizontalTextAlignment" Value="End" />
+		</Style>
+		<Style x:Key="EventKeyLabel" TargetType="Label">
+			<Setter Property="FontSize" Value="{StaticResource FontSizeSm}" />
+			<Setter Property="TextColor" Value="{DynamicResource ContentSecondaryWL}" />
+			<Setter Property="VerticalOptions" Value="Center" />
+		</Style>
+		<Style x:Key="EventValueLabel" TargetType="Label">
+			<Setter Property="FontSize" Value="{StaticResource FontSizeSm}" />
+			<Setter Property="TextColor" Value="{DynamicResource ContentPrimaryWL}" />
+			<Setter Property="VerticalOptions" Value="Center" />
+		</Style>
+		<!-- Chips that narrow the history to a kind of event -->
+		<Style x:Key="HistoryFilterChip" TargetType="Border">
+			<Setter Property="StrokeShape" Value="RoundRectangle 16" />
+			<Setter Property="StrokeThickness" Value="1" />
+			<Setter Property="Stroke" Value="{DynamicResource SurfaceDividerWL}" />
+			<Setter Property="Padding" Value="14,6" />
+			<Setter Property="BackgroundColor" Value="{DynamicResource SurfaceElevation1WL}" />
+		</Style>
+		<Style x:Key="HistoryFilterChipLabel" TargetType="Label">
+			<Setter Property="FontSize" Value="{StaticResource FontSizeSm}" />
+			<Setter Property="TextColor" Value="{DynamicResource ContentPrimaryWL}" />
+		</Style>
+		<!-- A person or contract that opens when tapped. Its tap area reaches 14 points above and below the line, so
+			 rows stay close together. -->
+		<Style x:Key="EventLinkLabel" TargetType="Label">
+			<Setter Property="FontFamily" Value="HaasGroteskMedium" />
+			<Setter Property="FontSize" Value="{StaticResource FontSizeSm}" />
+			<Setter Property="TextColor" Value="{DynamicResource ContentAccessWL}" />
+			<Setter Property="LineBreakMode" Value="MiddleTruncation" />
+			<Setter Property="MaxLines" Value="1" />
+			<Setter Property="VerticalOptions" Value="Center" />
+		</Style>
+		<!-- The round mark in front of an event's title, coloured by the kind of event -->
+		<Style x:Key="EventIconBorder" TargetType="Border">
+			<Setter Property="WidthRequest" Value="28" />
+			<Setter Property="HeightRequest" Value="28" />
+			<Setter Property="StrokeShape" Value="RoundRectangle 14" />
+			<Setter Property="StrokeThickness" Value="0" />
+			<Setter Property="VerticalOptions" Value="Center" />
+		</Style>
+		<Style x:Key="EventIconPath" TargetType="Path">
+			<Setter Property="WidthRequest" Value="14" />
+			<Setter Property="HeightRequest" Value="14" />
+			<Setter Property="Aspect" Value="Uniform" />
+			<Setter Property="HorizontalOptions" Value="Center" />
+			<Setter Property="VerticalOptions" Value="Center" />
+		</Style>
+		<Style x:Key="PersonalChipBorder" TargetType="Border">
+			<Setter Property="StrokeShape" Value="RoundRectangle 12" />
+			<Setter Property="StrokeThickness" Value="1" />
+			<Setter Property="Stroke" Value="{DynamicResource ContentSecondaryWL}" />
+			<Setter Property="Padding" Value="8,2" />
+			<Setter Property="HorizontalOptions" Value="Start" />
+			<Setter Property="BackgroundColor" Value="Transparent" />
+		</Style>
+
 		<DataTemplate x:Key="CreatedEvent" x:DataType="events:CreatedItem">
-			<Grid ColumnDefinitions="*,*" RowDefinitions="auto,auto,auto,auto,auto" Margin="{DynamicResource SmallBottomMargins}">
-				<Label Grid.Column="0" Grid.Row="0" Grid.ColumnSpan="2" Style="{DynamicResource TableHeader}">
-					<Label.FormattedText>
-						<FormattedString>
-							<Span Text="{Binding Timestamp, Converter={converters:DateTimeToString}}"/>
-							<Span Text=", "/>
-							<Span Text="{l:Localize Created}"/>
-						</FormattedString>
-					</Label.FormattedText>
-				</Label>
-
-				<Label Grid.Column="0" Grid.Row="1" Text="{l:Localize Creator}" Style="{DynamicResource KeyLabel}"/>
-				<Label Grid.Column="1" Grid.Row="1" Text="{Binding CreatorFriendlyName}" Style="{DynamicResource ClickableValueLabel}">
-					<Label.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding ViewIdCommand}" CommandParameter="{Binding Creator}" />
-					</Label.GestureRecognizers>
-				</Label>
-
-				<Label Grid.Column="0" Grid.Row="2" Text="{l:Localize Owner}" Style="{DynamicResource KeyLabel}"/>
-				<Label Grid.Column="1" Grid.Row="2" Text="{Binding OwnerFriendlyName}" Style="{DynamicResource ClickableValueLabel}">
-					<Label.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding ViewIdCommand}" CommandParameter="{Binding Owner}" />
-					</Label.GestureRecognizers>
-				</Label>
-
-				<Label Grid.Column="0" Grid.Row="3" Text="{l:Localize OwnershipContract}" Style="{DynamicResource KeyLabel}"/>
-				<Label Grid.Column="1" Grid.Row="3" Text="{Binding OwnershipContract}" Style="{DynamicResource ClickableValueLabel}">
-					<Label.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding ViewContractCommand}" CommandParameter="{Binding OwnershipContract}" />
-					</Label.GestureRecognizers>
-				</Label>
-
-				<Label Grid.Column="0" Grid.Row="4" Text="{l:Localize Value}" Style="{DynamicResource KeyLabel}"/>
-				<Label Grid.Column="1" Grid.Row="4" Style="{DynamicResource ValueLabel}">
-					<Label.FormattedText>
-						<FormattedString>
-							<Span Text="{Binding Value, Converter={converters:MoneyToString}}"/>
-							<Span Text=" "/>
-							<Span Text="{Binding Currency}"/>
-						</FormattedString>
-					</Label.FormattedText>
-				</Label>
-			</Grid>
-		</DataTemplate>
-		<DataTemplate x:Key="DestroyedEvent" x:DataType="events:DestroyedItem">
-			<Grid ColumnDefinitions="*,*" RowDefinitions="auto,auto,auto,auto" Margin="{DynamicResource SmallBottomMargins}">
-				<Label Grid.Column="0" Grid.Row="0" Grid.ColumnSpan="2" Style="{DynamicResource TableHeader}">
-					<Label.FormattedText>
-						<FormattedString>
-							<Span Text="{Binding Timestamp, Converter={converters:DateTimeToString}}"/>
-							<Span Text=", "/>
-							<Span Text="{l:Localize Destroyed}"/>
-						</FormattedString>
-					</Label.FormattedText>
-				</Label>
-
-				<Label Grid.Column="0" Grid.Row="1" Text="{l:Localize Owner}" Style="{DynamicResource KeyLabel}"/>
-				<Label Grid.Column="1" Grid.Row="1" Text="{Binding OwnerFriendlyName}" Style="{DynamicResource ClickableValueLabel}">
-					<Label.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding ViewIdCommand}" CommandParameter="{Binding Owner}" />
-					</Label.GestureRecognizers>
-				</Label>
-
-				<Label Grid.Column="0" Grid.Row="2" Text="{l:Localize OwnershipContract}" Style="{DynamicResource KeyLabel}"/>
-				<Label Grid.Column="1" Grid.Row="2" Text="{Binding OwnershipContract}" Style="{DynamicResource ClickableValueLabel}">
-					<Label.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding ViewContractCommand}" CommandParameter="{Binding OwnershipContract}" />
-					</Label.GestureRecognizers>
-				</Label>
-
-				<Label Grid.Column="0" Grid.Row="3" Text="{l:Localize Value}" Style="{DynamicResource KeyLabel}"/>
-				<Label Grid.Column="1" Grid.Row="3" Style="{DynamicResource ValueLabel}">
-					<Label.FormattedText>
-						<FormattedString>
-							<Span Text="{Binding Value, Converter={converters:MoneyToString}}"/>
-							<Span Text=" "/>
-							<Span Text="{Binding Currency}"/>
-						</FormattedString>
-					</Label.FormattedText>
-				</Label>
-			</Grid>
-		</DataTemplate>
-		<DataTemplate x:Key="TransferredEvent" x:DataType="events:TransferredItem">
-			<Grid ColumnDefinitions="*,*" RowDefinitions="auto,auto,auto,auto,auto" Margin="{DynamicResource SmallBottomMargins}">
-				<Label Grid.Column="0" Grid.Row="0" Grid.ColumnSpan="2" Style="{DynamicResource TableHeader}">
-					<Label.FormattedText>
-						<FormattedString>
-							<Span Text="{Binding Timestamp, Converter={converters:DateTimeToString}}"/>
-							<Span Text=", "/>
-							<Span Text="{l:Localize Transferred}"/>
-						</FormattedString>
-					</Label.FormattedText>
-				</Label>
-
-				<Label Grid.Column="0" Grid.Row="1" Text="{l:Localize Seller}" Style="{DynamicResource KeyLabel}"/>
-				<Label Grid.Column="1" Grid.Row="1" Text="{Binding SellerFriendlyName}" Style="{DynamicResource ClickableValueLabel}">
-					<Label.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding ViewIdCommand}" CommandParameter="{Binding Seller}" />
-					</Label.GestureRecognizers>
-				</Label>
-
-				<Label Grid.Column="0" Grid.Row="2" Text="{l:Localize Owner}" Style="{DynamicResource KeyLabel}"/>
-				<Label Grid.Column="1" Grid.Row="2" Text="{Binding OwnerFriendlyName}" Style="{DynamicResource ClickableValueLabel}">
-					<Label.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding ViewIdCommand}" CommandParameter="{Binding Owner}" />
-					</Label.GestureRecognizers>
-				</Label>
-
-				<Label Grid.Column="0" Grid.Row="3" Text="{l:Localize OwnershipContract}" Style="{DynamicResource KeyLabel}"/>
-				<Label Grid.Column="1" Grid.Row="3" Text="{Binding OwnershipContract}" Style="{DynamicResource ClickableValueLabel}">
-					<Label.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding ViewContractCommand}" CommandParameter="{Binding OwnershipContract}" />
-					</Label.GestureRecognizers>
-				</Label>
-
-				<Label Grid.Column="0" Grid.Row="4" Text="{l:Localize Value}" Style="{DynamicResource KeyLabel}"/>
-				<Label Grid.Column="1" Grid.Row="4" Style="{DynamicResource ValueLabel}">
-					<Label.FormattedText>
-						<FormattedString>
-							<Span Text="{Binding Value, Converter={converters:MoneyToString}}"/>
-							<Span Text=" "/>
-							<Span Text="{Binding Currency}"/>
-						</FormattedString>
-					</Label.FormattedText>
-				</Label>
-			</Grid>
-		</DataTemplate>
-		<DataTemplate x:Key="DonatedEvent" x:DataType="events:DonatedItem">
-			<Grid ColumnDefinitions="*,*" RowDefinitions="auto,auto,auto,auto" Margin="{DynamicResource SmallBottomMargins}">
-				<Label Grid.Column="0" Grid.Row="0" Grid.ColumnSpan="2" Style="{DynamicResource TableHeader}">
-					<Label.FormattedText>
-						<FormattedString>
-							<Span Text="{Binding Timestamp, Converter={converters:DateTimeToString}}"/>
-							<Span Text=", "/>
-							<Span Text="{l:Localize Donated}"/>
-						</FormattedString>
-					</Label.FormattedText>
-				</Label>
-
-				<Label Grid.Column="0" Grid.Row="1" Text="{l:Localize Donor}" Style="{DynamicResource KeyLabel}"/>
-				<Label Grid.Column="1" Grid.Row="1" Text="{Binding DonorFriendlyName}" Style="{DynamicResource ClickableValueLabel}">
-					<Label.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding ViewIdCommand}" CommandParameter="{Binding Donor}" />
-					</Label.GestureRecognizers>
-				</Label>
-
-				<Label Grid.Column="0" Grid.Row="2" Text="{l:Localize Owner}" Style="{DynamicResource KeyLabel}"/>
-				<Label Grid.Column="1" Grid.Row="2" Text="{Binding OwnerFriendlyName}" Style="{DynamicResource ClickableValueLabel}">
-					<Label.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding ViewIdCommand}" CommandParameter="{Binding Owner}" />
-					</Label.GestureRecognizers>
-				</Label>
-
-				<Label Grid.Column="0" Grid.Row="3" Text="{l:Localize OwnershipContract}" Style="{DynamicResource KeyLabel}"/>
-				<Label Grid.Column="1" Grid.Row="3" Text="{Binding OwnershipContract}" Style="{DynamicResource ClickableValueLabel}">
-					<Label.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding ViewContractCommand}" CommandParameter="{Binding OwnershipContract}" />
-					</Label.GestureRecognizers>
-				</Label>
-			</Grid>
-		</DataTemplate>
-		<DataTemplate x:Key="NoteText" x:DataType="events:NoteTextItem">
-			<Grid ColumnDefinitions="*,*" RowDefinitions="auto,auto" Margin="{DynamicResource SmallBottomMargins}">
-				<Label Grid.Column="0" Grid.Row="0" Grid.ColumnSpan="2" Style="{DynamicResource TableHeader}">
-					<Label.FormattedText>
-						<FormattedString>
-							<Span Text="{Binding Timestamp, Converter={converters:DateTimeToString}}"/>
-							<Span Text=", "/>
-							<Span Text="{l:Localize TextNote}"/>
-						</FormattedString>
-					</Label.FormattedText>
-				</Label>
-
-				<Label Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Note}" Style="{DynamicResource ClickableValueLabel}">
-					<Label.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding CopyToClipboardCommand}" CommandParameter="{Binding Note}" />
-					</Label.GestureRecognizers>
-				</Label>
-			</Grid>
-		</DataTemplate>
-		<DataTemplate x:Key="NoteXml" x:DataType="events:NoteXmlItem">
-			<Grid ColumnDefinitions="*,*" RowDefinitions="auto,auto" Margin="{DynamicResource SmallBottomMargins}">
-				<Label Grid.Column="0" Grid.Row="0" Grid.ColumnSpan="2" Style="{DynamicResource TableHeader}">
-					<Label.FormattedText>
-						<FormattedString>
-							<Span Text="{Binding Timestamp, Converter={converters:DateTimeToString}}"/>
-							<Span Text=", "/>
-							<Span Text="{l:Localize XmlNote}"/>
-						</FormattedString>
-					</Label.FormattedText>
-				</Label>
-				<Label Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="2" Text="{l:Localize ViewXmlInBrowser}" Style="{DynamicResource ClickableValueLabel}">
-					<Label.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding ViewXmlInBrowserCommand}" CommandParameter="{Binding Note}" />
-					</Label.GestureRecognizers>
-				</Label>
-			</Grid>
-		</DataTemplate>
-		<DataTemplate x:Key="ExternalNoteText" x:DataType="events:ExternalNoteTextItem">
-			<Grid ColumnDefinitions="*,*" RowDefinitions="auto,auto" Margin="{DynamicResource SmallBottomMargins}">
-				<Label Grid.Column="0" Grid.Row="0" Grid.ColumnSpan="2" Style="{DynamicResource TableHeader}">
-					<Label.FormattedText>
-						<FormattedString>
-							<Span Text="{Binding Timestamp, Converter={converters:DateTimeToString}}"/>
-							<Span Text=", "/>
-							<Span Text="{l:Localize TextNote}"/>
-							<Span Text="{x:Static system:Environment.NewLine}"/>
-							<Span Text="(" Style="{DynamicResource ValueSpan}"/>
-							<Span Text="{l:Localize From}" Style="{DynamicResource ValueSpan}"/>
-							<Span Text=" " Style="{DynamicResource ValueSpan}"/>
-							<Span Text="{Binding Source}" Style="{DynamicResource ClickableValueSpan}">
-								<Span.GestureRecognizers>
-									<TapGestureRecognizer Command="{Binding ViewSourceCommand}" CommandParameter="{Binding Source}" />
-								</Span.GestureRecognizers>
-							</Span>
-							<Span Text=")" Style="{DynamicResource ValueSpan}"/>
-						</FormattedString>
-					</Label.FormattedText>
-				</Label>
-
-				<Label Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Note}" Style="{DynamicResource ClickableValueLabel}">
-					<Label.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding CopyToClipboardCommand}" CommandParameter="{Binding Note}" />
-					</Label.GestureRecognizers>
-				</Label>
-			</Grid>
-		</DataTemplate>
-		<DataTemplate x:Key="ExternalNoteXml" x:DataType="events:ExternalNoteXmlItem">
-			<Grid ColumnDefinitions="*,*" RowDefinitions="auto,auto" Margin="{DynamicResource SmallBottomMargins}">
-				<Label Grid.Column="0" Grid.Row="0" Grid.ColumnSpan="2" Style="{DynamicResource TableHeader}">
-					<Label.FormattedText>
-						<FormattedString>
-							<Span Text="{Binding Timestamp, Converter={converters:DateTimeToString}}"/>
-							<Span Text=", "/>
-							<Span Text="{l:Localize XmlNote}"/>
-							<Span Text="{x:Static system:Environment.NewLine}"/>
-							<Span Text="(" Style="{DynamicResource ValueSpan}"/>
-							<Span Text="{l:Localize From}" Style="{DynamicResource ValueSpan}"/>
-							<Span Text=" " Style="{DynamicResource ValueSpan}"/>
-							<Span Text="{Binding Source}" Style="{DynamicResource ClickableValueSpan}">
-								<Span.GestureRecognizers>
-									<TapGestureRecognizer Command="{Binding ViewSourceCommand}" CommandParameter="{Binding Source}" />
-								</Span.GestureRecognizers>
-							</Span>
-							<Span Text=")" Style="{DynamicResource ValueSpan}"/>
-						</FormattedString>
-					</Label.FormattedText>
-				</Label>
-				<Label Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="2" Text="{l:Localize ViewXmlInBrowser}" Style="{DynamicResource ClickableValueLabel}">
-					<Label.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding ViewXmlInBrowserCommand}" CommandParameter="{Binding Note}" />
-					</Label.GestureRecognizers>
-				</Label>
-			</Grid>
-		</DataTemplate>
-		<DataTemplate x:Key="Killed" x:DataType="events:KilledItem">
-			<Grid ColumnDefinitions="*,*" RowDefinitions="auto,auto,auto" Margin="{DynamicResource SmallBottomMargins}">
-				<Label Grid.Column="0" Grid.Row="0" Grid.ColumnSpan="2" Style="{DynamicResource TableHeader}">
-					<Label.FormattedText>
-						<FormattedString>
-							<Span Text="{Binding Timestamp, Converter={converters:DateTimeToString}}"/>
-							<Span Text=", "/>
-							<Span Text="{l:Localize Killed}"/>
-						</FormattedString>
-					</Label.FormattedText>
-				</Label>
-
-				<Label Grid.Column="0" Grid.Row="1" Text="{l:Localize KillerUser}" Style="{DynamicResource KeyLabel}"/>
-				<Label Grid.Column="1" Grid.Row="1" Text="{Binding User}" Style="{DynamicResource ClickableValueLabel}"/>
-
-				<Label Grid.Column="0" Grid.Row="2" Text="{l:Localize KillerId}" Style="{DynamicResource KeyLabel}"/>
-				<Label Grid.Column="1" Grid.Row="2" Text="{Binding LegalId}" Style="{DynamicResource ClickableValueLabel}">
-					<Label.GestureRecognizers>
-						<TapGestureRecognizer Command="{Binding ViewIdCommand}" CommandParameter="{Binding Owner}" />
-					</Label.GestureRecognizers>
-				</Label>
-			</Grid>
-		</DataTemplate>
-		<DataTemplate x:Key="OtherEvents" x:DataType="viewmodel:EventItem">
-			<Grid ColumnDefinitions="*,*" RowDefinitions="auto,auto" Margin="{DynamicResource SmallBottomMargins}">
-				<Label Grid.Column="0" Grid.Row="0" Grid.ColumnSpan="2" Text="{Binding Timestamp, Converter={converters:DateTimeToString}}" Style="{DynamicResource TableHeader}"/>
-				<Label Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="2" Text="{l:Localize UnrecognizedEventType}" Style="{DynamicResource ValueLabel}"/>
-			</Grid>
-		</DataTemplate>
-		<viewmodel:EventTypeTemplateSelector x:Key="EventStyleSelector" 
-														 CreatedTemplate="{StaticResource CreatedEvent}" 
-														 DestroyedTemplate="{StaticResource DestroyedEvent}" 
-														 TransferredTemplate="{StaticResource TransferredEvent}" 
-														 DonatedTemplate="{StaticResource DonatedEvent}" 
-														 NoteTextTemplate="{StaticResource NoteText}" 
-														 NoteXmlTemplate="{StaticResource NoteXml}"
-														 ExternalNoteTextTemplate="{StaticResource ExternalNoteText}" 
-														 ExternalNoteXmlTemplate="{StaticResource ExternalNoteXml}"
-														 KilledTemplate="{StaticResource Killed}"
-														 DefaultTemplate="{StaticResource OtherEvents}"/>
-	</VisualElement.Resources>
-	<Grid BackgroundColor="{DynamicResource SurfaceBackgroundWL}" RowDefinitions="auto, *">
-		<controls:Background Grid.RowSpan="2"/>
-		<Grid ColumnDefinitions="auto, *, auto" Margin="16,8,16,0">
-			<controls:SvgButton Command="{Binding GoBackCommand}"
-								  Style="{DynamicResource IconButton}"
-								  SvgSource="close.svg"/>
-			<Label Grid.Column="2" Text="{l:Localize TokenEvents}" Style="{DynamicResource PageTitleLabel}"/>
-		</Grid>
-		<ScrollView Grid.Row="1" Margin="8">
-			<VerticalStackLayout Spacing="{DynamicResource SmallSpacing}" >
-				<Border Style="{DynamicResource BorderSet}">
-					<Grid ColumnDefinitions="*" RowDefinitions="auto,auto,*,auto">
-						<Label Grid.Column="0" Grid.Row="0" Text="{l:Localize TokenEvents}" Margin="{DynamicResource SmallTopMargins}" VerticalOptions="Start"/>
-						<Label Grid.Column="0" Grid.Row="1" Text="{l:Localize TokenEventsDescription}" Style="{DynamicResource InfoLabel}" VerticalOptions="Start"/>
-						<VerticalStackLayout Grid.Column="0" Grid.Row="2" VerticalOptions="Start"
-								  BindableLayout.ItemsSource="{Binding Path=Events}" BindableLayout.ItemTemplateSelector="{StaticResource EventStyleSelector}" />
-						<controls:TextButton Grid.Column="0" Grid.Row="3" LabelData="{l:Localize AddNote}" Margin="{DynamicResource SmallBottomMargins}"
-													Command="{Binding Path=AddNoteCommand}" Style="{DynamicResource FilledTextButton}"
-													IsEnabled="{Binding Path=IsBusy, Converter={StaticResource InvertedBoolConverter}}" />
+			<Border Style="{DynamicResource BorderSet}" Margin="0" Padding="12">
+				<VerticalStackLayout Spacing="8">
+					<Grid ColumnDefinitions="auto,*,auto" ColumnSpacing="10">
+						<Border Style="{StaticResource EventIconBorder}" BackgroundColor="{DynamicResource TnPSuccessbgWL}">
+							<Path Data="{x:Static ui:Geometries.TokenPath}" Fill="{DynamicResource TnPSuccessContentWL}" Style="{StaticResource EventIconPath}" />
+						</Border>
+						<Label Grid.Column="1" Text="{l:Localize Created}" Style="{StaticResource EventTitleLabel}" />
+						<Label Grid.Column="2" Text="{Binding TimeText}" Style="{StaticResource EventTimeLabel}" />
 					</Grid>
-				</Border>
+					<Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+						<Label Text="{l:Localize Creator}" Style="{StaticResource EventKeyLabel}" />
+						<controls:TemplatedButton Grid.Column="1" HorizontalOptions="Start" Margin="0,-14"
+												  Command="{Binding ViewIdCommand}" CommandParameter="{Binding Creator}"
+												  SemanticProperties.Description="{Binding CreatorFriendlyName}">
+							<Label Text="{Binding CreatorFriendlyName}" Style="{StaticResource EventLinkLabel}" />
+						</controls:TemplatedButton>
+					</Grid>
+					<Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+						<Label Text="{l:Localize Owner}" Style="{StaticResource EventKeyLabel}" />
+						<controls:TemplatedButton Grid.Column="1" HorizontalOptions="Start" Margin="0,-14"
+												  Command="{Binding ViewIdCommand}" CommandParameter="{Binding Owner}"
+												  SemanticProperties.Description="{Binding OwnerFriendlyName}">
+							<Label Text="{Binding OwnerFriendlyName}" Style="{StaticResource EventLinkLabel}" />
+						</controls:TemplatedButton>
+					</Grid>
+					<Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+						<Label Text="{l:Localize OwnershipContract}" Style="{StaticResource EventKeyLabel}" />
+						<controls:TemplatedButton Grid.Column="1" HorizontalOptions="Start" Margin="0,-14"
+												  Command="{Binding ViewContractCommand}" CommandParameter="{Binding OwnershipContract}"
+												  SemanticProperties.Description="{l:Localize OwnershipContract}">
+							<Label Text="{Binding OwnershipContract}" Style="{StaticResource EventLinkLabel}" />
+						</controls:TemplatedButton>
+					</Grid>
+					<Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+						<Label Text="{l:Localize Value}" Style="{StaticResource EventKeyLabel}" />
+						<Label Grid.Column="1" Style="{StaticResource EventValueLabel}">
+							<Label.FormattedText>
+								<FormattedString>
+									<Span Text="{Binding Value, Converter={converters:MoneyToString}}"/>
+									<Span Text=" "/>
+									<Span Text="{Binding Currency}"/>
+								</FormattedString>
+							</Label.FormattedText>
+						</Label>
+					</Grid>
+				</VerticalStackLayout>
+			</Border>
+		</DataTemplate>
+
+		<DataTemplate x:Key="DestroyedEvent" x:DataType="events:DestroyedItem">
+			<Border Style="{DynamicResource BorderSet}" Margin="0" Padding="12">
+				<VerticalStackLayout Spacing="8">
+					<Grid ColumnDefinitions="auto,*,auto" ColumnSpacing="10">
+						<Border Style="{StaticResource EventIconBorder}" BackgroundColor="{DynamicResource TnPDangerbgWL}">
+							<Path Data="{x:Static ui:Geometries.TrashCanButtonPath}" Fill="{DynamicResource TnPDangerContentWL}" Style="{StaticResource EventIconPath}" />
+						</Border>
+						<Label Grid.Column="1" Text="{l:Localize Destroyed}" Style="{StaticResource EventTitleLabel}" />
+						<Label Grid.Column="2" Text="{Binding TimeText}" Style="{StaticResource EventTimeLabel}" />
+					</Grid>
+					<Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+						<Label Text="{l:Localize Owner}" Style="{StaticResource EventKeyLabel}" />
+						<controls:TemplatedButton Grid.Column="1" HorizontalOptions="Start" Margin="0,-14"
+												  Command="{Binding ViewIdCommand}" CommandParameter="{Binding Owner}"
+												  SemanticProperties.Description="{Binding OwnerFriendlyName}">
+							<Label Text="{Binding OwnerFriendlyName}" Style="{StaticResource EventLinkLabel}" />
+						</controls:TemplatedButton>
+					</Grid>
+					<Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+						<Label Text="{l:Localize OwnershipContract}" Style="{StaticResource EventKeyLabel}" />
+						<controls:TemplatedButton Grid.Column="1" HorizontalOptions="Start" Margin="0,-14"
+												  Command="{Binding ViewContractCommand}" CommandParameter="{Binding OwnershipContract}"
+												  SemanticProperties.Description="{l:Localize OwnershipContract}">
+							<Label Text="{Binding OwnershipContract}" Style="{StaticResource EventLinkLabel}" />
+						</controls:TemplatedButton>
+					</Grid>
+					<Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+						<Label Text="{l:Localize Value}" Style="{StaticResource EventKeyLabel}" />
+						<Label Grid.Column="1" Style="{StaticResource EventValueLabel}">
+							<Label.FormattedText>
+								<FormattedString>
+									<Span Text="{Binding Value, Converter={converters:MoneyToString}}"/>
+									<Span Text=" "/>
+									<Span Text="{Binding Currency}"/>
+								</FormattedString>
+							</Label.FormattedText>
+						</Label>
+					</Grid>
+				</VerticalStackLayout>
+			</Border>
+		</DataTemplate>
+
+		<DataTemplate x:Key="TransferredEvent" x:DataType="events:TransferredItem">
+			<Border Style="{DynamicResource BorderSet}" Margin="0" Padding="12">
+				<VerticalStackLayout Spacing="8">
+					<Grid ColumnDefinitions="auto,*,auto" ColumnSpacing="10">
+						<Border Style="{StaticResource EventIconBorder}" BackgroundColor="{DynamicResource TnPInfobgWL}">
+							<Path Data="{x:Static ui:Geometries.MoneyPath}" Fill="{DynamicResource TnPInfoContentWL}" Style="{StaticResource EventIconPath}" />
+						</Border>
+						<Label Grid.Column="1" Text="{l:Localize Transferred}" Style="{StaticResource EventTitleLabel}" />
+						<Label Grid.Column="2" Text="{Binding TimeText}" Style="{StaticResource EventTimeLabel}" />
+					</Grid>
+					<Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+						<Label Text="{l:Localize Seller}" Style="{StaticResource EventKeyLabel}" />
+						<controls:TemplatedButton Grid.Column="1" HorizontalOptions="Start" Margin="0,-14"
+												  Command="{Binding ViewIdCommand}" CommandParameter="{Binding Seller}"
+												  SemanticProperties.Description="{Binding SellerFriendlyName}">
+							<Label Text="{Binding SellerFriendlyName}" Style="{StaticResource EventLinkLabel}" />
+						</controls:TemplatedButton>
+					</Grid>
+					<Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+						<Label Text="{l:Localize Owner}" Style="{StaticResource EventKeyLabel}" />
+						<controls:TemplatedButton Grid.Column="1" HorizontalOptions="Start" Margin="0,-14"
+												  Command="{Binding ViewIdCommand}" CommandParameter="{Binding Owner}"
+												  SemanticProperties.Description="{Binding OwnerFriendlyName}">
+							<Label Text="{Binding OwnerFriendlyName}" Style="{StaticResource EventLinkLabel}" />
+						</controls:TemplatedButton>
+					</Grid>
+					<Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+						<Label Text="{l:Localize OwnershipContract}" Style="{StaticResource EventKeyLabel}" />
+						<controls:TemplatedButton Grid.Column="1" HorizontalOptions="Start" Margin="0,-14"
+												  Command="{Binding ViewContractCommand}" CommandParameter="{Binding OwnershipContract}"
+												  SemanticProperties.Description="{l:Localize OwnershipContract}">
+							<Label Text="{Binding OwnershipContract}" Style="{StaticResource EventLinkLabel}" />
+						</controls:TemplatedButton>
+					</Grid>
+					<Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+						<Label Text="{l:Localize Value}" Style="{StaticResource EventKeyLabel}" />
+						<Label Grid.Column="1" Style="{StaticResource EventValueLabel}">
+							<Label.FormattedText>
+								<FormattedString>
+									<Span Text="{Binding Value, Converter={converters:MoneyToString}}"/>
+									<Span Text=" "/>
+									<Span Text="{Binding Currency}"/>
+								</FormattedString>
+							</Label.FormattedText>
+						</Label>
+					</Grid>
+				</VerticalStackLayout>
+			</Border>
+		</DataTemplate>
+
+		<DataTemplate x:Key="DonatedEvent" x:DataType="events:DonatedItem">
+			<Border Style="{DynamicResource BorderSet}" Margin="0" Padding="12">
+				<VerticalStackLayout Spacing="8">
+					<Grid ColumnDefinitions="auto,*,auto" ColumnSpacing="10">
+						<Border Style="{StaticResource EventIconBorder}" BackgroundColor="{DynamicResource TnPInfobgWL}">
+							<Path Data="{x:Static ui:Geometries.SendPath}" Fill="{DynamicResource TnPInfoContentWL}" Style="{StaticResource EventIconPath}" />
+						</Border>
+						<Label Grid.Column="1" Text="{l:Localize Donated}" Style="{StaticResource EventTitleLabel}" />
+						<Label Grid.Column="2" Text="{Binding TimeText}" Style="{StaticResource EventTimeLabel}" />
+					</Grid>
+					<Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+						<Label Text="{l:Localize Donor}" Style="{StaticResource EventKeyLabel}" />
+						<controls:TemplatedButton Grid.Column="1" HorizontalOptions="Start" Margin="0,-14"
+												  Command="{Binding ViewIdCommand}" CommandParameter="{Binding Donor}"
+												  SemanticProperties.Description="{Binding DonorFriendlyName}">
+							<Label Text="{Binding DonorFriendlyName}" Style="{StaticResource EventLinkLabel}" />
+						</controls:TemplatedButton>
+					</Grid>
+					<Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+						<Label Text="{l:Localize Owner}" Style="{StaticResource EventKeyLabel}" />
+						<controls:TemplatedButton Grid.Column="1" HorizontalOptions="Start" Margin="0,-14"
+												  Command="{Binding ViewIdCommand}" CommandParameter="{Binding Owner}"
+												  SemanticProperties.Description="{Binding OwnerFriendlyName}">
+							<Label Text="{Binding OwnerFriendlyName}" Style="{StaticResource EventLinkLabel}" />
+						</controls:TemplatedButton>
+					</Grid>
+					<Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+						<Label Text="{l:Localize OwnershipContract}" Style="{StaticResource EventKeyLabel}" />
+						<controls:TemplatedButton Grid.Column="1" HorizontalOptions="Start" Margin="0,-14"
+												  Command="{Binding ViewContractCommand}" CommandParameter="{Binding OwnershipContract}"
+												  SemanticProperties.Description="{l:Localize OwnershipContract}">
+							<Label Text="{Binding OwnershipContract}" Style="{StaticResource EventLinkLabel}" />
+						</controls:TemplatedButton>
+					</Grid>
+				</VerticalStackLayout>
+			</Border>
+		</DataTemplate>
+
+		<DataTemplate x:Key="NoteText" x:DataType="events:NoteTextItem">
+			<Border Style="{DynamicResource BorderSet}" Margin="0" Padding="12">
+				<VerticalStackLayout Spacing="8">
+					<Grid ColumnDefinitions="auto,*,auto" ColumnSpacing="10">
+						<Border Style="{StaticResource EventIconBorder}" BackgroundColor="{DynamicResource SurfaceElevation2WL}">
+							<Path Data="{x:Static ui:Geometries.ContractEditPath}" Fill="{DynamicResource ContentPrimaryWL}" Style="{StaticResource EventIconPath}" />
+						</Border>
+						<Label Grid.Column="1" Text="{l:Localize TextNote}" Style="{StaticResource EventTitleLabel}" />
+						<Label Grid.Column="2" Text="{Binding TimeText}" Style="{StaticResource EventTimeLabel}" />
+					</Grid>
+					<Border IsVisible="{Binding Personal}" Style="{StaticResource PersonalChipBorder}">
+						<Label Text="{l:Localize NoteIsPersonal}" Style="{StaticResource EventKeyLabel}" />
+					</Border>
+					<Grid ColumnDefinitions="*,auto" ColumnSpacing="8">
+						<Label Text="{Binding Note}" Style="{StaticResource EventValueLabel}" />
+						<controls:SvgButton Grid.Column="1"
+											SvgSource="content_copy.svg"
+											Style="{DynamicResource IconButtonOnBackground}"
+											Command="{Binding CopyToClipboardCommand}"
+											CommandParameter="{Binding Note}"
+											VerticalOptions="Start"
+											SemanticProperties.Description="{l:Localize CopyToClipboard}" />
+					</Grid>
+				</VerticalStackLayout>
+			</Border>
+		</DataTemplate>
+
+		<DataTemplate x:Key="NoteXml" x:DataType="events:NoteXmlItem">
+			<Border Style="{DynamicResource BorderSet}" Margin="0" Padding="12">
+				<VerticalStackLayout Spacing="8">
+					<Grid ColumnDefinitions="auto,*,auto" ColumnSpacing="10">
+						<Border Style="{StaticResource EventIconBorder}" BackgroundColor="{DynamicResource SurfaceElevation2WL}">
+							<Path Data="{x:Static ui:Geometries.ContractEditPath}" Fill="{DynamicResource ContentPrimaryWL}" Style="{StaticResource EventIconPath}" />
+						</Border>
+						<Label Grid.Column="1" Text="{l:Localize XmlNote}" Style="{StaticResource EventTitleLabel}" />
+						<Label Grid.Column="2" Text="{Binding TimeText}" Style="{StaticResource EventTimeLabel}" />
+					</Grid>
+					<Border IsVisible="{Binding Personal}" Style="{StaticResource PersonalChipBorder}">
+						<Label Text="{l:Localize NoteIsPersonal}" Style="{StaticResource EventKeyLabel}" />
+					</Border>
+					<controls:TextButton LabelData="{l:Localize ViewXml}"
+										 Command="{Binding ViewXmlCommand}"
+										 CommandParameter="{Binding Note}"
+										 Style="{DynamicResource TransparentTextButton}"
+										 HorizontalOptions="Start" />
+				</VerticalStackLayout>
+			</Border>
+		</DataTemplate>
+
+		<DataTemplate x:Key="ExternalNoteText" x:DataType="events:ExternalNoteTextItem">
+			<Border Style="{DynamicResource BorderSet}" Margin="0" Padding="12">
+				<VerticalStackLayout Spacing="8">
+					<Grid ColumnDefinitions="auto,*,auto" ColumnSpacing="10">
+						<Border Style="{StaticResource EventIconBorder}" BackgroundColor="{DynamicResource SurfaceElevation2WL}">
+							<Path Data="{x:Static ui:Geometries.ContractEditPath}" Fill="{DynamicResource ContentPrimaryWL}" Style="{StaticResource EventIconPath}" />
+						</Border>
+						<Label Grid.Column="1" Text="{l:Localize TextNote}" Style="{StaticResource EventTitleLabel}" />
+						<Label Grid.Column="2" Text="{Binding TimeText}" Style="{StaticResource EventTimeLabel}" />
+					</Grid>
+					<Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+						<Label Text="{l:Localize From}" Style="{StaticResource EventKeyLabel}" />
+						<controls:TemplatedButton Grid.Column="1" HorizontalOptions="Start" Margin="0,-14"
+												  Command="{Binding ViewSourceCommand}" CommandParameter="{Binding Source}"
+												  SemanticProperties.Description="{Binding Source}">
+							<Label Text="{Binding Source}" Style="{StaticResource EventLinkLabel}" />
+						</controls:TemplatedButton>
+					</Grid>
+					<Border IsVisible="{Binding Personal}" Style="{StaticResource PersonalChipBorder}">
+						<Label Text="{l:Localize NoteIsPersonal}" Style="{StaticResource EventKeyLabel}" />
+					</Border>
+					<Grid ColumnDefinitions="*,auto" ColumnSpacing="8">
+						<Label Text="{Binding Note}" Style="{StaticResource EventValueLabel}" />
+						<controls:SvgButton Grid.Column="1"
+											SvgSource="content_copy.svg"
+											Style="{DynamicResource IconButtonOnBackground}"
+											Command="{Binding CopyToClipboardCommand}"
+											CommandParameter="{Binding Note}"
+											VerticalOptions="Start"
+											SemanticProperties.Description="{l:Localize CopyToClipboard}" />
+					</Grid>
+				</VerticalStackLayout>
+			</Border>
+		</DataTemplate>
+
+		<DataTemplate x:Key="ExternalNoteXml" x:DataType="events:ExternalNoteXmlItem">
+			<Border Style="{DynamicResource BorderSet}" Margin="0" Padding="12">
+				<VerticalStackLayout Spacing="8">
+					<Grid ColumnDefinitions="auto,*,auto" ColumnSpacing="10">
+						<Border Style="{StaticResource EventIconBorder}" BackgroundColor="{DynamicResource SurfaceElevation2WL}">
+							<Path Data="{x:Static ui:Geometries.ContractEditPath}" Fill="{DynamicResource ContentPrimaryWL}" Style="{StaticResource EventIconPath}" />
+						</Border>
+						<Label Grid.Column="1" Text="{l:Localize XmlNote}" Style="{StaticResource EventTitleLabel}" />
+						<Label Grid.Column="2" Text="{Binding TimeText}" Style="{StaticResource EventTimeLabel}" />
+					</Grid>
+					<Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+						<Label Text="{l:Localize From}" Style="{StaticResource EventKeyLabel}" />
+						<controls:TemplatedButton Grid.Column="1" HorizontalOptions="Start" Margin="0,-14"
+												  Command="{Binding ViewSourceCommand}" CommandParameter="{Binding Source}"
+												  SemanticProperties.Description="{Binding Source}">
+							<Label Text="{Binding Source}" Style="{StaticResource EventLinkLabel}" />
+						</controls:TemplatedButton>
+					</Grid>
+					<Border IsVisible="{Binding Personal}" Style="{StaticResource PersonalChipBorder}">
+						<Label Text="{l:Localize NoteIsPersonal}" Style="{StaticResource EventKeyLabel}" />
+					</Border>
+					<controls:TextButton LabelData="{l:Localize ViewXml}"
+										 Command="{Binding ViewXmlCommand}"
+										 CommandParameter="{Binding Note}"
+										 Style="{DynamicResource TransparentTextButton}"
+										 HorizontalOptions="Start" />
+				</VerticalStackLayout>
+			</Border>
+		</DataTemplate>
+
+		<DataTemplate x:Key="Killed" x:DataType="events:KilledItem">
+			<Border Style="{DynamicResource BorderSet}" Margin="0" Padding="12">
+				<VerticalStackLayout Spacing="8">
+					<Grid ColumnDefinitions="auto,*,auto" ColumnSpacing="10">
+						<Border Style="{StaticResource EventIconBorder}" BackgroundColor="{DynamicResource TnPDangerbgWL}">
+							<Path Data="{x:Static ui:Geometries.CancelPath}" Fill="{DynamicResource TnPDangerContentWL}" Style="{StaticResource EventIconPath}" />
+						</Border>
+						<Label Grid.Column="1" Text="{l:Localize Killed}" Style="{StaticResource EventTitleLabel}" />
+						<Label Grid.Column="2" Text="{Binding TimeText}" Style="{StaticResource EventTimeLabel}" />
+					</Grid>
+					<Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+						<Label Text="{l:Localize KillerUser}" Style="{StaticResource EventKeyLabel}" />
+						<Label Grid.Column="1" Text="{Binding User}" Style="{StaticResource EventValueLabel}" LineBreakMode="MiddleTruncation" />
+					</Grid>
+					<Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+						<Label Text="{l:Localize KillerId}" Style="{StaticResource EventKeyLabel}" />
+						<controls:TemplatedButton Grid.Column="1" HorizontalOptions="Start" Margin="0,-14"
+												  Command="{Binding ViewIdCommand}" CommandParameter="{Binding LegalId}"
+												  SemanticProperties.Description="{l:Localize KillerId}">
+							<Label Text="{Binding LegalId}" Style="{StaticResource EventLinkLabel}" />
+						</controls:TemplatedButton>
+					</Grid>
+				</VerticalStackLayout>
+			</Border>
+		</DataTemplate>
+
+		<DataTemplate x:Key="OtherEvents" x:DataType="viewmodel:EventItem">
+			<Border Style="{DynamicResource BorderSet}" Margin="0" Padding="12">
+				<VerticalStackLayout Spacing="8">
+					<Label Text="{Binding Timestamp, Converter={converters:DateTimeToString}}" Style="{StaticResource EventTimeLabel}" HorizontalTextAlignment="Start" />
+					<Label Text="{l:Localize UnrecognizedEventType}" Style="{StaticResource EventValueLabel}" />
+				</VerticalStackLayout>
+			</Border>
+		</DataTemplate>
+
+		<!-- A step the token moved to, seen live while the history was open -->
+		<DataTemplate x:Key="StepEvent" x:DataType="events:StepItem">
+			<Border Style="{DynamicResource BorderSet}" Margin="0" Padding="12">
+				<Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+					<Border Grid.Column="0"
+							WidthRequest="32"
+							HeightRequest="32"
+							StrokeShape="RoundRectangle 16"
+							StrokeThickness="0"
+							BackgroundColor="{DynamicResource TnPInfobgWL}"
+							VerticalOptions="Center">
+						<Path Data="{x:Static ui:Geometries.ArrowRightPath}"
+							  Fill="{DynamicResource TnPInfoContentWL}"
+							  Aspect="Uniform"
+							  WidthRequest="14"
+							  HeightRequest="14"
+							  HorizontalOptions="Center"
+							  VerticalOptions="Center" />
+					</Border>
+					<VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+						<Label Text="{Binding Title}" Style="{StaticResource EventTitleLabel}" />
+						<Label Text="{l:Localize HistorySeenLive}" Style="{StaticResource EventKeyLabel}" />
+					</VerticalStackLayout>
+					<Label Grid.Column="2" Text="{Binding TimeText}" Style="{StaticResource EventTimeLabel}" VerticalOptions="Start" />
+				</Grid>
+			</Border>
+		</DataTemplate>
+
+		<viewmodel:EventTypeTemplateSelector x:Key="EventStyleSelector"
+											 CreatedTemplate="{StaticResource CreatedEvent}"
+											 DestroyedTemplate="{StaticResource DestroyedEvent}"
+											 TransferredTemplate="{StaticResource TransferredEvent}"
+											 DonatedTemplate="{StaticResource DonatedEvent}"
+											 NoteTextTemplate="{StaticResource NoteText}"
+											 NoteXmlTemplate="{StaticResource NoteXml}"
+											 ExternalNoteTextTemplate="{StaticResource ExternalNoteText}"
+											 ExternalNoteXmlTemplate="{StaticResource ExternalNoteXml}"
+											 KilledTemplate="{StaticResource Killed}"
+											 StepTemplate="{StaticResource StepEvent}"
+											 DefaultTemplate="{StaticResource OtherEvents}"/>
+
+		<!-- An event with the heading of its day above it, when it is the first event of that day -->
+		<DataTemplate x:Key="EventWithDay" x:DataType="viewmodel:EventItem">
+			<VerticalStackLayout>
+				<Label Text="{Binding DayText}"
+					   FontFamily="HaasGroteskMedium"
+					   FontSize="13"
+					   TextColor="{DynamicResource ContentSecondaryWL}"
+					   Margin="4,6,4,8"
+					   IsVisible="{Binding ShowsDay}"
+					   SemanticProperties.HeadingLevel="Level2" />
+				<VerticalStackLayout BindableLayout.ItemsSource="{Binding Self}"
+									 BindableLayout.ItemTemplateSelector="{StaticResource EventStyleSelector}" />
 			</VerticalStackLayout>
-		</ScrollView>
+		</DataTemplate>
+	</VisualElement.Resources>
+
+	<Grid BackgroundColor="{DynamicResource SurfaceBackgroundWL}" RowDefinitions="auto,*,auto">
+		<controls:Background Grid.RowSpan="3"/>
+
+		<!-- Top bar -->
+		<Grid ColumnDefinitions="auto,*" ColumnSpacing="8" Margin="16,8,16,8">
+			<controls:SvgButton Grid.Column="0"
+								HorizontalOptions="Start"
+								Command="{Binding GoBackCommand}"
+								Style="{DynamicResource IconButton}"
+								SvgSource="close.svg"
+								SemanticProperties.Description="{l:Localize Close}" />
+			<Label Grid.Column="1"
+				   Text="{l:Localize TokenEvents}"
+				   Style="{DynamicResource PageTitleLabel}"
+				   HorizontalOptions="End"
+				   SemanticProperties.HeadingLevel="Level1" />
+		</Grid>
+
+		<!-- Timeline -->
+		<controls:TaskView Grid.Row="1" Task="{Binding LoadTask}">
+			<controls:TaskView.RunningView>
+				<ActivityIndicator IsRunning="True"
+								   Color="{DynamicResource ContentPrimaryWL}"
+								   HorizontalOptions="Center"
+								   VerticalOptions="Center" />
+			</controls:TaskView.RunningView>
+
+			<controls:TaskView.ErrorView>
+				<VerticalStackLayout Padding="32" Spacing="16" HorizontalOptions="Center" VerticalOptions="Center">
+					<Label Text="{Binding LoadErrorText}" Style="{DynamicResource InfoLabel}" HorizontalTextAlignment="Center" />
+					<controls:TextButton LabelData="{l:Localize TryAgain}"
+										 Command="{Binding LoadTask.ReloadCommand}"
+										 Style="{DynamicResource OutlinedTextButton}"
+										 HorizontalOptions="Center" />
+				</VerticalStackLayout>
+			</controls:TaskView.ErrorView>
+
+			<controls:TaskView.SucceededView>
+				<RefreshView IsRefreshing="{Binding IsRefreshing}"
+							 Command="{Binding RefreshEventsCommand}">
+					<Grid>
+						<controls:LoadingCollectionView ItemsSource="{Binding ShownEvents}"
+														ItemTemplate="{StaticResource EventWithDay}"
+														SelectionMode="None"
+														ItemSizingStrategy="MeasureAllItems"
+														RemainingItemsThreshold="3"
+														LoadMoreCommand="{Binding LoadMoreEventsCommand}"
+														Margin="16,0,16,0">
+							<CollectionView.ItemsLayout>
+								<LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+							</CollectionView.ItemsLayout>
+							<CollectionView.Header>
+								<VerticalStackLayout Spacing="8"
+													 Margin="0,0,0,8">
+									<Label Text="{l:Localize TokenEventsDescription}"
+										   Style="{DynamicResource ItemDescriptionLabel}"
+										   TextColor="{DynamicResource ContentSecondaryWL}" />
+									<!-- Chips that narrow the history to a kind of event -->
+									<HorizontalStackLayout Spacing="8">
+										<Grid controls:ButtonRole.IsButton="True" MinimumHeightRequest="48"
+											  MinimumWidthRequest="48">
+											<Grid.GestureRecognizers>
+												<TapGestureRecognizer Command="{Binding SelectFilterCommand}"
+																	  CommandParameter="{x:Static viewmodel:TokenEventFilter.All}" />
+											</Grid.GestureRecognizers>
+											<Border Style="{StaticResource HistoryFilterChip}"
+													VerticalOptions="Center">
+												<Border.Triggers>
+													<DataTrigger TargetType="Border"
+																 Binding="{Binding IsAllSelected}"
+																 Value="True">
+														<Setter Property="BackgroundColor"
+																Value="{DynamicResource ButtonAccessPrimarybgWL}" />
+													</DataTrigger>
+												</Border.Triggers>
+												<Label Text="{l:Localize All}"
+													   Style="{StaticResource HistoryFilterChipLabel}">
+													<Label.Triggers>
+														<DataTrigger TargetType="Label"
+																	 Binding="{Binding IsAllSelected}"
+																	 Value="True">
+															<Setter Property="TextColor"
+																	Value="{DynamicResource ButtonAccessPrimaryContentWL}" />
+														</DataTrigger>
+													</Label.Triggers>
+												</Label>
+											</Border>
+										</Grid>
+										<Grid controls:ButtonRole.IsButton="True" MinimumHeightRequest="48"
+											  MinimumWidthRequest="48">
+											<Grid.GestureRecognizers>
+												<TapGestureRecognizer Command="{Binding SelectFilterCommand}"
+																	  CommandParameter="{x:Static viewmodel:TokenEventFilter.Ownership}" />
+											</Grid.GestureRecognizers>
+											<Border Style="{StaticResource HistoryFilterChip}"
+													VerticalOptions="Center">
+												<Border.Triggers>
+													<DataTrigger TargetType="Border"
+																 Binding="{Binding IsOwnershipSelected}"
+																 Value="True">
+														<Setter Property="BackgroundColor"
+																Value="{DynamicResource ButtonAccessPrimarybgWL}" />
+													</DataTrigger>
+												</Border.Triggers>
+												<Label Text="{l:Localize HistoryFilterOwnership}"
+													   Style="{StaticResource HistoryFilterChipLabel}">
+													<Label.Triggers>
+														<DataTrigger TargetType="Label"
+																	 Binding="{Binding IsOwnershipSelected}"
+																	 Value="True">
+															<Setter Property="TextColor"
+																	Value="{DynamicResource ButtonAccessPrimaryContentWL}" />
+														</DataTrigger>
+													</Label.Triggers>
+												</Label>
+											</Border>
+										</Grid>
+										<Grid controls:ButtonRole.IsButton="True" MinimumHeightRequest="48"
+											  MinimumWidthRequest="48">
+											<Grid.GestureRecognizers>
+												<TapGestureRecognizer Command="{Binding SelectFilterCommand}"
+																	  CommandParameter="{x:Static viewmodel:TokenEventFilter.Notes}" />
+											</Grid.GestureRecognizers>
+											<Border Style="{StaticResource HistoryFilterChip}"
+													VerticalOptions="Center">
+												<Border.Triggers>
+													<DataTrigger TargetType="Border"
+																 Binding="{Binding IsNotesSelected}"
+																 Value="True">
+														<Setter Property="BackgroundColor"
+																Value="{DynamicResource ButtonAccessPrimarybgWL}" />
+													</DataTrigger>
+												</Border.Triggers>
+												<Label Text="{l:Localize HistoryFilterNotes}"
+													   Style="{StaticResource HistoryFilterChipLabel}">
+													<Label.Triggers>
+														<DataTrigger TargetType="Label"
+																	 Binding="{Binding IsNotesSelected}"
+																	 Value="True">
+															<Setter Property="TextColor"
+																	Value="{DynamicResource ButtonAccessPrimaryContentWL}" />
+														</DataTrigger>
+													</Label.Triggers>
+												</Label>
+											</Border>
+										</Grid>
+										<Grid controls:ButtonRole.IsButton="True" MinimumHeightRequest="48"
+											  MinimumWidthRequest="48">
+											<Grid.GestureRecognizers>
+												<TapGestureRecognizer Command="{Binding SelectFilterCommand}"
+																	  CommandParameter="{x:Static viewmodel:TokenEventFilter.Steps}" />
+											</Grid.GestureRecognizers>
+											<Border Style="{StaticResource HistoryFilterChip}"
+													VerticalOptions="Center">
+												<Border.Triggers>
+													<DataTrigger TargetType="Border"
+																 Binding="{Binding IsStepsSelected}"
+																 Value="True">
+														<Setter Property="BackgroundColor"
+																Value="{DynamicResource ButtonAccessPrimarybgWL}" />
+													</DataTrigger>
+												</Border.Triggers>
+												<Label Text="{l:Localize HistoryFilterSteps}"
+													   Style="{StaticResource HistoryFilterChipLabel}">
+													<Label.Triggers>
+														<DataTrigger TargetType="Label"
+																	 Binding="{Binding IsStepsSelected}"
+																	 Value="True">
+															<Setter Property="TextColor"
+																	Value="{DynamicResource ButtonAccessPrimaryContentWL}" />
+														</DataTrigger>
+													</Label.Triggers>
+												</Label>
+											</Border>
+										</Grid>
+									</HorizontalStackLayout>
+								</VerticalStackLayout>
+							</CollectionView.Header>
+							<CollectionView.Footer>
+								<Grid Padding="0,8,0,16">
+									<ActivityIndicator IsRunning="{Binding IsLoadingMore}"
+													   IsVisible="{Binding IsLoadingMore}"
+													   Color="{DynamicResource ContentPrimaryWL}"
+													   HorizontalOptions="Center" />
+									<!-- Under the filter chips, so it never covers them -->
+									<Label IsVisible="{Binding ShowNoEvents}"
+										   Text="{l:Localize NoEventsYet}"
+										   Style="{DynamicResource InfoLabel}"
+										   HorizontalTextAlignment="Center"
+										   Margin="32,24,32,0" />
+								</Grid>
+							</CollectionView.Footer>
+						</controls:LoadingCollectionView>
+					</Grid>
+				</RefreshView>
+			</controls:TaskView.SucceededView>
+		</controls:TaskView>
+
+		<!-- Add a note -->
+		<controls:TextButton Grid.Row="2"
+							 LabelData="{l:Localize AddNote}"
+							 Command="{Binding AddNoteCommand}"
+							 IsVisible="{Binding IsMyToken}"
+							 Style="{DynamicResource FilledTextButton}"
+							 Margin="16,8,16,16" />
 	</Grid>
 </base:BaseContentPage>

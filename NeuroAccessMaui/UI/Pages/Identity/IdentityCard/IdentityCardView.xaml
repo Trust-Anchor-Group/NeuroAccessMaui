@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView x:Class="NeuroAccessMaui.UI.Pages.Identity.IdentityCard.IdentityCardView"
+			 x:DataType="identitycard:IdentityCardFace"
+			 xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+			 xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+			 xmlns:identitycard="clr-namespace:NeuroAccessMaui.UI.Pages.Identity.IdentityCard"
+			 xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit">
+
+	<ContentView.Resources>
+		<!-- The card: in the main colour while the ID can be used, else a plain card -->
+		<Style x:Key="IdCardBorder"
+			   BasedOn="{StaticResource KitCard}"
+			   TargetType="Border">
+			<Style.Triggers>
+				<DataTrigger Binding="{Binding UsesAccentCard}"
+							 TargetType="Border"
+							 Value="True">
+					<Setter Property="BackgroundColor" Value="{DynamicResource ButtonAccessPrimarybgWL}" />
+					<Setter Property="Stroke" Value="{DynamicResource ButtonAccessPrimarybgWL}" />
+				</DataTrigger>
+			</Style.Triggers>
+		</Style>
+
+		<!-- The name on the card. The large card makes it larger. -->
+		<Style x:Key="IdCardName"
+			   TargetType="Label">
+			<Setter Property="FontFamily" Value="SpaceGroteskBold" />
+			<Setter Property="FontSize" Value="{StaticResource FontSize4xl}" />
+			<Setter Property="LineBreakMode" Value="WordWrap" />
+			<Setter Property="TextColor" Value="{DynamicResource ContentPrimaryWL}" />
+			<Style.Triggers>
+				<DataTrigger Binding="{Binding UsesAccentCard}"
+							 TargetType="Label"
+							 Value="True">
+					<Setter Property="TextColor" Value="{DynamicResource ButtonAccessPrimaryContentWL}" />
+				</DataTrigger>
+			</Style.Triggers>
+		</Style>
+
+		<!-- The other lines on the card -->
+		<Style x:Key="IdCardLine"
+			   TargetType="Label">
+			<Setter Property="FontFamily" Value="HaasGroteskRegular" />
+			<Setter Property="FontSize" Value="{StaticResource FontSizeSm}" />
+			<Setter Property="LineBreakMode" Value="WordWrap" />
+			<Setter Property="TextColor" Value="{DynamicResource ContentSecondaryWL}" />
+			<Style.Triggers>
+				<DataTrigger Binding="{Binding UsesAccentCard}"
+							 TargetType="Label"
+							 Value="True">
+					<Setter Property="TextColor" Value="{DynamicResource ButtonAccessPrimaryContentWL}" />
+				</DataTrigger>
+			</Style.Triggers>
+		</Style>
+
+		<!-- The shield before who verified the ID -->
+		<Style x:Key="IdCardIcon"
+			   BasedOn="{StaticResource KitLineIcon}"
+			   TargetType="Path">
+			<Setter Property="Stroke" Value="{DynamicResource ContentSecondaryWL}" />
+			<Style.Triggers>
+				<DataTrigger Binding="{Binding UsesAccentCard}"
+							 TargetType="Path"
+							 Value="True">
+					<Setter Property="Stroke" Value="{DynamicResource ButtonAccessPrimaryContentWL}" />
+				</DataTrigger>
+			</Style.Triggers>
+		</Style>
+
+		<!-- The line above who verified the ID: faint on the card in the main colour -->
+		<Style x:Key="IdCardDivider"
+			   TargetType="BoxView">
+			<Setter Property="HeightRequest" Value="1" />
+			<Setter Property="Color" Value="{DynamicResource SurfaceDividerWL}" />
+			<Setter Property="InputTransparent" Value="True" />
+			<Style.Triggers>
+				<DataTrigger Binding="{Binding UsesAccentCard}"
+							 TargetType="BoxView"
+							 Value="True">
+					<Setter Property="Color" Value="{DynamicResource ButtonAccessPrimaryContentWL}" />
+					<Setter Property="Opacity" Value="0.25" />
+				</DataTrigger>
+			</Style.Triggers>
+		</Style>
+	</ContentView.Resources>
+
+	<Grid>
+		<!-- The ID's card: what the ID is called and its state on one row, the picture, the name, when the person was born, their
+			 nationality and when the ID is valid until, what the state means, and who verified the ID. A line the ID has nothing for
+			 is left out. Its automation id is keyed by the state. -->
+		<Border Style="{StaticResource IdCardBorder}"
+				AutomationId="{Binding StateKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ControlIdentityCardSummary}}}">
+			<Grid>
+				<!-- A large shield behind the card's text, only while the ID can be used. The negative margins keep it from making
+					 the card taller or wider. -->
+				<Path HorizontalOptions="End"
+					  VerticalOptions="Start"
+					  Margin="0,-28,-40,-100"
+					  IsVisible="{Binding UsesAccentCard}"
+					  Style="{StaticResource KitLineIcon}"
+					  AutomationProperties.IsInAccessibleTree="False"
+					  Data="{x:Static kit:KitIcons.Verified}"
+					  InputTransparent="True"
+					  Opacity="0.12"
+					  Stroke="{DynamicResource ButtonAccessPrimaryContentWL}"
+					  StrokeThickness="{StaticResource ThinStrokeThickness}"
+					  kit:LineIcon.Size="176" />
+
+				<VerticalStackLayout Spacing="16">
+					<!-- What the ID is called, and its state. The chip moves under the name of the ID when both don't fit. -->
+					<FlexLayout AlignItems="Center"
+								JustifyContent="SpaceBetween"
+								Wrap="Wrap">
+						<Label Margin="0,0,8,0"
+							   IsVisible="{Binding HasKind}"
+							   Style="{StaticResource IdCardLine}"
+							   AutomationId="{x:Static automation:AutomationIds.LabelIdentityCardKind}"
+							   FontFamily="HaasGroteskMedium"
+							   Text="{Binding KindText}" />
+						<kit:StatusChip AutomationId="{x:Static automation:AutomationIds.LabelIdentityCardState}"
+										Icon="{Binding ChipIcon}"
+										Text="{Binding ChipText}"
+										Tint="{Binding ChipTint}" />
+					</FlexLayout>
+
+					<Grid ColumnDefinitions="Auto,*"
+						  ColumnSpacing="16">
+						<!-- The picture. A photo is named for screen readers; initials or a person are not read, as the name says who it
+							 is. -->
+						<Grid Grid.Column="0"
+							  VerticalOptions="Start"
+							  AutomationId="{x:Static automation:AutomationIds.ImageIdentityCardPhoto}"
+							  AutomationProperties.IsInAccessibleTree="{Binding HasPhoto}"
+							  SemanticProperties.Description="{Binding PhotoDescription}">
+							<kit:Avatar x:Name="Picture"
+										ColorKey="{Binding ColorKey}"
+										IsTile="True"
+										Name="{Binding PersonName}"
+										Photo="{Binding Photo}"
+										Size="Portrait"
+										Tint="{Binding AvatarTint}" />
+						</Grid>
+						<VerticalStackLayout Grid.Column="1"
+											 VerticalOptions="Center"
+											 Spacing="4">
+							<Label x:Name="NameLabel"
+								   IsVisible="{Binding HasDisplayName}"
+								   Style="{StaticResource IdCardName}"
+								   AutomationId="{x:Static automation:AutomationIds.LabelIdentityCardName}"
+								   SemanticProperties.HeadingLevel="Level2"
+								   Text="{Binding DisplayName}" />
+							<Label IsVisible="{Binding HasBornText}"
+								   Style="{StaticResource IdCardLine}"
+								   AutomationId="{x:Static automation:AutomationIds.LabelIdentityCardBorn}"
+								   Text="{Binding BornText}" />
+							<Label IsVisible="{Binding HasNationality}"
+								   Style="{StaticResource IdCardLine}"
+								   AutomationId="{x:Static automation:AutomationIds.LabelIdentityCardNationality}"
+								   Text="{Binding NationalityText}" />
+							<Label IsVisible="{Binding HasValidUntil}"
+								   Style="{StaticResource IdCardLine}"
+								   AutomationId="{x:Static automation:AutomationIds.LabelIdentityCardValiduntil}"
+								   Text="{Binding ValidUntilText}" />
+						</VerticalStackLayout>
+					</Grid>
+
+					<!-- What the state of the user's own ID means, and what happens next -->
+					<Label IsVisible="{Binding HasBody}"
+						   Style="{StaticResource IdCardLine}"
+						   FontSize="{StaticResource FontSizeMd}"
+						   Text="{Binding Body}" />
+
+					<!-- Who verified the ID, under a line -->
+					<VerticalStackLayout Spacing="12"
+										 IsVisible="{Binding HasVerifiedBy}">
+						<BoxView Style="{StaticResource IdCardDivider}" />
+						<Grid ColumnDefinitions="Auto,*"
+							  ColumnSpacing="8">
+							<Path Grid.Column="0"
+								  VerticalOptions="Center"
+								  Style="{StaticResource IdCardIcon}"
+								  AutomationProperties.IsInAccessibleTree="False"
+								  Data="{x:Static kit:KitIcons.Verified}"
+								  kit:LineIcon.Size="16" />
+							<Label Grid.Column="1"
+								   VerticalOptions="Center"
+								   Style="{StaticResource IdCardLine}"
+								   AutomationId="{x:Static automation:AutomationIds.LabelIdentityCardVerifiedby}"
+								   FontFamily="HaasGroteskMedium"
+								   Text="{Binding VerifiedByText}" />
+						</Grid>
+					</VerticalStackLayout>
+				</VerticalStackLayout>
+			</Grid>
+		</Border>
+
+		<!-- A soft band of light that sweeps across the card, only where a page asks for it, as Show my ID does. It is
+			 decoration: hidden from screen readers, taps go through it, and it never runs while the phone asks for reduced
+			 motion. -->
+		<identitycard:IdentityCardSheen x:Name="Sheen"
+										IsVisible="False" />
+	</Grid>
+</ContentView>

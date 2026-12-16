@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.UI.Pages.Main.XmppForm.Model;
 using System.Collections.ObjectModel;
@@ -133,7 +134,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.XmppForm
 			}
 			catch (Exception ex)
 			{
-				await ServiceRef.UiService.DisplayException(ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(ex, ServiceRef.Localizer[nameof(AppResources.AlertFormSendFailedTitle)]);
 			}
 		}
 

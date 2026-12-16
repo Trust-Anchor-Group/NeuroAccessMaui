@@ -1,11 +1,12 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
-using System.Globalization;
-using NeuroAccessMaui.Extensions;
-using NeuroAccessMaui.Services;
-using Waher.Networking.XMPP.Contracts;
-using NeuroAccessMaui.Resources.Languages;
-using NeuroAccessMaui.Services.Contacts;
+﻿using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using NeuroAccessMaui.Extensions;
+using NeuroAccessMaui.Resources.Languages;
+using NeuroAccessMaui.Services;
+using NeuroAccessMaui.Services.Contacts;
+using NeuroAccessMaui.Services.UI.Toasts;
+using Waher.Networking.XMPP.Contracts;
 using Waher.Security;
 
 namespace NeuroAccessMaui.UI.Pages.Signatures.ClientSignature
@@ -293,9 +294,10 @@ namespace NeuroAccessMaui.UI.Pages.Signatures.ClientSignature
 				this.State = this.identity.State;
 				this.From = this.identity.From.GetDateOrNullIfMinValue();
 				this.To = this.identity.To.GetDateOrNullIfMinValue();
-				this.FirstName = this.identity[Constants.XmppProperties.FirstName];
-				this.MiddleNames = this.identity[Constants.XmppProperties.MiddleNames];
-				this.LastNames = this.identity[Constants.XmppProperties.LastNames];
+				// Shown with capitals where names have them; the ID keeps them as they are.
+				this.FirstName = PersonName.Capitalize(this.identity[Constants.XmppProperties.FirstName]);
+				this.MiddleNames = PersonName.Capitalize(this.identity[Constants.XmppProperties.MiddleNames], false);
+				this.LastNames = PersonName.Capitalize(this.identity[Constants.XmppProperties.LastNames]);
 				this.PersonalNumber = this.identity[Constants.XmppProperties.PersonalNumber];
 				this.Address = this.identity[Constants.XmppProperties.Address];
 				this.Address2 = this.identity[Constants.XmppProperties.Address2];
@@ -423,14 +425,13 @@ namespace NeuroAccessMaui.UI.Pages.Signatures.ClientSignature
 				else
 					await Clipboard.SetTextAsync(Item?.ToString() ?? string.Empty);
 
-				await ServiceRef.UiService.DisplayAlert(
-					ServiceRef.Localizer[nameof(AppResources.SuccessTitle)],
-					ServiceRef.Localizer[nameof(AppResources.TagValueCopiedToClipboard)]);
+				await ServiceRef.ToastService.ShowDoneAsync(ServiceRef.Localizer[nameof(AppResources.AlertCopied)]);
 			}
 			catch (Exception ex)
 			{
 				ServiceRef.LogService.LogException(ex);
-				await ServiceRef.UiService.DisplayException(ex);
+				await ServiceRef.AlertService.ShowExceptionAsync(ex,
+					ServiceRef.Localizer[nameof(AppResources.AlertContractNotCopiedTitle)]);
 			}
 		}
 

@@ -1,7 +1,7 @@
-﻿using NeuroAccessMaui.Extensions;
-using NeuroAccessMaui.Resources.Languages;
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text;
+using NeuroAccessMaui.Extensions;
+using NeuroAccessMaui.Resources.Languages;
 using Waher.Networking.XMPP;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Persistence;
@@ -20,198 +20,106 @@ namespace NeuroAccessMaui.Services.Contacts
 	[Index("LegalId")]
 	public class ContactInfo
 	{
-		private string? objectId = null;
-		private CaseInsensitiveString bareJid = CaseInsensitiveString.Empty;
-		private CaseInsensitiveString legalId = CaseInsensitiveString.Empty;
-		private LegalIdentity? legalIdentity = null;
-		private Property[]? metaData = null;
-		private string friendlyName = string.Empty;
-		private string sourceId = string.Empty;
-		private string partition = string.Empty;
-		private string nodeId = string.Empty;
-		private CaseInsensitiveString registryJid = string.Empty;
-		private bool? subscribeTo = null;
-		private bool? allowSubscriptionFrom = null;
-		private bool? isThing = null;
-		private bool? isSensor = null;
-		private bool? isActuator = null;
-		private bool? isConcentrator = null;
-		private bool? supportsSensorEvents = null;
-		private bool? owner = null;
-
-		/// <summary>
-		/// Contains information about a contact.
-		/// </summary>
-		public ContactInfo()
-		{
-		}
-
 		/// <summary>
 		/// Object ID
 		/// </summary>
 		[ObjectId]
-		public string? ObjectId
-		{
-			get => this.objectId;
-			set => this.objectId = value;
-		}
+		public string? ObjectId { get; set; }
+
+		/// <summary>
+		/// The bare JID of the account that owns this record.
+		/// </summary>
+		[DefaultValueStringEmpty]
+		public string OwnerBareJid { get; set; } = string.Empty;
 
 		/// <summary>
 		/// Bare JID of contact.
 		/// </summary>
-		public CaseInsensitiveString BareJid
-		{
-			get => this.bareJid;
-			set => this.bareJid = value;
-		}
+		public CaseInsensitiveString BareJid { get; set; } = CaseInsensitiveString.Empty;
 
 		/// <summary>
 		/// Legal ID of contact.
 		/// </summary>
-		public CaseInsensitiveString LegalId
-		{
-			get => this.legalId;
-			set => this.legalId = value;
-		}
+		public CaseInsensitiveString LegalId { get; set; } = CaseInsensitiveString.Empty;
 
 		/// <summary>
 		/// Legal Identity object.
 		/// </summary>
 		[DefaultValueNull]
-		public LegalIdentity? LegalIdentity
-		{
-			get => this.legalIdentity;
-			set => this.legalIdentity = value;
-		}
+		public LegalIdentity? LegalIdentity { get; set; }
 
 		/// <summary>
 		/// Friendly name.
 		/// </summary>
 		[DefaultValueStringEmpty]
-		public string FriendlyName
-		{
-			get => this.friendlyName;
-			set => this.friendlyName = value;
-		}
+		public string FriendlyName { get; set; } = string.Empty;
 
 		/// <summary>
 		/// Source ID
 		/// </summary>
-		public string SourceId
-		{
-			get => this.sourceId;
-			set => this.sourceId = value;
-		}
+		public string SourceId { get; set; } = string.Empty;
 
 		/// <summary>
 		/// Partition
 		/// </summary>
-		public string Partition
-		{
-			get => this.partition;
-			set => this.partition = value;
-		}
+		public string Partition { get; set; } = string.Empty;
 
 		/// <summary>
 		/// Node ID
 		/// </summary>
-		public string NodeId
-		{
-			get => this.nodeId;
-			set => this.nodeId = value;
-		}
+		public string NodeId { get; set; } = string.Empty;
 
 		/// <summary>
 		/// Registry JID
 		/// </summary>
-		public CaseInsensitiveString RegistryJid
-		{
-			get => this.registryJid;
-			set => this.registryJid = value;
-		}
+		public CaseInsensitiveString RegistryJid { get; set; } = string.Empty;
 
 		/// <summary>
 		/// Subscribe to this contact
 		/// </summary>
-		public bool? SubscribeTo
-		{
-			get => this.subscribeTo;
-			set => this.subscribeTo = value;
-		}
+		public bool? SubscribeTo { get; set; }
 
 		/// <summary>
 		/// Allow subscriptions from this contact
 		/// </summary>
-		public bool? AllowSubscriptionFrom
-		{
-			get => this.allowSubscriptionFrom;
-			set => this.allowSubscriptionFrom = value;
-		}
+		public bool? AllowSubscriptionFrom { get; set; }
 
 		/// <summary>
 		/// The contact is a thing
 		/// </summary>
-		public bool? IsThing
-		{
-			get => this.isThing;
-			set => this.isThing = value;
-		}
+		public bool? IsThing { get; set; }
 
 		/// <summary>
 		/// The contact is a sensor
 		/// </summary>
-		public bool? IsSensor
-		{
-			get => this.isSensor;
-			set => this.isSensor = value;
-		}
+		public bool? IsSensor { get; set; }
 
 		/// <summary>
 		/// The contact supports sensor events
 		/// </summary>
-		public bool? SupportsSensorEvents
-		{
-			get => this.supportsSensorEvents;
-			set => this.supportsSensorEvents = value;
-		}
+		public bool? SupportsSensorEvents { get; set; }
 
 		/// <summary>
 		/// The contact is a actuator
 		/// </summary>
-		public bool? IsActuator
-		{
-			get => this.isActuator;
-			set => this.isActuator = value;
-		}
+		public bool? IsActuator { get; set; }
 
 		/// <summary>
 		/// The contact is a concentrator
 		/// </summary>
-		public bool? IsConcentrator
-		{
-			get => this.isConcentrator;
-			set => this.isConcentrator = value;
-		}
+		public bool? IsConcentrator { get; set; }
 
 		/// <summary>
 		/// If the account is registered as the owner of the thing.
 		/// </summary>
 		[DefaultValueNull]
-		public bool? Owner
-		{
-			get => this.owner;
-			set => this.owner = value;
-		}
+		public bool? Owner { get; set; }
 
 		/// <summary>
 		/// Meta-data related to a thing.
 		/// </summary>
 		[DefaultValueNull]
-		public Property[]? MetaData
-		{
-			get => this.metaData;
-			set => this.metaData = value;
-		}
+		public Property[]? MetaData { get; set; }
 
 		/// <summary>
 		/// Finds information about a contact, given its Bare JID.
@@ -220,7 +128,9 @@ namespace NeuroAccessMaui.Services.Contacts
 		/// <returns>Contact information, if found.</returns>
 		public static Task<ContactInfo> FindByBareJid(string BareJid)
 		{
-			return Database.FindFirstIgnoreRest<ContactInfo>(new FilterFieldEqualTo("BareJid", BareJid));
+			return Database.FindFirstIgnoreRest<ContactInfo>(new FilterAnd(
+				new FilterFieldEqualTo("BareJid", BareJid),
+				new FilterOr(new FilterFieldEqualTo("IsThing", true), ContactStore.OwnerFilter())));
 		}
 
 		/// <summary>
@@ -247,7 +157,8 @@ namespace NeuroAccessMaui.Services.Contacts
 		/// <returns>Contact information, if found.</returns>
 		public static async Task<ContactInfo?> FindByLegalId(string LegalId)
 		{
-			return await Database.FindFirstIgnoreRest<ContactInfo>(new FilterFieldEqualTo("LegalId", LegalId));
+			return await Database.FindFirstIgnoreRest<ContactInfo>(new FilterAnd(
+				ContactStore.OwnerFilter(), new FilterFieldEqualTo("LegalId", LegalId)));
 		}
 
 		/// <summary>
@@ -264,6 +175,11 @@ namespace NeuroAccessMaui.Services.Contacts
 
 			if (RemoteId == ServiceRef.TagProfile.LegalIdentity?.Id)
 				return ServiceRef.Localizer[nameof(AppResources.Me)];
+
+			// People's names come from their contact cards.
+			string? CardName = await ContactStore.TryGetNameAsync(RemoteId);
+			if (!string.IsNullOrEmpty(CardName))
+				return CardName;
 
 			string Account = RemoteId.Substring(0, i);
 			ContactInfo? Info;
@@ -481,7 +397,8 @@ namespace NeuroAccessMaui.Services.Contacts
 		}
 
 		/// <summary>
-		/// Gets the friendly name of a legal identity.
+		/// Gets the friendly name of a legal identity: for a person, the name they go by, their first given name and their
+		/// last names, written with capitals where names have them.
 		/// </summary>
 		/// <param name="Identity">Legal Identity</param>
 		/// <returns>Friendly name</returns>
@@ -551,9 +468,9 @@ namespace NeuroAccessMaui.Services.Contacts
 
 			if (HasName)
 			{
-				AppendName(ref sb, FirstName);
-				AppendName(ref sb, MiddleName);
-				AppendName(ref sb, LastName);
+				// The name a person goes by: the first given name and the last names, without middle names.
+				string Name = PersonName.Short(FirstName, LastName);
+				AppendName(ref sb, Name.Length > 0 ? Name : PersonName.Capitalize(MiddleName));
 			}
 
 			if (HasOrg)
@@ -602,20 +519,15 @@ namespace NeuroAccessMaui.Services.Contacts
 		}
 
 		/// <summary>
-		/// Gets the full name of a person.
+		/// Gets the full name of a person, with every name, written with capitals where names have them, for showing.
 		/// </summary>
 		/// <param name="FirstName">First name</param>
 		/// <param name="MiddleNames">Middle name(s)</param>
 		/// <param name="LastNames">Last name(s)</param>
+		/// <returns>The name.</returns>
 		public static string GetFullName(string? FirstName, string? MiddleNames, string? LastNames)
 		{
-			StringBuilder? sb = null;
-
-			AppendName(ref sb, FirstName);
-			AppendName(ref sb, MiddleNames);
-			AppendName(ref sb, LastNames);
-
-			return sb?.ToString() ?? string.Empty;
+			return PersonName.Full(FirstName, MiddleNames, LastNames);
 		}
 
 		/// <summary>
@@ -680,8 +592,8 @@ namespace NeuroAccessMaui.Services.Contacts
 		{
 			get
 			{
-				if (this.metaData is not null)
-					foreach (Property P in this.metaData)
+				if (this.MetaData is not null)
+					foreach (Property P in this.MetaData)
 						if (string.Equals(P.Name, PropertyName, StringComparison.OrdinalIgnoreCase))
 							return P.Value;
 
@@ -696,7 +608,7 @@ namespace NeuroAccessMaui.Services.Contacts
 		{
 			get
 			{
-				return GetThingNotificationCategoryKey(this.bareJid, this.nodeId, this.sourceId, this.partition);
+				return GetThingNotificationCategoryKey(this.BareJid, this.NodeId, this.SourceId, this.Partition);
 			}
 		}
 

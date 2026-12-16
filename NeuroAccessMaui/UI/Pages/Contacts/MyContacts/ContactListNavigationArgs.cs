@@ -43,7 +43,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 		/// <summary>
 		/// Creates an instance of the <see cref="ContactListNavigationArgs"/> class.
 		/// </summary>
-		/// <param name="Description">Description presented to user.</param>
+		/// <param name="Description">The short title in the header, such as "Send credits to".</param>
 		/// <param name="Action">Action to take when a contact has been selected.</param>
 		public ContactListNavigationArgs(string Description, SelectContactAction Action)
 		{
@@ -54,7 +54,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 		/// <summary>
 		/// Creates an instance of the <see cref="ContactListNavigationArgs"/> class.
 		/// </summary>
-		/// <param name="Description">Description presented to user.</param>
+		/// <param name="Description">The short title in the header, such as "Send credits to".</param>
 		/// <param name="Selection">Selection source, where selected item will be stored, or null if cancelled.</param>
 		public ContactListNavigationArgs(string Description, TaskCompletionSource<ContactInfoModel?> Selection)
 			: this(Description, SelectContactAction.Select)
@@ -63,9 +63,22 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 		}
 
 		/// <summary>
-		/// Description presented to user.
+		/// The short title in the header, on one line where it fits, such as "Send credits to". What the pick is for goes in
+		/// <see cref="Subtitle"/>.
 		/// </summary>
 		public string? Description => this.description;
+
+		/// <summary>
+		/// An optional line under the title, in quiet text, that says what the pick is for, such as "Choose who gets the
+		/// credits.", or the name of the contract a signer is chosen for.
+		/// </summary>
+		public string? Subtitle { get; set; }
+
+		/// <summary>
+		/// If only contacts with a digital ID are listed, for a pick that needs one, such as a signer or someone who confirms
+		/// the user's details. The line under the title then says so, and when no contact has one, the list says that.
+		/// </summary>
+		public bool OnlyDigitalIds { get; set; } = false;
 
 		/// <summary>
 		/// Action to take when a contact has been selected.
@@ -78,7 +91,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 		public TaskCompletionSource<ContactInfoModel?>? Selection => this.selection;
 
 		/// <summary>
-		/// If the user should be able to scane QR Codes.
+		/// If the user can pick someone who isn't in the contacts by scanning their code.
 		/// </summary>
 		public bool CanScanQrCode { get; set; } = false;
 

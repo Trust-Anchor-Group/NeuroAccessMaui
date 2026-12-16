@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.Controls;
 using NeuroAccessMaui.Animations;
+using NeuroAccessMaui.UI.Controls.Kit;
 
 namespace NeuroAccessMaui.UI.Controls
 {
@@ -459,10 +460,10 @@ namespace NeuroAccessMaui.UI.Controls
 				Label TitleLabel = new()
 				{
 					HorizontalOptions = LayoutOptions.Center,
-					VerticalOptions = LayoutOptions.Center,
-					FontSize = 14
+					VerticalOptions = LayoutOptions.Center
 				};
 
+				TitleLabel.SetDynamicResource(Label.FontSizeProperty, "FontSizeSm");
 				TitleLabel.SetBinding(Label.TextProperty, nameof(TabDefinition.Title));
 				TitleLabel.SetDynamicResource(Label.TextColorProperty, "ContentPrimaryWL");
 				return TitleLabel;
@@ -619,7 +620,9 @@ namespace NeuroAccessMaui.UI.Controls
 
 			await this.ApplyTouchFeedbackAsync(Container);
 
-			this.SetSelectionInternal(Container.Index, Container.Item);
+			// An action tab, such as Scan, runs its command and leaves the selected tab as it was.
+			if (Container.Item is not TabDefinition { IsAction: true })
+				this.SetSelectionInternal(Container.Index, Container.Item);
 
 			if (Container.Item is TabDefinition Descriptor && Descriptor.Command is not null)
 			{
@@ -775,9 +778,16 @@ namespace NeuroAccessMaui.UI.Controls
 				this.BindingContext = Item;
 				Content.BindingContext = Item;
 
+				// Each tab is one button for screen readers, with a tap area of at least 48 by 48.
+				ButtonRole.SetIsButton(this, true);
+				this.MinimumHeightRequest = TemplatedButton.MinimumTouchSize;
+				this.MinimumWidthRequest = TemplatedButton.MinimumTouchSize;
+
 				if (Item is TabDefinition Definition)
 				{
 					this.IsEnabled = Definition.IsEnabled;
+					this.ApplySpokenName(Definition);
+					KitAutomation.Forward(this, Definition.AutomationId);
 				}
 
 				if (Item is INotifyPropertyChanged NotifyPropertyChanged)
@@ -832,10 +842,34 @@ namespace NeuroAccessMaui.UI.Controls
 
 			private void OnItemPropertyChanged(object? Sender, PropertyChangedEventArgs E)
 			{
-				if (string.Equals(E.PropertyName, nameof(TabDefinition.IsEnabled), StringComparison.Ordinal) && this.Item is TabDefinition Definition)
+				if (this.Item is not TabDefinition Definition)
+					return;
+
+				switch (E.PropertyName)
 				{
-					this.IsEnabled = Definition.IsEnabled;
+					case nameof(TabDefinition.IsEnabled):
+						this.IsEnabled = Definition.IsEnabled;
+						break;
+
+					case nameof(TabDefinition.SpokenName):
+					case nameof(TabDefinition.Title):
+						this.ApplySpokenName(Definition);
+						break;
+
+					case nameof(TabDefinition.AutomationId):
+						KitAutomation.Forward(this, Definition.AutomationId);
+						break;
 				}
+			}
+
+			/// <summary>
+			/// Gives the tab the name screen readers say for it: its spoken name, or its title when it has none.
+			/// </summary>
+			/// <param name="Definition">The tab.</param>
+			private void ApplySpokenName(TabDefinition Definition)
+			{
+				string Name = string.IsNullOrEmpty(Definition.SpokenName) ? Definition.Title : Definition.SpokenName;
+				SemanticProperties.SetDescription(this, Name);
 			}
 
 			private void OnTapped(object? Sender, TappedEventArgs E)

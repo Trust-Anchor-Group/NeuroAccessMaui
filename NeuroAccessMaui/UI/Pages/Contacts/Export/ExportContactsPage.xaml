@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<base:BaseContentPage x:Name="ThisPage"
+					  x:Class="NeuroAccessMaui.UI.Pages.Contacts.Export.ExportContactsPage"
+					  x:DataType="viewmodel:ExportContactsViewModel"
+					  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+					  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					  xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
+					  xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
+					  xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Contacts.Export"
+					  xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
+					  xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+					  xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+					  AutomationId="{x:Static automation:AutomationIds.ScreenContactsExport}">
+
+	<VisualElement.Resources>
+		<!-- A contact: a tick, the avatar, the name, and if it is blocked. The whole row chooses it or leaves it out. -->
+		<DataTemplate x:Key="ContactTemplate"
+					  x:DataType="viewmodel:ExportContactItem">
+			<kit:ListRow Margin="16,0"
+						 Command="{Binding ToggleCommand}"
+						 AutomationId="{Binding RowKey, Converter={automation:AutomationKey Prefix={x:Static automation:AutomationIds.ItemContactsExportContact}}}"
+						 CardPosition="{Binding CardPosition}"
+						 DividerInset="104"
+						 Subtitle="{Binding BlockedText}"
+						 Title="{Binding Name}"
+						 TrailingDescription="{Binding SelectionText}">
+				<kit:ListRow.Leading>
+					<HorizontalStackLayout Spacing="12">
+						<Border VerticalOptions="Center"
+								HeightRequest="24"
+								WidthRequest="24"
+								StrokeThickness="2"
+								Stroke="{DynamicResource InputFieldsSurfaceStrokeInactive}">
+							<Border.StrokeShape>
+								<RoundRectangle CornerRadius="{DynamicResource SmallCornerRadius}" />
+							</Border.StrokeShape>
+							<Border.Triggers>
+								<DataTrigger Binding="{Binding IsSelected}"
+											 TargetType="Border"
+											 Value="True">
+									<Setter Property="Stroke" Value="{DynamicResource ButtonAccessPrimarybgWL}" />
+									<Setter Property="BackgroundColor" Value="{DynamicResource ButtonAccessPrimarybgWL}" />
+								</DataTrigger>
+							</Border.Triggers>
+							<Path IsVisible="{Binding IsSelected}"
+								  Style="{StaticResource KitLineIcon}"
+								  Data="M5 12l4.5 4.5L19 7"
+								  Stroke="{DynamicResource ButtonAccessPrimaryContentWL}"
+								  kit:LineIcon.Size="18" />
+						</Border>
+						<kit:Avatar ColorKey="{Binding ColorKey}"
+									Name="{Binding Name}"
+									Size="Small" />
+					</HorizontalStackLayout>
+				</kit:ListRow.Leading>
+			</kit:ListRow>
+		</DataTemplate>
+	</VisualElement.Resources>
+
+	<Grid RowDefinitions="Auto,*,Auto"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+
+		<!-- Back, the page's title, and choosing all or none -->
+		<kit:PageHeader Grid.Row="0"
+						BackAutomationId="{x:Static automation:AutomationIds.ButtonContactsExportBack}"
+						BackCommand="{Binding GoBackCommand}"
+						Title="{l:Localize ContactExportTitle}">
+			<kit:PageHeader.TrailingContent>
+				<controls:TemplatedButton IsVisible="{Binding HasContacts}"
+										  Command="{Binding SelectAllCommand}"
+										  AutomationId="{x:Static automation:AutomationIds.ButtonContactsExportSelectall}"
+										  SemanticProperties.Description="{Binding SelectAllText}">
+					<Label Padding="8,0"
+						   VerticalOptions="Center"
+						   FontFamily="HaasGroteskMedium"
+						   FontSize="{StaticResource FontSizeMd}"
+						   InputTransparent="True"
+						   Text="{Binding SelectAllText}"
+						   TextColor="{DynamicResource ContentAccessWL}" />
+				</controls:TemplatedButton>
+			</kit:PageHeader.TrailingContent>
+		</kit:PageHeader>
+
+		<!-- What goes with the contacts, and the contacts, in one card -->
+		<CollectionView Grid.Row="1"
+						IsVisible="{Binding HasContacts}"
+						ItemTemplate="{StaticResource ContactTemplate}"
+						AutomationId="{x:Static automation:AutomationIds.ControlContactsExportScroll}"
+						ItemSizingStrategy="MeasureAllItems"
+						ItemsSource="{Binding Items}"
+						SelectionMode="None"
+						controls:ListCard.IsEnabled="True">
+			<CollectionView.Header>
+				<VerticalStackLayout Padding="16,4,16,12">
+					<kit:ListRow Accessory="Switch"
+								 AutomationId="{x:Static automation:AutomationIds.InputContactsExportPhotos}"
+								 CardPosition="First"
+								 DividerInset="16"
+								 IsToggled="{Binding IncludePhotos, Mode=TwoWay}"
+								 Title="{l:Localize ContactExportIncludePhotos}" />
+					<kit:ListRow Accessory="Switch"
+								 AutomationId="{x:Static automation:AutomationIds.InputContactsExportNotes}"
+								 CardPosition="Middle"
+								 DividerInset="16"
+								 IsToggled="{Binding IncludeNotes, Mode=TwoWay}"
+								 Title="{l:Localize ContactExportIncludeNotes}" />
+					<kit:ListRow Accessory="Switch"
+								 AutomationId="{x:Static automation:AutomationIds.InputContactsExportLabels}"
+								 CardPosition="Middle"
+								 DividerInset="16"
+								 IsToggled="{Binding IncludeLabels, Mode=TwoWay}"
+								 Title="{l:Localize ContactExportIncludeLabels}" />
+					<kit:ListRow Accessory="Switch"
+								 AutomationId="{x:Static automation:AutomationIds.InputContactsExportLegalId}"
+								 CardPosition="Last"
+								 DividerInset="16"
+								 IsToggled="{Binding IncludeLegalId, Mode=TwoWay}"
+								 Title="{l:Localize ContactExportIncludeLegalId}" />
+				</VerticalStackLayout>
+			</CollectionView.Header>
+			<CollectionView.Footer>
+				<BoxView HeightRequest="16"
+						 Color="Transparent" />
+			</CollectionView.Footer>
+		</CollectionView>
+
+		<!-- No contacts to export -->
+		<kit:EmptyState Grid.Row="1"
+						VerticalOptions="Center"
+						Margin="16"
+						IsVisible="{Binding IsEmpty}"
+						AutomationId="{x:Static automation:AutomationIds.LabelContactsExportEmpty}"
+						Icon="M9 4.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7z M2.5 20a6.5 6.5 0 0 1 13 0 M17 9a2.5 2.5 0 1 1 0 5 M16 14.5a5 5 0 0 1 6 4.5"
+						Title="{l:Localize ContactExportNone}" />
+
+		<ActivityIndicator Grid.Row="1"
+						   VerticalOptions="Center"
+						   HorizontalOptions="Center"
+						   IsVisible="{Binding IsLoading}"
+						   Color="{DynamicResource ContentPrimaryWL}"
+						   IsRunning="{Binding IsLoading}" />
+
+		<!-- Sharing the file, the page's one main action -->
+		<Grid Grid.Row="2"
+			  Padding="16,12,16,20"
+			  IsVisible="{Binding HasContacts}"
+			  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+			<BoxView VerticalOptions="Start"
+					 Margin="-16,-12,-16,0"
+					 HeightRequest="1"
+					 Color="{DynamicResource SurfaceDividerWL}" />
+			<controls:TextButton IsVisible="{Binding IsSharing, Converter={StaticResource InvertedBoolConverter}}"
+								 Command="{Binding ShareCommand}"
+								 Style="{DynamicResource FilledTextButton}"
+								 AutomationId="{x:Static automation:AutomationIds.ButtonContactsExportShare}"
+								 LabelData="{Binding ShareText}" />
+			<ActivityIndicator HorizontalOptions="Center"
+							   VerticalOptions="Center"
+							   HeightRequest="24"
+							   WidthRequest="24"
+							   IsVisible="{Binding IsSharing}"
+							   Color="{DynamicResource ContentPrimaryWL}"
+							   IsRunning="{Binding IsSharing}" />
+		</Grid>
+	</Grid>
+</base:BaseContentPage>

@@ -87,7 +87,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ReadSensor
 
 		private Task Request_OnStateChanged(object? Sender, SensorDataReadoutState NewState)
 		{
-			this.Status = NewState switch
+			string Text = NewState switch
 			{
 				SensorDataReadoutState.Requested => ServiceRef.Localizer[nameof(AppResources.SensorDataRequested)],
 				SensorDataReadoutState.Accepted => ServiceRef.Localizer[nameof(AppResources.SensorDataAccepted)],
@@ -99,6 +99,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ReadSensor
 				_ => string.Empty,
 			};
 
+			MainThread.BeginInvokeOnMainThread(() => this.Status = Text);
 			return Task.CompletedTask;
 		}
 

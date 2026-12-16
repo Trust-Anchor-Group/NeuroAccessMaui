@@ -1,14 +1,16 @@
 using System.ComponentModel;
-using System.Text;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Contacts;
+using NeuroAccessMaui.Services.Contacts.VCard;
 using NeuroAccessMaui.Services.Notification;
 using NeuroAccessMaui.Services.UI;
+using NeuroAccessMaui.UI.Controls;
 using NeuroAccessMaui.UI.Pages.Contacts.Chat;
+using NeuroAccessMaui.UI.Pages.Identity;
 using NeuroAccessMaui.UI.Pages.Identity.ViewIdentity;
 using NeuroAccessMaui.UI.Popups.Xmpp.RemoveSubscription;
 using NeuroAccessMaui.UI.Popups.Xmpp.SubscribeTo;
@@ -16,16 +18,19 @@ using Waher.Networking.XMPP;
 using Waher.Networking.XMPP.Contracts;
 using Waher.Networking.XMPP.Provisioning.Events;
 using Waher.Persistence;
+using Contact = NeuroAccessMaui.Services.Contacts.Contact;
 
 namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 {
 	/// <summary>
 	/// Contact Information model, including related notification information.
 	/// </summary>
-	public partial class ContactInfoModel : INotifyPropertyChanged, IUniqueItem
+	public partial class ContactInfoModel : INotifyPropertyChanged, IUniqueItem, IListCardItem
 	{
 		private readonly ContactInfo? contact;
 		private NotificationEvent[] events;
+		private ListCardPosition cardPosition = ListCardPosition.Only;
+		private bool showsDivider = true;
 
 		private readonly ICommand toggleSubscriptionCommand;
 
@@ -42,6 +47,208 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 			this.toggleSubscriptionCommand = new Command(async () => await this.ToggleSubscription(), () => this.CanToggleSubscription());
 
 			this.OnPropertyChanged(nameof(this.IsFriend));
+		}
+
+		/// <summary>
+		/// A person in the contacts, from their contact card. The row keeps the old contact information shape, so screens
+		/// that pick a contact get what they always got.
+		/// </summary>
+		/// <param name="Card">The contact.</param>
+		/// <param name="Events">Notification events.</param>
+		public ContactInfoModel(Contact Card, params NotificationEvent[] Events)
+			: this(new ContactInfo()
+			{
+				BareJid = Card.ChatAddress,
+				LegalId = Card.LegalId,
+				LegalIdentity = Card.LegalIdentity,
+				FriendlyName = Card.DisplayName,
+				IsThing = false
+			}, Card, Events)
+		{
+		}
+
+		/// <summary>
+		/// A person from a list a caller passes in, with their contact card when they have one, so the row shows what it shows
+		/// in the contacts: the verified mark and the line under the name. The row keeps the contact information it was given,
+		/// so the screen that asked gets it back when the person is picked.
+		/// </summary>
+		/// <param name="Info">The contact information.</param>
+		/// <param name="Card">The person's contact card, or null if they have none.</param>
+		/// <param name="Events">Notification events.</param>
+		public ContactInfoModel(ContactInfo Info, Contact? Card, params NotificationEvent[] Events)
+			: this(Info, Events)
+		{
+			if (Card is null)
+				return;
+
+			this.Card = Card;
+
+			VCard Parsed = Card.GetCard();
+			IReadOnlyList<string> Organization = Parsed.Organization;
+			this.Organization = Organization.Count > 0 ? Organization[0] : null;
+			this.SearchText = string.Join(' ', new[] { Card.DisplayName, this.Organization ?? string.Empty }
+				.Concat(Parsed.Emails.Select(Email => Email.Value))
+				.Concat(Parsed.Telephones.Select(Phone => Phone.Value)));
+		}
+
+		/// <summary>
+		/// The person's contact card, if the row is a person in the contacts.
+		/// </summary>
+		public Contact? Card { get; }
+
+		/// <summary>
+		/// Where the row sits in the contacts, which are drawn as one card with the letters inside.
+		/// </summary>
+		public ListCardPosition CardPosition
+		{
+			get => this.cardPosition;
+			set
+			{
+				if (this.cardPosition == value)
+					return;
+
+				this.cardPosition = value;
+				this.OnPropertyChanged(nameof(this.CardPosition));
+			}
+		}
+
+		/// <summary>
+		/// If the card draws a divider above the row. The first contact under a letter has none, since the letter is above it.
+		/// </summary>
+		public bool ShowsDivider
+		{
+			get => this.showsDivider;
+			set
+			{
+				if (this.showsDivider == value)
+					return;
+
+				this.showsDivider = value;
+				this.OnPropertyChanged(nameof(this.ShowsDivider));
+			}
+		}
+
+		/// <summary>
+		/// The stable record key that names the row for automation: the contact card's unique ID, or the stored contact's
+		/// object ID for a list a caller passes in, also when the person there has a contact card.
+		/// </summary>
+		public string? RowKey => this.contact?.ObjectId ?? this.Card?.Uid;
+
+		/// <summary>
+		/// The stable key the avatar's tint is picked from: the chat address, as in chats and requests, so a person keeps
+		/// their colour everywhere, or else the contact card, identity or name.
+		/// </summary>
+		public string? ColorKey => this.BareJid?.Value ?? this.Card?.Uid ?? this.LegalId?.Value ?? this.FriendlyName;
+
+		/// <summary>
+		/// The person's organization, if any.
+		/// </summary>
+		public string? Organization { get; }
+
+		/// <summary>
+		/// Text a search matches: name, organization, email addresses and phone numbers.
+		/// </summary>
+		public string SearchText { get; } = string.Empty;
+
+		/// <summary>
+		/// The person's photo, if there is one. The avatar shows initials otherwise.
+		/// </summary>
+		public ImageSource? Photo { get; private set; }
+
+		/// <summary>
+		/// If the person has a photo.
+		/// </summary>
+		public bool HasPhoto => this.Photo is not null;
+
+		/// <summary>
+		/// Shows the person's photo, or initials when there is none.
+		/// </summary>
+		/// <param name="Photo">The photo, or null.</param>
+		public void SetPhoto(ImageSource? Photo)
+		{
+			this.Photo = Photo;
+			this.OnPropertyChanged(nameof(this.Photo));
+			this.OnPropertyChanged(nameof(this.HasPhoto));
+		}
+
+		/// <summary>
+		/// If the app has checked the person's ID.
+		/// </summary>
+		public bool IsVerified => this.Card?.IsVerified ?? false;
+
+		/// <summary>
+		/// If the person is blocked.
+		/// </summary>
+		public bool IsBlocked => this.Card?.IsBlocked ?? false;
+
+		/// <summary>
+		/// If the user sees when the person is online, and knows if they are.
+		/// </summary>
+		public bool ShowsOnlineStatus => this.OnlineAvailability is not null;
+
+		/// <summary>
+		/// The line under the name: if they are blocked or online, else their organization, else that they aren't verified.
+		/// </summary>
+		public string Subtitle
+		{
+			get
+			{
+				if (this.Card is null)
+					return string.Empty;
+
+				if (this.IsBlocked)
+					return ServiceRef.Localizer[nameof(AppResources.ContactBlockedLabel)];
+
+				switch (this.OnlineAvailability)
+				{
+					case Waher.Networking.XMPP.Availability.Online:
+					case Waher.Networking.XMPP.Availability.Chat:
+						return ServiceRef.Localizer[nameof(AppResources.ChatOnline)];
+
+					case Waher.Networking.XMPP.Availability.Away:
+					case Waher.Networking.XMPP.Availability.ExtendedAway:
+						return ServiceRef.Localizer[nameof(AppResources.ContactAway)];
+
+					case Waher.Networking.XMPP.Availability.DoNotDisturb:
+						return ServiceRef.Localizer[nameof(AppResources.ContactBusy)];
+				}
+
+				if (!string.IsNullOrWhiteSpace(this.Organization))
+					return this.Organization;
+
+				return this.IsVerified ? string.Empty : ServiceRef.Localizer[nameof(AppResources.ContactNotVerified)];
+			}
+		}
+
+		/// <summary>
+		/// If there is a line under the name.
+		/// </summary>
+		public bool HasSubtitle => !string.IsNullOrEmpty(this.Subtitle);
+
+		/// <summary>
+		/// If the person is online, away or busy, when the user sees their status. Null otherwise.
+		/// </summary>
+		private Availability? OnlineAvailability
+		{
+			get
+			{
+				if (string.IsNullOrEmpty(this.contact?.BareJid))
+					return null;
+
+				try
+				{
+					RosterItem? Item = ServiceRef.XmppService.GetRosterItem(this.contact.BareJid);
+
+					if (Item is null || (Item.State != SubscriptionState.To && Item.State != SubscriptionState.Both) || !Item.HasLastPresence)
+						return null;
+
+					return Item.LastPresence.Availability == Waher.Networking.XMPP.Availability.Offline ? null : Item.LastPresence.Availability;
+				}
+				catch (Exception)
+				{
+					return null;
+				}
+			}
 		}
 
 		/// <inheritdoc/>
@@ -133,14 +340,31 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 		public int NrEvents => this.events?.Length ?? 0;
 
 		/// <summary>
-		/// A color representing the current connection state of the contact.
+		/// What screen readers say for the count of new events, or null when there are none.
 		/// </summary>
-		public Color ConnectionColor
+		public string? EventsDescription
 		{
 			get
 			{
+				if (!this.HasEvents)
+					return null;
+
+				return ServiceRef.Localizer[nameof(AppResources.ContactNewEventsCount), this.NrEvents];
+			}
+		}
+
+		/// <summary>
+		/// The resource key of the colour that shows the contact's connection state, for the online dot. A key rather than a
+		/// colour, so the dot follows the theme when it changes.
+		/// </summary>
+		public string ConnectionColorKey
+		{
+			get
+			{
+				const string NotKnownKey = "ContentSecondaryWL";
+
 				if (string.IsNullOrEmpty(this.contact?.BareJid))
-					return AppColors.ContentSecondary;
+					return NotKnownKey;
 
 				RosterItem? Item = null;
 				try
@@ -149,23 +373,23 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 				}
 				catch (Exception)
 				{
-					return AppColors.ContentSecondary;
+					return NotKnownKey;
 				}
 				if (Item is null)
-					return AppColors.ContentSecondary;
+					return NotKnownKey;
 
 				if (Item.State != SubscriptionState.To && Item.State != SubscriptionState.Both)
-					return AppColors.ContentSecondary;
+					return NotKnownKey;
 
 				if (!Item.HasLastPresence)
-					return AppColors.ContentSecondary;
+					return NotKnownKey;
 
 				return Item.LastPresence.Availability switch
 				{
-					Availability.Online or Availability.Chat => AppColors.TnPSuccessFigure,
-					Availability.Away or Availability.ExtendedAway => AppColors.TnPWarningContent,
-					Availability.DoNotDisturb => AppColors.TnPDangerContent,
-					_ => AppColors.ContentSecondary,
+					Availability.Online or Availability.Chat => "TnPSuccessFigureWL",
+					Availability.Away or Availability.ExtendedAway => "TnPWarningContentWL",
+					Availability.DoNotDisturb => "TnPDangerContentWL",
+					_ => NotKnownKey,
 				};
 			}
 		}
@@ -256,7 +480,8 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 			}
 			catch
 			{
-				await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.Error)], ServiceRef.Localizer[nameof(AppResources.NetworkSeemsToBeMissing)], ServiceRef.Localizer[nameof(AppResources.Ok)]);
+				await ServiceRef.AlertService.ShowErrorAsync(ServiceRef.Localizer[nameof(AppResources.AlertNoConnectionTitle)],
+					ServiceRef.Localizer[nameof(AppResources.AlertContactOfflineBody)]);
 				return;
 			}
 
@@ -269,9 +494,10 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 
 			if (Subscribed)
 			{
-				if (!await ServiceRef.UiService.DisplayAlert(ServiceRef.Localizer[nameof(AppResources.Question)],
-					ServiceRef.Localizer[nameof(AppResources.RemoveSubscriptionFrom), this.FriendlyName ?? string.Empty],
-					ServiceRef.Localizer[nameof(AppResources.Yes)], ServiceRef.Localizer[nameof(AppResources.Cancel)]))
+				if (!await ServiceRef.AlertService.ConfirmAsync(
+					ServiceRef.Localizer[nameof(AppResources.AlertContactStopSeeingTitle), this.FriendlyName ?? string.Empty],
+					ServiceRef.Localizer[nameof(AppResources.AlertContactStopSeeingBody)],
+					ServiceRef.Localizer[nameof(AppResources.UnsubscribeFrom)]))
 				{
 					return;
 				}
@@ -300,27 +526,24 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 			}
 			else
 			{
-				SubscribeToViewModel ViewModel = new(this.BareJid);
-				SubscribeToPopup Page = new(ViewModel);
-
-				await ServiceRef.PopupService.PushAsync(Page);
-				bool? SubscribeTo = await ViewModel.Result;
-
-				if (SubscribeTo.HasValue && SubscribeTo.Value)
+				// The request carries the user's whole ID, so it goes through the one way the app sends it, whose sheet asks. Only
+				// a user without an ID, who sends nothing about themselves, is asked here instead.
+				if (ServiceRef.TagProfile.LegalIdentity is null)
 				{
-					string IdXml;
+					SubscribeToViewModel ViewModel = new(this.BareJid);
+					SubscribeToPopup Page = new(ViewModel);
 
-					if (ServiceRef.TagProfile.LegalIdentity is null)
-						IdXml = string.Empty;
-					else
+					await ServiceRef.PopupService.PushAsync(Page);
+					bool? SubscribeTo = await ViewModel.Result;
+
+					if (!SubscribeTo.HasValue || !SubscribeTo.Value)
 					{
-						StringBuilder Xml = new();
-						ServiceRef.TagProfile.LegalIdentity.Serialize(Xml, true, true, true, true, true, true, true);
-						IdXml = Xml.ToString();
+						this.OnPropertyChanged(nameof(this.IsFriend));
+						return;
 					}
-
-					ServiceRef.XmppService.RequestPresenceSubscription(this.BareJid, IdXml);
 				}
+
+				await OwnIdActions.SendContactRequestAsync(this.BareJid, OwnIdActions.CheckedNameOf(this.LegalIdentity, this.BareJid));
 			}
 
 			this.OnPropertyChanged(nameof(this.IsFriend));
@@ -331,9 +554,12 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 		/// </summary>
 		public void PresenceUpdated()
 		{
-			this.OnPropertyChanged(nameof(this.ConnectionColor));
+			this.OnPropertyChanged(nameof(this.ConnectionColorKey));
 			this.OnPropertyChanged(nameof(this.ConnectionSecondaryColor));
 			this.OnPropertyChanged(nameof(this.IsFriend));
+			this.OnPropertyChanged(nameof(this.ShowsOnlineStatus));
+			this.OnPropertyChanged(nameof(this.Subtitle));
+			this.OnPropertyChanged(nameof(this.HasSubtitle));
 		}
 
 		/// <summary>
@@ -368,6 +594,7 @@ namespace NeuroAccessMaui.UI.Pages.Contacts.MyContacts
 			this.OnPropertyChanged(nameof(this.Events));
 			this.OnPropertyChanged(nameof(this.HasEvents));
 			this.OnPropertyChanged(nameof(this.NrEvents));
+			this.OnPropertyChanged(nameof(this.EventsDescription));
 		}
 
 		/// <summary>

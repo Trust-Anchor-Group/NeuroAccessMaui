@@ -11,13 +11,37 @@
 	<s:Double x:Key="SmallCornerRadius">4</s:Double>
 	<s:Double x:Key="MediumCornerRadius">8</s:Double>
 	<s:Double x:Key="LargeCornerRadius">16</s:Double>
+	<!-- Corner radii of the app's design: icon tiles, chips and slim bars; buttons and inputs; chat bubbles and their menu; cards; pill-shaped fields and chips; bottom sheets. -->
+	<s:Double x:Key="TileCornerRadius">12</s:Double>
+	<s:Double x:Key="ButtonCornerRadius">14</s:Double>
+	<s:Double x:Key="BubbleCornerRadius">18</s:Double>
+	<s:Double x:Key="CardCornerRadius">20</s:Double>
+	<s:Double x:Key="PillCornerRadius">24</s:Double>
+	<s:Double x:Key="SheetCornerRadius">28</s:Double>
 	<s:Double x:Key="ThinStrokeThickness">1</s:Double>
 	<s:Double x:Key="MediumStrokeThickness">2</s:Double>
 	<s:Double x:Key="BoldStrokeThickness">4</s:Double>
+	<!-- The height of the logo strip at the top of a service card -->
+	<s:Double x:Key="LogoStripHeight">64</s:Double>
+	<!-- The XML view: the bar at the start of a marked line or row, and the least size of a number badge -->
+	<s:Double x:Key="XmlLineMarkWidth">3</s:Double>
+	<s:Double x:Key="XmlBadgeSize">28</s:Double>
+	<s:Double x:Key="XmlPictureWidth">192</s:Double>
+	<s:Double x:Key="XmlPictureHeight">96</s:Double>
+	<!-- The brand mark's fixed green, the same in every theme. Used only by LogoLoader and the logo assets. -->
+	<Color x:Key="LogoGreen">#29BF86</Color>
+	<!-- The brand mark's fixed blue, the same in every theme. Used only by LogoLoader and the logo assets. -->
+	<Color x:Key="LogoBlue">#4995F2</Color>
+	<!-- The brand mark's fixed purple, the same in every theme. Used only by LogoLoader and the logo assets. -->
+	<Color x:Key="LogoPurple">#8F40D4</Color>
+	<!-- The brand mark's fixed yellow, the same in every theme. Used only by LogoLoader and the logo assets. -->
+	<Color x:Key="LogoYellow">#FFBB00</Color>
 
 	<!-- Type scale: use these keys for FontSize instead of literal values. -->
 	<s:Double x:Key="FontSize2xs">10</s:Double>
 	<s:Double x:Key="FontSizeXs">12</s:Double>
+	<!-- Times, counts and status chips. -->
+	<s:Double x:Key="FontSizeCaption">13</s:Double>
 	<s:Double x:Key="FontSizeSm">14</s:Double>
 	<s:Double x:Key="FontSizeMd">15</s:Double>
 	<s:Double x:Key="FontSizeLg">16</s:Double>
@@ -62,7 +86,7 @@
 	<Thickness x:Key="LargeTopBottomMargins">0,24,0,24</Thickness>
 	<Thickness x:Key="LargeLeftRightMargins">24,0,24,0</Thickness>
 	<Thickness x:Key="ButtonThinMargins">16,8</Thickness>
-	<Thickness x:Key="ButtonMediumMargins">24,12</Thickness>
+	<Thickness x:Key="ButtonMediumMargins">16,10</Thickness>
 	<Thickness x:Key="MediumLeftRightMargins">16,0,16,0</Thickness>
 	<Thickness x:Key="MediumLeftRightBottomMargins">16,0,16,16</Thickness>
 
@@ -79,6 +103,12 @@
 	<Style TargetType="CheckBox">
 		<Setter Property="WidthRequest" Value="48"/>
 		<Setter Property="HeightRequest" Value="48"/>
+	</Style>
+
+	<!-- Every switch in the app: the teal track when on, and a light thumb that reads on the teal and on the grey track -->
+	<Style ApplyToDerivedTypes="True" TargetType="Switch">
+		<Setter Property="OnColor" Value="{DynamicResource ButtonAccessPrimarybgWL}" />
+		<Setter Property="ThumbColor" Value="{DynamicResource ButtonAccessPrimaryContentWL}" />
 	</Style>
 
 	<Style ApplyToDerivedTypes="True" TargetType="ActivityIndicator">
@@ -343,22 +373,6 @@
 		<Setter Property="Padding" Value="0" />
 		<Setter Property="Stroke" Value="{DynamicResource InputFieldsContentSecondary}" />
 		<Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#10808080, Dark=#10808080}" />
-	</Style>
-
-	<Style x:Key="SendFrame" ApplyToDerivedTypes="True" TargetType="Border">
-		<Setter Property="BackgroundColor" Value="{DynamicResource BrandColorsNeuroPayv100}" />
-		<Setter Property="Stroke" Value="{DynamicResource BrandColorsNeuroPay}"/>
-		<Setter Property="HorizontalOptions" Value="Start"/>
-		<Setter Property="Margin" Value="{DynamicResource SmallMargins}"/>
-		<Setter Property="Padding" Value="{DynamicResource SmallLeftRightMargins}"/>
-	</Style>
-
-	<Style x:Key="ReceiveFrame" ApplyToDerivedTypes="True" TargetType="Border">
-		<Setter Property="BackgroundColor" Value="{DynamicResource TnPInfobgWL}" />
-		<Setter Property="Stroke" Value="{DynamicResource TnPInfoContentWL}"/>
-		<Setter Property="HorizontalOptions" Value="End"/>
-		<Setter Property="Margin" Value="{DynamicResource SmallMargins}"/>
-		<Setter Property="Padding" Value="{DynamicResource SmallLeftRightMargins}"/>
 	</Style>
 
 	<Style x:Key="BottomBar" ApplyToDerivedTypes="True" TargetType="controls:BottomBar">

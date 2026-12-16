@@ -73,6 +73,11 @@ namespace NeuroAccessMaui.Services.Kyc.Actions
 				return ServiceRef.Localizer[nameof(AppResources.KycTravelDocumentSummaryReadoutReady)];
 			}
 
+			if (Context.Reference.HasFullTravelDocumentMrz && Context.Reference.TravelDocumentChipSkipped)
+			{
+				return ServiceRef.Localizer[nameof(AppResources.KycTravelDocumentSummarySkipped)];
+			}
+
 			if (Context.Reference.HasFullTravelDocumentMrz)
 			{
 				return ServiceRef.Localizer[nameof(AppResources.KycTravelDocumentSummaryMrzReady)];

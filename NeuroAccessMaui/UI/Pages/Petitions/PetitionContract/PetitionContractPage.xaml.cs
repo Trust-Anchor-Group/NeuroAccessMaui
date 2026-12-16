@@ -29,15 +29,15 @@ namespace NeuroAccessMaui.UI.Pages.Petitions.PetitionContract
 		{
 			if (this.ContentPageModel is PetitionContractViewModel PetitionContractViewModel)
 			{
-				Attachment[]? Attachments = PetitionContractViewModel.RequestorIdentity?.Attachments;
-				if (Attachments is null)
+				LegalIdentity? Requestor = PetitionContractViewModel.RequestorIdentity;
+				if (Requestor?.Attachments is null)
 					return;
 
+				// The photos of the one who asks are loaded only once their ID is found authentic.
 				ImagesPopup ImagesPopup = new();
-				ImagesViewModel ImagesViewModel = new(Attachments);
+				ImagesViewModel ImagesViewModel = new(Requestor);
 				ImagesPopup.BindingContext = ImagesViewModel;
-				ServiceRef.PopupService.PushAsync(ImagesPopup);
-				//imagesViewModel.LoadPhotos(Attachments);
+				_ = ServiceRef.PopupService.PushAsync(ImagesPopup);
 			}
 		}
 	}

@@ -1,111 +1,37 @@
-﻿using System;
-using IdApp.Cv;
-using IdApp.Cv.ColorModels;
-using IdApp.Cv.Transformations.Linear;
+﻿using IdApp.Cv.Transformations.Linear;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace IdApp.Cv.Test
 {
+	/// <summary>Checks transformed pixel positions without writing preview images.</summary>
 	[TestClass]
-	public class LinearTransformationTests
+	public sealed class LinearTransformationTests
 	{
+		/// <summary>Quarter turns swap the dimensions and preserve the order of pixels along each edge.</summary>
 		[TestMethod]
-		public void Test_01_Half()
+		public void Test_01_RotateRectangle()
 		{
-			IMatrix M = Bitmaps.FromBitmapFile("TestData\\98_pass-nld.jpg", 600, 600);
-			IMatrix G = M.GrayScale();
-			Matrix<float> G2 = G as Matrix<float>;
-			Assert.IsNotNull(G2);
+			Matrix<int> Image = new(3, 2, [1, 2, 3, 4, 5, 6]);
+			Matrix<int> Right = Image.Rotate90();
 
-			Matrix<float> T = new Matrix<float>(3, 3, new float[]
-			{
-				0.5f, 0,    0,
-				0,    0.5f, 0,
-				0,    0,    1
-			});
-
-			G2 = G2.LinearTransform(T, M.Width / 2, M.Height / 2);
-
-			Bitmaps.ToImageFile(G2, "Results\\LinearTransformation\\Test_01_Half.png");
+			Assert.AreEqual((2, 3), (Right.Width, Right.Height));
+			CollectionAssert.AreEqual(new[] { 4, 1, 5, 2, 6, 3 }, Right.Data);
+			CollectionAssert.AreEqual(new[] { 6, 5, 4, 3, 2, 1 }, Image.Rotate180().Data);
+			CollectionAssert.AreEqual(new[] { 3, 6, 2, 5, 1, 4 }, Image.Rotate270().Data);
 		}
 
+		/// <summary>Doubling the image interpolates between the four original pixels.</summary>
 		[TestMethod]
-		public void Test_02_Double()
+		public void Test_02_Scale_Interpolates()
 		{
-			IMatrix M = Bitmaps.FromBitmapFile("TestData\\98_pass-nld.jpg", 600, 600);
-			IMatrix G = M.GrayScale();
-			Matrix<float> G2 = G as Matrix<float>;
-			Assert.IsNotNull(G2);
+			Matrix<float> Image = new(2, 2, [0, 1, 1, 0]);
+			Matrix<float> Scale = new(3, 3, [2, 0, 0, 0, 2, 0, 0, 0, 1]);
 
-			Matrix<float> T = new Matrix<float>(3, 3, new float[]
-			{
-				2, 0, 0,
-				0, 2, 0,
-				0, 0, 1
-			});
+			Matrix<float> Result = Image.LinearTransform(Scale, 4, 4);
 
-			G2 = G2.LinearTransform(T, M.Width * 2, M.Height * 2);
-
-			Bitmaps.ToImageFile(G2, "Results\\LinearTransformation\\Test_02_Double.png");
-		}
-
-		[TestMethod]
-		public void Test_03_Rotate45()
-		{
-			IMatrix M = Bitmaps.FromBitmapFile("TestData\\98_pass-nld.jpg", 600, 600);
-			IMatrix G = M.GrayScale();
-			Matrix<float> G2 = G as Matrix<float>;
-			Assert.IsNotNull(G2);
-
-			Matrix<float> T = new Matrix<float>(3, 3, new float[]
-			{
-				0.7071067811865476f, 0.7071067811865475f, -50.18585822512665f,
-				-0.7071067811865475f, 0.7071067811865476f, 208.84062043356593f,
-				0, 0, 1
-			});
-
-			G2 = G2.LinearTransform(T, M.Width, M.Height);
-
-			Bitmaps.ToImageFile(G2, "Results\\LinearTransformation\\Test_03_Rotate45.png");
-		}
-
-		[TestMethod]
-		public void Test_04_Rotate90()
-		{
-			IMatrix M = Bitmaps.FromBitmapFile("TestData\\98_pass-nld.jpg", 600, 600);
-			IMatrix G = M.GrayScale();
-			Matrix<float> G2 = G as Matrix<float>;
-			Assert.IsNotNull(G2);
-
-			G2 = G2.Rotate90();
-
-			Bitmaps.ToImageFile(G2, "Results\\LinearTransformation\\Test_04_Rotate90.png");
-		}
-
-		[TestMethod]
-		public void Test_05_Rotate180()
-		{
-			IMatrix M = Bitmaps.FromBitmapFile("TestData\\98_pass-nld.jpg", 600, 600);
-			IMatrix G = M.GrayScale();
-			Matrix<float> G2 = G as Matrix<float>;
-			Assert.IsNotNull(G2);
-
-			G2 = G2.Rotate180();
-
-			Bitmaps.ToImageFile(G2, "Results\\LinearTransformation\\Test_05_Rotate180.png");
-		}
-
-		[TestMethod]
-		public void Test_06_Rotate270()
-		{
-			IMatrix M = Bitmaps.FromBitmapFile("TestData\\98_pass-nld.jpg", 600, 600);
-			IMatrix G = M.GrayScale();
-			Matrix<float> G2 = G as Matrix<float>;
-			Assert.IsNotNull(G2);
-
-			G2 = G2.Rotate270();
-
-			Bitmaps.ToImageFile(G2, "Results\\LinearTransformation\\Test_06_Rotate270.png");
+			Assert.AreEqual(0.5f, Result[1, 1]);
+			Assert.AreEqual(1f, Result[2, 0]);
+			Assert.AreEqual(0f, Result[2, 2]);
 		}
 	}
 }

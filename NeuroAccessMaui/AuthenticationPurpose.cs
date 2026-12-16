@@ -193,6 +193,21 @@
 		/// <summary>
 		/// Change password
 		/// </summary>
-		ChangePassword
+		ChangePassword,
+
+		/// <summary>
+		/// A request to confirm the user's details is sent to someone, signed with the user's keys.
+		/// </summary>
+		RequestPeerReview,
+
+		/// <summary>
+		/// Allow someone to connect to, read or control one of the user's things.
+		/// </summary>
+		AnswerThingAccess,
+
+		/// <summary>
+		/// Send the user's whole ID to someone: a contact request, or the ID in a chat.
+		/// </summary>
+		ShareIdentity
 	}
 }

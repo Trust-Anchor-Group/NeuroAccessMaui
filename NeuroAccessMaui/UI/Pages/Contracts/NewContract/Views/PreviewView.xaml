@@ -5,20 +5,113 @@
 						   xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
 						   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
 						   xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-						   xmlns:mct="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
 						   xmlns:ui="clr-namespace:NeuroAccessMaui.UI"
-						   xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Registration.Views"
+						   xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.NewContract"
 						   xmlns:controls="clr-namespace:NeuroAccessMaui.UI.Controls"
-						   xmlns:views="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.NewContract.Views"
-						   xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.NewContract">
-	<Border Style="{DynamicResource BorderSet}"
-			Margin="16,0,16,16"
-			Padding="16">
-		<ScrollView>
-			<VerticalStackLayout >
-				<ContentView Content="{Binding HumanReadableText}" />
-			</VerticalStackLayout>
-		</ScrollView>
-	</Border>
+						   xmlns:automation="clr-namespace:NeuroAccessMaui.UI.Automation"
+						   xmlns:kit="clr-namespace:NeuroAccessMaui.UI.Controls.Kit"
+						   xmlns:md="clr-namespace:NeuroAccessMaui.UI.Controls.Markdown"
+						   xmlns:views="clr-namespace:NeuroAccessMaui.UI.Pages.Contracts.NewContract.Views">
+	<!-- The contract's text with the values filled in so far. It lies over the step it was opened from, and the page's top
+		 bar names the template and says whether everything is filled in. -->
+	<Grid RowDefinitions="auto, *, auto"
+		  AutomationId="{x:Static automation:AutomationIds.ControlContractsNewReading}"
+		  BackgroundColor="{DynamicResource SurfaceBackgroundWL}">
+		<!-- How many details are not filled in yet, as a row that leads back to the first of them on Fill in, and Contents
+			 when the text has headings to jump to. Both are 48 high with the same corners. -->
+		<Grid Grid.Row="0"
+			  ColumnDefinitions="*, auto"
+			  Padding="16,0,16,8"
+			  ColumnSpacing="8">
+			<controls:TemplatedButton Grid.Column="0"
+									  IsVisible="{Binding HasBlanksLeft}"
+									  Command="{Binding FillInMissingCommand}"
+									  AutomationId="{x:Static automation:AutomationIds.ButtonContractsNewReadingmissing}"
+									  SemanticProperties.Description="{Binding BlanksLeftText}">
+				<Border Padding="12,8"
+						MinimumHeightRequest="48"
+						BackgroundColor="{DynamicResource TintOrangebgWL}"
+						InputTransparent="True"
+						StrokeThickness="0">
+					<Border.StrokeShape>
+						<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
+					</Border.StrokeShape>
+					<Grid ColumnDefinitions="auto, *"
+						  ColumnSpacing="8">
+						<Path Grid.Column="0"
+							  VerticalOptions="Center"
+							  Style="{StaticResource KitLineIcon}"
+							  Data="{x:Static kit:KitIcons.Alert}"
+							  Stroke="{DynamicResource TintOrangeContentWL}"
+							  kit:LineIcon.Size="20" />
+						<Label Grid.Column="1"
+							   VerticalOptions="Center"
+							   AutomationId="{x:Static automation:AutomationIds.LabelContractsNewReadingblanks}"
+							   FontFamily="HaasGroteskMedium"
+							   FontSize="{StaticResource FontSizeSm}"
+							   LineBreakMode="WordWrap"
+							   Text="{Binding BlanksLeftText}"
+							   TextColor="{DynamicResource TintOrangeContentWL}" />
+					</Grid>
+				</Border>
+			</controls:TemplatedButton>
+			<controls:TemplatedButton Grid.Column="1"
+									  VerticalOptions="Fill"
+									  MinimumHeightRequest="48"
+									  MinimumWidthRequest="48"
+									  IsVisible="{Binding HasContents, Source={x:Reference ContractText}, x:DataType=md:MarkdownView}"
+									  Command="{Binding ShowContentsCommand, Source={x:Reference ContractText}, x:DataType=md:MarkdownView}"
+									  SemanticProperties.Description="{l:Localize MarkdownContents}">
+				<Border Padding="16,0"
+						MinimumHeightRequest="48"
+						BackgroundColor="{DynamicResource SurfaceElevation1WL}"
+						InputTransparent="True"
+						Stroke="{DynamicResource SurfaceDividerWL}"
+						StrokeThickness="{StaticResource ThinStrokeThickness}">
+					<Border.StrokeShape>
+						<RoundRectangle CornerRadius="{DynamicResource ButtonCornerRadius}" />
+					</Border.StrokeShape>
+					<HorizontalStackLayout VerticalOptions="Center"
+										   Spacing="8">
+						<Path VerticalOptions="Center"
+							  HeightRequest="14"
+							  WidthRequest="14"
+							  Aspect="Uniform"
+							  Data="{x:Static ui:Geometries.HamburgerIconPath}"
+							  Fill="{DynamicResource ContentPrimaryWL}" />
+						<Label Style="{DynamicResource ListCardChipLabel}"
+							   Text="{l:Localize MarkdownContents}" />
+					</HorizontalStackLayout>
+				</Border>
+			</controls:TemplatedButton>
+		</Grid>
+
+		<!-- The text sits on the page and scrolls by itself. Missing values show on a warning tint. -->
+		<md:MarkdownView x:Name="ContractText"
+						 Grid.Row="1"
+						 Mode="Document"
+						 Model="{Binding HumanReadableText}"
+						 ShowsContentsButton="False"
+						 TextPadding="20,12,20,24" />
+		<ActivityIndicator Grid.Row="1"
+						   VerticalOptions="Center"
+						   HorizontalOptions="Center"
+						   IsVisible="{Binding IsMakingReading}"
+						   Color="{DynamicResource ContentPrimaryWL}"
+						   IsRunning="{Binding IsMakingReading}" />
+
+		<!-- Back to the step the text was opened from, as the user left it -->
+		<Border Grid.Row="2"
+				Margin="0"
+				Padding="0"
+				Style="{DynamicResource BottomBarBorder2}">
+			<controls:TextButton Margin="16,8"
+								 MinimumHeightRequest="48"
+								 Command="{Binding CloseReadingCommand}"
+								 Style="{DynamicResource FilledTextButton}"
+								 AutomationId="{x:Static automation:AutomationIds.ButtonContractsNewReadingback}"
+								 LabelData="{Binding ReadingBackText}" />
+		</Border>
+	</Grid>
 
 </views:BaseNewContractView>
