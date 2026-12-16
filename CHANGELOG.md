@@ -9,12 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Independent Android Storybook-style developer app for production UI previews and component scenarios.
+- Production-owned automation catalog, keyed instance IDs and static contract checks.
+- Android Espresso project, coordinated local runners and remote emulator/device matrices.
 - Viewing tokens embedded layouts.
 - State machine killed events on tokens event view
 - Added rendering of Token reports
 
 ### Changed
 
+- Shared UI construction and host integration to support the independent developer application.
+- Automation metadata in affected production screens/popups and corresponding Kotlin selectors.
+- Developer setup, UI ID reference and local/remote testing documentation.
 - Updated layout on Token page
 
 ## [2.6.1] - 2025/12/16
