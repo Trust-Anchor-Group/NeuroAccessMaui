@@ -1,117 +1,73 @@
-# Architecture
+[Neuro-Access](../README.md) / [Handbook](README.md)
 
-This guide explains how Neuro-Access is put together: the projects in the solution, the layout of the app project, how the app starts, how services and view models are created, and the rules for persistence and threading. Read it before your first change to the app, and come back to it when you add a page, a service or a persisted type.
+# How Neuro-Access works
 
-- [Solution projects](#solution-projects)
-- [App project layout](#app-project-layout)
-- [Startup and lifecycle](#startup-and-lifecycle)
-- [Dependency injection and service resolution](#dependency-injection-and-service-resolution)
-- [Pages, views and view models](#pages-views-and-view-models)
-- [Navigation and popups](#navigation-and-popups)
-- [Async work with ObservableTask](#async-work-with-observabletask)
-- [Local persistence](#local-persistence)
-- [Threading rules](#threading-rules)
+The app has two entry points worth knowing. A user action starts in a XAML view and reaches a service through a view model. An incoming message can reach a service before a window exists. Both paths can end on the same screen.
 
-The code style and the app patterns every change must follow are in [AGENTS.md](../AGENTS.md). This guide explains the machinery behind those patterns and does not repeat the rules.
+[Trace a tap](#follow-a-notification-tap) / [Find a project](#solution-projects) / [Trace startup](#startup-and-lifecycle) / [Read local data](#local-persistence)
+
+## Follow a notification tap
+
+Open these files side by side. Search for the symbol in the middle column to follow a tap on a row in the app.
+
+| File | Find | What crosses the boundary |
+| --- | --- | --- |
+| [NotificationsPage.xaml](../NeuroAccessMaui/UI/Pages/Notifications/NotificationsPage.xaml) | `OpenCommand` | The row template finds the command on its parent view model and passes the current row. |
+| [NotificationsViewModel.cs](../NeuroAccessMaui/UI/Pages/Notifications/NotificationsViewModel.cs) | `OpenAsync` | CommunityToolkit.Mvvm generates the command. The method sends just the row ID to the injected service. |
+| [NotificationServiceV2.cs](../NeuroAccessMaui/Services/Notification/NotificationServiceV2.cs) | `OpenAsync` | The service waits for storage, loads the record, marks it opened and checks whether it can still be acted on. |
+| [NotificationIntentRouter.cs](../NeuroAccessMaui/Services/Notification/NotificationIntentRouter.cs) | `RouteAsync` | The action and entity ID determine the destination. [See the routing table](notifications.md#routing-table). |
+| [CustomShell.cs](../NeuroAccessMaui/Services/UI/CustomShell.cs) | `ShowScreen` | The shell displays the screen selected by the navigation service. |
+
+A breakpoint in `OpenAsync` on the view model tells you if the binding worked. If the record opens but the wrong page appears, start at the router. If a tap only fails on cold launch, inspect [pending routes](notifications.md#taps-actions-and-routing).
 
 ## Solution projects
 
-Open [`NeuroAccessMaui.sln`](../NeuroAccessMaui.sln) at the repository root. It holds the app, four libraries, a source generator and two test projects.
+[Open the solution](../NeuroAccessMaui.sln) or jump straight to a project. The app uses published Waher, EDaler and NeuroFeatures packages. Standard builds don't require adjacent broker repositories.
 
-| Project | Targets | What it is for |
+| Project | Target | Responsibility |
 | --- | --- | --- |
-| [`NeuroAccessMaui`](../NeuroAccessMaui/NeuroAccessMaui.csproj) | `net10.0-android`, `net10.0-ios`, plus `net10.0-windows10.0.19041.0` when built on Windows | The .NET MAUI app: UI, services, platform code and resources. |
-| [`NeuroAccessMaui.Camera`](../NeuroAccessMaui.Camera/NeuroAccessMaui.Camera.csproj) | MAUI library (`net10.0` and the platform targets) | The `CameraView` control, its platform handlers (CameraX on Android) and a frame stream. Used by the QR scanner, the MRZ scanner and the KYC profile photo page. |
-| [`NeuroAccessMaui.OCR`](../NeuroAccessMaui.OCR/NeuroAccessMaui.OCR.csproj) | MAUI library | Reads the machine readable zone (MRZ) of travel documents from camera frames with ONNX Runtime. Registered by `RegisterOcrServices`. The ONNX models ship in the app under `Resources/Raw/OcrModels`. |
-| [`NeuroAccess.Nfc`](../NeuroAccess.Nfc/NeuroAccess.Nfc.csproj) | `net8.0` | Platform-neutral NFC abstractions (tag interfaces, NDEF records) and the ICAO travel document client (BAC, PACE, data groups, document security checks). |
-| [`IdApp.Cv`](../IdApp.Cv/IdApp.Cv.csproj) | `netstandard2.0` | Image processing on matrices: color models, convolutions, morphology, thresholds, statistics and MRZ region extraction. |
-| [`NeuroAccessMaui.Generator`](../NeuroAccessMaui.Generator/NeuroAccessMaui.Generator.csproj) | `netstandard2.0` | The Roslyn source generator behind `[ObservableTaskCommand]`. The app references it as an analyzer, not as an assembly. |
-| [`NeuroAccess.Nfc.Test`](../NeuroAccess.Nfc.Test/NeuroAccess.Nfc.Test.csproj) | `net10.0`, MSTest | Tests for the NFC library: ASN.1, BAC, PACE, certificates, revocation lists and document readout. |
-| [`IdApp.Cv.Test`](../IdApp.Cv.Test/IdApp.Cv.Test.csproj) | `net10.0`, MSTest | Tests for the image processing library, including MRZ detection on the sample documents in `TestData/`. |
-
-The libraries depend on each other in one direction: the app references all of them, `NeuroAccessMaui.OCR` references `IdApp.Cv` and `NeuroAccess.Nfc`, and the rest stand alone. Keep plain .NET logic in the libraries, where the test projects can reach it without MAUI.
-
-Most of the protocol work (XMPP, legal identities, smart contracts, eDaler, Neuro-Feature tokens, persistence, scripting) comes from the Waher and Trust Anchor Group NuGet packages, for example `Waher.Networking.XMPP.Contracts`, `Waher.Persistence`, `EDaler` and `NeuroFeatures`. The app's `.csproj` keeps commented-out `ProjectReference` entries for local `IoTGateway` and `iotbroker` checkouts, which you can switch on to debug those libraries.
+| [NeuroAccessMaui](../NeuroAccessMaui/NeuroAccessMaui.csproj) | .NET 11 MAUI | Android, iOS and, on a Windows host, Windows |
+| [DevTestPlatform](../DevTestPlatform/README.md) | .NET 11 Android | Production screens with sample data in a separate package |
+| [Camera](../NeuroAccessMaui.Camera) | .NET 11 and platform targets | Camera view, native handlers and frames for QR and document scanning |
+| [OCR](../NeuroAccessMaui.OCR) | .NET 11 and platform targets | Reads the machine-readable zone (MRZ) using ONNX models, image processing and document types |
+| [IdApp.Cv](../IdApp.Cv) | `netstandard2.0` | Image processing and MRZ region detection |
+| [NeuroAccess.Nfc](../NeuroAccess.Nfc) | `net8.0` | NFC tags and travel document chips |
+| [Generator](../NeuroAccessMaui.Generator) | `netstandard2.0` | Generates commands for `[ObservableTaskCommand]` at compile time |
+| [App tests](../tests/README.md) | `net11.0` | Unit tests, Appium journeys and shared test support |
+| [NFC tests](../NeuroAccess.Nfc.Test) and [image tests](../IdApp.Cv.Test) | `net11.0` | Library checks against sample data |
 
 ## App project layout
 
-Everything below is in [`NeuroAccessMaui/`](../NeuroAccessMaui).
-
-### Root files
-
-| File | What it holds |
+| If you are changing… | Open |
 | --- | --- |
-| [`MauiProgram.cs`](../NeuroAccessMaui/MauiProgram.cs) | Builds the MAUI app: handler mappings, fonts, toolkits, lifecycle hooks and service registration. Creates the `ServiceRef` provider. |
-| [`App.xaml`](../NeuroAccessMaui/App.xaml), [`App.xaml.cs`](../NeuroAccessMaui/App.xaml.cs) | Global resources, the process and session lifecycle, profile auto-save, crash reporting and URL entry points such as `App.OpenUrlAsync`. |
-| [`Constants.cs`](../NeuroAccessMaui/Constants.cs) | App-wide constants: intervals, timeouts, schema names, push channels, XMPP property names and more. |
-| [`Messages.cs`](../NeuroAccessMaui/Messages.cs) | Message types sent through the CommunityToolkit `WeakReferenceMessenger`. |
-| [`AuthenticationPurpose.cs`](../NeuroAccessMaui/AuthenticationPurpose.cs) | Why the user is asked to authenticate, passed to `IAuthenticationService`. |
-
-### Folders
-
-| Folder | What it holds |
-| --- | --- |
-| `Animations/` | The animation registry, coordinator and motion settings. See [animations.md](animations.md). |
-| `Core/` | Small shared interfaces such as `IActivatable` and `ISelectable`. |
-| `CustomPermissions/` | MAUI permission types the platform does not provide, such as notification permission. |
-| `Exceptions/` | App-specific exception types. |
-| `Extensions/` | Extension methods for framework and Waher types (strings, legal identities, contracts and so on). |
-| `Helpers/` | Attached properties and small helpers, for example `PasswordMask` and `SvgCodec`. |
-| `Links/` | `ILinkService` and one `ILinkOpener` per kind of link the app understands (identities, contracts, eDaler, tokens, onboarding links, browser links). |
-| `MarkupExtensions/` | `SafeInsetsExtension`, for binding a literal `Thickness` to the safe-area insets. |
-| `Models/` | A few plain models shared across features. |
-| `Platforms/` | Android, iOS and Windows code: entry points, `PlatformSpecific`, push handling and NFC sessions. |
-| `Resources/` | App icon, fonts, images, splash, XAML styles (`Styles/`), localized strings (`Languages/`), raw assets (`Raw/`, including XML schemas and OCR models) and the iOS permission texts (`Resx/` and `*.lproj/`). |
-| `Script/` | Waher Script functions for country names and codes. |
-| `Services/` | App services, reached through `ServiceRef`. See [services.md](services.md). |
-| `UI/` | Everything visual, described below. |
-
-### The UI folder
-
-| Folder or file | What it holds |
-| --- | --- |
-| `UI/Pages/` | `BaseContentPage`, `BaseViewModel`, `ILifeCycleView` and the other MVVM base types, and one folder per area (`Applications`, `Contacts`, `Contracts`, `Identity`, `Kyc`, `Main`, `Notifications`, `Onboarding`, `Petitions`, `Signatures`, `Startup`, `Things`, `Utility`, `Wallet`). Each feature folder keeps its XAML, code-behind, view model and navigation arguments together. |
-| `UI/Popups/` | Popup base classes (`BasePopupView`, `BasicPopup`, `BasePopup`, `BasePopupViewModel`, `ReturningPopupViewModel<TReturn>`) and the app's popups. |
-| `UI/Controls/` | Reusable controls, grouped by kind (buttons, inputs, containers, tabs, toasts and so on). `Tabs/ViewSwitcher.cs` hosts the main page's tabs and `Containers/TaskView.cs` renders an `ObservableTask`. |
-| `UI/MVVM/` | `ObservableTask`, its builder, policies and telemetry, `ObservableTaskCommand` and the `[ObservableTaskCommand]` attribute. |
-| `UI/Behaviors/`, `UI/Converters/` | XAML behaviors and value converters. |
-| `UI/Core/` | Data models for configurable UI elements (labels, buttons, borders, paths). |
-| `UI/Rendering/` | Renderers that turn Markdown, contract parameters and multimedia into MAUI XAML. |
-| [`UI/PageAppExtension.cs`](../NeuroAccessMaui/UI/PageAppExtension.cs) | `RegisterTypes` and `RegisterPages`, which register every service, page, popup and view model. |
-| [`UI/AppWindow.cs`](../NeuroAccessMaui/UI/AppWindow.cs) | The app's `Window`, which forwards window lifecycle events to `App`. |
-| `UI/SafeArea.cs`, `UI/KeyboardInsets.cs` | Attached properties for safe-area and keyboard insets. See [navigation.md](navigation.md). |
-| `UI/AppColors.cs`, `UI/AppStyles.cs` | Code access to themed colors and shared styles. |
+| A feature | [UI/Pages](../NeuroAccessMaui/UI/Pages). Look for a page, its view model and navigation arguments together. |
+| A reusable view | [Controls](../NeuroAccessMaui/UI/Controls), [popups](../NeuroAccessMaui/UI/Popups), [styles](../NeuroAccessMaui/Resources/Styles) or [animations](animations.md) |
+| The way a feature talks to a provider | [Services](services.md#service-catalog) for XMPP and HTTPS, [Links](../NeuroAccessMaui/Links) for URI handlers |
+| A translated label or broker format | [Languages](../NeuroAccessMaui/Resources/Languages) or [XML schemas](../NeuroAccessMaui/Resources/Raw/Schemas) |
+| Device behavior | [Platforms](../NeuroAccessMaui/Platforms) and [permissions](../NeuroAccessMaui/CustomPermissions) |
+| Registration or boot order | [MauiProgram](../NeuroAccessMaui/MauiProgram.cs), [PageAppExtension](../NeuroAccessMaui/UI/PageAppExtension.cs) and [App](../NeuroAccessMaui/App.xaml.cs) |
 
 ## Startup and lifecycle
 
-The app separates work that runs once per process from work that runs each time the app comes to the foreground:
-
-- Core initialization runs once per process. It prepares local state: logging, the encrypted database, the user profile, the theme and the local caches. It never needs the network.
-- A session runs from activation until the app goes to the background. It loads the services that talk to the server: network monitoring, the XMPP connection and the contract, thing and wallet orchestrators.
-
 ```mermaid
-flowchart LR
-	Start([Process starts]) --> Core[Core initialization]
-	Core --> Session[Session activation]
-	Session --> Active[Active]
-	Active -- window stopped --> Stopped[Session stopped, profile saved]
-	Stopped -- window resumed --> Session
-	Active -- termination --> Terminated[Everything unloaded]
+flowchart TD
+    Boot["MauiProgram builds the app"] --> Core["Core ready: profile and storage"]
+    Core --> Active["Session active: services loaded"]
+    Active --> Window{"Foreground window?"}
+    Window -->|Yes| Loading["LoadingPage checks the profile"]
+    Loading -->|Incomplete| Signup["Onboarding"]
+    Loading -->|Complete| Main["MainPage"]
+    Window -->|No| Background["Handle background work"]
+    Active -->|Window stopped| Stop["Unload session and save profile"]
+    Stop -->|Resume| Active
 ```
 
 ### Startup sequence
 
-1. The platform entry point (`MainApplication` on Android, `AppDelegate` on iOS, the WinUI `App` on Windows) calls `MauiProgram.CreateMauiApp()`.
-2. `CreateMauiApp` starts building the Waher type inventory on the thread pool (`RuntimeTypeInventory.EnsureStarted()`), adjusts handler mappings, configures fonts, the Community Toolkit, localization and Firebase, and hooks the platform resume events to `App.RaiseAppActivated`. It then registers the platform services, `RegisterTypes`, `RegisterOcrServices` and `RegisterPages`, builds the app and calls `ServiceRef.Initialize(new HybridServiceProvider(...))`.
-3. MAUI creates `App`. Its constructor loads the XAML resources and starts an activation in background mode. This also happens when the operating system starts the process for a push message without showing a window, so background work gets a session too.
-4. Core initialization (`InitializeProcessAsync`, on the thread pool) applies the selected language, installs the unhandled exception handlers, waits for the type inventory, registers the XML schemas and the page routes (`App.RegisterRoutes`), initializes the device ID and the JWT factory, loads `LogService`, starts `StorageService`, restores the profile from the database, applies the theme, and loads the attachment cache, internet cache, notification and push notification services.
-5. Session activation (`ActivateAsync`) waits for core initialization and loads `NetworkService`, `XmppService`, `ContractOrchestratorService`, `ThingRegistryOrchestratorService` and `NeuroWalletOrchestratorService`, in that order. The session is then active, the profile auto-save timer starts and `App.WaitForServicesAsync()` completes.
-6. When MAUI asks for a window, `App.CreateWindow` resolves the singleton [`CustomShell`](../NeuroAccessMaui/Services/UI/CustomShell.cs) and wraps it in `AppWindow`. `CustomShell` receives a [`LoadingPage`](../NeuroAccessMaui/UI/Pages/Startup/LoadingPage.xaml.cs) through its constructor and shows it at once.
-7. `AppWindow.OnCreated` joins the activation in foreground mode. Once the session is active, `App` applies the foreground state once per activation: it reapplies the theme and runs the loading page's lifecycle.
-8. `LoadingPage` chooses the first page, as described below.
-9. A few seconds later (`Constants.Intervals.DeferredStartupWork`), deferred work sends the crash report from the previous run, if there is one, and refreshes provider branding in the background.
-
-If core initialization or activation fails, the error is saved as an exception dump and a `BootstrapErrorPage` with the message and stack trace replaces the window's content.
+1. `MauiProgram.CreateMauiApp` starts the type inventory, configures handlers and platform hooks, registers services and pages, then initializes `ServiceRef`.
+2. `App.InitializeProcessAsync` runs once. It registers schemas and routes, opens storage, restores the profile and loads the caches and notification services.
+3. `App.ActivateAsync` loads [session services in order](services.md#when-services-load). The session can start in the background. An active session can still be connecting to XMPP.
+4. `CreateWindow` resolves the shell and its loading view. `AppWindow.OnCreated` joins the activation. A bootstrap failure replaces the window content with `BootstrapErrorPage`.
 
 ### Choosing onboarding or the main page
 
@@ -148,55 +104,9 @@ Code that can run before startup has finished must wait for the right stage:
 
 Both throw when the stage they wait for fails or is cancelled. Use `App.IsLifecycleException(Ex)` to recognize those exceptions in a `catch` filter: they have already been reported, so log nothing more.
 
-## Dependency injection and service resolution
-
-### Registration
-
-Everything the app creates through dependency injection is registered on MAUI's service collection while the app is built:
-
-| Where | What it registers |
-| --- | --- |
-| `PageAppExtension.RegisterTypes` | Every app service, as a singleton keyed by its interface, for example `Builder.Services.AddSingleton<IXmppService, XmppService>()`. A few services are created by a factory that picks the platform implementation, such as `INotificationRenderer` and `INfcIsoDepSessionService`. |
-| `PageAppExtension.RegisterPages` | Pages, onboarding steps, popups and their view models, as transients. `AddTransient<TView, TViewModel>()` comes from CommunityToolkit.Maui and registers both types. `CustomShell` is a singleton. |
-| `OcrServiceCollectionExtensions.RegisterOcrServices` | The OCR services from `NeuroAccessMaui.OCR`. |
-| `MauiProgram.CreateMauiApp` | `IPlatformSpecific` and `IKeyboardInsetsService`, inside `#if ANDROID \|\| IOS \|\| WINDOWS`. |
-
-Because services are registered with their implementation types, the container builds them with constructor injection. [`LoadingPage`](../NeuroAccessMaui/UI/Pages/Startup/LoadingPage.xaml.cs), for example, takes `ITagProfile`, `INavigationService`, `IThemeService` and `INotificationServiceV2` in its constructor, and `NotificationServiceV2` takes its router, filter registry and renderer.
-
-### The hybrid service provider
-
-`ServiceRef.Provider` is a [`HybridServiceProvider`](../NeuroAccessMaui/Services/HybridServiceProvider.cs) wrapped around the built container. `GetService` tries three things in order:
-
-1. The MAUI container. Registered services, pages and view models resolve here.
-2. If the requested type is a class named in the `[DefaultImplementation]` attribute of a registered interface, the singleton registered for that interface. This stops a second instance from being created when code asks for `XmppService` instead of `IXmppService`.
-3. The Waher type inventory, through `Types.Instantiate`. This is the fallback for popups, toasts and view models that are resolved by their own type without being registered. The first fallback for each type is logged, as a warning when the type is an interface or abstract class, since such a type should have been registered.
-
-The fallback never blocks. If the type inventory is still being built, it returns `null`, so `GetRequiredService` throws.
-
-### Waher type inventory
-
-`Waher.Runtime.Inventory.Types` indexes the types in about forty assemblies so that Waher persistence, serialization, content encoding and scripting can find them. Building it takes a noticeable time, so [`RuntimeTypeInventory`](../NeuroAccessMaui/Services/Startup/RuntimeTypeInventory.cs) builds it on the thread pool from the first line of `CreateMauiApp`, and core initialization awaits `RuntimeTypeInventory.WaitUntilReadyAsync()` before it touches the database. The app assembly is part of the inventory, so new types in the app are found automatically. If you add a dependency whose types must be persisted or used from script, add its assembly to the list in `RuntimeTypeInventory`.
-
-`[DefaultImplementation]` (on an interface) and `[Singleton]` (on a class) are Waher attributes. Most app services carry them, and some newer ones such as `ContractStore` and `TokenUnreadTracker` do not. The MAUI registration decides how a registered service is created and how long it lives. The attributes only matter for step 2 above and for types that are created through the inventory fallback.
-
-### ServiceRef
-
-[`ServiceRef`](../NeuroAccessMaui/Services/ServiceRef.cs) is a static facade with one property per common service. Registered singletons are resolved through the process service provider, which manages their lifetime. Use it from view models, controls and services:
-
-```csharp
-ServiceRef.LogService.LogException(Ex);
-await ServiceRef.UiService.DisplayException(Ex);
-```
-
-Services without a property, such as `INotificationServiceV2`, `ILinkService` or `IQrService`, are resolved with `ServiceRef.Provider.GetRequiredService<T>()` or injected through a constructor. [services.md](services.md) lists what is available.
-
-`ServiceHelper.GetService<T>()` and `BaseContentView.Create<T>()` resolve from `MauiProgram.Current.Services` directly, which skips the hybrid fallback. Prefer `ServiceRef.Provider` in new code.
-
-The old `DependencyService` and `DependencyResolver` are not used anywhere in the app.
-
 ## Pages, views and view models
 
-The app follows MVVM with CommunityToolkit.Mvvm (`[ObservableProperty]`, `[RelayCommand]`). If MVVM is new to you, start with Microsoft's [MVVM guide for .NET MAUI](https://learn.microsoft.com/dotnet/maui/xaml/fundamentals/mvvm) and the [CommunityToolkit.Mvvm documentation](https://learn.microsoft.com/dotnet/communitytoolkit/mvvm/). The rules for where code goes are in [AGENTS.md](../AGENTS.md).
+Use the [notification example](#follow-a-notification-tap) as a working model. The page owns layout and visual effects. The view model owns commands and bindable state. A service owns work that outlives the page. Follow [Adding a page](navigation.md#adding-a-page) to wire the three together.
 
 ### Base classes
 
@@ -234,104 +144,17 @@ Always call the base method. The base methods wait for `App.WaitForServicesAsync
 
 Views inside a page only get lifecycle calls when something forwards them. [`ViewSwitcher`](../NeuroAccessMaui/UI/Controls/Tabs/ViewSwitcher.cs), which hosts the main page's tabs and the onboarding steps, calls the `ILifeCycleView` methods of the view it shows and of that view's binding context. In any other host, forward the calls yourself, for example by adding the section's view model with `AddChildViewModel`.
 
-### A page and its view model
+## Threading rules
 
-The page's code-behind takes its view model through the constructor and sets it as the binding context:
+The rule in [AGENTS.md](../AGENTS.md) is short: change bound properties and UI on the main thread, and never block on a task. These are the places where it matters:
 
-```csharp
-namespace NeuroAccessMaui.UI.Pages.Identity.IdentityStatus
-{
-	/// <summary>
-	/// Shows whether the user has an approved legal identity.
-	/// </summary>
-	public partial class IdentityStatusPage
-	{
-		/// <summary>
-		/// Creates the page.
-		/// </summary>
-		/// <param name="ViewModel">The page's view model, supplied by dependency injection.</param>
-		public IdentityStatusPage(IdentityStatusViewModel ViewModel)
-		{
-			this.InitializeComponent();
-			this.ContentPageModel = ViewModel;
-		}
-	}
-}
-```
-
-The XAML derives from `BaseContentPage` and binds with compiled bindings:
-
-```xml
-<base:BaseContentPage
-	x:Class="NeuroAccessMaui.UI.Pages.Identity.IdentityStatus.IdentityStatusPage"
-	x:DataType="viewmodel:IdentityStatusViewModel"
-	xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-	xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-	xmlns:l="clr-namespace:NeuroAccessMaui.Services.Localization"
-	xmlns:base="clr-namespace:NeuroAccessMaui.UI.Pages"
-	xmlns:viewmodel="clr-namespace:NeuroAccessMaui.UI.Pages.Identity.IdentityStatus">
-	<Label
-		IsVisible="{Binding HasApprovedIdentity}"
-		Text="{l:Localize Approved}" />
-</base:BaseContentPage>
-```
-
-The view model subscribes in `OnInitializeAsync`, unsubscribes in `OnDisposeAsync`, and moves to the main thread before it changes a bound property, because XMPP events arrive on background threads:
-
-```csharp
-using CommunityToolkit.Mvvm.ComponentModel;
-using NeuroAccessMaui.Services;
-using Waher.Networking.XMPP.Contracts.EventArguments;
-using Waher.Security;
-
-namespace NeuroAccessMaui.UI.Pages.Identity.IdentityStatus
-{
-	/// <summary>
-	/// View model for <see cref="IdentityStatusPage"/>.
-	/// </summary>
-	public partial class IdentityStatusViewModel : BaseViewModel
-	{
-		/// <summary>
-		/// Whether the user's legal identity is approved.
-		/// </summary>
-		[ObservableProperty]
-		private bool hasApprovedIdentity;
-
-		/// <inheritdoc/>
-		public override async Task OnInitializeAsync()
-		{
-			await base.OnInitializeAsync();
-
-			ServiceRef.XmppService.LegalIdentityChanged += this.XmppService_LegalIdentityChanged;
-			this.HasApprovedIdentity = ServiceRef.TagProfile.LegalIdentity?.State == IdentityState.Approved;
-		}
-
-		/// <inheritdoc/>
-		public override async Task OnDisposeAsync()
-		{
-			ServiceRef.XmppService.LegalIdentityChanged -= this.XmppService_LegalIdentityChanged;
-
-			await base.OnDisposeAsync();
-		}
-
-		private Task XmppService_LegalIdentityChanged(object? Sender, LegalIdentityEventArgs Args)
-		{
-			MainThread.BeginInvokeOnMainThread(() =>
-				this.HasApprovedIdentity = ServiceRef.TagProfile.LegalIdentity?.State == IdentityState.Approved);
-
-			return Task.CompletedTask;
-		}
-	}
-}
-```
-
-Register the pair in `RegisterPages` with `Builder.Services.AddTransient<IdentityStatusPage, IdentityStatusViewModel>()` and add a route in `App.RegisterRoutes`. [navigation.md](navigation.md#adding-a-page) walks through adding a page end to end.
-
-## Navigation and popups
-
-The window's root is `CustomShell`, a single `ContentPage` that hosts the current page, the popup overlay and the toast layer. The app does not use MAUI `Shell` or `NavigationPage`, so `Shell.Current` is `null` at runtime. Pages are reached by route through `ServiceRef.NavigationService`, which creates them with `Routing.GetOrCreateContent` and `ServiceRef.Provider`, so a page needs both a `RegisterPages` entry and a route. Popups go through `ServiceRef.PopupService` and toasts through `ServiceRef.ToastService`. All three queue their work on the main thread and can be called from any thread.
-
-[navigation.md](navigation.md) covers navigation arguments, back handling, popups, toasts, safe areas and keyboard insets.
+- Events from services can be raised on any thread. This includes every `EventHandlerAsync<T>` event on `IXmppService`, `INetworkService.ConnectivityChanged` and `ITagProfile.Changed`. Marshal to the main thread with `MainThread.BeginInvokeOnMainThread` or `MainThread.InvokeOnMainThreadAsync` before you touch bound state, as `XmppViewModel` and `ApplicationsViewModel` do.
+- Lifecycle hooks called by `NavigationService` run on the main thread. Hooks of views hosted in `ViewSwitcher` can continue on a background thread, so marshal there too.
+- `NavigationService`, `PopupService` and `ToastService` can be called from any thread. Their work runs in order on the main thread. Awaiting `GoToAsync` returns once the new page is shown, before its `OnAppearingAsync` has finished.
+- `ObservableTask` posts its state changes to the main thread, but the operation runs on the thread that started it. Set `UseTaskRun` for CPU-heavy work.
+- Startup and lifecycle work runs on the thread pool, and `App` changes its lifecycle state only on the main thread. Nothing at startup may block the main thread, which is why `HybridServiceProvider` returns `null` instead of waiting for the type inventory.
+- Never use `.Result`, `.Wait()` or `GetAwaiter().GetResult()` on the main thread. Await instead, or start the work with `_ =` and handle its errors inside.
+- Expect `OperationCanceledException` from `App.WaitForServicesAsync()` when the app goes to the background, and filter it with `App.IsLifecycleException(Ex)`.
 
 ## Async work with ObservableTask
 
@@ -405,7 +228,9 @@ The page shows it with [`TaskView`](../NeuroAccessMaui/UI/Controls/Containers/Ta
 </controls:TaskView>
 ```
 
-For retries, timeouts, debouncing, telemetry or a background thread, build the task with [`ObservableTaskBuilder`](../NeuroAccessMaui/UI/MVVM/Building/ObservableTaskBuilder.cs). It has `Named`, `AutoStart`, `UseTaskRun`, `WithPolicy` (with the factories in `Policies`: `Retry`, `Timeout`, `Debounce`, `Bulkhead`, `CircuitBreaker`), `WithTelemetry` and `Run`, and `Build` takes the commands whose `CanExecute` should be refreshed when the state changes. `AutoStart` is `true` by default, so `Build` starts the operation at once unless you call `AutoStart(false)`. [`ApplicationsViewModel`](../NeuroAccessMaui/UI/Pages/Applications/Applications/ApplicationsViewModel.cs) uses the builder with a retry policy.
+Use [ObservableTaskBuilder](../NeuroAccessMaui/UI/MVVM/Building/ObservableTaskBuilder.cs) for a retry, timeout, debounce, bulkhead or circuit breaker. [ApplicationsViewModel](../NeuroAccessMaui/UI/Pages/Applications/Applications/ApplicationsViewModel.cs) demonstrates retries.
+
+`Build` starts the operation immediately unless you set `AutoStart(false)`. Pass it the commands whose `CanExecute` depends on task state. Configure logging with `Named` and `WithTelemetry`, execution with `Run` and `UseTaskRun`, and policies with `WithPolicy`.
 
 ### The ObservableTaskCommand generator
 
@@ -425,6 +250,54 @@ private async Task RefreshBalanceAsync(TaskContext<int> Context)
 This generates `RefreshBalanceCommand`. Bind `Command` to it, and bind state to its `Notifier`, which is the underlying `ObservableTask`, for example `{Binding RefreshBalanceCommand.Notifier.IsRunning}`. The method must return `Task` or `Task<T>` and take either no parameters or one `TaskContext<TProgress>`, otherwise the build fails with `NTSCG002`. The command cannot run again while it is running unless you pass `ObservableTaskCommandOptions.AllowConcurrentRestart`.
 
 The generator writes `public partial class` in the method's namespace, so the containing class must be public, top level and not generic. Execute the command from the main thread, which bindings do. The attribute is not used in the app at the moment: existing view models create `ObservableTask` instances directly, as shown above.
+
+## Dependency injection and service resolution
+
+### Registration
+
+Everything the app creates through dependency injection is registered on MAUI's service collection while the app is built:
+
+| Where | What it registers |
+| --- | --- |
+| `PageAppExtension.RegisterTypes` | Every app service, as a singleton keyed by its interface, for example `Builder.Services.AddSingleton<IXmppService, XmppService>()`. A few services are created by a factory that picks the platform implementation, such as `INotificationRenderer` and `INfcIsoDepSessionService`. |
+| `PageAppExtension.RegisterPages` | Pages, onboarding steps, popups and their view models, as transients. `AddTransient<TView, TViewModel>()` comes from CommunityToolkit.Maui and registers both types. `CustomShell` is a singleton. |
+| `OcrServiceCollectionExtensions.RegisterOcrServices` | The OCR services from `NeuroAccessMaui.OCR`. |
+| `MauiProgram.CreateMauiApp` | `IPlatformSpecific` and `IKeyboardInsetsService`, inside `#if ANDROID \|\| IOS \|\| WINDOWS`. |
+
+Because services are registered with their implementation types, the container builds them with constructor injection. [`LoadingPage`](../NeuroAccessMaui/UI/Pages/Startup/LoadingPage.xaml.cs), for example, takes `ITagProfile`, `INavigationService`, `IThemeService` and `INotificationServiceV2` in its constructor, and `NotificationServiceV2` takes its router, filter registry and renderer.
+
+### The hybrid service provider
+
+`ServiceRef.Provider` is a [`HybridServiceProvider`](../NeuroAccessMaui/Services/HybridServiceProvider.cs) wrapped around the built container. `GetService` tries three things in order:
+
+1. The MAUI container. Registered services, pages and view models resolve here.
+2. If the requested type is a class named in the `[DefaultImplementation]` attribute of a registered interface, the singleton registered for that interface. This stops a second instance from being created when code asks for `XmppService` instead of `IXmppService`.
+3. The Waher type inventory, through `Types.Instantiate`. This is the fallback for popups, toasts and view models that are resolved by their own type without being registered. The first fallback for each type is logged, as a warning when the type is an interface or abstract class, since such a type should have been registered.
+
+The fallback never blocks. If the type inventory is still being built, it returns `null`, so `GetRequiredService` throws.
+
+### Waher type inventory
+
+[RuntimeTypeInventory](../NeuroAccessMaui/Services/Startup/RuntimeTypeInventory.cs) starts indexing assemblies on the thread pool in `CreateMauiApp`. Core initialization waits for it before opening the database. Persistence, serialization, content encoding and scripting all use this index.
+
+The app assembly is already indexed. If a new dependency introduces persisted or scripted types, include its assembly in `RuntimeTypeInventory`.
+
+`[DefaultImplementation]` (on an interface) and `[Singleton]` (on a class) are Waher attributes. Most app services carry them, and some newer ones such as `ContractStore` and `TokenUnreadTracker` do not. The MAUI registration decides how a registered service is created and how long it lives. The attributes only matter for step 2 above and for types that are created through the inventory fallback.
+
+### ServiceRef
+
+[`ServiceRef`](../NeuroAccessMaui/Services/ServiceRef.cs) is a static facade with one property per common service. Registered singletons are resolved through the process service provider, which manages their lifetime. Use it from view models, controls and services:
+
+```csharp
+ServiceRef.LogService.LogException(Ex);
+await ServiceRef.UiService.DisplayException(Ex);
+```
+
+Services without a property, such as `INotificationServiceV2`, `ILinkService` or `IQrService`, are resolved with `ServiceRef.Provider.GetRequiredService<T>()` or injected through a constructor. [services.md](services.md) lists what is available.
+
+`ServiceHelper.GetService<T>()` and `BaseContentView.Create<T>()` resolve from `MauiProgram.Current.Services` directly, which skips the hybrid fallback. Prefer `ServiceRef.Provider` in new code.
+
+The old `DependencyService` and `DependencyResolver` are not used anywhere in the app.
 
 ## Local persistence
 
@@ -502,27 +375,4 @@ The user profile, `ITagProfile`, is persisted as a single `TagConfiguration` rec
 
 `AttachmentCacheService` and `InternetCacheService` store cached content in the encrypted database in the `FileCache` collection. They migrate older files from `FileSystem.CacheDirectory` during startup and on access.
 
-## Threading rules
-
-The rule in [AGENTS.md](../AGENTS.md) is short: change bound properties and UI on the main thread, and never block on a task. These are the places where it matters:
-
-- Events from services can be raised on any thread. This includes every `EventHandlerAsync<T>` event on `IXmppService`, `INetworkService.ConnectivityChanged` and `ITagProfile.Changed`. Marshal to the main thread with `MainThread.BeginInvokeOnMainThread` or `MainThread.InvokeOnMainThreadAsync` before you touch bound state, as `XmppViewModel` and `ApplicationsViewModel` do.
-- Lifecycle hooks called by `NavigationService` run on the main thread. Hooks of views hosted in `ViewSwitcher` can continue on a background thread, so marshal there too.
-- `NavigationService`, `PopupService` and `ToastService` can be called from any thread. Their work runs in order on the main thread. Awaiting `GoToAsync` returns once the new page is shown, before its `OnAppearingAsync` has finished.
-- `ObservableTask` posts its state changes to the main thread, but the operation runs on the thread that started it. Set `UseTaskRun` for CPU-heavy work.
-- Startup and lifecycle work runs on the thread pool, and `App` changes its lifecycle state only on the main thread. Nothing at startup may block the main thread, which is why `HybridServiceProvider` returns `null` instead of waiting for the type inventory.
-- Never use `.Result`, `.Wait()` or `GetAwaiter().GetResult()` on the main thread. Await instead, or start the work with `_ =` and handle its errors inside.
-- Expect `OperationCanceledException` from `App.WaitForServicesAsync()` when the app goes to the background, and filter it with `App.IsLifecycleException(Ex)`.
-
-## Related docs
-
-- [Getting started](getting-started.md)
-- [Services](services.md)
-- [Navigation](navigation.md)
-- [Animations](animations.md)
-- [Notifications](notifications.md)
-- [Onboarding](onboarding.md)
-- [KYC](kyc.md)
-- [Branding](branding.md)
-- [Contributing](contributing.md)
-- [AGENTS.md](../AGENTS.md), the code style and app patterns
+[Back to the handbook](README.md)

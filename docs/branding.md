@@ -1,20 +1,98 @@
-# Branding
+[Neuro-Access](../README.md) / [Handbook](README.md)
 
-Each broker can give Neuro-Access its own banner images without a new app release. This guide explains how the app finds, applies and caches that branding, how to publish it, and how app code must use colors and images. Broker operators need no C#: everything from [The branding descriptor](#the-branding-descriptor) to [Publishing branding](#publishing-branding), plus [Troubleshooting](#troubleshooting), is written for them.
+# Publish a provider banner
 
-The app always uses its own colors. Earlier versions also applied a broker's color palettes, but those palettes named color keys from before the app's current design, so they only half applied and could show light colors in the dark theme. The app no longer loads them: the color palettes a V2 descriptor names are ignored, and the older V1 descriptor (the `Branding` item) is not read at all. Palettes and V1 descriptors that earlier versions cached are removed when branding is next applied.
+Neuro-Access shows your banner at the bottom of Home. Supply light and dark images in a `BrandingV2` XML descriptor. The app keeps its own colors, ignores `ColorPalettes` and skips the old `Branding` item.
 
-- [How branding works](#how-branding-works)
-- [When the app applies branding](#when-the-app-applies-branding)
-- [Finding the descriptor](#finding-the-descriptor)
-- [The branding descriptor](#the-branding-descriptor)
-- [Branding images](#branding-images)
-- [Caching, refresh and rollout](#caching-refresh-and-rollout)
-- [Publishing branding](#publishing-branding)
-- [The app's colors](#the-apps-colors)
-- [Using theme colors and images in app code](#using-theme-colors-and-images-in-app-code)
-- [Troubleshooting](#troubleshooting)
-- [Known limitations](#known-limitations)
+[Publish banners](#publish-banners) / [Plan a rollout](#caching-refresh-and-rollout) / [Diagnose a missing image](#troubleshooting) / [Use a banner in code](#using-theme-colors-and-images-in-app-code)
+
+## Publish banners
+
+1. Prepare the [image variants](#branding-images). Host them at public HTTPS URLs. Use a new path for each release, such as `/branding/v3/`. SVG URLs must end in `.svg`.
+2. Save this example as `BrandingV2.xml` and replace the example URLs. You can omit the small banners if you only need Home.
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<BrandingDescriptor xmlns="https://paiwise.tagroot.io/Schema/NeuroAccessBrandingV2.xsd">
+	<Version major="1" minor="0" patch="0" />
+	<Images>
+		<ImageRef id="banner_large_light" uri="https://example.com/branding/v3/banner-large-light.png" contentType="image/png" width="690" height="690" />
+		<ImageRef id="banner_large_dark" uri="https://example.com/branding/v3/banner-large-dark.png" contentType="image/png" width="690" height="690" />
+		<ImageRef id="banner_small_light" uri="https://example.com/branding/v3/banner-small-light.svg" contentType="image/svg+xml" />
+		<ImageRef id="banner_small_dark" uri="https://example.com/branding/v3/banner-small-dark.svg" contentType="image/svg+xml" />
+	</Images>
+</BrandingDescriptor>
+```
+
+3. From the repository root, validate the file with `xmllint`. Keep the exact root namespace shown above.
+
+```sh
+xmllint --noout --schema NeuroAccessMaui/Resources/Raw/Schemas/NeuroAccessBrandingV2.xsd BrandingV2.xml
+```
+
+4. Using your Neuron's PubSub tools, publish the XML as item **BrandingV2** on node **NeuroAccessBranding**. Allow anonymous reads. Substitute your domain in both checks below.
+
+```sh
+curl -i https://example.com/PubSub/NeuroAccessBranding/BrandingV2
+curl -I https://example.com/PubSub/NeuroAccessBranding/NoSuchItem
+```
+
+The first response should be `200` with a content type and the XML body. The second should be `404`. An HTML login page or a server that rejects `HEAD` requests will break discovery.
+
+5. Sign in on a fresh test profile for this domain. Check Home in both themes after the background refresh. The small banner can appear during account setup only if the device has already cached branding for the domain.
+
+## Branding images
+
+The app looks up these image IDs, defined in [`Constants.Branding`](../NeuroAccessMaui/Constants.cs). The `_light` image is shown when the app uses the light theme and the `_dark` image when it uses the dark theme, so design each for that background.
+
+| ID | Where it shows | Display box (device-independent units) | When the ID is missing |
+| --- | --- | --- | --- |
+| `banner_large_light`, `banner_large_dark` | End of Home | 120 × 120, aspect fit | The bundled Neuro-Access logo |
+| `banner_small_light`, `banner_small_dark` | The "setting up your account" step of sign-up, when branding for the domain is already cached on the phone | 32 high, aspect fit | Nothing |
+| `logo_light`, `logo_dark` | Not used yet | | |
+
+Provide images that are sharp on high-density screens: at least 690 × 690 pixels for the large banner, and a wide image of about 4:1 for the small banner (for example 400 × 100 pixels), or SVG files.
+
+## Caching, refresh and rollout
+
+The device caches the descriptor, each image and even the absence of branding. Each cache lasts seven days. The descriptor URL stays fixed. A versioned image URL ensures that a device which receives the new descriptor also fetches the new image.
+
+| Change | What to expect |
+| --- | --- |
+| First publication | A device that already checked the domain can remember the earlier absence for seven days. |
+| Replace images | The next successful descriptor refresh picks up new URLs. Reusing an image URL leaves a second cache to expire. |
+| Refresh fails | The previous descriptor can remain in use for another seven days. |
+| Withdraw branding | Publish a valid descriptor without images. Removing the item alone can leave stale branding in place. |
+
+> [!WARNING]
+> **Clear cache** in Security Settings also deletes local KYC drafts, application records and cached attachments. Use a fresh test profile to check a rollout. Only clear a disposable test profile, then restart the app.
+
+## Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| No change on an existing phone | Look for `Unsupported cached` in the log. Check expiry before republishing. |
+| XML downloads but nothing changes | Compare the namespace exactly. An unknown namespace can pass validation yet yield no images. Check for `XmlValidationFailed` and `BrandingXmlValidationBothFailed`. |
+| One theme falls back to the app logo | Check the matching `_dark` or `_light` ID, the absolute URL and the image response. A query string after `.svg` prevents SVG conversion. |
+| Colors stay the same | This is expected. Providers control images. The app controls the palette. |
+| Discovery repeats on an unbranded domain | Verify the missing-item `HEAD` response. A `405` does not establish that the descriptor is absent. |
+
+## The branding descriptor
+
+The root element is `BrandingDescriptor` in the namespace `https://paiwise.tagroot.io/Schema/NeuroAccessBrandingV2.xsd`. Its children must appear in this order: `Version`, then `ColorPalettes`, then `Images`.
+
+| Element or attribute | Schema | What the app does with it |
+| --- | --- | --- |
+| `Version` with `major`, `minor` and optional `patch` | Required | Nothing. Use it to track your own releases. |
+| `ColorPalettes` and its `ColorsUri` elements | Optional | Ignored: the app always uses its own colors. Existing descriptors that still list palettes remain valid. |
+| `Images` | Optional | Holds the image references. |
+| `ImageRef/@id` | Required, an XML ID | The ID that pages look up. Matched without regard to case. |
+| `ImageRef/@uri` | Required | The absolute URL of the image. A relative URL is skipped. |
+| `ImageRef/@width`, `@height`, `@contentType` | Optional | Validated, but not used by the app. `contentType` must be `image/png`, `image/jpeg` or `image/svg+xml`, in lower case. |
+
+The root and `ImageRef` elements also accept attributes from other namespaces, which the app ignores.
+
+An `id` must be a valid XML ID: it starts with a letter or underscore and contains no spaces or colons. IDs must be unique in the file. Uniqueness is checked with case, but the app looks IDs up without case, so do not publish two IDs that differ only in case.
 
 ## How branding works
 
@@ -60,7 +138,7 @@ Once branding has been applied for the domain, or the domain is known to have no
 | --- | --- | --- | --- |
 | `BackgroundRefresh` | Uses the cached descriptor at once and fetches in the background when the cache is missing or expired. | 2 seconds when refreshing an expired cache, 6 seconds for a first fetch with nothing cached | The deferred startup work |
 | `BlockingFirstRun` | Fetches and waits for the result before returning. | 6 seconds | Only internally, to time the first background fetch |
-| `ManualRefresh` | Ignores the "no branding" marker and is meant to fetch again even when the cache is fresh, but currently still gets unexpired entries from the cache (see [Known limitations](#known-limitations)). | 8 seconds | Nothing in the app yet |
+| `ManualRefresh` | Ignores the "no branding" marker and is meant to fetch again even when the cache is fresh, but currently still gets unexpired entries from the cache (see [cache behavior](#caching-refresh-and-rollout)). | 8 seconds | Nothing in the app yet |
 
 The timeout applies to each download. A follow-up `HEAD` request (see [Finding the descriptor](#finding-the-descriptor)) is capped at 2 seconds.
 
@@ -100,115 +178,6 @@ Some details matter when you run the broker:
 - `ThemeService` does not retry a failed request itself. When nothing is cached, any failure leaves the app without branding images, and the deferred startup work tries again at the next foreground activation.
 
 Before applying a descriptor, the app validates it against [`NeuroAccessBrandingV2.xsd`](../NeuroAccessMaui/Resources/Raw/Schemas/NeuroAccessBrandingV2.xsd). A descriptor that fails validation is removed from the cache.
-
-## The branding descriptor
-
-The root element is `BrandingDescriptor` in the namespace `https://paiwise.tagroot.io/Schema/NeuroAccessBrandingV2.xsd`. Its children must appear in this order: `Version`, then `ColorPalettes`, then `Images`.
-
-| Element or attribute | Schema | What the app does with it |
-| --- | --- | --- |
-| `Version` with `major`, `minor` and optional `patch` | Required | Nothing. Use it to track your own releases. |
-| `ColorPalettes` and its `ColorsUri` elements | Optional | Ignored: the app always uses its own colors. Existing descriptors that still list palettes remain valid. |
-| `Images` | Optional | Holds the image references. |
-| `ImageRef/@id` | Required, an XML ID | The ID that pages look up. Matched without regard to case. |
-| `ImageRef/@uri` | Required | The absolute URL of the image. A relative URL is skipped. |
-| `ImageRef/@width`, `@height`, `@contentType` | Optional | Validated, but not used by the app. `contentType` must be `image/png`, `image/jpeg` or `image/svg+xml`, in lower case. |
-
-The root and `ImageRef` elements also accept attributes from other namespaces, which the app ignores.
-
-An `id` must be a valid XML ID: it starts with a letter or underscore and contains no spaces or colons. IDs must be unique in the file. Uniqueness is checked with case, but the app looks IDs up without case, so do not publish two IDs that differ only in case.
-
-### Example
-
-This descriptor validates against the bundled V2 schema:
-
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<BrandingDescriptor xmlns="https://paiwise.tagroot.io/Schema/NeuroAccessBrandingV2.xsd">
-	<Version major="1" minor="0" patch="0" />
-	<Images>
-		<ImageRef id="banner_large_light" uri="https://example.com/branding/v3/banner-large-light.png" contentType="image/png" width="690" height="690" />
-		<ImageRef id="banner_large_dark" uri="https://example.com/branding/v3/banner-large-dark.png" contentType="image/png" width="690" height="690" />
-		<ImageRef id="banner_small_light" uri="https://example.com/branding/v3/banner-small-light.svg" contentType="image/svg+xml" />
-		<ImageRef id="banner_small_dark" uri="https://example.com/branding/v3/banner-small-dark.svg" contentType="image/svg+xml" />
-	</Images>
-</BrandingDescriptor>
-```
-
-The app also accepts the older V2 namespace `urn:neuroaccess:branding:2.0`, but the bundled schema is written for the `https://` namespace, so a descriptor in the old namespace is not really checked. Use the `https://` namespace.
-
-## Branding images
-
-The app looks up these image IDs, defined in [`Constants.Branding`](../NeuroAccessMaui/Constants.cs). The `_light` image is shown when the app uses the light theme and the `_dark` image when it uses the dark theme, so design each for that background.
-
-| ID | Where it shows | Display box (device-independent units) | When the ID is missing |
-| --- | --- | --- | --- |
-| `banner_large_light`, `banner_large_dark` | End of Home | 120 × 120, aspect fit | The bundled Neuro-Access logo |
-| `banner_small_light`, `banner_small_dark` | The "setting up your account" step of sign-up, when branding for the domain is already cached on the phone | 32 high, aspect fit | Nothing |
-| `logo_light`, `logo_dark` | Not used yet | | |
-
-Provide images that are sharp on high-density screens: at least 690 × 690 pixels for the large banner, and a wide image of about 4:1 for the small banner (for example 400 × 100 pixels), or SVG files.
-
-How images are loaded:
-
-- Each `ImageRef` with an ID and an absolute URL is added to an ID-to-URL map when the descriptor is applied. The map is replaced on each apply, so an ID removed from the descriptor disappears.
-- `ThemeService` does not download images. A page passes the URL to a `UriImage` control, which downloads the image when it is shown and caches it on the device.
-- PNG and JPEG work as they are. SVG is converted to a bitmap, but only when the URL ends in `.svg`, with no query string after it. The `contentType` attribute is not consulted, so an SVG at any other URL will not display.
-- Use `https://` URLs.
-- If the image cannot be loaded, the page shows the fallback listed above.
-
-You can publish extra IDs for future use. App code reads them with `ServiceRef.ThemeService.GetImageUri("your_id")`, which returns an empty string for an unknown ID.
-
-## Caching, refresh and rollout
-
-Everything the app downloads for branding is cached on the device for 7 days (`Constants.Cache.DefaultImageCache`).
-
-| What | Cached under | Lifetime | Removed by |
-| --- | --- | --- | --- |
-| Descriptor (`BrandingV2`) | Its URL | 7 days | Settings > Security Settings > Clear cache, or `ThemeService.ClearBrandingCacheForCurrentDomain` |
-| "No branding" marker for a domain | The domain | 7 days | The same, and a successful apply |
-| Images | Their URLs | 7 days | Clear cache in Settings only |
-
-An expired entry is still used until a refresh replaces it. When a refresh of the descriptor cannot reach the server, the app keeps using the cached copy and treats it as fresh for another 7 days. An expired image is downloaded again each time it is shown, until a download succeeds.
-
-What this means for a broker rolling out a change:
-
-| Situation | When devices see the change |
-| --- | --- |
-| New install or new onboarding | Shortly after the main page first appears, when the background fetch finishes. |
-| Branding changed on the broker | At the first app start after the device's cached descriptor has expired, 7 days after it was last fetched. |
-| Branding published for a domain that had none | Up to 7 days, because devices that already checked remember that the domain had no branding. |
-| User runs Clear cache and restarts the app | At that restart. |
-| Image changed in place at the same URL | When the cached copy of that image expires. |
-| Image published at a new URL, with a new descriptor | As soon as the new descriptor is applied. |
-| Branding removed from the broker | Devices that have it cached keep it until the cache is cleared or the app is reinstalled, because each failed refresh renews the cached copy. To withdraw branding, publish a descriptor that lists no images, rather than deleting the item. |
-
-Give every new version of an image a new URL, for example a versioned folder such as `/branding/v4/`. The descriptor URL itself is fixed, so its 7-day cache cannot be bypassed by renaming.
-
-To force a change onto a test device, open Settings > Security Settings > Clear cache and restart the app. Clear cache removes every cached download on the device, including cached attachments, and also deletes the user's locally saved KYC drafts and application records, so do not suggest it to end users lightly.
-
-## Publishing branding
-
-These steps are for broker operators.
-
-1. Prepare the banner images, a light and a dark variant of each, as described in [Branding images](#branding-images).
-2. Host the images at absolute `https://` URLs that anyone can read without signing in. Serve them with a correct `Content-Type` header. Put each release in its own folder, such as `/branding/v4/`.
-3. Write the V2 descriptor with those URLs and validate it against the schema in the repository:
-
-   ```sh
-   xmllint --noout --schema NeuroAccessMaui/Resources/Raw/Schemas/NeuroAccessBrandingV2.xsd BrandingV2.xml
-   ```
-
-   Also check by eye that the root element uses exactly the namespace `https://paiwise.tagroot.io/Schema/NeuroAccessBrandingV2.xsd`. A descriptor in another namespace can pass the app's validation and then be ignored without any error.
-4. Publish the descriptor as the item `BrandingV2` on the PubSub node `NeuroAccessBranding` of your broker, using the tools you normally use to publish PubSub items on your Neuron. The node must be readable without signing in. A V1 `Branding` item is not read.
-5. Check what the app will see. The first request must return the descriptor XML as the response body. The second, for an item that does not exist, must return `404`:
-
-   ```sh
-   curl -i https://example.com/PubSub/NeuroAccessBranding/BrandingV2
-   curl -I https://example.com/PubSub/NeuroAccessBranding/NoSuchItem
-   ```
-
-6. Verify on a device: install the app, or clear the cache and restart it, sign in with a profile on your domain, and check the banner at the end of Home in both themes.
 
 ## The app's colors
 
@@ -316,55 +285,4 @@ In XAML, show the image with `UriImage` and give it a bundled fallback. The cont
 
 Here `controls` maps to `clr-namespace:NeuroAccessMaui.UI.Controls`. For a new image slot, add its ID to `Constants.Branding`, and tell brokers about it.
 
-## Troubleshooting
-
-The app writes the log entries named below through `ServiceRef.LogService`. Entries that start with `ApplyProviderThemeAsync` are debug entries.
-
-### No branding at all
-
-- Fetch `https://{domain}/PubSub/NeuroAccessBranding/BrandingV2` with `curl -i`. It must return `200`, a `Content-Type` header and the descriptor XML as the body. A V1 `Branding` item alone gives no branding.
-- If the device checked the domain before branding was published, it remembers for 7 days that the domain had none. The debug log shows `ApplyProviderThemeAsync: Unsupported cached for {domain}`. Clear the cache and restart.
-- Check the root namespace. A descriptor in the wrong namespace passes validation but is then ignored, and the app reports it as applied.
-- An error while applying a descriptor fetched in the background is logged as `Background provider theme refresh failed for {domain}`.
-- Branding applies only to onboarded profiles.
-
-### My colors don't show
-
-The app no longer applies broker color palettes, so this is expected. The `ColorPalettes` in your descriptor are ignored.
-
-### Validation errors
-
-A descriptor that breaks the schema is logged as `XmlValidationFailed`, with the line, position and message, followed by `BrandingXmlValidationBothFailed`. Common causes are elements in the wrong order, an `id` that starts with a digit, an upper-case `contentType` such as `Image/png`, and a missing `theme` attribute on a `ColorsUri`. Run `xmllint` against the bundled schema to see the same errors before you publish.
-
-### Images are missing
-
-- The ID must match one the app looks up, such as `banner_large_dark`.
-- The `uri` must be an absolute `https://` URL. Relative URLs are skipped.
-- An SVG must be at a URL that ends in `.svg`, with no query string.
-- `UriImage: Failed to load image from '{url}'` in the log means the download failed or returned no data.
-
-### Changes do not show up
-
-Cached files are used for 7 days, and a failed refresh extends that. Clear the cache and restart the app to check the new version, and publish changed files at new URLs. See [Caching, refresh and rollout](#caching-refresh-and-rollout).
-
-### Devices keep retrying an unbranded domain
-
-Check that the server answers a `HEAD` request for a missing item with `404`. Any other answer, such as `405`, counts as a permanent failure, so the app does not remember that the domain has no branding.
-
-## Known limitations
-
-- A refresh that fails, including one that gets a `404` because the branding was removed, returns the stale cached copy, which is then stored again with a new 7-day expiry. `ManualRefresh` cannot bypass a cache entry that has not expired.
-- The schema check passes a document whose root namespace has no matching schema. Such a descriptor is then ignored, but the attempt is reported as `Applied`.
-- Only a `404` answer to the `HEAD` check counts as "not found". A `HEAD` request that times out, or any status other than 404, 408, 502, 503 and 504, is a permanent failure.
-- Branding loads only after onboarding, so the small banner in the sign-up step shows only when branding for the domain is already cached on the phone.
-
-## Related docs
-
-- [Architecture](architecture.md)
-- [Services](services.md)
-- [Onboarding](onboarding.md)
-- [KYC](kyc.md)
-- [Getting started](getting-started.md)
-- [Contributing](contributing.md)
-- [Docs index](README.md)
-- [AGENTS.md](../AGENTS.md), the code style and app patterns
+[Back to the handbook](README.md)

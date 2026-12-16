@@ -1,32 +1,129 @@
-# Services
+[Neuro-Access](../README.md) / [Handbook](README.md)
 
-This guide lists the app services you reach through `ServiceRef`, explains when services are loaded and unloaded, describes the user profile in `TagProfile`, and walks through adding a new service. Read it when you need something from a service, or before you write one.
+# Use and extend app services
 
-- [Reaching a service](#reaching-a-service)
-- [Service catalog](#service-catalog)
-- [Other registered services](#other-registered-services)
-- [Loadable services](#loadable-services)
-- [TagProfile](#tagprofile)
-- [Adding a service](#adding-a-service)
-
-How the container, `HybridServiceProvider` and the Waher type inventory fit together is explained in [architecture.md](architecture.md#dependency-injection-and-service-resolution).
+Before adding a service, find the operation in the [catalog](#service-catalog). If the service already exists, inject its interface into the caller. If you also need a connection or a subscription, decide when that work should start and stop.
 
 ## Reaching a service
 
-Services live in [`NeuroAccessMaui/Services/`](../NeuroAccessMaui/Services), one folder per area. Each one is registered as a singleton in `PageAppExtension.RegisterTypes` and lives as long as the process.
+Follow [NotificationsViewModel](../NeuroAccessMaui/UI/Pages/Notifications/NotificationsViewModel.cs). Its constructor accepts `INotificationServiceV2`. The view model asks the service to open a record by ID and leaves storage and routing to the service.
 
-There are three ways to get one:
+| Where you are | How to get the service |
+| --- | --- |
+| A page, view model or service created by the container | Declare a constructor parameter with the interface type. |
+| Existing app code using a common service | Use its [ServiceRef](../NeuroAccessMaui/Services/ServiceRef.cs) property, for example `ServiceRef.XmppService`. |
+| A caller without constructor injection or a matching property | Resolve the registered interface through `ServiceRef.Provider.GetRequiredService<INotificationServiceV2>()`. |
 
-- Through a [`ServiceRef`](../NeuroAccessMaui/Services/ServiceRef.cs) property, such as `ServiceRef.XmppService`. The container creates each registered singleton on first use and reuses it. This is what most code does.
-- Through a constructor parameter, for anything the container creates: pages, view models, popups and other services. [`LoadingPage`](../NeuroAccessMaui/UI/Pages/Startup/LoadingPage.xaml.cs) and [`NotificationsViewModel`](../NeuroAccessMaui/UI/Pages/Notifications/NotificationsViewModel.cs) do this.
-- Through `ServiceRef.Provider.GetRequiredService<T>()`, for registered services that have no `ServiceRef` property.
+The container owns these instances. Let it create and dispose them. [Service resolution](architecture.md#dependency-injection-and-service-resolution) explains what happens when an explicit registration is missing.
+
+## Choose a lifetime
+
+A registered singleton can survive many foreground sessions. Decide separately how long its work should run.
+
+| What the service does | Start | Stop |
+| --- | --- | --- |
+| Answers a question when called | First resolution | No lifecycle hooks needed |
+| Reads local state during startup or background delivery | `InitializeProcessAsync` after its dependencies | `CleanupProcessAsync` |
+| Observes XMPP or uses a live session | `ActivateAsync` after the required session services | `CleanupActivationAsync` |
+
+For example, a contract event subscription belongs to a session. If a single event fires twice after resume, check whether `Unload` removed every handler attached by `Load`.
+
+## Adding a service
+
+1. Put the interface and implementation in their own files under [Services](../NeuroAccessMaui/Services). Keep calculations independent of MAUI so [unit tests](../tests/NeuroAccessMaui.UnitTests) can exercise them directly.
+2. Register the pair in `PageAppExtension.RegisterTypes`. This is the [existing notification registration](../NeuroAccessMaui/UI/PageAppExtension.cs).
 
 ```csharp
-INotificationServiceV2 Notifications = ServiceRef.Provider.GetRequiredService<INotificationServiceV2>();
-await Notifications.ProcessPendingAsync(CancellationToken.None);
+Builder.Services.AddSingleton<INotificationServiceV2, NotificationServiceV2>();
 ```
 
-Do not create services with `new`, and do not dispose them. The same instances serve every session while the process lives.
+3. Inject the interface. Add a `ServiceRef` property only when many callers need the same lookup.
+4. For work with a start and stop, implement [ILoadableService](../NeuroAccessMaui/Services/ILoadableService.cs). Use [LoadableService](../NeuroAccessMaui/Services/LoadableService.cs) to guard repeated calls. Wire both ends into [App](../NeuroAccessMaui/App.xaml.cs) in the phase you chose. Unload in reverse dependency order.
+5. Check cold start, background during startup, resume twice and offline launch. After each resume, one event should produce one response. Add the interface and its role to the catalog.
+
+For a service that only reads the profile, use [TagProfile](#tagprofile) directly. Adding another cache would give you two copies to keep current.
+
+## Loadable services
+
+Services that must start and stop with the app implement [`ILoadableService`](../NeuroAccessMaui/Services/ILoadableService.cs):
+
+| Member | Purpose |
+| --- | --- |
+| `Load(bool isResuming, CancellationToken cancellationToken)` | Starts the service. `isResuming` is `false` the first time in a process and `true` when a session starts again after the app was in the background. |
+| `Unload()` | Stops the service. It must undo `Load`, so that `Load` can run again later. |
+
+### The LoadableService base class
+
+Most loadable services derive from [`LoadableService`](../NeuroAccessMaui/Services/LoadableService.cs). It keeps `IsLoaded`, `IsLoading`, `IsUnloading` and `IsResuming`, and gives you four helpers to call from your overrides:
+
+| Helper | What it does |
+| --- | --- |
+| `BeginLoad(IsResuming, CancellationToken)` | Returns `false` if the service is already loaded. Otherwise it sets `IsLoading` and `IsResuming`, throws if cancellation was requested, and returns `true`. |
+| `EndLoad(bool IsLoaded)` | Sets `IsLoaded` and clears `IsLoading`. Pass `false` when loading failed. |
+| `BeginUnload()` | Returns `false` if the service is not loaded. Otherwise it sets `IsUnloading` and returns `true`. |
+| `EndUnload()` | Clears `IsLoaded` and `IsUnloading`. |
+
+The default `Load` and `Unload` do nothing, not even update the flags. `LoadableService` has no locking either. `App` never runs two lifecycle transitions at once, but a service that other code can load or call concurrently needs its own guard. `XmppService`, `NotificationService` and `PushNotificationService` use a `SemaphoreSlim` for this.
+
+### When services load
+
+[`App`](../NeuroAccessMaui/App.xaml.cs) loads services in two phases, described in [architecture.md](architecture.md#startup-and-lifecycle):
+
+| Phase | Services, in load order | Loaded | Unloaded |
+| --- | --- | --- | --- |
+| Core | `LogService`, then `StorageService.Init` (its own lifecycle, not `ILoadableService`), then `AttachmentCacheService`, `InternetCacheService`, `NotificationService`, `PushNotificationService` | Once per process, always with `isResuming` set to `false` | At termination, in reverse order, followed by the final profile save, `StorageService.Shutdown` and disposing `CryptoService` |
+| Session | `NetworkService`, `XmppService`, `ContractOrchestratorService`, `ThingRegistryOrchestratorService`, `NeuroWalletOrchestratorService` | At each activation | In reverse order when the app goes to the background, and at termination. A crash uses `XmppService.UnloadFast` |
+
+Some things follow from this:
+
+- `App.WaitForServicesAsync()`, and with it every page's lifecycle, waits for all session services to load. Keep `Load` short and never wait for the network in it. `XmppService` starts connecting in `Load` but does not wait for the connection.
+- Core services must not depend on session services, which load later.
+- The activation's cancellation token is cancelled when the app goes to the background before startup has finished. Pass it on to anything slow in `Load`.
+- `TagProfile` is not loadable. Core initialization restores it from the database right after storage starts.
+
+`ContractOrchestratorService.Load` shows the usual shape of a session service: it subscribes to `XmppService` events, starts work if the connection is already up, and `Unload` removes every subscription again.
+
+## TagProfile
+
+[`TagProfile`](../NeuroAccessMaui/Services/Tag/TagProfile.cs), reached as `ServiceRef.TagProfile`, is the in-memory profile of the user on this device. It is persisted as a single [`TagConfiguration`](../NeuroAccessMaui/Services/Tag/TagConfiguration.cs) record in the `Configuration` collection.
+
+### What it holds
+
+| Area | Properties |
+| --- | --- |
+| Onboarding | `Step` (a [`RegistrationStep`](../NeuroAccessMaui/Services/Tag/RegistrationStep.cs)), `InitialDomain`, `InitialApiKey`, `InitialApiSecret`, `InitialDefaultXmppConnectivity`, `SelectedCountry`, `PhoneNumber`, `EMail`, `FirstName`, `LastName`, `FriendlyName`, `Purpose`, `IsTest`, `TestOtpTimestamp` |
+| Account | `Domain`, `ApiKey`, `ApiSecret`, `DefaultXmppConnectivity`, `Account`, `XmppPasswordHash`, `XmppPasswordHashMethod` |
+| Identity | `LegalIdentity`, `IdentityApplication`, `NrReviews`, `LastIdentityUpdate`, `TrustProviderId` |
+| Server components | `LegalJid`, `RegistryJid`, `ProvisioningJid`, `HttpFileUploadJid` and `HttpFileUploadMaxSize`, `LogJid`, `EDalerJid`, `NeuroFeaturesJid`, `PubSubJid`, `SupportsPushNotification` |
+| Local security | `LocalPasswordHash`, `HasLocalPassword`, `IsNumericPassword`, `AuthenticationMethod` |
+| Preferences and flags | `Theme`, `HasWallet`, `HasThing`, `HasBetaFeatures`, `HasContractReferences`, `HasContractTemplateReferences`, `HasContractTokenCreationTemplatesReferences`, `LastEDalerBalanceDecimal`, `LastEDalerBalanceUpdate`, `LastEDalerBalanceAccount`, `LastEDalerBalanceCurrency`, `LastEDalerBalanceReserved`, `LastEDalerBalanceTimestamp`, `IsMerchant` |
+
+Most setters are private. Change the profile through its methods, such as `SetDomain`, `SetAccount`, `SetLegalIdentity`, `SetIdentityApplication`, `SetPurpose`, `GoToStep` or `ClearAll`, so that related fields change together.
+
+### Questions it answers
+
+| Method | Returns `true` when |
+| --- | --- |
+| `IsComplete()` | The profile has a legal identity and a local password. The loading page uses this to choose between onboarding and the main page. |
+| `IsCompleteOrWaitingForValidation()` | The step is at least `CreateAccount`, or the legal identity has been created and waits for approval. |
+| `ShouldCreateClient()` | There is enough account information for `XmppService` to create an XMPP client. |
+| `NeedsUpdating()`, `LegalIdentityNeedsUpdating()`, `LegalIdentityNeedsRefreshing()` | Server components or the legal identity should be fetched again. |
+
+It also hashes and scores passwords (`ComputePasswordHash`, `ValidatePasswordStrength`, `CalculatePasswordScore`).
+
+### Events
+
+| Event | Raised |
+| --- | --- |
+| `StepChanged` | When `Step` changes, unless the change suppresses it. |
+| `Changed` | For each property that changes, with the property name, on the thread that changed it. |
+| `OnPropertiesChanged` | After the profile has been saved, when `IsDirty` is reset. Not on each change. |
+
+`StepChanged` and `Changed` keep only weak references to their handlers. Subscribe with a method on an object that stays alive, not with a lambda that nothing else references, or the handler can be collected and stop firing. Marshal to the main thread before touching bound properties.
+
+### Saving
+
+Every change sets `IsDirty`. While a session is active, `App` saves the profile shortly after the first change and on a slow timer as a safety net, and it always saves when the session stops. To save at once, call `ForceSaveAsync()` on `App.Current`. Details are in [architecture.md](architecture.md#the-profile).
 
 ## Service catalog
 
@@ -117,246 +214,4 @@ These are the services with a property on `ServiceRef`.
 | [`IOcrScanService`](../NeuroAccessMaui.OCR/Services/IOcrScanService.cs), [`IMrzPreviewAnalysisService`](../NeuroAccessMaui.OCR/Services/IMrzPreviewAnalysisService.cs), [`IOcrArtifactExportService`](../NeuroAccessMaui.OCR/Services/IOcrArtifactExportService.cs) | OCR from `NeuroAccessMaui.OCR`: scanning, reading the MRZ in live camera frames, and sharing debug artifacts. |
 | [`IAnimationCoordinator`](../NeuroAccessMaui/Animations/IAnimationCoordinator.cs), [`IMotionSettings`](../NeuroAccessMaui/Animations/IMotionSettings.cs), `IAnimationRegistry`, `IAnimationContextProvider` | The animation system. See [animations.md](animations.md). |
 
-## Loadable services
-
-Services that must start and stop with the app implement [`ILoadableService`](../NeuroAccessMaui/Services/ILoadableService.cs):
-
-| Member | Purpose |
-| --- | --- |
-| `Load(bool isResuming, CancellationToken cancellationToken)` | Starts the service. `isResuming` is `false` the first time in a process and `true` when a session starts again after the app was in the background. |
-| `Unload()` | Stops the service. It must undo `Load`, so that `Load` can run again later. |
-
-### The LoadableService base class
-
-Most loadable services derive from [`LoadableService`](../NeuroAccessMaui/Services/LoadableService.cs). It keeps `IsLoaded`, `IsLoading`, `IsUnloading` and `IsResuming`, and gives you four helpers to call from your overrides:
-
-| Helper | What it does |
-| --- | --- |
-| `BeginLoad(IsResuming, CancellationToken)` | Returns `false` if the service is already loaded. Otherwise it sets `IsLoading` and `IsResuming`, throws if cancellation was requested, and returns `true`. |
-| `EndLoad(bool IsLoaded)` | Sets `IsLoaded` and clears `IsLoading`. Pass `false` when loading failed. |
-| `BeginUnload()` | Returns `false` if the service is not loaded. Otherwise it sets `IsUnloading` and returns `true`. |
-| `EndUnload()` | Clears `IsLoaded` and `IsUnloading`. |
-
-The default `Load` and `Unload` do nothing, not even update the flags. `LoadableService` has no locking either. `App` never runs two lifecycle transitions at once, but a service that other code can load or call concurrently needs its own guard. `XmppService`, `NotificationService` and `PushNotificationService` use a `SemaphoreSlim` for this.
-
-### When services load
-
-[`App`](../NeuroAccessMaui/App.xaml.cs) loads services in two phases, described in [architecture.md](architecture.md#startup-and-lifecycle):
-
-| Phase | Services, in load order | Loaded | Unloaded |
-| --- | --- | --- | --- |
-| Core | `LogService`, then `StorageService.Init` (its own lifecycle, not `ILoadableService`), then `AttachmentCacheService`, `InternetCacheService`, `NotificationService`, `PushNotificationService` | Once per process, always with `isResuming` set to `false` | At termination, in reverse order, followed by the final profile save, `StorageService.Shutdown` and disposing `CryptoService` |
-| Session | `NetworkService`, `XmppService`, `ContractOrchestratorService`, `ThingRegistryOrchestratorService`, `NeuroWalletOrchestratorService` | At each activation | In reverse order when the app goes to the background, and at termination. A crash uses `XmppService.UnloadFast` |
-
-Some things follow from this:
-
-- `App.WaitForServicesAsync()`, and with it every page's lifecycle, waits for all session services to load. Keep `Load` short and never wait for the network in it. `XmppService` starts connecting in `Load` but does not wait for the connection.
-- Core services must not depend on session services, which load later.
-- The activation's cancellation token is cancelled when the app goes to the background before startup has finished. Pass it on to anything slow in `Load`.
-- `TagProfile` is not loadable. Core initialization restores it from the database right after storage starts.
-
-`ContractOrchestratorService.Load` shows the usual shape of a session service: it subscribes to `XmppService` events, starts work if the connection is already up, and `Unload` removes every subscription again.
-
-## TagProfile
-
-[`TagProfile`](../NeuroAccessMaui/Services/Tag/TagProfile.cs), reached as `ServiceRef.TagProfile`, is the in-memory profile of the user on this device. It is persisted as a single [`TagConfiguration`](../NeuroAccessMaui/Services/Tag/TagConfiguration.cs) record in the `Configuration` collection.
-
-### What it holds
-
-| Area | Properties |
-| --- | --- |
-| Onboarding | `Step` (a [`RegistrationStep`](../NeuroAccessMaui/Services/Tag/RegistrationStep.cs)), `InitialDomain`, `InitialApiKey`, `InitialApiSecret`, `InitialDefaultXmppConnectivity`, `SelectedCountry`, `PhoneNumber`, `EMail`, `FirstName`, `LastName`, `FriendlyName`, `Purpose`, `IsTest`, `TestOtpTimestamp` |
-| Account | `Domain`, `ApiKey`, `ApiSecret`, `DefaultXmppConnectivity`, `Account`, `XmppPasswordHash`, `XmppPasswordHashMethod` |
-| Identity | `LegalIdentity`, `IdentityApplication`, `NrReviews`, `LastIdentityUpdate`, `TrustProviderId` |
-| Server components | `LegalJid`, `RegistryJid`, `ProvisioningJid`, `HttpFileUploadJid` and `HttpFileUploadMaxSize`, `LogJid`, `EDalerJid`, `NeuroFeaturesJid`, `PubSubJid`, `SupportsPushNotification` |
-| Local security | `LocalPasswordHash`, `HasLocalPassword`, `IsNumericPassword`, `AuthenticationMethod` |
-| Preferences and flags | `Theme`, `HasWallet`, `HasThing`, `HasBetaFeatures`, `HasContractReferences`, `HasContractTemplateReferences`, `HasContractTokenCreationTemplatesReferences`, `LastEDalerBalanceDecimal`, `LastEDalerBalanceUpdate`, `LastEDalerBalanceAccount`, `LastEDalerBalanceCurrency`, `LastEDalerBalanceReserved`, `LastEDalerBalanceTimestamp`, `IsMerchant` |
-
-Most setters are private. Change the profile through its methods, such as `SetDomain`, `SetAccount`, `SetLegalIdentity`, `SetIdentityApplication`, `SetPurpose`, `GoToStep` or `ClearAll`, so that related fields change together.
-
-### Questions it answers
-
-| Method | Returns `true` when |
-| --- | --- |
-| `IsComplete()` | The profile has a legal identity and a local password. The loading page uses this to choose between onboarding and the main page. |
-| `IsCompleteOrWaitingForValidation()` | The step is at least `CreateAccount`, or the legal identity has been created and waits for approval. |
-| `ShouldCreateClient()` | There is enough account information for `XmppService` to create an XMPP client. |
-| `NeedsUpdating()`, `LegalIdentityNeedsUpdating()`, `LegalIdentityNeedsRefreshing()` | Server components or the legal identity should be fetched again. |
-
-It also hashes and scores passwords (`ComputePasswordHash`, `ValidatePasswordStrength`, `CalculatePasswordScore`).
-
-### Events
-
-| Event | Raised |
-| --- | --- |
-| `StepChanged` | When `Step` changes, unless the change suppresses it. |
-| `Changed` | For each property that changes, with the property name, on the thread that changed it. |
-| `OnPropertiesChanged` | After the profile has been saved, when `IsDirty` is reset. Not on each change. |
-
-`StepChanged` and `Changed` keep only weak references to their handlers. Subscribe with a method on an object that stays alive, not with a lambda that nothing else references, or the handler can be collected and stop firing. Marshal to the main thread before touching bound properties.
-
-### Saving
-
-Every change sets `IsDirty`. While a session is active, `App` saves the profile shortly after the first change and on a slow timer as a safety net, and it always saves when the session stops. To save at once, call `ForceSaveAsync()` on `App.Current`. Details are in [architecture.md](architecture.md#the-profile).
-
-## Adding a service
-
-The steps below add a small loadable service. A service that needs no start or stop skips step 2's `Load` and `Unload` and step 5.
-
-1. Create a folder under `NeuroAccessMaui/Services/` and define the interface there. Derive it from `ILoadableService` if the service must start and stop with the app. `[DefaultImplementation]` is optional, but it lets a request for the implementation type return the registered singleton.
-
-	```csharp
-	using Waher.Runtime.Inventory;
-
-	namespace NeuroAccessMaui.Services.Bookmarks
-	{
-		/// <summary>
-		/// Keeps the links the user has saved for later.
-		/// </summary>
-		[DefaultImplementation(typeof(BookmarkService))]
-		public interface IBookmarkService : ILoadableService
-		{
-			/// <summary>
-			/// Checks whether a link has been saved.
-			/// </summary>
-			/// <param name="Url">The link.</param>
-			/// <returns><c>true</c> if the link has been saved.</returns>
-			bool Contains(string Url);
-
-			/// <summary>
-			/// Saves a link.
-			/// </summary>
-			/// <param name="Url">The link to save.</param>
-			Task AddAsync(string Url);
-		}
-	}
-	```
-
-2. Implement it. Derive from `LoadableService` and use the `BeginLoad`, `EndLoad`, `BeginUnload` and `EndUnload` helpers. The `Bookmark` class is the persisted example from [architecture.md](architecture.md#the-object-database).
-
-	```csharp
-	using Waher.Persistence;
-	using Waher.Runtime.Inventory;
-
-	namespace NeuroAccessMaui.Services.Bookmarks
-	{
-		/// <summary>
-		/// Default implementation of <see cref="IBookmarkService"/>.
-		/// </summary>
-		[Singleton]
-		internal sealed class BookmarkService : LoadableService, IBookmarkService
-		{
-			private readonly HashSet<string> urls = new();
-			private readonly object syncObject = new();
-
-			/// <inheritdoc/>
-			public override async Task Load(bool IsResuming, CancellationToken CancellationToken)
-			{
-				if (!this.BeginLoad(IsResuming, CancellationToken))
-					return;
-
-				try
-				{
-					IEnumerable<Bookmark> Stored = await Database.Find<Bookmark>();
-
-					lock (this.syncObject)
-					{
-						foreach (Bookmark Item in Stored)
-							this.urls.Add(Item.Url);
-					}
-
-					this.EndLoad(true);
-				}
-				catch (Exception Ex)
-				{
-					ServiceRef.LogService.LogException(Ex);
-					this.EndLoad(false);
-				}
-			}
-
-			/// <inheritdoc/>
-			public override Task Unload()
-			{
-				if (this.BeginUnload())
-				{
-					lock (this.syncObject)
-						this.urls.Clear();
-
-					this.EndUnload();
-				}
-
-				return Task.CompletedTask;
-			}
-
-			/// <inheritdoc/>
-			public bool Contains(string Url)
-			{
-				lock (this.syncObject)
-					return this.urls.Contains(Url);
-			}
-
-			/// <inheritdoc/>
-			public async Task AddAsync(string Url)
-			{
-				lock (this.syncObject)
-				{
-					if (!this.urls.Add(Url))
-						return;
-				}
-
-				await ServiceRef.StorageService.Insert(new Bookmark() { Url = Url });
-			}
-		}
-	}
-	```
-
-3. Register it in `RegisterTypes` in [`PageAppExtension`](../NeuroAccessMaui/UI/PageAppExtension.cs). Without this line the service only resolves through the type inventory fallback, which logs a warning and returns `null` while the inventory is still being built.
-
-	```csharp
-	Builder.Services.AddSingleton<IBookmarkService, BookmarkService>();
-	```
-
-4. If the service will be used in many places, add a property to `ServiceRef` that follows the existing pattern:
-
-	```csharp
-	/// <summary>
-	/// Keeps the links the user has saved for later.
-	/// </summary>
-	public static IBookmarkService BookmarkService => Provider.GetRequiredService<IBookmarkService>();
-	```
-
-	Otherwise inject `IBookmarkService` through constructors.
-
-5. If the service is loadable, have `App` load and unload it. Choose the phase:
-
-	- Core, in `InitializeProcessAsync` and `CleanupProcessAsync`, for services that only need local state. The example belongs here, since it only reads the database.
-	- Session, in `ActivateAsync` and `CleanupActivationAsync`, for services that need the network or `XmppService`.
-
-	Keep the service in a static field like the others, load it after the services it depends on, and unload it in reverse order:
-
-	```csharp
-	bookmarks = ServiceRef.BookmarkService;
-	await bookmarks.Load(false, CancellationToken.None);
-	```
-
-	```csharp
-	if (bookmarks is not null) await TryCleanupAsync(bookmarks.Unload, Errors);
-	bookmarks = null;
-	```
-
-6. Add the service to the catalog in this guide.
-
-When a service calls another service from `Load`, make sure the other service is loaded first. If the logic can be written without MAUI, put it in a class with no MAUI dependencies so it can be linked into a test project, as described in [AGENTS.md](../AGENTS.md).
-
-## Related docs
-
-- [Architecture](architecture.md)
-- [Navigation](navigation.md)
-- [Notifications](notifications.md)
-- [Onboarding](onboarding.md)
-- [KYC](kyc.md)
-- [Branding](branding.md)
-- [Animations](animations.md)
-- [Getting started](getting-started.md)
-- [Contributing](contributing.md)
-- [AGENTS.md](../AGENTS.md), the code style and app patterns
+[Back to the handbook](README.md)

@@ -1,92 +1,101 @@
-# KYC
+[Neuro-Access](../README.md) / [Handbook](README.md)
 
-Neuro-Access builds its identity application forms at run time from XML templates that each broker publishes. This guide explains how the app finds a template, turns it into pages, saves the user's progress, reads travel documents, and sends the application. It also tells broker operators how to write and publish a template, and those sections need no C#.
+# Identity applications and KYC
 
-- [How an application works](#how-an-application-works)
-- [Where the code lives](#where-the-code-lives)
-- [Finding templates](#finding-templates)
-- [Writing a template](#writing-a-template)
-- [Publishing a template](#publishing-a-template)
-- [The form at run time](#the-form-at-run-time)
-- [Travel document steps](#travel-document-steps)
-- [Submitting the application](#submitting-the-application)
-- [Review and status](#review-and-status)
-- [Extending the flow](#extending-the-flow)
-- [Troubleshooting](#troubleshooting)
-- [Known limitations](#known-limitations)
+Know Your Customer (KYC) is the provider's process for verifying identity details. In Neuro-Access, open **Applications** to see which forms your provider offers, continue a draft or check a submission.
 
-## How an application works
+[Check a submission](#review-and-status) / [Publish a form](#publish-a-form) / [Debug a form](#troubleshooting) / [Change the app](#where-the-code-lives)
 
-A template describes pages of fields. Each field can map its value to a property or an attachment of the legal identity that the app applies for. The app does not store the template list. It asks the broker for templates every time the Applications page appears, and copies the chosen template into a local draft, so a draft keeps working even if the broker changes or removes the template later.
+## Review and status
 
-```mermaid
-flowchart TD
-    A[Applications page appears] --> B[Read items of the PubSub node NeuroAccessKyc]
-    B -->|valid templates| D[User picks a template]
-    B -->|error, empty or all invalid| C[Bundled PersonalId.xml]
-    C --> D
-    D --> E[Draft KycReference with a copy of the template XML]
-    E --> F{Preview mode with NFC enabled, on a device that can read chips?}
-    F -->|yes| G[Travel document page: scan MRZ]
-    F -->|no| H[Form pages]
-    G --> H2[Form pages, scanned details locked]
-    H --> I[ID contents step, only when the template has optional Keep entries]
-    H --> J[Summary]
-    H2 --> M{After the last page: the chip required and unread, or a scan whose chip is unread and not skipped?}
-    M -->|yes| N[Travel document page: read chip]
-    M -->|no| J
-    N --> J
-    I --> J
-    J --> K[Apply: confirm, authenticate, sign and send]
-    K --> L[Status page, review messages, approval]
+| What you see | What to do |
+| --- | --- |
+| A draft | Open it to continue. The app keeps one draft and the version of the form you started with. |
+| Automatic check | Review what you sent. The provider is checking your application. |
+| In review | An operator can check the outstanding details. If your provider offers extra ways to confirm them, they appear here. |
+| Needs changes | Open the marked details or photos, correct them and send the application again. |
+| Approved | Open the application to view your identity. |
+
+A reviewer accepting an invitation is the start of a review. The confirmation count changes when the server records the review. For the code behind each state, see [review messages](#review-messages) and [the status page](#the-status-page-and-the-applications-page).
+
+## Publish a form
+
+A broker publishes one XML document per form on the **NeuroAccessKyc** PubSub node. Start on a test broker. A distinctive name makes it easy to tell your form from the built-in fallback.
+
+### Try a single field
+
+Save this as `MyTemplate.xml`. This example tests discovery, localization and mapping. Your provider may require more fields to approve a real identity.
+
+```xml
+<KYCProcess xmlns="https://paiwise.tagroot.io/Schema/NeuroAccessKycProcess.xsd">
+	<Name>
+		<Text lang="en">Example registration</Text>
+	</Name>
+	<IdentityApplication>
+		<Mode>Direct</Mode>
+	</IdentityApplication>
+	<Page id="person">
+		<Title>
+			<Text lang="en">About you</Text>
+		</Title>
+		<Field id="firstNames" type="text" required="true">
+			<Label>
+				<Text lang="en">First names</Text>
+			</Label>
+			<Mapping key="FIRST">
+				<Transform name="trim" />
+			</Mapping>
+		</Field>
+	</Page>
+</KYCProcess>
 ```
 
-The chip is read as the step right after the last page of the form, before the summary, because reading it fixes the details of the preview application (see [Reading the chip](#reading-the-chip) and [Known limitations](#known-limitations)). The summary has no chip card, and Send doesn't open the chip read in the normal flow.
+The field ID `firstNames` identifies the value inside the form. The mapping key `FIRST` determines where it goes on the identity. The transform removes surrounding whitespace. Changing the label leaves both identifiers intact.
 
-A template chooses one of two application modes:
+### Validate and publish
 
-- **Direct.** The app sends one application with everything the form produced. The operator approves or rejects it.
-- **Preview.** The app first sends a preview application for review. When the operator approves the preview, the app sends a final application that carries only the content the template says to keep. Reading a passport or ID card chip over NFC works only in this mode.
+1. Run this from the repository root with `xmllint` installed.
 
-## Where the code lives
+```sh
+xmllint --noout --schema NeuroAccessMaui/Resources/Raw/Schemas/NeuroAccessKycProcess.xsd MyTemplate.xml
+```
 
-| Area | Files |
+2. Check that page and field IDs are unique and each `FieldRef` names an existing field. These checks can pass the schema even when the references are wrong.
+3. Publish the XML as the payload of a PubSub item with a stable ID such as `ExampleRegistration`. Grant your test account read access to `NeuroAccessKyc`.
+4. Sign in to that broker, open **Applications** and look for **Example registration**. Seeing only **Personal ID** can mean discovery failed. Check [template loading](#finding-templates).
+5. On a disposable test account, enter a sample name and inspect the summary. You can stop before submission.
+
+Update the same item to change future applications. Delete the item to withdraw it. Reopen Applications to refresh the list.
+
+> [!WARNING]
+> A saved draft keeps its own XML. Starting another application can replace the draft. Clearing the cache deletes it. Neither action is needed to refresh the list.
+
+### Choose an application mode
+
+| Mode | What the app sends | Starting point |
+| --- | --- | --- |
+| Direct | One application containing the form output | [Example with address, photo and confirmation](#example-template) |
+| Preview | A preview for review, then a final identity containing the details the policy keeps | [Bundled PersonalId.xml](../NeuroAccessMaui/Resources/Raw/Schemas/PersonalId.xml) |
+
+For a chip read, use Preview mode and enable NFC in the evidence policy. The camera reads the machine-readable zone (MRZ) first. The chip step comes after the last form page because it fixes the details of the reserved preview.
+
+## Troubleshooting
+
+| Symptom | Cause and fix |
 | --- | --- |
-| Service | [`IKycService`](../NeuroAccessMaui/Services/Kyc/IKycService.cs) and [`KycService`](../NeuroAccessMaui/Services/Kyc/KycService.cs): template discovery, validation, drafts, autosave, building properties and attachments, submission state |
-| Template parsing | [`KycProcessParser`](../NeuroAccessMaui/Services/Kyc/KycProcessParser.cs), [`KycApplicationItem`](../NeuroAccessMaui/Services/Kyc/KycApplicationItem.cs) and the models in [`Services/Kyc/Models`](../NeuroAccessMaui/Services/Kyc/Models) |
-| Field view models | [`Services/Kyc/ViewModels`](../NeuroAccessMaui/Services/Kyc/ViewModels), one `Observable*Field` class per field type, all derived from [`ObservableKycField`](../NeuroAccessMaui/Services/Kyc/ViewModels/ObservableKycField.cs) |
-| Validation rules | [`KycRules`](../NeuroAccessMaui/Services/Kyc/Models/KycRules.cs) |
-| Transforms | [`IKycTransform` and `KycTransformRegistry`](../NeuroAccessMaui/Services/Kyc/Transforms/IKycTransform.cs) |
-| Draft storage | [`KycReference`](../NeuroAccessMaui/Services/Kyc/KycReference.cs) and [`KycReferenceSnapshot`](../NeuroAccessMaui/Services/Kyc/KycReferenceSnapshot.cs) |
-| Flow state | [`KycDomain`](../NeuroAccessMaui/Services/Kyc/Domain/KycDomain.cs), [`KycTransitions`](../NeuroAccessMaui/Services/Kyc/Domain/KycTransitions.cs), [`KycSummary`](../NeuroAccessMaui/Services/Kyc/Domain/KycSummary.cs), [`KycOrderingComparer`](../NeuroAccessMaui/Services/Kyc/Domain/KycOrderingComparer.cs), and [`KycDocumentRules`](../NeuroAccessMaui/Services/Kyc/Models/KycDocumentRules.cs) for locked details, the chip read and going on without it |
-| Application policy | [`KycContentPolicyService`](../NeuroAccessMaui/Services/Kyc/KycContentPolicyService.cs), [`KycPreviewPromotionService`](../NeuroAccessMaui/Services/Kyc/KycPreviewPromotionService.cs), [`KycEvidenceValidationService`](../NeuroAccessMaui/Services/Kyc/KycEvidenceValidationService.cs), [`KycApplicationStatus`](../NeuroAccessMaui/Services/Kyc/KycApplicationStatus.cs) |
-| Page actions | [`Services/Kyc/Actions`](../NeuroAccessMaui/Services/Kyc/Actions) |
-| Review service questions | [`Services/Forms`](../NeuroAccessMaui/Services/Forms) for the web requests and their rules, and [`KycServiceForm`](../NeuroAccessMaui/Services/Kyc/KycServiceForm.cs), which shows them on the form page |
-| Pages | [`ApplicationsPage`](../NeuroAccessMaui/UI/Pages/Applications/Applications/ApplicationsViewModel.cs), [`KycProcessPage`](../NeuroAccessMaui/UI/Pages/Kyc/KycProcessViewModel.cs), [`KycApplicationStatusPage`](../NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusViewModel.cs), [`KycTravelDocumentPage`](../NeuroAccessMaui/UI/Pages/Kyc/KycTravelDocumentViewModel.cs), [`KycDocumentMrzScannerPage`](../NeuroAccessMaui/UI/Pages/Kyc/KycDocumentMrzScannerViewModel.cs), [`KycProfilePhotoCameraPage`](../NeuroAccessMaui/UI/Pages/Kyc/KycProfilePhotoCameraViewModel.cs) |
-| Field templates | [`KycProcessPage.xaml`](../NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml), [`KycFieldTemplateSelector`](../NeuroAccessMaui/UI/Pages/Kyc/KycFieldTemplateSelector.cs), [`KycImageFieldView`](../NeuroAccessMaui/UI/Pages/Kyc/Views/KycImageFieldView.xaml) |
-| Travel documents | [`Services/TravelDocuments`](../NeuroAccessMaui/Services/TravelDocuments), [`Services/Nfc`](../NeuroAccessMaui/Services/Nfc), the [`NeuroAccess.Nfc`](../NeuroAccess.Nfc) project and the [`NeuroAccessMaui.OCR`](../NeuroAccessMaui.OCR) project |
-| Schema and bundled template | [`NeuroAccessKycProcess.xsd`](../NeuroAccessMaui/Resources/Raw/Schemas/NeuroAccessKycProcess.xsd) and [`PersonalId.xml`](../NeuroAccessMaui/Resources/Raw/Schemas/PersonalId.xml) |
-
-The services are registered as singletons in [`PageAppExtension`](../NeuroAccessMaui/UI/PageAppExtension.cs), and code reaches the KYC service through `ServiceRef.KycService`. See [services.md](services.md) for how services are resolved.
-
-## Finding templates
-
-`KycService.LoadKycApplicationsPageAsync` reads the items of the PubSub node `NeuroAccessKyc` on the broker's PubSub service. The service address is `TagProfile.PubSubJid`, which the app sets during XMPP service discovery to the component that supports PubSub. If that request returns nothing, the app tries once more without an address. The Applications page asks for 10 templates at a time and offers "load more" while the broker has more items.
-
-For each item the app:
-
-1. Takes the item payload. A payload wrapped in a PubSub `<item>` element is unwrapped.
-2. Validates the XML against [`NeuroAccessKycProcess.xsd`](../NeuroAccessMaui/Resources/Raw/Schemas/NeuroAccessKycProcess.xsd). The schema is registered under two keys in `App.xaml.cs`, `https://paiwise.tagroot.io/Schema/NeuroAccessKycProcess.xsd` and the legacy `urn:neuroaccess:kyc:1.0`, and both point to the same file. An item that fails validation is skipped, and the log gets `XmlValidationFailed` with the line, position and message, followed by `KycXmlValidationBothFailed`.
-3. Parses the template with `KycProcessParser`. An item that throws while parsing is skipped and the exception is logged.
-4. Picks a display name: the first text of the template's `<Name>`, then the PubSub item ID, then "KYC Application".
-
-If the first request fails, returns no items, or returns no valid template, the app shows the bundled [`PersonalId.xml`](../NeuroAccessMaui/Resources/Raw/Schemas/PersonalId.xml) instead. Later pages never fall back. Because a broker whose templates are all invalid still sees a template in the app, check the log before you conclude that yours loaded.
-
-When the user starts an application, `LoadKycReferenceAsync` creates the draft, a [`KycReference`](../NeuroAccessMaui/Services/Kyc/KycReference.cs) stored in the `KycReferences` collection of the local database. It copies the template XML into the draft and records the PubSub item ID as `KycTemplateId`. The app keeps one draft only: loading the draft deletes any others, and starting a new application deletes the old draft after it has obsoleted a pending identity application or adopted an approved one.
+| The Applications page shows "Personal ID" instead of your template | The request failed, the node has no items, or none of them validated. Look in the log for `XmlValidationFailed` (with line and position), `KycXmlValidationBothFailed` and exceptions from `LoadKycApplicationsPageAsync`. Check that the user's account can read the node. |
+| One template is missing and others show | That item failed validation or parsing. Validate it with `xmllint`. A common mistake is an element out of order, such as `Mapping` before `ValidationRules` or `Condition`. |
+| A change to a template does not show | The user has a draft started from the old version. Starting a new application picks up the new version. |
+| A field never appears | Its `Condition` refers to a field ID that does not exist, or uses `Equals` with a value the referenced field never has. Remember that check boxes store a comma-separated list. |
+| A value is missing from the identity | The field has no `Mapping`, was hidden when the user moved on, was empty, a transform returned an empty value, or the `Content` policy does not list the key. |
+| A photo is missing from the identity | The `Content` policy does not list its file name or tag, or, in Preview mode, the final identity gets only `KeepAttachment` entries. |
+| The chip read is never offered | The template is not in Preview mode, `Nfc enabled` is not `true`, or the device has no NFC. The NFC tester in Settings, under the beta features once they are turned on, shows whether the device sees the chip. |
+| The chip read fails at authentication | The MRZ was misread. Scan the document again. |
+| Templates parse but texts are in English | The template has no `<Text>` for the device language. |
 
 ## Writing a template
 
-This section is for broker operators. A template is an XML document in the namespace `https://paiwise.tagroot.io/Schema/NeuroAccessKycProcess.xsd` with the root element `KYCProcess`.
+Start with the [document order](#document-structure). Choose [field types](#field-types), add [conditions](#conditions) and [validation](#validation-rules), then [map values](#mappings-and-transforms). For photos and chip reads, check both the [identity application policy](#identity-application-policy) and [evidence policy](#evidence-policy).
 
 ### Document structure
 
@@ -299,7 +308,10 @@ A page can show a built-in action card through its `Metadata`:
 
 ### Example template
 
-This template validates against the schema. It asks for a name, a birth date, a country and a personal number, a home address, an optional organization, a selfie taken with the app's camera, and a confirmation.
+This example adds a birth date, country, personal number, address, optional organization, selfie and confirmation.
+
+<details>
+<summary>Show the full Direct template</summary>
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -498,25 +510,61 @@ This template validates against the schema. It asks for a name, a birth date, a 
 </KYCProcess>
 ```
 
-For a Preview-mode template with chip reading, document photos for users who did not read the chip, and optional content, read the bundled [`PersonalId.xml`](../NeuroAccessMaui/Resources/Raw/Schemas/PersonalId.xml). It is the template the app falls back to.
+</details>
 
-## Publishing a template
+## Where the code lives
 
-These steps are for broker operators.
+[Load a form](#the-form-at-run-time) / [Scan a document](#travel-document-steps) / [Submit](#submitting-the-application) / [Process a review](#how-the-app-handles-a-review) / [Extend the flow](#extending-the-flow) / [Known limitations](#known-limitations)
 
-1. Write the template and validate it against the schema in the repository:
+```mermaid
+flowchart TD
+    List["Applications fetches PubSub items"] -->|No usable first page| Local["Bundled PersonalId.xml"]
+    List -->|Choose a form| Draft["Local draft with XML snapshot"]
+    Local --> Draft
+    Draft --> Form["Optional document scan and form entry"]
+    Form --> Summary["Optional chip read, then summary"]
+    Summary -->|Direct| Review["Provider review"]
+    Summary -->|Preview| Preview["Review preview and promote retained data"]
+    Preview --> Review
+    Review -->|Corrections| Form
+    Review -->|Approval| ID["Identity"]
+```
 
-   ```sh
-   xmllint --noout --schema NeuroAccessMaui/Resources/Raw/Schemas/NeuroAccessKycProcess.xsd MyTemplate.xml
-   ```
+Use the [KYC unit tests](../tests/NeuroAccessMaui.UnitTests/Kyc) for the rules below. The [device scenarios](../tests/README.md#kyc-scenarios) cover camera input, submission and approval.
 
-   Also check that the root element uses exactly the namespace `https://paiwise.tagroot.io/Schema/NeuroAccessKycProcess.xsd`, and check by hand that page and field IDs are unique and that every `FieldRef` names an existing field, since the schema does not catch those mistakes.
-2. Publish the template XML as the payload of an item on the PubSub node `NeuroAccessKyc` of your broker's PubSub service, using the tools you normally use to publish PubSub items on your Neuron. Users must be able to read the node with their own accounts. Each item is one template, and the item ID identifies it in the app's telemetry, so give it a stable, readable ID such as `PersonalId`.
-3. Open the Applications page on a device signed in to your broker. The list is read each time the page appears, so no cache needs clearing. Your template appears under its `Name`.
+| Area | Files |
+| --- | --- |
+| Service | [`IKycService`](../NeuroAccessMaui/Services/Kyc/IKycService.cs) and [`KycService`](../NeuroAccessMaui/Services/Kyc/KycService.cs): template discovery, validation, drafts, autosave, building properties and attachments, submission state |
+| Template parsing | [`KycProcessParser`](../NeuroAccessMaui/Services/Kyc/KycProcessParser.cs), [`KycApplicationItem`](../NeuroAccessMaui/Services/Kyc/KycApplicationItem.cs) and the models in [`Services/Kyc/Models`](../NeuroAccessMaui/Services/Kyc/Models) |
+| Field view models | [`Services/Kyc/ViewModels`](../NeuroAccessMaui/Services/Kyc/ViewModels), one `Observable*Field` class per field type, all derived from [`ObservableKycField`](../NeuroAccessMaui/Services/Kyc/ViewModels/ObservableKycField.cs) |
+| Validation rules | [`KycRules`](../NeuroAccessMaui/Services/Kyc/Models/KycRules.cs) |
+| Transforms | [`IKycTransform` and `KycTransformRegistry`](../NeuroAccessMaui/Services/Kyc/Transforms/IKycTransform.cs) |
+| Draft storage | [`KycReference`](../NeuroAccessMaui/Services/Kyc/KycReference.cs) and [`KycReferenceSnapshot`](../NeuroAccessMaui/Services/Kyc/KycReferenceSnapshot.cs) |
+| Flow state | [`KycDomain`](../NeuroAccessMaui/Services/Kyc/Domain/KycDomain.cs), [`KycTransitions`](../NeuroAccessMaui/Services/Kyc/Domain/KycTransitions.cs), [`KycSummary`](../NeuroAccessMaui/Services/Kyc/Domain/KycSummary.cs), [`KycOrderingComparer`](../NeuroAccessMaui/Services/Kyc/Domain/KycOrderingComparer.cs), and [`KycDocumentRules`](../NeuroAccessMaui/Services/Kyc/Models/KycDocumentRules.cs) for locked details, the chip read and going on without it |
+| Application policy | [`KycContentPolicyService`](../NeuroAccessMaui/Services/Kyc/KycContentPolicyService.cs), [`KycPreviewPromotionService`](../NeuroAccessMaui/Services/Kyc/KycPreviewPromotionService.cs), [`KycEvidenceValidationService`](../NeuroAccessMaui/Services/Kyc/KycEvidenceValidationService.cs), [`KycApplicationStatus`](../NeuroAccessMaui/Services/Kyc/KycApplicationStatus.cs) |
+| Page actions | [`Services/Kyc/Actions`](../NeuroAccessMaui/Services/Kyc/Actions) |
+| Review service questions | [`Services/Forms`](../NeuroAccessMaui/Services/Forms) for the web requests and their rules, and [`KycServiceForm`](../NeuroAccessMaui/Services/Kyc/KycServiceForm.cs), which shows them on the form page |
+| Pages | [`ApplicationsPage`](../NeuroAccessMaui/UI/Pages/Applications/Applications/ApplicationsViewModel.cs), [`KycProcessPage`](../NeuroAccessMaui/UI/Pages/Kyc/KycProcessViewModel.cs), [`KycApplicationStatusPage`](../NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusViewModel.cs), [`KycTravelDocumentPage`](../NeuroAccessMaui/UI/Pages/Kyc/KycTravelDocumentViewModel.cs), [`KycDocumentMrzScannerPage`](../NeuroAccessMaui/UI/Pages/Kyc/KycDocumentMrzScannerViewModel.cs), [`KycProfilePhotoCameraPage`](../NeuroAccessMaui/UI/Pages/Kyc/KycProfilePhotoCameraViewModel.cs) |
+| Field templates | [`KycProcessPage.xaml`](../NeuroAccessMaui/UI/Pages/Kyc/KycProcessPage.xaml), [`KycFieldTemplateSelector`](../NeuroAccessMaui/UI/Pages/Kyc/KycFieldTemplateSelector.cs), [`KycImageFieldView`](../NeuroAccessMaui/UI/Pages/Kyc/Views/KycImageFieldView.xaml) |
+| Travel documents | [`Services/TravelDocuments`](../NeuroAccessMaui/Services/TravelDocuments), [`Services/Nfc`](../NeuroAccessMaui/Services/Nfc), the [`NeuroAccess.Nfc`](../NeuroAccess.Nfc) project and the [`NeuroAccessMaui.OCR`](../NeuroAccessMaui.OCR) project |
+| Schema and bundled template | [`NeuroAccessKycProcess.xsd`](../NeuroAccessMaui/Resources/Raw/Schemas/NeuroAccessKycProcess.xsd) and [`PersonalId.xml`](../NeuroAccessMaui/Resources/Raw/Schemas/PersonalId.xml) |
 
-To change a template, publish a new version of the item. New applications use it at once. A draft that the user has already started keeps the copy of the template it was started with, and switches to the new version only when the user starts a new application. To withdraw a template, delete its item.
+The services are registered as singletons in [`PageAppExtension`](../NeuroAccessMaui/UI/PageAppExtension.cs), and code reaches the KYC service through `ServiceRef.KycService`. See [services.md](services.md) for how services are resolved.
 
-Clearing the cache in Settings deletes the local draft, among other things. It is not needed to pick up template changes.
+## Finding templates
+
+`KycService.LoadKycApplicationsPageAsync` reads the items of the PubSub node `NeuroAccessKyc` on the broker's PubSub service. The service address is `TagProfile.PubSubJid`, which the app sets during XMPP service discovery to the component that supports PubSub. If that request returns nothing, the app tries once more without an address. The Applications page asks for 10 templates at a time and offers "load more" while the broker has more items.
+
+For each item the app:
+
+1. Takes the item payload. A payload wrapped in a PubSub `<item>` element is unwrapped.
+2. Validates the XML against [`NeuroAccessKycProcess.xsd`](../NeuroAccessMaui/Resources/Raw/Schemas/NeuroAccessKycProcess.xsd). The schema is registered under two keys in `App.xaml.cs`, `https://paiwise.tagroot.io/Schema/NeuroAccessKycProcess.xsd` and the legacy `urn:neuroaccess:kyc:1.0`, and both point to the same file. An item that fails validation is skipped, and the log gets `XmlValidationFailed` with the line, position and message, followed by `KycXmlValidationBothFailed`.
+3. Parses the template with `KycProcessParser`. An item that throws while parsing is skipped and the exception is logged.
+4. Picks a display name: the first text of the template's `<Name>`, then the PubSub item ID, then "KYC Application".
+
+If the first request fails, returns no items, or returns no valid template, the app shows the bundled [`PersonalId.xml`](../NeuroAccessMaui/Resources/Raw/Schemas/PersonalId.xml) instead. Later pages never fall back. Because a broker whose templates are all invalid still sees a template in the app, check the log before you conclude that yours loaded.
+
+When the user starts an application, `LoadKycReferenceAsync` creates the draft, a [`KycReference`](../NeuroAccessMaui/Services/Kyc/KycReference.cs) stored in the `KycReferences` collection of the local database. It copies the template XML into the draft and records the PubSub item ID as `KycTemplateId`. The app keeps one draft only: loading the draft deletes any others, and starting a new application deletes the old draft after it has obsoleted a pending identity application or adopted an approved one.
 
 ## The form at run time
 
@@ -539,7 +587,11 @@ The view model then picks where to resume:
 
 ### Flow states
 
-[`KycDomain`](../NeuroAccessMaui/Services/Kyc/Domain/KycDomain.cs) defines the states `Form`, `IdContents`, `Summary`, `EditingFromSummary`, `PendingSummary` and `RejectedSummary`, and [`KycTransitions`](../NeuroAccessMaui/Services/Kyc/Domain/KycTransitions.cs) moves between them. Next validates the page, saves, and moves to the next visible page. After the last page it builds the property list and goes to the ID contents step when it applies, or to the summary. The summary groups values into personal, address, organization, organization address, organization representative and attachment sections, and tapping a value opens the page that holds it. Leaving before the summary asks for confirmation.
+[KycDomain](../NeuroAccessMaui/Services/Kyc/Domain/KycDomain.cs) defines the form and summary states. [KycTransitions](../NeuroAccessMaui/Services/Kyc/Domain/KycTransitions.cs) decides which screen to show next.
+
+1. Next validates the page, saves the answers and moves to the next visible page.
+2. After the last page, the app builds the property list and shows the optional ID contents step or the summary.
+3. Selecting a summary value returns to its source page. Leaving before the summary asks for confirmation.
 
 ### Autosave
 
@@ -700,9 +752,11 @@ stateDiagram-v2
     FinalPendingApproval --> Completed: broker approves the final identity
 ```
 
-The states are the values of `KycIdentityApplicationStage` in [`KycReference`](../NeuroAccessMaui/Services/Kyc/KycReference.cs). When the preview is approved, [`KycPreviewPromotionService`](../NeuroAccessMaui/Services/Kyc/KycPreviewPromotionService.cs) builds the final application from the saved form: the `Keep` properties minus those the user left out, the app-added properties, the `KeepAttachment` attachments, the `AGEABOVE` value of the preview, and a `PREVIEW` property with the preview identity's ID. It sends this with `AddLegalIdentity`, reusing the existing keys. The service runs when `XmppService` sees the preview identity change to approved, and again for pending applications each time the app connects, so a promotion that was interrupted completes later.
+[KycReference](../NeuroAccessMaui/Services/Kyc/KycReference.cs) records the current `KycIdentityApplicationStage`. [KycPreviewPromotionService](../NeuroAccessMaui/Services/Kyc/KycPreviewPromotionService.cs) reacts to approval and retries unfinished promotions on reconnect.
 
-## Review and status
+The service calls `AddLegalIdentity` with the existing keys. The final payload contains the selected `Keep` properties, app-added properties, `KeepAttachment` files, the preview's `AGEABOVE` value and a `PREVIEW` link to its ID.
+
+## How the app handles a review
 
 ### Review messages
 
@@ -727,21 +781,43 @@ The review decides what the user sees:
 
 ### Asking people and services
 
-[`KycReviewRequestStore`](../NeuroAccessMaui/Services/Kyc/KycReviewRequestStore.cs) keeps who was asked, for the application that waits for review only. It keeps the newest 20 requests and clears them, with any address a service sent, once the application is approved, withdrawn or turned down, or the profile holds no application. A request is waiting, then accepted when the person or service said yes, and confirmed only once the review was added to the application. A no from a person is declined, and from a service failed. The count of confirmations on the page is the count the server keeps.
+[KycReviewRequestStore](../NeuroAccessMaui/Services/Kyc/KycReviewRequestStore.cs) keeps the latest 20 requests for the pending application. The store clears when the application ends or disappears from the profile.
 
-When the app asks a review service, it records the address that holds the service's legal ID with the request, and does not send the request when that address can't be read. A service may push an address for the user to open. The app takes it only from that address, only for a service that works on the current application, and only when [`KycServiceUrlRules`](../NeuroAccessMaui/Services/Kyc/KycServiceUrlRules.cs) allows it: `https` or `http` with a host, no user name or password, no spaces or control characters, and at most 4096 characters. The first address opens by itself only within 2 minutes after the user chose Continue, and only while the status page shows. Otherwise the user opens it with Open again. Opening an address shows the service's questions in the app when it serves a form the app can show, and otherwise opens the browser, see [Questions in the app](#questions-in-the-app).
+| Request state | Meaning |
+| --- | --- |
+| Waiting | The invitation has been sent. |
+| Accepted | The reviewer agreed to help. |
+| Confirmed | The server recorded the review. This counts toward the total. |
+| Declined or failed | A person declined or a service failed. |
+
+The app records the address associated with the service's legal ID before sending a request. It accepts a link only from that address for the active review. [KycServiceUrlRules](../NeuroAccessMaui/Services/Kyc/KycServiceUrlRules.cs) checks the scheme, host, credentials, characters and length.
+
+The first link can open automatically for two minutes after **Continue**, while the status page is visible. After that, use **Open again**.
 
 ### Questions in the app
 
-When a review service pushes an `https` address, the app first asks it for questions it can show itself, on the form page, before it opens the browser. [`ServiceFormClient`](../NeuroAccessMaui/Services/Forms/ServiceFormClient.cs) does the requests, [`ServiceFormRules`](../NeuroAccessMaui/Services/Forms/ServiceFormRules.cs) decides what an answer is, and [`KycServiceForm`](../NeuroAccessMaui/Services/Kyc/KycServiceForm.cs) shows the form and sends the answers. An `http` address opens in the browser at once, as before.
+For HTTPS links, [ServiceFormClient](../NeuroAccessMaui/Services/Forms/ServiceFormClient.cs) requests an XMPP data form. [ServiceFormRules](../NeuroAccessMaui/Services/Forms/ServiceFormRules.cs) checks the response and [KycServiceForm](../NeuroAccessMaui/Services/Kyc/KycServiceForm.cs) handles display and submission. A plain HTTP link goes directly to the browser.
 
-1. The app sends a GET with `Accept: application/xmpp+xml`, the app's language in `Accept-Language`, `User-Agent: NeuroAccess` (no version, device or system), and `Cache-Control: no-store, no-cache` with `Pragma: no-cache`. It follows no redirection, sends and keeps no cookies, and waits at most 15 seconds, the check of the answer included. On iOS and Mac Catalyst the app's handler also keeps no answer in the system's shared web cache. Meanwhile the service's card on the status page says "Getting questions from {service}", and Open again is hidden until the form page or the browser has opened.
-2. The answer is a form when its status is 2xx, its media type is `application/xmpp+xml` (any charset), and its body is at most 256 KiB of UTF-8 that passes a structure check before it is read: no document type and no character XML 1.0 forbids; at most 16 levels deep, 4,000 elements, 200 fields, 500 options and 50 values in a field, and 2,000 options in all; the whole text of an element (text and character data together, also when a comment splits it, and the text of the elements inside it) at most 16,384 characters, 60,000 for an image, attributes at most 4,096. Its root must be `<x xmlns='jabber:x:data' type='form'>`, and no two fields may share a name.
-3. A form still opens in the browser when it carries records (`reported` or `item`), which the form page doesn't show; when it has a post-back field, which only works over the chat network; media other than at most 8 PNG, JPEG, GIF or WebP images carried in the form as `data:` addresses, since media elsewhere is never fetched; a field with more than one `validate` element or more than one `list-range`, which the form page can't run with its own time limit; or a pattern the app can't run safely: longer than 1,024 characters, one that doesn't compile, one that takes over 25 ms on a test string or on one of the first 3 values of its field (each cut to 1,024 characters), or more than 20 patterns. All tests of a form share a budget of 2 seconds: each test gets 25 ms or what is left, and a form whose tests don't end within it, or whose check is stopped because the 15 seconds ran out or the user left, opens in the browser. The tests catch the usual patterns that backtrack without end, but can't prove a pattern safe.
-4. Once the answer is read, nothing opens unless the request still waits for the service, for the current application and at the same address, the status page still shows, and, for the first address, the 2 minutes after Continue have not passed. The user can still open it again.
-5. A form opens on the form page with the service's logo, "Questions from {service}", the address's host, and that the answers go to the service only. When the page doesn't show, the browser opens instead. Anything else opens the browser, as before.
+| Step | Client behavior |
+| --- | --- |
+| Fetch | GET with `Accept: application/xmpp+xml`, the app language and `User-Agent: NeuroAccess`. The 15-second budget includes checking the response. |
+| Validate | Expect a 2xx UTF-8 response with media type `application/xmpp+xml` and root `<x xmlns='jabber:x:data' type='form'>`. Field names must be unique. Unsupported content falls back to the browser. |
+| Open | Recheck the application, request, address, visible page and automatic-open deadline. The form names the service and host. |
+| Submit | Recheck the active request. POST the entire `type='submit'` form to the same URL with `Content-Type: application/xmpp+xml; charset=utf-8` and a 30-second timeout. [ServiceFormSubmitBody](../NeuroAccessMaui/Services/Forms/ServiceFormSubmitBody.cs) preserves hidden values and filters invalid XML characters from typed answers. |
 
-No PIN is asked, since the user gave it when the request was sent. The page sends the whole form with a POST to the same address, `Content-Type: application/xmpp+xml; charset=utf-8`, the same headers as the GET, at most 30 seconds, and the same limits for the answer, without redirections or cookies. The body is the `<x xmlns='jabber:x:data' type='submit'>` the app would send over the chat network, without characters XML 1.0 forbids that the user typed into an answer, such as control characters; tabs and line breaks stay. Every hidden field goes back with the values it came with, also one the form marks read-only, which the XMPP library would leave out ([`ServiceFormSubmitBody`](../NeuroAccessMaui/Services/Forms/ServiceFormSubmitBody.cs)); hidden values are never changed. Before it sends, the app checks that the request still waits for the service and the current application; if not, nothing is sent and the page says so.
+Neither request follows redirects or uses cookies. The client asks intermediaries to avoid caching. Configure both responses with `Cache-Control: no-store`.
+
+<details>
+<summary>Form limits and browser fallback</summary>
+
+See [ServiceFormLimits](../NeuroAccessMaui/Services/Forms/ServiceFormLimits.cs) for the enforced values and [form tests](../tests/NeuroAccessMaui.UnitTests/Forms) for boundary cases.
+
+- **XML.** Up to 256 KiB, depth 16, 4,000 elements, 16,384 text characters per element and 4,096 per attribute. No document type or invalid XML 1.0 characters.
+- **Fields.** Up to 200 fields, 50 values and 500 options per field, 2,000 options overall. Records, post-back fields and multiple validation or list-range elements on one field require the browser.
+- **Images.** Up to eight inline PNG, JPEG, GIF or WebP images. Each data URL can contain up to 60,000 characters. Remote media requires the browser.
+- **Patterns.** Up to 20 patterns of 1,024 characters each. Checks include the first three field values truncated to 1,024 characters. Each check gets up to 25 ms within a shared two-second budget. Invalid or slow patterns trigger browser fallback.
+
+</details>
 
 | The service answers | The form page |
 | --- | --- |
@@ -752,43 +828,17 @@ No PIN is asked, since the user gave it when the request was sent. The page send
 | Any other status, including 3xx, and a 4xx whose errors name only hidden fields or fields the page doesn't show | Stays with the answers, "{service} couldn't take your answers", Try again and Continue in the browser |
 | No answer in time, or no connection | Stays with the answers, "Couldn't reach {service}", Try again and Continue in the browser |
 
-Continue in the browser opens the address only while the request still waits for the service, for the current application, and the address is still the last one the service pushed. Otherwise nothing opens, and the app says the service no longer works on the application.
+**Continue in the browser** checks that the service still handles this application and the link is current. The app drops the form and answers on close. Diagnostics include status codes, sizes and validation outcomes.
 
-Nothing of the form, the answers or the service's answers is kept after the page closes. The log holds only status codes, sizes and what the checks found, never the form, the body or a value. A review service must answer both requests with `Cache-Control: no-store`, so no answer, hidden token or address is kept on the phone or on the way.
-
-Open questions for the Neuron team:
-
-- Does the GET have side effects? A one-time link could be used up by the app's GET before the browser opens it as the fallback.
-- What should the POST return: 2xx with no body when done, 2xx with the next form, and 4xx with a form whose fields carry `xdd:error`? Is a 3xx after a POST ever used? The app takes it as a refusal today.
-- Do the GET and the POST answer with `Cache-Control: no-store`, as the app expects?
-- Nothing on the Neuron answers `application/xmpp+xml` yet, and a Markdown page answers 406 Not Acceptable, so every address still opens in the browser today. A server may also ignore `Accept` and answer 200 with a web page, which the app opens in the browser too.
+**Before deploying a review service**, verify that the initial GET leaves a one-time link usable by the browser. Test content negotiation, cache headers, field errors and the final POST response against the table above. A redirect after POST counts as a refusal.
 
 ### The status page and the Applications page
 
-The Applications page opens an application by its state:
+[The resolver](../NeuroAccessMaui/Services/Kyc/KycApplicationStatus.cs) combines the draft, legal identity and identity application. [KycStatusRules](../NeuroAccessMaui/UI/Pages/Kyc/KycStatusRules.cs) turns that state into a display choice. A draft opens the form, an approved application opens the identity, and pending or rejected applications open the [status page](../NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusViewModel.cs).
 
-| State | Opens |
-| --- | --- |
-| Approved | The identity page |
-| Created (pending), rejected, obsoleted or compromised | [`KycApplicationStatusPage`](../NeuroAccessMaui/UI/Pages/Kyc/KycApplicationStatusViewModel.cs), which says where the application is, with a button that opens the identity or the form |
-| Anything else | The form, resumed |
+[Progress](../NeuroAccessMaui/Services/Kyc/KycApplicationProgress.cs) runs from sent through automatic check and review to ready. During manual review the screen separates outstanding details from confirmed ones. Each detail uses the form label, then [the app's label](../NeuroAccessMaui/Services/Kyc/KycDetailNames.cs), then its mapping key. When a review service takes over, the page shows that service.
 
-[`KycApplicationStatusResolver`](../NeuroAccessMaui/Services/Kyc/KycApplicationStatus.cs) works out the state from the draft, the profile's legal identity and its identity application, and [`KycStatusRules`](../NeuroAccessMaui/UI/Pages/Kyc/KycStatusRules.cs) turns it into what the page shows. While the application is checked, waits for confirmation or the ID is made, "See what you sent" is a quiet link in the page rather than the main button.
-
-While the application runs, the page shows a step bar ([`KycApplicationProgress`](../NeuroAccessMaui/Services/Kyc/KycApplicationProgress.cs)): sent, automatic check, in review and ready, with the current step in the chip's tint. It is blue while the application is checked, orange in review, red when it needs changes, and teal while the ID is made. The application's row on Home says needs changes in red too. Screen readers hear the step in words, such as "Step 3 of 4: In review".
-
-| State | Below the step bar and the chip |
-| --- | --- |
-| Checked | A timeline of sent, checked automatically and ready |
-| Waiting for confirmation, with details still open | "An operator is reviewing your application", and that an operator reviews the details by hand and the user needn't do anything. One card, "For the operator to check", with one chip per detail or photo the automatic check couldn't confirm, in the order of the review, details before photos, and under them one folded row, "Already confirmed", that names at most three details the user gave and then "and more", without a count; a tap shows them all. Then the optional ways to confirm the user ("Speed it up") and who was asked, and a "Your application" card with rows to see what was sent, send it again without the open details, and withdraw it. No provider name and no timeline. |
-| Needs changes | One item per detail or photo to change, or the reviewer's message |
-| ID being made or approved | A timeline of sent, checked and ready |
-
-A detail is named by the form's label, or else by the app's own name ([`KycDetailNames`](../NeuroAccessMaui/Services/Kyc/KycDetailNames.cs)), or else by its mapping. While a review service works on the application, the page shows the service on its own, without the details.
-
-The server turns an application the user withdraws into a rejected one. The app records the application as withdrawn only after the server ended it, keeps the last 50 such IDs, and [`ApplicationListRules`](../NeuroAccessMaui/UI/Pages/Applications/Applications/ApplicationListRules.cs) shows those as withdrawn rather than not approved.
-
-The service logs the telemetry events `IdApplicationSubmittedTelemetry`, `IdApprovedTelemetry` and `IdRejectedTelemetry` with the template ID and whether the chip or photos were used.
+The server represents withdrawal as rejection. After the server confirms the change, the app remembers the last 50 withdrawn IDs so [ApplicationListRules](../NeuroAccessMaui/UI/Pages/Applications/Applications/ApplicationListRules.cs) can distinguish the outcomes.
 
 ## Extending the flow
 
@@ -828,23 +878,12 @@ namespace NeuroAccessMaui.Services.Kyc.Transforms
 
 ### Adding a field type or rule
 
-A new field type needs a value in the `FieldType` enumeration in `ObservableKycField.cs`, an `Observable*Field` class, a case in `KycProcessParser.ParseField`, a template in `KycProcessPage.xaml` with a case in `KycFieldTemplateSelector`, a case in `RequiredRule`, and the new value in the `FieldTypeName` enumeration of the schema. A new rule needs a class in `KycRules.cs` that implements `IKycRule` (or `IAsyncKycRule` for checks that wait on something), a case in the parser's `ValidationRules` switch, and an element in the schema's `ValidationRulesType`. Brokers' templates with the new element fail validation in older app versions, so announce schema changes in the changelog.
-
-## Troubleshooting
-
-| Symptom | Cause and fix |
+| Change | Update together |
 | --- | --- |
-| The Applications page shows "Personal ID" instead of your template | The request failed, the node has no items, or none of them validated. Look in the log for `XmlValidationFailed` (with line and position), `KycXmlValidationBothFailed` and exceptions from `LoadKycApplicationsPageAsync`. Check that the user's account can read the node. |
-| One template is missing and others show | That item failed validation or parsing. Validate it with `xmllint`. A common mistake is an element out of order, such as `Mapping` before `ValidationRules` or `Condition`. |
-| A change to a template does not show | The user has a draft started from the old version. Starting a new application picks up the new version. |
-| A field never appears | Its `Condition` refers to a field ID that does not exist, or uses `Equals` with a value the referenced field never has. Remember that check boxes store a comma-separated list. |
-| A value is missing from the identity | The field has no `Mapping`, was hidden when the user moved on, was empty, a transform returned an empty value, or the `Content` policy does not list the key. |
-| A photo is missing from the identity | The `Content` policy does not list its file name or tag, or, in Preview mode, the final identity gets only `KeepAttachment` entries. |
-| The chip read is never offered | The template is not in Preview mode, `Nfc enabled` is not `true`, or the device has no NFC. The NFC tester in Settings, under the beta features once they are turned on, shows whether the device sees the chip. |
-| The chip read fails at authentication | The MRZ was misread. Scan the document again. |
-| Templates parse but texts are in English | The template has no `<Text>` for the device language. |
+| Field | `FieldType` in `ObservableKycField.cs`, the observable field class, `KycProcessParser.ParseField`, the XAML template and selector, `RequiredRule` and the schema's `FieldTypeName` |
+| Rule | An `IKycRule` or `IAsyncKycRule` implementation in `KycRules.cs`, the parser's `ValidationRules` switch and the schema's `ValidationRulesType` |
 
-To look at what the scanner sees, build with the compile symbol `OCR_DEBUG_ARTIFACTS_NATIVE_SHARE` in a debug configuration. The scanner then shows a button that shares the frames and diagnostics.
+Older clients reject unknown schema elements. Describe compatibility in the [pull request changelog](contributing.md#open-a-pull-request) before brokers roll out new templates.
 
 ## Known limitations
 
@@ -862,15 +901,4 @@ To look at what the scanner sees, build with the compile symbol `OCR_DEBUG_ARTIF
 - The app keeps a single draft.
 - An automatic result that arrives before the app records the application as sent is held in memory only. If the app closes in between, the result is lost, and the application shows as checked until the provider decides.
 
-## Related docs
-
-- [Getting started](getting-started.md)
-- [Architecture](architecture.md)
-- [Services](services.md)
-- [Navigation](navigation.md)
-- [Animations](animations.md)
-- [Notifications](notifications.md)
-- [Onboarding](onboarding.md)
-- [Branding](branding.md)
-- [Contributing](contributing.md)
-- [AGENTS.md](../AGENTS.md), the code style and app patterns
+[Back to the handbook](README.md)

@@ -1,97 +1,21 @@
-# Animations
+[Neuro-Access](../README.md) / [Handbook](README.md)
 
-This guide describes the animation system in `NeuroAccessMaui/Animations`, which plays the page, popup, toast and tab transitions. Read it before you add or change an animation, or when a view you write needs to respect the reduce-motion setting.
+# Animate a view or transition
 
-- [Architecture](#architecture)
-- [How an animation is resolved](#how-an-animation-is-resolved)
-- [Built-in keys](#built-in-keys)
-- [Playing an animation](#playing-an-animation)
-- [Registering a custom animation](#registering-a-custom-animation)
-- [Writing a custom executor](#writing-a-custom-executor)
-- [Motion settings and accessibility](#motion-settings-and-accessibility)
-- [Diagnostics](#diagnostics)
-- [Testing](#testing)
-- [Checklist for a new animation](#checklist-for-a-new-animation)
+A popup should finish in the same position whether it slides in, the user turns off motion or a second action interrupts it. Start with that final state. The animation belongs in the control or code-behind.
 
-## Architecture
+| What changes | Use | Example |
+| --- | --- | --- |
+| A view appears or disappears | `PlayAsync` | Fade in a hint with `Shell.ToastShowFade` |
+| One view replaces another | `PlayTransitionAsync` | Cross-fade tabs with `ViewSwitcher.CrossFade` |
+| The shell shows a page, popup or toast | [Presentation options](navigation.md#popup-options) | Let the shell run the transition once |
+| No built-in effect fits | [Register a descriptor](#registering-a-custom-animation) | Compose a fade and a scale |
 
-Callers ask for an animation by key. The registry turns the key into an executor, and the coordinator runs it with a context that carries the screen size and the motion settings.
-
-| Type | Role |
-| --- | --- |
-| [`AnimationKey`](../NeuroAccessMaui/Animations/AnimationKey.cs) | A strongly typed animation ID, such as `Shell.PageCrossFade`. A string converts to it implicitly. |
-| [`AnimationKeys`](../NeuroAccessMaui/Animations/AnimationKeys.cs) | The built-in keys, grouped in the nested classes `Shell`, `NavigationBars` and `ViewSwitcher`. |
-| [`ViewAnimationDescriptor`, `TransitionAnimationDescriptor`](../NeuroAccessMaui/Animations/AnimationDescriptor.cs) | A key, a nominal duration and easing, optional metadata, and a factory that creates an executor for a given context. |
-| [`IAnimationRegistry`, `AnimationRegistry`](../NeuroAccessMaui/Animations/AnimationRegistry.cs) | A thread-safe catalog of descriptors, optionally scoped by platform and theme. |
-| [`AnimationCatalog`](../NeuroAccessMaui/Animations/AnimationCatalog.cs) | Registers the built-in descriptors in `RegisterDefaults`. |
-| [`IAnimationCoordinator`, `AnimationCoordinator`](../NeuroAccessMaui/Animations/IAnimationCoordinator.cs) | The entry point. `PlayAsync` and `PlayTransitionAsync` play an animation, and `AnimationEvent` reports what happened. |
-| [`IAnimationContext`, `AnimationContextOptions`, `AnimationContextProvider`](../NeuroAccessMaui/Animations/AnimationContext.cs) | The snapshot an executor sees: platform, theme, safe area, keyboard inset, viewport size, reduce motion and duration scale. |
-| [`AnimationOptions`](../NeuroAccessMaui/Animations/AnimationOptions.cs) | Settings for one play: `DurationOverride`, `ForceMotion` and a `Completed` callback. |
-| [`IViewAnimation`, `ITransitionAnimation`](../NeuroAccessMaui/Animations/IViewAnimation.cs) | The executor contracts. A view animation has one target. A transition has an entering and an exiting view. |
-| [`TimedViewAnimation`](../NeuroAccessMaui/Animations/TimedViewAnimation.cs) | Base class for executors with a duration. Applies the duration override and the duration scale. |
-| [`FadeAnimation`](../NeuroAccessMaui/Animations/FadeAnimation.cs), [`ScaleAnimation`](../NeuroAccessMaui/Animations/ScaleAnimation.cs), [`TranslateAnimation`](../NeuroAccessMaui/Animations/TranslateAnimation.cs) | The primitive executors. Each takes an optional start value and an end value. |
-| [`CompositeViewAnimation`](../NeuroAccessMaui/Animations/CompositeViewAnimation.cs) | Runs several view animations on one target, in parallel or in sequence. |
-| [`TransitionAnimation`](../NeuroAccessMaui/Animations/TransitionAnimation.cs) | Runs an enter animation and an exit animation (and an optional one on a shared view) in parallel. |
-| [`AnimationRunner`](../NeuroAccessMaui/Animations/AnimationRunner.cs) | Runs an animation and cancels the target's MAUI animations when the token is cancelled. |
-| [`IMotionSettings`, `MotionSettings`](../NeuroAccessMaui/Animations/IMotionSettings.cs) | The app-wide reduce-motion flag and duration multiplier. |
-| [`MotionPreferences`](../NeuroAccessMaui/Animations/MotionPreferences.cs) | A static helper for views that animate on their own. |
-| [`AnimationEvent`](../NeuroAccessMaui/Animations/AnimationEvent.cs) | Diagnostic event data. |
-
-`RegisterTypes` in [`PageAppExtension`](../NeuroAccessMaui/UI/PageAppExtension.cs) registers `IMotionSettings`, `IAnimationRegistry` (created with `AnimationCatalog.RegisterDefaults`), `IAnimationContextProvider` and `IAnimationCoordinator`, all as singletons.
-
-Two parts of the app play animations through the coordinator: [`CustomShell`](../NeuroAccessMaui/Services/UI/CustomShell.cs), for pages, popups and toasts, and [`ViewSwitcher`](../NeuroAccessMaui/UI/Controls/Tabs/ViewSwitcher.cs), for the tabs on the main page. Other controls, such as `TabNavigationHost`, `BottomSheetView` and `Badge`, animate themselves with the MAUI animation methods and check `MotionPreferences` (see [Motion settings and accessibility](#motion-settings-and-accessibility)).
-
-```mermaid
-flowchart LR
-    Caller[CustomShell, ViewSwitcher or your code] -->|PlayAsync or PlayTransitionAsync| Coord[AnimationCoordinator]
-    Coord -->|CreateContext| Ctx[AnimationContextProvider]
-    Ctx --> Motion[IMotionSettings]
-    Coord -->|look up key| Reg[AnimationRegistry]
-    Reg -->|factory| Exec[Executor]
-    Coord -->|run on the main thread| Exec
-    Coord -->|AnimationEvent| Listeners[Diagnostics]
-```
-
-## How an animation is resolved
-
-1. A caller calls `PlayAsync(Key, Target, Options, ContextOptions, Token)` for one view, or `PlayTransitionAsync(Key, Entering, Exiting, Options, ContextOptions, Token)` for two. A transition needs at least one of the two views.
-2. The coordinator asks `IAnimationContextProvider` for a context. The platform is `ContextOptions.Platform`, or `DeviceInfo.Platform.ToString()` (`Android`, `iOS`, `WinUI` or `MacCatalyst`). The theme, safe-area insets, keyboard inset and viewport size come only from `ContextOptions`, and are `null` or zero when you leave them out. `ReduceMotion` and `DurationScale` are read from `IMotionSettings` at that moment.
-3. The registry looks the key up among descriptors of the right kind. View animations and transitions are kept apart, so `PlayAsync` does not find a key that was registered as a transition. It tries these names in order and takes the first match:
-   1. `Key.Platform.Theme`
-   2. `Key.Platform`
-   3. `Key.Theme`
-   4. `Key`
-4. If nothing matches, the coordinator raises a `Skipped` event, calls `Options.Completed`, and returns without touching the view.
-5. Otherwise the descriptor's factory creates an executor for the context. The coordinator raises `Started`, runs the executor on the main thread, and passes the token on so that cancelling it stops the MAUI animation.
-6. When the executor returns, the coordinator raises `Completed` and calls `Options.Completed`. If it throws, the coordinator raises `Cancelled` (for an `OperationCanceledException`) or `Failed`, and rethrows.
-
-Reduced motion is handled by the executors, not by the coordinator: each built-in executor checks `Context.ReduceMotion` and jumps to its end state. A custom executor has to do the same.
-
-## Built-in keys
-
-`AnimationCatalog.RegisterDefaults` registers these profiles:
-
-| Key | Kind | Animation | Played for |
-| --- | --- | --- | --- |
-| `Shell.PageCrossFade` | Transition | 300 ms, linear. Fades the new page from 0 to 1 and the old page to 0. | Every `NavigationService` navigation (`TransitionType.Fade`). |
-| `Shell.PageSlideLeft`, `Shell.PageSlideRight` | Transition | 250 ms, `CubicOut`. Slides both pages by the viewport width (400 if unknown). | `TransitionType.SwipeLeft` and `SwipeRight`. `NavigationService` does not use them today. |
-| `Shell.PopupShowScale` | View | 200 ms, `CubicOut`. Fade from 0 and scale from 0.9 to 1. | `PopupTransition.Scale`, the default show transition. |
-| `Shell.PopupHideScale` | View | 150 ms, `CubicIn`. Fade to 0 and scale to 0.9. | `PopupTransition.Scale` on hide. |
-| `Shell.PopupShowFade`, `Shell.PopupHideFade` | View | 150 ms. Fade in with `CubicOut`, fade out with `CubicIn`. | `PopupTransition.Fade`. Fade is the default hide transition. |
-| `Shell.PopupShowSlideUp` | View | 200 ms, `CubicOut`. Fade in and move up from half the viewport height (200 if unknown). | `PopupTransition.SlideUp` on show. |
-| `Shell.PopupHideSlideUp` | View | 150 ms, `CubicIn`. Fade out and move 50 down. | `PopupTransition.SlideUp` on hide. |
-| `Shell.ToastShowFade`, `Shell.ToastHideFade` | View | 150 ms fade in or out. | `ToastTransition.Fade`. |
-| `Shell.ToastShowSlideTop`, `Shell.ToastHideSlideTop` | View | 150 ms. Fade, and move from or to 40 above. | `ToastTransition.SlideFromTop` on a top toast (the default). |
-| `Shell.ToastShowSlideBottom`, `Shell.ToastHideSlideBottom` | View | 150 ms. Fade, and move from or to 40 below. | `ToastTransition.SlideFromBottom`, and `SlideFromTop` on a bottom toast. |
-| `ViewSwitcher.CrossFade` | Transition | 250 ms, linear. Cross-fade. | `ViewSwitcher` with its default `CrossFadeViewTransition`. It passes its `TransitionDuration` as `DurationOverride`. |
-
-`AnimationKeys` also defines `Shell.PageSlideHorizontal`, `Shell.PopupFadeScale`, `Shell.ToastSlideTop` and `NavigationBars.SwitchCrossFade`, but nothing registers or plays them. Playing one of them is skipped.
-
-`CustomShell` passes its own width, height and the current keyboard inset in `ContextOptions`, which is what the slide profiles read. It also animates two things without the coordinator: the popup backdrop fade and the padding change when the keyboard opens. Both are applied at once when motion is reduced.
+[Built-in keys](#built-in-keys) / [Accessibility](#motion-settings-and-accessibility) / [Testing](#testing) / [Diagnostics](#diagnostics)
 
 ## Playing an animation
 
-Take `IAnimationCoordinator` as a constructor parameter when the type is created from dependency injection, as `CustomShell` does, or get it with `ServiceHelper.GetService<IAnimationCoordinator>()`, as `ViewSwitcher` does. Animation code belongs in code-behind or a control, never in a view model (see [AGENTS.md](../AGENTS.md)).
+Inject [IAnimationCoordinator](../NeuroAccessMaui/Animations/IAnimationCoordinator.cs) when the container creates the view. A control can also resolve it through `ServiceHelper`, as the single-view example does.
 
 ### One view
 
@@ -144,6 +68,114 @@ await Coordinator.PlayTransitionAsync(AnimationKeys.Shell.PageSlideLeft, Incomin
 | `ViewportWidth`, `ViewportHeight`, `KeyboardInset`, `SafeAreaInsets` | Values the factory and executor can read. They are zero when left out. |
 
 The built-in executors set their end value when they finish, also when the animation is cancelled, so after the `await` the view is in its final state.
+
+## Testing
+
+Try the same interaction three times on a device.
+
+| Run | What to do | Expected result |
+| --- | --- | --- |
+| Normal | Open and dismiss the view. Repeat with the keyboard visible for a bottom sheet. | The view reaches its final position relative to the visible area. |
+| Reduced motion | Enable the [system setting](#motion-settings-and-accessibility), return to the app and repeat. | The same content is immediately visible or hidden. |
+| Interrupted | Cancel during playback, then reopen. | No leftover translation, opacity or scale. The next play starts cleanly. |
+
+If nothing moves, inspect `AnimationEvent` before changing the timing. **Skipped** means the registry found no match and the target was left alone. **Completed** can also mean the executor jumped to the end because motion was reduced or a token was cancelled.
+
+## Diagnostics
+
+`IAnimationCoordinator.AnimationEvent` reports each play with an [`AnimationEvent`](../NeuroAccessMaui/Animations/AnimationEvent.cs) record:
+
+| Stage | Raised when | `Elapsed` |
+| --- | --- | --- |
+| `Started` | Before the executor runs. | Zero |
+| `Completed` | The executor returned. | Run time |
+| `Cancelled` | The executor threw an `OperationCanceledException`. `WasCancelled` is `true`. | Run time |
+| `Failed` | The executor threw anything else. `Exception` holds it. | Run time |
+| `Skipped` | No descriptor matched the key. | Zero |
+
+Nothing in the app listens to the event today. To trace animations while you tune them, subscribe from a place with a clear lifetime and unsubscribe again, because the coordinator is a singleton:
+
+```csharp
+private void OnAnimationEvent(object? Sender, AnimationEvent Event)
+{
+	ServiceRef.LogService.LogDebug("Animation",
+		new KeyValuePair<string, object?>("Key", Event.Key.Value),
+		new KeyValuePair<string, object?>("Stage", Event.Stage.ToString()),
+		new KeyValuePair<string, object?>("ElapsedMs", Event.Elapsed?.TotalMilliseconds));
+}
+```
+
+The event is raised in the caller's context, usually the main thread, so keep the handler short.
+
+The built-in executors do not throw when their token is cancelled. They stop and jump to the end state, so a cancelled play is reported as `Completed`, and `Options.Completed` runs. You only see `Cancelled` from an executor that throws on cancellation.
+
+## Motion settings and accessibility
+
+[`IMotionSettings`](../NeuroAccessMaui/Animations/IMotionSettings.cs) holds two values:
+
+| Member | Meaning |
+| --- | --- |
+| `ReduceMotion` | When `true`, executors skip to their end state. |
+| `DurationScale` | Multiplies every executor's base duration. 1.0 by default. Not applied to `DurationOverride`. |
+| `Update(ReduceMotion, DurationScale)` | Changes both. Throws if `DurationScale` is zero or less. Raises `MotionSettingsChanged` when a value changes. |
+
+`ReduceMotion` mirrors the operating system. `App.SyncMotionSettings` copies `IPlatformSpecific.IsReduceMotionEnabled` into it when the window is created and every time the app returns to the foreground, and keeps the current `DurationScale`:
+
+| Platform | Setting that turns on reduced motion |
+| --- | --- |
+| Android | Animator duration scale set to off, which "Remove animations" also does. |
+| iOS | Reduce Motion in the accessibility settings. |
+| Windows | Animation effects turned off. |
+
+There is no in-app setting, so a value you set with `Update` is replaced at the next activation. The context is built on every play, so a change applies to the next animation without any extra work.
+
+### Views that animate on their own
+
+Many controls call `FadeToAsync`, `Animate` or an animated `ScrollToAsync` directly. They must check [`MotionPreferences.ReduceMotion`](../NeuroAccessMaui/Animations/MotionPreferences.cs) and show the settled end state instead:
+
+```csharp
+if (MotionPreferences.ReduceMotion)
+{
+	this.Indicator.Opacity = 1;
+	return;
+}
+
+await this.Indicator.FadeToAsync(1, 150, Easing.CubicOut);
+```
+
+- **Scrolling.** Pass `!MotionPreferences.ReduceMotion` as the final argument to `ScrollToAsync(Element, ScrollToPosition.MakeVisible, ...)`.
+- **Loops.** Listen to `MotionSettingsChanged` while loaded. See [IndeterminateProgressLine](../NeuroAccessMaui/UI/Controls/ListCard/IndeterminateProgressLine.cs), [NfcScanVisual](../NeuroAccessMaui/UI/Controls/NfcScan/NfcScanVisual.cs) and [StatusVisual](../NeuroAccessMaui/UI/Controls/StatusVisual/StatusVisual.cs).
+- **System animations disabled.** MAUI can call `finished` with the cancelled flag and skip `repeat`. [LogoLoader](../NeuroAccessMaui/UI/Controls/Kit/LogoLoader.cs) handles that callback and checks `Ticker.SystemEnabled` before starting.
+- **Design time.** Without a service provider, `MotionPreferences.Settings` is null and `ReduceMotion` defaults to false.
+
+## Built-in keys
+
+`AnimationCatalog.RegisterDefaults` registers these profiles:
+
+| Key | Kind | Animation | Played for |
+| --- | --- | --- | --- |
+| `Shell.PageCrossFade` | Transition | 300 ms, linear. Fades the new page from 0 to 1 and the old page to 0. | Every `NavigationService` navigation (`TransitionType.Fade`). |
+| `Shell.PageSlideLeft`, `Shell.PageSlideRight` | Transition | 250 ms, `CubicOut`. Slides both pages by the viewport width (400 if unknown). | `TransitionType.SwipeLeft` and `SwipeRight`. `NavigationService` does not use them today. |
+| `Shell.PopupShowScale` | View | 200 ms, `CubicOut`. Fade from 0 and scale from 0.9 to 1. | `PopupTransition.Scale`, the default show transition. |
+| `Shell.PopupHideScale` | View | 150 ms, `CubicIn`. Fade to 0 and scale to 0.9. | `PopupTransition.Scale` on hide. |
+| `Shell.PopupShowFade`, `Shell.PopupHideFade` | View | 150 ms. Fade in with `CubicOut`, fade out with `CubicIn`. | `PopupTransition.Fade`. Fade is the default hide transition. |
+| `Shell.PopupShowSlideUp` | View | 200 ms, `CubicOut`. Fade in and move up from half the viewport height (200 if unknown). | `PopupTransition.SlideUp` on show. |
+| `Shell.PopupHideSlideUp` | View | 150 ms, `CubicIn`. Fade out and move 50 down. | `PopupTransition.SlideUp` on hide. |
+| `Shell.ToastShowFade`, `Shell.ToastHideFade` | View | 150 ms fade in or out. | `ToastTransition.Fade`. |
+| `Shell.ToastShowSlideTop`, `Shell.ToastHideSlideTop` | View | 150 ms. Fade, and move from or to 40 above. | `ToastTransition.SlideFromTop` on a top toast (the default). |
+| `Shell.ToastShowSlideBottom`, `Shell.ToastHideSlideBottom` | View | 150 ms. Fade, and move from or to 40 below. | `ToastTransition.SlideFromBottom`, and `SlideFromTop` on a bottom toast. |
+| `ViewSwitcher.CrossFade` | Transition | 250 ms, linear. Cross-fade. | `ViewSwitcher` with its default `CrossFadeViewTransition`. It passes its `TransitionDuration` as `DurationOverride`. |
+
+`AnimationKeys` also defines `Shell.PageSlideHorizontal`, `Shell.PopupFadeScale`, `Shell.ToastSlideTop` and `NavigationBars.SwitchCrossFade`, but nothing registers or plays them. Playing one of them is skipped.
+
+`CustomShell` passes its own width, height and the current keyboard inset in `ContextOptions`, which is what the slide profiles read. It also animates two things without the coordinator: the popup backdrop fade and the padding change when the keyboard opens. Both are applied at once when motion is reduced.
+
+## How an animation is resolved
+
+1. The coordinator builds a fresh context. Platform defaults to the current device. Theme and viewport values come from the caller. Motion preferences come from `IMotionSettings`.
+2. The registry searches only the requested kind, view or transition. It tries `Key.Platform.Theme`, `Key.Platform`, `Key.Theme` and finally `Key`. A theme-specific entry needs an explicit theme.
+3. On a match, the factory builds an executor and the coordinator runs it on the main thread. The executor handles reduced motion and cancellation.
+4. The completion callback runs on success or a missing key. If the executor throws, the coordinator reports the failure or cancellation and rethrows.
 
 ## Registering a custom animation
 
@@ -281,91 +313,43 @@ namespace NeuroAccessMaui.Animations
 
 Register it with a descriptor like any other executor.
 
-## Motion settings and accessibility
+## Source reference
 
-[`IMotionSettings`](../NeuroAccessMaui/Animations/IMotionSettings.cs) holds two values:
+Callers ask for an animation by key. The registry turns the key into an executor, and the coordinator runs it with a context that carries the screen size and the motion settings.
 
-| Member | Meaning |
+| Type | Role |
 | --- | --- |
-| `ReduceMotion` | When `true`, executors skip to their end state. |
-| `DurationScale` | Multiplies every executor's base duration. 1.0 by default. Not applied to `DurationOverride`. |
-| `Update(ReduceMotion, DurationScale)` | Changes both. Throws if `DurationScale` is zero or less. Raises `MotionSettingsChanged` when a value changes. |
+| [`AnimationKey`](../NeuroAccessMaui/Animations/AnimationKey.cs) | A strongly typed animation ID, such as `Shell.PageCrossFade`. A string converts to it implicitly. |
+| [`AnimationKeys`](../NeuroAccessMaui/Animations/AnimationKeys.cs) | The built-in keys, grouped in the nested classes `Shell`, `NavigationBars` and `ViewSwitcher`. |
+| [`ViewAnimationDescriptor`, `TransitionAnimationDescriptor`](../NeuroAccessMaui/Animations/AnimationDescriptor.cs) | A key, a nominal duration and easing, optional metadata, and a factory that creates an executor for a given context. |
+| [`IAnimationRegistry`, `AnimationRegistry`](../NeuroAccessMaui/Animations/AnimationRegistry.cs) | A thread-safe catalog of descriptors, optionally scoped by platform and theme. |
+| [`AnimationCatalog`](../NeuroAccessMaui/Animations/AnimationCatalog.cs) | Registers the built-in descriptors in `RegisterDefaults`. |
+| [`IAnimationCoordinator`, `AnimationCoordinator`](../NeuroAccessMaui/Animations/IAnimationCoordinator.cs) | The entry point. `PlayAsync` and `PlayTransitionAsync` play an animation, and `AnimationEvent` reports what happened. |
+| [`IAnimationContext`, `AnimationContextOptions`, `AnimationContextProvider`](../NeuroAccessMaui/Animations/AnimationContext.cs) | The snapshot an executor sees: platform, theme, safe area, keyboard inset, viewport size, reduce motion and duration scale. |
+| [`AnimationOptions`](../NeuroAccessMaui/Animations/AnimationOptions.cs) | Settings for one play: `DurationOverride`, `ForceMotion` and a `Completed` callback. |
+| [`IViewAnimation`, `ITransitionAnimation`](../NeuroAccessMaui/Animations/IViewAnimation.cs) | The executor contracts. A view animation has one target. A transition has an entering and an exiting view. |
+| [`TimedViewAnimation`](../NeuroAccessMaui/Animations/TimedViewAnimation.cs) | Base class for executors with a duration. Applies the duration override and the duration scale. |
+| [`FadeAnimation`](../NeuroAccessMaui/Animations/FadeAnimation.cs), [`ScaleAnimation`](../NeuroAccessMaui/Animations/ScaleAnimation.cs), [`TranslateAnimation`](../NeuroAccessMaui/Animations/TranslateAnimation.cs) | The primitive executors. Each takes an optional start value and an end value. |
+| [`CompositeViewAnimation`](../NeuroAccessMaui/Animations/CompositeViewAnimation.cs) | Runs several view animations on one target, in parallel or in sequence. |
+| [`TransitionAnimation`](../NeuroAccessMaui/Animations/TransitionAnimation.cs) | Runs an enter animation and an exit animation (and an optional one on a shared view) in parallel. |
+| [`AnimationRunner`](../NeuroAccessMaui/Animations/AnimationRunner.cs) | Runs an animation and cancels the target's MAUI animations when the token is cancelled. |
+| [`IMotionSettings`, `MotionSettings`](../NeuroAccessMaui/Animations/IMotionSettings.cs) | The app-wide reduce-motion flag and duration multiplier. |
+| [`MotionPreferences`](../NeuroAccessMaui/Animations/MotionPreferences.cs) | A static helper for views that animate on their own. |
+| [`AnimationEvent`](../NeuroAccessMaui/Animations/AnimationEvent.cs) | Diagnostic event data. |
 
-`ReduceMotion` mirrors the operating system. `App.SyncMotionSettings` copies `IPlatformSpecific.IsReduceMotionEnabled` into it when the window is created and every time the app returns to the foreground, and keeps the current `DurationScale`:
+`RegisterTypes` in [`PageAppExtension`](../NeuroAccessMaui/UI/PageAppExtension.cs) registers `IMotionSettings`, `IAnimationRegistry` (created with `AnimationCatalog.RegisterDefaults`), `IAnimationContextProvider` and `IAnimationCoordinator`, all as singletons.
 
-| Platform | Setting that turns on reduced motion |
-| --- | --- |
-| Android | Animator duration scale set to off, which "Remove animations" also does. |
-| iOS | Reduce Motion in the accessibility settings. |
-| Windows | Animation effects turned off. |
+Two parts of the app play animations through the coordinator: [`CustomShell`](../NeuroAccessMaui/Services/UI/CustomShell.cs), for pages, popups and toasts, and [`ViewSwitcher`](../NeuroAccessMaui/UI/Controls/Tabs/ViewSwitcher.cs), for the tabs on the main page. Other controls, such as `TabNavigationHost`, `BottomSheetView` and `Badge`, animate themselves with the MAUI animation methods and check `MotionPreferences` (see [Motion settings and accessibility](#motion-settings-and-accessibility)).
 
-There is no in-app setting, so a value you set with `Update` is replaced at the next activation. The context is built on every play, so a change applies to the next animation without any extra work.
-
-### Views that animate on their own
-
-Many controls call `FadeToAsync`, `Animate` or an animated `ScrollToAsync` directly. They must check [`MotionPreferences.ReduceMotion`](../NeuroAccessMaui/Animations/MotionPreferences.cs) and show the settled end state instead:
-
-```csharp
-if (MotionPreferences.ReduceMotion)
-{
-	this.Indicator.Opacity = 1;
-	return;
-}
-
-await this.Indicator.FadeToAsync(1, 150, Easing.CubicOut);
+```mermaid
+flowchart LR
+    Caller[CustomShell, ViewSwitcher or your code] -->|PlayAsync or PlayTransitionAsync| Coord[AnimationCoordinator]
+    Coord -->|CreateContext| Ctx[AnimationContextProvider]
+    Ctx --> Motion[IMotionSettings]
+    Coord -->|look up key| Reg[AnimationRegistry]
+    Reg -->|factory| Exec[Executor]
+    Coord -->|run on the main thread| Exec
+    Coord -->|AnimationEvent| Listeners[Diagnostics]
 ```
 
-For a scroll, pass the flag as the `animated` argument: `ScrollToAsync(Element, ScrollToPosition.MakeVisible, !MotionPreferences.ReduceMotion)`. A looping animation can subscribe to `MotionPreferences.Settings.MotionSettingsChanged` while it is loaded, so it stops or restarts when the setting changes. [`IndeterminateProgressLine`](../NeuroAccessMaui/UI/Controls/ListCard/IndeterminateProgressLine.cs), [`NfcScanVisual`](../NeuroAccessMaui/UI/Controls/NfcScan/NfcScanVisual.cs), [`StatusVisual`](../NeuroAccessMaui/UI/Controls/StatusVisual/StatusVisual.cs) and [`LogoLoader`](../NeuroAccessMaui/UI/Controls/Kit/LogoLoader.cs) do this. When the system plays no animations, MAUI finishes an animation at once with its `finished` callback's cancelled flag set and never calls `repeat`, so `LogoLoader` also shows its still state then, both from that callback and by checking the animation manager's `Ticker.SystemEnabled` before it starts. `MotionPreferences.Settings` is `null` when no service provider exists, such as at design time, and `ReduceMotion` is then `false`.
-
-## Diagnostics
-
-`IAnimationCoordinator.AnimationEvent` reports each play with an [`AnimationEvent`](../NeuroAccessMaui/Animations/AnimationEvent.cs) record:
-
-| Stage | Raised when | `Elapsed` |
-| --- | --- | --- |
-| `Started` | Before the executor runs. | Zero |
-| `Completed` | The executor returned. | Run time |
-| `Cancelled` | The executor threw an `OperationCanceledException`. `WasCancelled` is `true`. | Run time |
-| `Failed` | The executor threw anything else. `Exception` holds it. | Run time |
-| `Skipped` | No descriptor matched the key. | Zero |
-
-Nothing in the app listens to the event today. To trace animations while you tune them, subscribe from a place with a clear lifetime and unsubscribe again, because the coordinator is a singleton:
-
-```csharp
-private void OnAnimationEvent(object? Sender, AnimationEvent Event)
-{
-	ServiceRef.LogService.LogDebug("Animation",
-		new KeyValuePair<string, object?>("Key", Event.Key.Value),
-		new KeyValuePair<string, object?>("Stage", Event.Stage.ToString()),
-		new KeyValuePair<string, object?>("ElapsedMs", Event.Elapsed?.TotalMilliseconds));
-}
-```
-
-The event is raised in the caller's context, usually the main thread, so keep the handler short.
-
-The built-in executors do not throw when their token is cancelled. They stop and jump to the end state, so a cancelled play is reported as `Completed`, and `Options.Completed` runs. You only see `Cancelled` from an executor that throws on cancellation.
-
-## Testing
-
-There are no automated tests for the animation code. The test projects target plain `net11.0` without MAUI (see [AGENTS.md](../AGENTS.md)), and the executors depend on MAUI types such as `VisualElement` and `Easing`.
-
-Check a new animation by hand on a device or emulator, with reduced motion off and then on. After you change the system setting, bring the app back to the foreground so that `App.SyncMotionSettings` picks it up. With reduced motion on, every view must still end in its final state.
-
-## Checklist for a new animation
-
-1. Check whether a built-in key already fits.
-2. Add a key to `AnimationKeys`.
-3. Use the primitive executors, or write one that honors `ReduceMotion` and `ForceMotion`, runs through `AnimationRunner` and sets its end state in `finally`.
-4. Register a descriptor in `AnimationCatalog`, with the same duration and easing as the executor.
-5. Play it through `IAnimationCoordinator`, with the `ContextOptions` the factory needs.
-6. Make sure the key is registered under the right kind. A missing key is skipped quietly and leaves the view in its start state.
-7. Test with reduced motion off and on.
-8. For animations a view runs itself, check `MotionPreferences.ReduceMotion`.
-
-## Related docs
-
-- [Navigation](navigation.md)
-- [Architecture](architecture.md)
-- [Services](services.md)
-- [Contributing](contributing.md)
-- [AGENTS.md](../AGENTS.md), the code style and app patterns
+[Back to the handbook](README.md)
