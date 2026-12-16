@@ -5,6 +5,7 @@ using CoreFoundation;
 using Microsoft.Maui.ApplicationModel;
 using NeuroAccess.Nfc;
 using NeuroAccess.Nfc.Exceptions;
+using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services;
 using NeuroAccessMaui.Services.Nfc;
 
@@ -241,7 +242,7 @@ namespace NeuroAccessMaui.Platforms.iOS.Nfc
 			}
 
 			if (PreviousContext is not null)
-				await this.InvalidateSessionAsync(PreviousContext, ServiceRef.Localizer["TravelDocumentScan_IosNfcCancelled"], CancellationToken);
+				await this.InvalidateSessionAsync(PreviousContext, ServiceRef.Localizer[nameof(AppResources.TravelDocumentScan_IosNfcCancelled)], CancellationToken);
 
 			this.ActiveSessionChanged?.Invoke(this, EventArgs.Empty);
 		}
@@ -296,10 +297,10 @@ namespace NeuroAccessMaui.Platforms.iOS.Nfc
 			{
 				string ResourceKey = Failure.FailureCode switch
 				{
-					NfcIsoDepSessionFailureCode.ConnectionLost => "TravelDocumentScan_IosNfcConnectionLost",
-					NfcIsoDepSessionFailureCode.TimedOut => "TravelDocumentScan_IosNfcTimedOut",
-					NfcIsoDepSessionFailureCode.Cancelled => "TravelDocumentScan_IosNfcCancelled",
-					_ => "TravelDocumentScan_IosNfcFailed"
+					NfcIsoDepSessionFailureCode.ConnectionLost => nameof(AppResources.TravelDocumentScan_IosNfcConnectionLost),
+					NfcIsoDepSessionFailureCode.TimedOut => nameof(AppResources.TravelDocumentScan_IosNfcTimedOut),
+					NfcIsoDepSessionFailureCode.Cancelled => nameof(AppResources.TravelDocumentScan_IosNfcCancelled),
+					_ => nameof(AppResources.TravelDocumentScan_IosNfcFailed)
 				};
 				await this.InvalidateSessionAsync(Context, ServiceRef.Localizer[ResourceKey], CancellationToken.None);
 			}

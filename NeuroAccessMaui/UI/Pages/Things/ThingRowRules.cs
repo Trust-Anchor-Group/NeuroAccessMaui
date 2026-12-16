@@ -1,4 +1,5 @@
 using System.Globalization;
+using NeuroAccessMaui.Resources.Languages;
 
 namespace NeuroAccessMaui.UI.Pages.Things
 {
@@ -50,8 +51,8 @@ namespace NeuroAccessMaui.UI.Pages.Things
 			return Count switch
 			{
 				<= 0 => null,
-				1 => "ThingsBehindOne",
-				_ => "ThingsBehindMany"
+				1 => nameof(AppResources.ThingsBehindOne),
+				_ => nameof(AppResources.ThingsBehindMany)
 			};
 		}
 
@@ -80,8 +81,8 @@ namespace NeuroAccessMaui.UI.Pages.Things
 			return Count switch
 			{
 				<= 0 => null,
-				1 => "ThingChatUnreadOne",
-				_ => "ThingChatUnreadMany"
+				1 => nameof(AppResources.ThingChatUnreadOne),
+				_ => nameof(AppResources.ThingChatUnreadMany)
 			};
 		}
 
@@ -96,8 +97,8 @@ namespace NeuroAccessMaui.UI.Pages.Things
 			return Count switch
 			{
 				<= 0 => null,
-				1 => "ThingRequestsWaitingOne",
-				_ => "ThingRequestsWaitingMany"
+				1 => nameof(AppResources.ThingRequestsWaitingOne),
+				_ => nameof(AppResources.ThingRequestsWaitingMany)
 			};
 		}
 

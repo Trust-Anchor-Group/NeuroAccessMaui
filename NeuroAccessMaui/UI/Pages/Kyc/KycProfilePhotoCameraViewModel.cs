@@ -154,12 +154,12 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// <summary>
 		/// Gets the accessible description of the torch button.
 		/// </summary>
-		public string TorchDescription => ServiceRef.Localizer[this.IsTorchOn ? "QrScannerTorchOff" : "QrScannerTorchOn"];
+		public string TorchDescription => ServiceRef.Localizer[this.IsTorchOn ? nameof(AppResources.QrScannerTorchOff) : nameof(AppResources.QrScannerTorchOn)];
 
 		/// <summary>
 		/// Gets the accessible description of the camera switch button.
 		/// </summary>
-		public string SwitchCameraText => ServiceRef.Localizer["QrScannerSwitchCamera"];
+		public string SwitchCameraText => ServiceRef.Localizer[nameof(AppResources.QrScannerSwitchCamera)];
 
 		/// <summary>
 		/// Gets a value indicating whether a photo has been captured and is waiting for review.

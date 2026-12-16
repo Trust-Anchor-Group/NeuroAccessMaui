@@ -1,3 +1,5 @@
+using NeuroAccessMaui.Resources.Languages;
+
 namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 {
 	/// <summary>
@@ -23,9 +25,9 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		{
 			return Kind switch
 			{
-				ThingAccessKind.Read => "ThingAccessReadTitle",
-				ThingAccessKind.Control => "ThingAccessControlTitle",
-				_ => "ThingAccessConnectTitle"
+				ThingAccessKind.Read => nameof(AppResources.ThingAccessReadTitle),
+				ThingAccessKind.Control => nameof(AppResources.ThingAccessControlTitle),
+				_ => nameof(AppResources.ThingAccessConnectTitle)
 			};
 		}
 
@@ -36,7 +38,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		/// <returns>The name of the text.</returns>
 		public static string HeadingKey(ThingAccessKind Kind)
 		{
-			return Kind == ThingAccessKind.Read ? "ThingAccessReadHeading" : TitleKey(Kind);
+			return Kind == ThingAccessKind.Read ? nameof(AppResources.ThingAccessReadHeading) : TitleKey(Kind);
 		}
 
 		/// <summary>
@@ -48,9 +50,9 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		{
 			return Kind switch
 			{
-				ThingAccessKind.Read => "ThingAccessReadBody",
-				ThingAccessKind.Control => "ThingAccessControlBody",
-				_ => "ThingAccessConnectBody"
+				ThingAccessKind.Read => nameof(AppResources.ThingAccessReadBody),
+				ThingAccessKind.Control => nameof(AppResources.ThingAccessControlBody),
+				_ => nameof(AppResources.ThingAccessConnectBody)
 			};
 		}
 
@@ -63,9 +65,9 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		{
 			return Kind switch
 			{
-				ThingAccessKind.Read => "ThingAccessReadDetails",
-				ThingAccessKind.Control => "ThingAccessControlDetails",
-				_ => "ThingAccessConnectDetails"
+				ThingAccessKind.Read => nameof(AppResources.ThingAccessReadDetails),
+				ThingAccessKind.Control => nameof(AppResources.ThingAccessControlDetails),
+				_ => nameof(AppResources.ThingAccessConnectDetails)
 			};
 		}
 
@@ -78,9 +80,9 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		{
 			return Kind switch
 			{
-				ThingAccessKind.Read => "ThingReadings",
-				ThingAccessKind.Control => "ThingControls",
-				_ => "ThingAccessKindConnect"
+				ThingAccessKind.Read => nameof(AppResources.ThingReadings),
+				ThingAccessKind.Control => nameof(AppResources.ThingControls),
+				_ => nameof(AppResources.ThingAccessKindConnect)
 			};
 		}
 
@@ -94,12 +96,12 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		{
 			return Scope switch
 			{
-				ThingAccessScope.Domain => "ThingAccessScopeDomain",
-				ThingAccessScope.Anyone => "ThingAccessScopeAnyone",
-				ThingAccessScope.User => "ThingAccessScopeUser",
-				ThingAccessScope.Service => "ThingAccessScopeService",
-				ThingAccessScope.Device => "ThingAccessScopeDevice",
-				_ => "ThingAccessScopeCaller"
+				ThingAccessScope.Domain => nameof(AppResources.ThingAccessScopeDomain),
+				ThingAccessScope.Anyone => nameof(AppResources.ThingAccessScopeAnyone),
+				ThingAccessScope.User => nameof(AppResources.ThingAccessScopeUser),
+				ThingAccessScope.Service => nameof(AppResources.ThingAccessScopeService),
+				ThingAccessScope.Device => nameof(AppResources.ThingAccessScopeDevice),
+				_ => nameof(AppResources.ThingAccessScopeCaller)
 			};
 		}
 
@@ -113,11 +115,11 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		{
 			return Scope switch
 			{
-				ThingAccessScope.Domain => "ThingAccessSubjectDomain",
-				ThingAccessScope.Anyone => "ThingAccessSubjectAnyone",
-				ThingAccessScope.User => "ThingAccessSubjectUser",
-				ThingAccessScope.Service => "ThingAccessSubjectService",
-				ThingAccessScope.Device => "ThingAccessSubjectDevice",
+				ThingAccessScope.Domain => nameof(AppResources.ThingAccessSubjectDomain),
+				ThingAccessScope.Anyone => nameof(AppResources.ThingAccessSubjectAnyone),
+				ThingAccessScope.User => nameof(AppResources.ThingAccessSubjectUser),
+				ThingAccessScope.Service => nameof(AppResources.ThingAccessSubjectService),
+				ThingAccessScope.Device => nameof(AppResources.ThingAccessSubjectDevice),
 				_ => null
 			};
 		}
@@ -151,8 +153,8 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 			return Count switch
 			{
 				<= 0 => null,
-				1 => "ThingAccessMoreTokensOne",
-				_ => "ThingAccessMoreTokensMany"
+				1 => nameof(AppResources.ThingAccessMoreTokensOne),
+				_ => nameof(AppResources.ThingAccessMoreTokensMany)
 			};
 		}
 
@@ -165,12 +167,12 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		{
 			return Type switch
 			{
-				ThingReadingTypes.Identity => "ThingReadingsIdentity",
-				ThingReadingTypes.Status => "ThingReadingsStatus",
-				ThingReadingTypes.Calculated => "ThingReadingsCalculated",
-				ThingReadingTypes.Peaks => "ThingReadingsPeaks",
-				ThingReadingTypes.History => "ThingReadingsHistory",
-				_ => "ThingReadingsNow"
+				ThingReadingTypes.Identity => nameof(AppResources.ThingReadingsIdentity),
+				ThingReadingTypes.Status => nameof(AppResources.ThingReadingsStatus),
+				ThingReadingTypes.Calculated => nameof(AppResources.ThingReadingsCalculated),
+				ThingReadingTypes.Peaks => nameof(AppResources.ThingReadingsPeaks),
+				ThingReadingTypes.History => nameof(AppResources.ThingReadingsHistory),
+				_ => nameof(AppResources.ThingReadingsNow)
 			};
 		}
 
@@ -184,9 +186,9 @@ namespace NeuroAccessMaui.UI.Pages.Things.ThingAccess
 		{
 			return Day switch
 			{
-				ThingAskedDay.Today => "ThingAccessAskedAt",
-				ThingAskedDay.Yesterday => "ThingAccessAskedYesterday",
-				_ => "ThingAccessAskedOn"
+				ThingAskedDay.Today => nameof(AppResources.ThingAccessAskedAt),
+				ThingAskedDay.Yesterday => nameof(AppResources.ThingAccessAskedYesterday),
+				_ => nameof(AppResources.ThingAccessAskedOn)
 			};
 		}
 

@@ -1,3 +1,5 @@
+using NeuroAccessMaui.Resources.Languages;
+
 namespace NeuroAccessMaui.Services.TravelDocuments
 {
 	/// <summary>
@@ -19,22 +21,22 @@ namespace NeuroAccessMaui.Services.TravelDocuments
 			return FailureCode switch
 			{
 				TravelDocumentFailureCode.NfcNotSupported or
-				TravelDocumentFailureCode.PlatformEntitlementMissing => "KycTravelDocumentFailureNfcNotSupportedTitle",
-				TravelDocumentFailureCode.NfcUnavailable => "KycTravelDocumentFailureNfcUnavailableTitle",
-				TravelDocumentFailureCode.NfcSessionCancelled => "KycTravelDocumentNfcCancelledTitle",
-				TravelDocumentFailureCode.NfcSessionTimedOut => "KycTravelDocumentFailureTimedOutTitle",
-				TravelDocumentFailureCode.NfcMultipleTagsDetected => "KycTravelDocumentFailureMultipleTagsTitle",
-				TravelDocumentFailureCode.NfcUnsupportedTag => "KycTravelDocumentFailureUnsupportedTagTitle",
-				TravelDocumentFailureCode.NfcConnectionLost => "KycTravelDocumentFailureConnectionLostTitle",
-				TravelDocumentFailureCode.ChipAuthenticationFailed => "KycTravelDocumentFailureAuthenticationTitle",
-				TravelDocumentFailureCode.UnsupportedSecurityMethod => "KycTravelDocumentFailureUnsupportedSecurityTitle",
-				TravelDocumentFailureCode.ChipReadFailed => "KycTravelDocumentFailureReadTitle",
-				TravelDocumentFailureCode.ChipNotElectronicTravelDocument => "KycTravelDocumentFailureNotTravelDocumentTitle",
+				TravelDocumentFailureCode.PlatformEntitlementMissing => nameof(AppResources.KycTravelDocumentFailureNfcNotSupportedTitle),
+				TravelDocumentFailureCode.NfcUnavailable => nameof(AppResources.KycTravelDocumentFailureNfcUnavailableTitle),
+				TravelDocumentFailureCode.NfcSessionCancelled => nameof(AppResources.KycTravelDocumentNfcCancelledTitle),
+				TravelDocumentFailureCode.NfcSessionTimedOut => nameof(AppResources.KycTravelDocumentFailureTimedOutTitle),
+				TravelDocumentFailureCode.NfcMultipleTagsDetected => nameof(AppResources.KycTravelDocumentFailureMultipleTagsTitle),
+				TravelDocumentFailureCode.NfcUnsupportedTag => nameof(AppResources.KycTravelDocumentFailureUnsupportedTagTitle),
+				TravelDocumentFailureCode.NfcConnectionLost => nameof(AppResources.KycTravelDocumentFailureConnectionLostTitle),
+				TravelDocumentFailureCode.ChipAuthenticationFailed => nameof(AppResources.KycTravelDocumentFailureAuthenticationTitle),
+				TravelDocumentFailureCode.UnsupportedSecurityMethod => nameof(AppResources.KycTravelDocumentFailureUnsupportedSecurityTitle),
+				TravelDocumentFailureCode.ChipReadFailed => nameof(AppResources.KycTravelDocumentFailureReadTitle),
+				TravelDocumentFailureCode.ChipNotElectronicTravelDocument => nameof(AppResources.KycTravelDocumentFailureNotTravelDocumentTitle),
 				TravelDocumentFailureCode.ChipCertificateInvalid or
-				TravelDocumentFailureCode.ChipDataIntegrityInvalid => "KycTravelDocumentFailureVerificationTitle",
-				TravelDocumentFailureCode.ChipCertificateRevoked => "KycTravelDocumentFailureRevokedTitle",
-				TravelDocumentFailureCode.ChipCertificateUnavailable => "KycTravelDocumentFailureCertificateCheckTitle",
-				_ => "KycTravelDocumentNfcErrorTitle"
+				TravelDocumentFailureCode.ChipDataIntegrityInvalid => nameof(AppResources.KycTravelDocumentFailureVerificationTitle),
+				TravelDocumentFailureCode.ChipCertificateRevoked => nameof(AppResources.KycTravelDocumentFailureRevokedTitle),
+				TravelDocumentFailureCode.ChipCertificateUnavailable => nameof(AppResources.KycTravelDocumentFailureCertificateCheckTitle),
+				_ => nameof(AppResources.KycTravelDocumentNfcErrorTitle)
 			};
 		}
 
@@ -48,22 +50,22 @@ namespace NeuroAccessMaui.Services.TravelDocuments
 			return FailureCode switch
 			{
 				TravelDocumentFailureCode.NfcNotSupported or
-				TravelDocumentFailureCode.PlatformEntitlementMissing => "KycTravelDocumentFailureNfcNotSupportedDescription",
-				TravelDocumentFailureCode.NfcUnavailable => "KycTravelDocumentFailureNfcUnavailableDescription",
-				TravelDocumentFailureCode.NfcSessionCancelled => "KycTravelDocumentNfcCancelledDescription",
-				TravelDocumentFailureCode.NfcSessionTimedOut => "KycTravelDocumentFailureTimedOutDescription",
-				TravelDocumentFailureCode.NfcMultipleTagsDetected => "KycTravelDocumentFailureMultipleTagsDescription",
-				TravelDocumentFailureCode.NfcUnsupportedTag => "KycTravelDocumentFailureUnsupportedTagDescription",
-				TravelDocumentFailureCode.NfcConnectionLost => "KycTravelDocumentFailureConnectionLostDescription",
-				TravelDocumentFailureCode.ChipAuthenticationFailed => "KycTravelDocumentFailureAuthenticationDescription",
-				TravelDocumentFailureCode.UnsupportedSecurityMethod => "KycTravelDocumentFailureUnsupportedSecurityDescription",
-				TravelDocumentFailureCode.ChipReadFailed => "KycTravelDocumentNfcReadFailed",
-				TravelDocumentFailureCode.ChipNotElectronicTravelDocument => "KycTravelDocumentFailureNotTravelDocumentDescription",
-				TravelDocumentFailureCode.ChipCertificateInvalid => "KycTravelDocumentFailureCertificateInvalidDescription",
-				TravelDocumentFailureCode.ChipDataIntegrityInvalid => "KycTravelDocumentFailureDataIntegrityDescription",
-				TravelDocumentFailureCode.ChipCertificateRevoked => "KycTravelDocumentFailureRevokedDescription",
-				TravelDocumentFailureCode.ChipCertificateUnavailable => "KycTravelDocumentFailureCertificateCheckDescription",
-				_ => "KycTravelDocumentNfcFailed"
+				TravelDocumentFailureCode.PlatformEntitlementMissing => nameof(AppResources.KycTravelDocumentFailureNfcNotSupportedDescription),
+				TravelDocumentFailureCode.NfcUnavailable => nameof(AppResources.KycTravelDocumentFailureNfcUnavailableDescription),
+				TravelDocumentFailureCode.NfcSessionCancelled => nameof(AppResources.KycTravelDocumentNfcCancelledDescription),
+				TravelDocumentFailureCode.NfcSessionTimedOut => nameof(AppResources.KycTravelDocumentFailureTimedOutDescription),
+				TravelDocumentFailureCode.NfcMultipleTagsDetected => nameof(AppResources.KycTravelDocumentFailureMultipleTagsDescription),
+				TravelDocumentFailureCode.NfcUnsupportedTag => nameof(AppResources.KycTravelDocumentFailureUnsupportedTagDescription),
+				TravelDocumentFailureCode.NfcConnectionLost => nameof(AppResources.KycTravelDocumentFailureConnectionLostDescription),
+				TravelDocumentFailureCode.ChipAuthenticationFailed => nameof(AppResources.KycTravelDocumentFailureAuthenticationDescription),
+				TravelDocumentFailureCode.UnsupportedSecurityMethod => nameof(AppResources.KycTravelDocumentFailureUnsupportedSecurityDescription),
+				TravelDocumentFailureCode.ChipReadFailed => nameof(AppResources.KycTravelDocumentNfcReadFailed),
+				TravelDocumentFailureCode.ChipNotElectronicTravelDocument => nameof(AppResources.KycTravelDocumentFailureNotTravelDocumentDescription),
+				TravelDocumentFailureCode.ChipCertificateInvalid => nameof(AppResources.KycTravelDocumentFailureCertificateInvalidDescription),
+				TravelDocumentFailureCode.ChipDataIntegrityInvalid => nameof(AppResources.KycTravelDocumentFailureDataIntegrityDescription),
+				TravelDocumentFailureCode.ChipCertificateRevoked => nameof(AppResources.KycTravelDocumentFailureRevokedDescription),
+				TravelDocumentFailureCode.ChipCertificateUnavailable => nameof(AppResources.KycTravelDocumentFailureCertificateCheckDescription),
+				_ => nameof(AppResources.KycTravelDocumentNfcFailed)
 			};
 		}
 
@@ -76,10 +78,10 @@ namespace NeuroAccessMaui.Services.TravelDocuments
 		{
 			return FailureCode switch
 			{
-				TravelDocumentFailureCode.NfcSessionCancelled => "TravelDocumentScan_IosNfcCancelled",
-				TravelDocumentFailureCode.NfcConnectionLost => "TravelDocumentScan_IosNfcConnectionLost",
-				TravelDocumentFailureCode.NfcSessionTimedOut => "TravelDocumentScan_IosNfcTimedOut",
-				_ => "TravelDocumentScan_IosNfcFailed"
+				TravelDocumentFailureCode.NfcSessionCancelled => nameof(AppResources.TravelDocumentScan_IosNfcCancelled),
+				TravelDocumentFailureCode.NfcConnectionLost => nameof(AppResources.TravelDocumentScan_IosNfcConnectionLost),
+				TravelDocumentFailureCode.NfcSessionTimedOut => nameof(AppResources.TravelDocumentScan_IosNfcTimedOut),
+				_ => nameof(AppResources.TravelDocumentScan_IosNfcFailed)
 			};
 		}
 
@@ -133,11 +135,11 @@ namespace NeuroAccessMaui.Services.TravelDocuments
 		{
 			return Action switch
 			{
-				TravelDocumentRecoveryAction.RetryCurrentStep => "KycTravelDocumentRetryNfcButton",
-				TravelDocumentRecoveryAction.RestartFlow => "KycTravelDocumentRescanButton",
-				TravelDocumentRecoveryAction.UseAnotherDocument => "KycTravelDocumentUseAnotherDocumentButton",
-				TravelDocumentRecoveryAction.CloseFlow => "KycTravelDocumentManualFallbackButton",
-				TravelDocumentRecoveryAction.ContactSupport => "Close",
+				TravelDocumentRecoveryAction.RetryCurrentStep => nameof(AppResources.KycTravelDocumentRetryNfcButton),
+				TravelDocumentRecoveryAction.RestartFlow => nameof(AppResources.KycTravelDocumentRescanButton),
+				TravelDocumentRecoveryAction.UseAnotherDocument => nameof(AppResources.KycTravelDocumentUseAnotherDocumentButton),
+				TravelDocumentRecoveryAction.CloseFlow => nameof(AppResources.KycTravelDocumentManualFallbackButton),
+				TravelDocumentRecoveryAction.ContactSupport => nameof(AppResources.Close),
 				_ => string.Empty
 			};
 		}

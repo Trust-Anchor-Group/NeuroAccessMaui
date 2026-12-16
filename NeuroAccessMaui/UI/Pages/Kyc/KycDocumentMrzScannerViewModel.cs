@@ -175,12 +175,12 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// <summary>
 		/// Gets the back action text.
 		/// </summary>
-		public string BackActionText => ServiceRef.Localizer["KycDocumentMrzScannerBackAction"];
+		public string BackActionText => ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerBackAction)];
 
 		/// <summary>
 		/// Gets the scanner title text.
 		/// </summary>
-		public string ScannerTitleText => ServiceRef.Localizer["KycDocumentMrzScannerTitle"];
+		public string ScannerTitleText => ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerTitle)];
 
 		/// <summary>
 		/// Gets or sets the main scanner status text.
@@ -240,7 +240,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// <summary>
 		/// Gets the accessible description of the torch button.
 		/// </summary>
-		public string TorchDescription => ServiceRef.Localizer[this.IsTorchOn ? "QrScannerTorchOff" : "QrScannerTorchOn"];
+		public string TorchDescription => ServiceRef.Localizer[this.IsTorchOn ? nameof(AppResources.QrScannerTorchOff) : nameof(AppResources.QrScannerTorchOn)];
 
 		/// <summary>
 		/// Gets or sets a value indicating whether a blocking validation overlay is visible.
@@ -263,7 +263,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// <summary>
 		/// Gets the blocking validation overlay primary action text.
 		/// </summary>
-		public string ValidationOverlayPrimaryActionText => ServiceRef.Localizer["KycDocumentMrzScannerAnotherDocumentAction"];
+		public string ValidationOverlayPrimaryActionText => ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerAnotherDocumentAction)];
 
 		/// <summary>
 		/// Gets the blocking validation overlay secondary action text.
@@ -544,8 +544,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				{
 					this.SetScannerHint(
 						ScannerHintKey.FindMrz,
-						ServiceRef.Localizer["KycDocumentMrzScannerFindMrzStatus"],
-						ServiceRef.Localizer["KycDocumentMrzScannerFindMrzDetail"],
+						ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerFindMrzStatus)],
+						ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerFindMrzDetail)],
 						ScannerHintPriority.Guidance,
 						MinimumGuidanceHintDuration);
 					return;
@@ -607,8 +607,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				{
 					this.SetScannerHint(
 						ScannerHintKey.FindMrz,
-						ServiceRef.Localizer["KycDocumentMrzScannerFindMrzStatus"],
-						ServiceRef.Localizer["KycDocumentMrzScannerFindMrzDetail"],
+						ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerFindMrzStatus)],
+						ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerFindMrzDetail)],
 						ScannerHintPriority.Guidance,
 						MinimumGuidanceHintDuration);
 					return;
@@ -853,8 +853,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				this.WriteScannerValidationDiagnostics(Frame, ValidationOutcome, true);
 				this.readConsensus.Reset();
 				this.ShowValidationOverlay(
-					ServiceRef.Localizer["KycDocumentMrzScannerExpiredStatus"],
-					ServiceRef.Localizer["KycDocumentMrzScannerExpiredDetail"]);
+					ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerExpiredStatus)],
+					ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerExpiredDetail)]);
 				return;
 			}
 
@@ -867,8 +867,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				if (ShouldShowUnsupportedOverlay)
 				{
 					this.ShowValidationOverlay(
-						ServiceRef.Localizer["KycDocumentMrzScannerUnsupportedStatus"],
-						ServiceRef.Localizer["KycDocumentMrzScannerUnsupportedDetail"]);
+						ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerUnsupportedStatus)],
+						ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerUnsupportedDetail)]);
 					return;
 				}
 
@@ -929,11 +929,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 
 		private async Task ShowCaptureSuccessAsync()
 		{
-			string Status = ServiceRef.Localizer["KycDocumentMrzScannerSuccessStatus"];
+			string Status = ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerSuccessStatus)];
 			this.SetScannerHint(
 				ScannerHintKey.Success,
 				Status,
-				ServiceRef.Localizer["KycDocumentMrzScannerSuccessDetail"],
+				ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerSuccessDetail)],
 				ScannerHintPriority.Success,
 				SuccessConfirmationDuration,
 				true);
@@ -1152,7 +1152,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				{
 					ServiceRef.LogService.LogWarning(
 						"OCR debug artifact upload slot request failed.",
-						new KeyValuePair<string, object?>("Error", Slot.ErrorText));
+						new KeyValuePair<string, object?>(nameof(AppResources.Error), Slot.ErrorText));
 					return;
 				}
 
@@ -1216,8 +1216,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		{
 			this.SetScannerHint(
 				ScannerHintKey.Initial,
-				ServiceRef.Localizer["KycDocumentMrzScannerInitialStatus"],
-				ServiceRef.Localizer["KycDocumentMrzScannerInitialDetail"],
+				ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerInitialStatus)],
+				ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerInitialDetail)],
 				ScannerHintPriority.Guidance,
 				MinimumGuidanceHintDuration);
 		}
@@ -1356,16 +1356,16 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			{
 				case MrzCaptureGuidanceState.ReduceGlare:
 					HintKey = ScannerHintKey.ReduceGlare;
-					Status = ServiceRef.Localizer["KycDocumentMrzScannerGlareStatus"];
-					Detail = ServiceRef.Localizer["KycDocumentMrzScannerGlareDetail"];
+					Status = ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerGlareStatus)];
+					Detail = ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerGlareDetail)];
 					Priority = ScannerHintPriority.ImportantGuidance;
 					MinimumVisibleDuration = MinimumImportantGuidanceHintDuration;
 					break;
 
 				case MrzCaptureGuidanceState.MoveCloser:
 					HintKey = ScannerHintKey.MoveCloser;
-					Status = ServiceRef.Localizer["KycDocumentMrzScannerMoveCloserStatus"];
-					Detail = ServiceRef.Localizer["KycDocumentMrzScannerMoveCloserDetail"];
+					Status = ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerMoveCloserStatus)];
+					Detail = ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerMoveCloserDetail)];
 					Priority = ScannerHintPriority.ImportantGuidance;
 					MinimumVisibleDuration = MinimumImportantGuidanceHintDuration;
 					break;
@@ -1378,23 +1378,23 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 						DateTimeOffset.UtcNow - this.scanStartedAt >= HelpHintDelay)
 					{
 						HintKey = ScannerHintKey.Help;
-						Status = ServiceRef.Localizer["KycDocumentMrzScannerHelpStatus"];
-						Detail = ServiceRef.Localizer["KycDocumentMrzScannerHelpDetail"];
+						Status = ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerHelpStatus)];
+						Detail = ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerHelpDetail)];
 						Priority = ScannerHintPriority.ImportantGuidance;
 						MinimumVisibleDuration = MinimumImportantGuidanceHintDuration;
 					}
 					else
 					{
 						HintKey = ScannerHintKey.FindMrz;
-						Status = ServiceRef.Localizer["KycDocumentMrzScannerFindMrzStatus"];
-						Detail = ServiceRef.Localizer["KycDocumentMrzScannerFindMrzDetail"];
+						Status = ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerFindMrzStatus)];
+						Detail = ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerFindMrzDetail)];
 					}
 					break;
 
 				case MrzCaptureGuidanceState.HoldSteady:
 					HintKey = ScannerHintKey.HoldStill;
-					Status = ServiceRef.Localizer["KycDocumentMrzScannerConfirmingStatus"];
-					Detail = ServiceRef.Localizer["KycDocumentMrzScannerOneMoreDetail"];
+					Status = ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerConfirmingStatus)];
+					Detail = ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerOneMoreDetail)];
 					Priority = ScannerHintPriority.Progress;
 					MinimumVisibleDuration = MinimumProgressHintDuration;
 					break;
@@ -1402,16 +1402,16 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				case MrzCaptureGuidanceState.Capturing:
 				case MrzCaptureGuidanceState.Review:
 					HintKey = ScannerHintKey.Reading;
-					Status = ServiceRef.Localizer["KycDocumentMrzScannerConfirmingStatus"];
-					Detail = ServiceRef.Localizer["KycDocumentMrzScannerKeepStillDetail"];
+					Status = ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerConfirmingStatus)];
+					Detail = ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerKeepStillDetail)];
 					Priority = ScannerHintPriority.Progress;
 					MinimumVisibleDuration = MinimumProgressHintDuration;
 					break;
 
 				default:
 					HintKey = ScannerHintKey.FindMrz;
-					Status = ServiceRef.Localizer["KycDocumentMrzScannerFindMrzStatus"];
-					Detail = ServiceRef.Localizer["KycDocumentMrzScannerFindMrzDetail"];
+					Status = ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerFindMrzStatus)];
+					Detail = ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerFindMrzDetail)];
 					break;
 			}
 
@@ -1422,8 +1422,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		{
 			this.SetScannerHint(
 				ScannerHintKey.TransientFailure,
-				ServiceRef.Localizer["KycDocumentMrzScannerTryAgainStatus"],
-				ServiceRef.Localizer["KycDocumentMrzScannerTryAgainDetail"],
+				ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerTryAgainStatus)],
+				ServiceRef.Localizer[nameof(AppResources.KycDocumentMrzScannerTryAgainDetail)],
 				ScannerHintPriority.ImportantGuidance,
 				MinimumTransientFailureHintDuration);
 		}
@@ -1709,7 +1709,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		{
 			return this.preferredDocumentKindHint switch
 			{
-				OcrDocumentKindHint.Passport => "Passport",
+				OcrDocumentKindHint.Passport => nameof(AppResources.Passport),
 				OcrDocumentKindHint.IdentityCard => "IdentityCard",
 				_ => "Unknown"
 			};

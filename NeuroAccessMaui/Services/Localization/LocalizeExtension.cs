@@ -77,7 +77,7 @@ namespace NeuroAccessMaui.Services.Localization
 			{
 				ReportMissingString(this.Path, ResourcesType);
 				return new Binding(
-					"Localizer[STRINGNOTDEFINED]",
+					$"Localizer[{nameof(AppResources.STRINGNOTDEFINED)}]",
 					this.Mode,
 					this.Converter,
 					this.ConverterParameter,

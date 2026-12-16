@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services.Identity;
 using NeuroAccessMaui.Services.Identity.Card;
 using NeuroAccessMaui.Services.Kyc;
@@ -38,12 +39,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// the row ends in "and more", without a count.
 		/// </summary>
 		public const int MaxSummaryNames = 3;
-
-		/// <summary>
-		/// The name of the text that ends a list of details that goes on, with the names as {0}, such as "Name, birth date,
-		/// passport and more".
-		/// </summary>
-		private const string andMoreKey = "KycConfirmedAndMore";
 
 		/// <summary>
 		/// Gets how many people have confirmed the application shown. The profile counts confirmations only for the
@@ -328,7 +323,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			if (Kept.Count <= MaxSummaryNames)
 				return KycApplicationNews.JoinAnd(Kept, Localize);
 
-			return Localize(andMoreKey, [string.Join(", ", Kept.Take(MaxSummaryNames))]);
+			return Localize(nameof(AppResources.KycConfirmedAndMore), [string.Join(", ", Kept.Take(MaxSummaryNames))]);
 		}
 
 		/// <summary>

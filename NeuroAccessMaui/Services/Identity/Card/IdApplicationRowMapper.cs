@@ -1,3 +1,5 @@
+using NeuroAccessMaui.Resources.Languages;
+
 namespace NeuroAccessMaui.Services.Identity.Card
 {
 	/// <summary>
@@ -22,32 +24,32 @@ namespace NeuroAccessMaui.Services.Identity.Card
 		/// <summary>
 		/// The name of the text for an application the provider checks: "Being checked".
 		/// </summary>
-		public const string CheckingKey = "HomeApplicationRowChecking";
+		public const string CheckingKey = nameof(AppResources.HomeApplicationRowChecking);
 
 		/// <summary>
 		/// The name of the text for an application a person reviews: "In review".
 		/// </summary>
-		public const string InReviewKey = "HomeApplicationRowInReview";
+		public const string InReviewKey = nameof(AppResources.HomeApplicationRowInReview);
 
 		/// <summary>
 		/// The name of the text for an application that needs changes: "Needs changes".
 		/// </summary>
-		public const string NeedsChangesKey = "IdCardChipNeedsChanges";
+		public const string NeedsChangesKey = nameof(AppResources.IdCardChipNeedsChanges);
 
 		/// <summary>
 		/// The name of the text for an application that was not approved: "Not approved".
 		/// </summary>
-		public const string NotApprovedKey = "HomeApplicationRowNotApproved";
+		public const string NotApprovedKey = nameof(AppResources.HomeApplicationRowNotApproved);
 
 		/// <summary>
 		/// The name of the text for an application that ran out of time: "Ran out of time".
 		/// </summary>
-		public const string RanOutOfTimeKey = "HomeApplicationRowRanOutOfTime";
+		public const string RanOutOfTimeKey = nameof(AppResources.HomeApplicationRowRanOutOfTime);
 
 		/// <summary>
 		/// The name of the text for an application whose Personal ID is being made: "Almost ready".
 		/// </summary>
-		public const string FinishingKey = "HomeApplicationRowFinishing";
+		public const string FinishingKey = nameof(AppResources.HomeApplicationRowFinishing);
 
 		/// <summary>
 		/// Decides the row's state.

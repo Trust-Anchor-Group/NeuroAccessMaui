@@ -7,6 +7,7 @@
     <ProjectReference Include="../NeuroAccessMaui.Testing/NeuroAccessMaui.Testing.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="../../NeuroAccessMaui/Resources/Languages/AppResources.Designer.cs" Link="Localization/Sources/AppResources.Designer.cs" />
     <None Include="../../NeuroAccessMaui/Resources/Languages/AppResources*.resx" Link="LocalizationSources/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>

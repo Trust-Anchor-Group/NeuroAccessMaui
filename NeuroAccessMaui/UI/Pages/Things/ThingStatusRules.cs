@@ -1,3 +1,4 @@
+using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.UI.Controls.Kit;
 
 namespace NeuroAccessMaui.UI.Pages.Things
@@ -42,10 +43,10 @@ namespace NeuroAccessMaui.UI.Pages.Things
 		{
 			return Status switch
 			{
-				ThingStatus.Online => "ChatOnline",
-				ThingStatus.Offline => "Offline",
-				ThingStatus.WaitingForOwner => "ThingStatusWaiting",
-				_ => "ThingStatusNotConnected"
+				ThingStatus.Online => nameof(AppResources.ChatOnline),
+				ThingStatus.Offline => nameof(AppResources.Offline),
+				ThingStatus.WaitingForOwner => nameof(AppResources.ThingStatusWaiting),
+				_ => nameof(AppResources.ThingStatusNotConnected)
 			};
 		}
 

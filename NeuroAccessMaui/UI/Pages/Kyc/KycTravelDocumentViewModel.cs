@@ -73,7 +73,6 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 	/// </summary>
 	public partial class KycTravelDocumentViewModel : BaseViewModel, IDisposable
 	{
-		private const string mrzGuideTitleResourceKey = "KycTravelDocumentMrzGuideTitle";
 		private static readonly TimeSpan placementHelpDelay = TimeSpan.FromSeconds(12);
 		private static readonly TimeSpan failureHapticInterval = TimeSpan.FromMilliseconds(140);
 		private static readonly string[] presentationPropertyNames =
@@ -244,7 +243,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// <summary>
 		/// Gets the headline of the guide, which names a scanning problem when there is one.
 		/// </summary>
-		public string MrzGuideTitleText => ServiceRef.Localizer[this.mrzGuideTitleKey ?? mrzGuideTitleResourceKey];
+		public string MrzGuideTitleText => ServiceRef.Localizer[this.mrzGuideTitleKey ?? nameof(AppResources.KycTravelDocumentMrzGuideTitle)];
 
 		/// <summary>
 		/// Gets a value indicating whether a neutral notice, such as a cancelled scan, is shown in the guide.
@@ -411,13 +410,13 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// </summary>
 		public string NfcHeadlineText => ServiceRef.Localizer[this.ScanVisualState switch
 		{
-			NfcScanVisualState.Preparing => "KycTravelDocumentNfcPreparingTitle",
-			NfcScanVisualState.Reading => "KycTravelDocumentNfcReadingTitle",
-			NfcScanVisualState.Success => "KycTravelDocumentSuccessTitle",
+			NfcScanVisualState.Preparing => nameof(AppResources.KycTravelDocumentNfcPreparingTitle),
+			NfcScanVisualState.Reading => nameof(AppResources.KycTravelDocumentNfcReadingTitle),
+			NfcScanVisualState.Success => nameof(AppResources.KycTravelDocumentSuccessTitle),
 			NfcScanVisualState.Failure => TravelDocumentPresentationMapper.GetHeadlineResourceKey(
 				this.CurrentFailure?.FailureCode ?? TravelDocumentFailureCode.Unknown),
-			NfcScanVisualState.Paused when this.IsScanCancelled => "KycTravelDocumentNfcCancelledTitle",
-			_ => "KycTravelDocumentNfcStepTitle"
+			NfcScanVisualState.Paused when this.IsScanCancelled => nameof(AppResources.KycTravelDocumentNfcCancelledTitle),
+			_ => nameof(AppResources.KycTravelDocumentNfcStepTitle)
 		}];
 
 		/// <summary>
@@ -429,8 +428,8 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		/// Gets the placement tip, which expands with document-specific help after searching for a while.
 		/// </summary>
 		public string PlacementTipText => ServiceRef.Localizer[!this.IsPlacementHelpExpanded
-			? "KycTravelDocumentNfcStepDescription"
-			: this.IsPassportDocument ? "KycTravelDocumentNfcHelpPassport" : "KycTravelDocumentNfcHelpIdCard"];
+			? nameof(AppResources.KycTravelDocumentNfcStepDescription)
+			: this.IsPassportDocument ? nameof(AppResources.KycTravelDocumentNfcHelpPassport) : nameof(AppResources.KycTravelDocumentNfcHelpIdCard)];
 
 		partial void OnFlowStateChanged(KycTravelDocumentFlowState value) => this.NotifyPresentationChanged();
 
@@ -694,16 +693,16 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			{
 				case KycDocumentMrzScannerOutcome.Cancelled:
 					if (!WasOnChipStep)
-						await this.ShowMrzGuideNoticeAsync("KycTravelDocumentNfcCancelledTitle", "KycTravelDocumentNfcCancelledDescription", false);
+						await this.ShowMrzGuideNoticeAsync(nameof(AppResources.KycTravelDocumentNfcCancelledTitle), nameof(AppResources.KycTravelDocumentNfcCancelledDescription), false);
 					break;
 
 				case KycDocumentMrzScannerOutcome.CameraPermissionDenied:
 					// The scanner already explained the permission in an alert, so the guide only says how to fix it.
-					await this.ShowMrzGuideNoticeAsync("KycDocumentScanCameraPermissionTitle", "KycTravelDocumentCameraPermissionDescription", true);
+					await this.ShowMrzGuideNoticeAsync(nameof(AppResources.KycDocumentScanCameraPermissionTitle), nameof(AppResources.KycTravelDocumentCameraPermissionDescription), true);
 					break;
 
 				default:
-					await this.ShowMrzGuideNoticeAsync("KycTravelDocumentMrzScanFailedTitle", "KycTravelDocumentMrzScanFailedDescription", true);
+					await this.ShowMrzGuideNoticeAsync(nameof(AppResources.KycTravelDocumentMrzScanFailedTitle), nameof(AppResources.KycTravelDocumentMrzScanFailedDescription), true);
 					break;
 			}
 		}
@@ -753,7 +752,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			if (Evidence is null)
 			{
 				this.LogFlowEvent("ScanMrzEvidenceCreationFailed");
-				await this.ShowMrzGuideNoticeAsync(null, "KycTravelDocumentInvalidMrz", true);
+				await this.ShowMrzGuideNoticeAsync(null, nameof(AppResources.KycTravelDocumentInvalidMrz), true);
 				return;
 			}
 
@@ -777,7 +776,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				return;
 			}
 
-			await this.SetStatusAsync("KycTravelDocumentSaved", false, false, false, KycTravelDocumentFlowState.MrzCaptured);
+			await this.SetStatusAsync(nameof(AppResources.KycTravelDocumentSaved), false, false, false, KycTravelDocumentFlowState.MrzCaptured);
 			await this.StartNfcReadoutFromEvidenceAsync(Evidence);
 		}
 
@@ -834,11 +833,11 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			if (Evidence is null)
 			{
 				this.LogFlowEvent("StartNfcEvidenceMissing");
-				await this.ShowMrzGuideNoticeAsync(null, "KycTravelDocumentInvalidMrz", true);
+				await this.ShowMrzGuideNoticeAsync(null, nameof(AppResources.KycTravelDocumentInvalidMrz), true);
 				return;
 			}
 
-			await this.SetStatusAsync("KycTravelDocumentNfcPreparing", true, false, false, KycTravelDocumentFlowState.MrzCaptured);
+			await this.SetStatusAsync(nameof(AppResources.KycTravelDocumentNfcPreparing), true, false, false, KycTravelDocumentFlowState.MrzCaptured);
 			try
 			{
 				Evidence = await this.BindReservedPreviewIdentityAsync(Evidence, CancellationToken.None);
@@ -847,14 +846,14 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			{
 				ServiceRef.LogService.LogException(Ex,
 					new KeyValuePair<string, object?>("Operation", "KYC.PreviewReservation"));
-				await this.SetStatusAsync("KycTravelDocumentNfcReservationFailed", false, true, false, KycTravelDocumentFlowState.Error);
+				await this.SetStatusAsync(nameof(AppResources.KycTravelDocumentNfcReservationFailed), false, true, false, KycTravelDocumentFlowState.Error);
 				return;
 			}
 			if (Evidence is null || string.IsNullOrWhiteSpace(Evidence.ApplicationIdentityId))
 			{
 				this.LogFlowEvent("StartNfcReservationMissing");
 				await this.ForgetReservedPreviewIdentityAsync("NfcReservationMissingForgotten");
-				await this.SetStatusAsync("KycTravelDocumentNfcReservationFailed", false, true, false, KycTravelDocumentFlowState.Error);
+				await this.SetStatusAsync(nameof(AppResources.KycTravelDocumentNfcReservationFailed), false, true, false, KycTravelDocumentFlowState.Error);
 				return;
 			}
 
@@ -881,14 +880,14 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			try
 			{
 				if (PreviousSessionId.HasValue)
-					await this.StopNativeNfcSessionAsync(PreviousSessionId.Value, ServiceRef.Localizer["TravelDocumentScan_IosNfcRetrying"]);
+					await this.StopNativeNfcSessionAsync(PreviousSessionId.Value, ServiceRef.Localizer[nameof(AppResources.TravelDocumentScan_IosNfcRetrying)]);
 
 				FlowCancellationToken.ThrowIfCancellationRequested();
 				if (!this.IsActiveSession(SessionId, Evidence.ApplicationIdentityId))
 					return;
 
 				string PlacementResourceKey = Evidence.DocumentInformation.DocumentType?.StartsWith("P", StringComparison.OrdinalIgnoreCase) == true
-					? "KycTravelDocumentNfcReadyPassport" : "KycTravelDocumentNfcReadyIdCard";
+					? nameof(AppResources.KycTravelDocumentNfcReadyPassport) : nameof(AppResources.KycTravelDocumentNfcReadyIdCard);
 				await this.SetStatusAsync(PlacementResourceKey, true, false, false, KycTravelDocumentFlowState.NfcReady, SessionId);
 				FlowCancellationToken.ThrowIfCancellationRequested();
 				_ = this.ExpandPlacementHelpAfterDelayAsync(SessionId, FlowCancellationToken);
@@ -902,7 +901,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 						CancellationToken),
 					PollingPreference,
 					ServiceRef.Localizer[Evidence.DocumentInformation.DocumentType?.StartsWith("P", StringComparison.OrdinalIgnoreCase) == true
-						? "TravelDocumentScan_IosNfcIntroPassport" : "TravelDocumentScan_IosNfcIntroIdCard"],
+						? nameof(AppResources.TravelDocumentScan_IosNfcIntroPassport) : nameof(AppResources.TravelDocumentScan_IosNfcIntroIdCard)],
 					FlowCancellationToken);
 				this.LogFlowEvent(
 					"StartNfcSessionStarted",
@@ -1105,14 +1104,14 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 					this.TrackTerminalNfcSession(SessionId, "Succeeded", string.Empty);
 					if (await this.DiscardReadoutIfReservationIsStaleAsync(FlowCancellationToken))
 					{
-						await this.SetStatusAsync("KycTravelDocumentNfcReadAgain", false, false, false, KycTravelDocumentFlowState.MrzCaptured, SessionId);
-						Announce(ServiceRef.Localizer["KycTravelDocumentNfcReadAgain"]);
+						await this.SetStatusAsync(nameof(AppResources.KycTravelDocumentNfcReadAgain), false, false, false, KycTravelDocumentFlowState.MrzCaptured, SessionId);
+						Announce(ServiceRef.Localizer[nameof(AppResources.KycTravelDocumentNfcReadAgain)]);
 						await this.CompleteNfcSessionAsync(SessionId, null);
 						return;
 					}
 
-					await this.UpdateNativeNfcAlertAsync(SessionId, "TravelDocumentScan_IosNfcSuccess");
-					await this.SetStatusAsync("KycTravelDocumentNfcSuccess", true, false, true, KycTravelDocumentFlowState.Success, SessionId);
+					await this.UpdateNativeNfcAlertAsync(SessionId, nameof(AppResources.TravelDocumentScan_IosNfcSuccess));
+					await this.SetStatusAsync(nameof(AppResources.KycTravelDocumentNfcSuccess), true, false, true, KycTravelDocumentFlowState.Success, SessionId);
 					await this.ProvideOutcomeFeedbackAsync(true);
 					await this.CompleteNfcSessionAsync(SessionId, null);
 				}
@@ -1191,10 +1190,10 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		{
 			string NativeResourceKey = State switch
 			{
-				TravelDocumentsState.Detected => "TravelDocumentScan_IosNfcDetected",
-				TravelDocumentsState.ValidatingCertificate => "TravelDocumentScan_IosNfcCheckingSecurity",
-				TravelDocumentsState.Idle => "TravelDocumentScan_IosNfcCheckingDocument",
-				_ => "TravelDocumentScan_IosNfcReading"
+				TravelDocumentsState.Detected => nameof(AppResources.TravelDocumentScan_IosNfcDetected),
+				TravelDocumentsState.ValidatingCertificate => nameof(AppResources.TravelDocumentScan_IosNfcCheckingSecurity),
+				TravelDocumentsState.Idle => nameof(AppResources.TravelDocumentScan_IosNfcCheckingDocument),
+				_ => nameof(AppResources.TravelDocumentScan_IosNfcReading)
 			};
 			await MainThread.InvokeOnMainThreadAsync(async () =>
 			{
@@ -1209,7 +1208,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 				if (IsFirstDetection)
 				{
 					PerformHaptic(HapticFeedbackType.Click);
-					Announce(ServiceRef.Localizer["KycTravelDocumentNfcDetected"]);
+					Announce(ServiceRef.Localizer[nameof(AppResources.KycTravelDocumentNfcDetected)]);
 				}
 
 				// Chip events arrive for every data chunk; only push the native sheet when its message changes.
@@ -1224,13 +1223,13 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		private static string ResolveChipProgressResourceKey(TravelDocumentsState State, TravelDocumentReadStage Stage)
 		{
 			if (State == TravelDocumentsState.ValidatingCertificate)
-				return "KycTravelDocumentNfcCheckingSecurity";
+				return nameof(AppResources.KycTravelDocumentNfcCheckingSecurity);
 
 			return Stage switch
 			{
-				TravelDocumentReadStage.Detect or TravelDocumentReadStage.Secure => "KycTravelDocumentNfcSecuring",
-				TravelDocumentReadStage.Verify => "KycTravelDocumentNfcCheckingDocument",
-				_ => "KycTravelDocumentNfcReading"
+				TravelDocumentReadStage.Detect or TravelDocumentReadStage.Secure => nameof(AppResources.KycTravelDocumentNfcSecuring),
+				TravelDocumentReadStage.Verify => nameof(AppResources.KycTravelDocumentNfcCheckingDocument),
+				_ => nameof(AppResources.KycTravelDocumentNfcReading)
 			};
 		}
 
@@ -1925,7 +1924,7 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 			try
 			{
 				this.CancelAndDisposeActiveSessionCancellation();
-				await this.StopNativeNfcSessionAsync(SessionId.Value, ServiceRef.Localizer["TravelDocumentScan_IosNfcCancelled"]);
+				await this.StopNativeNfcSessionAsync(SessionId.Value, ServiceRef.Localizer[nameof(AppResources.TravelDocumentScan_IosNfcCancelled)]);
 				if (string.IsNullOrWhiteSpace(this.reference?.NfcReadoutXml))
 					await this.ForgetReservedPreviewIdentityAsync("StoppedNfcSessionReservationForgotten");
 			}
@@ -2118,13 +2117,13 @@ namespace NeuroAccessMaui.UI.Pages.Kyc
 		private string ResolveInitialStatusText(bool HasInsufficientSavedMrz)
 		{
 			if (!string.IsNullOrWhiteSpace(this.reference?.NfcReadoutXml))
-				return ServiceRef.Localizer["KycTravelDocumentReadoutReady"];
+				return ServiceRef.Localizer[nameof(AppResources.KycTravelDocumentReadoutReady)];
 
 			if (HasInsufficientSavedMrz)
-				return ServiceRef.Localizer["KycTravelDocumentInvalidMrz"];
+				return ServiceRef.Localizer[nameof(AppResources.KycTravelDocumentInvalidMrz)];
 
 			if (this.readChip && this.reference?.HasFullTravelDocumentMrz == true)
-				return ServiceRef.Localizer["KycTravelDocumentSaved"];
+				return ServiceRef.Localizer[nameof(AppResources.KycTravelDocumentSaved)];
 
 			return string.Empty;
 		}

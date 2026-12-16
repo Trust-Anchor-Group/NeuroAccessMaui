@@ -118,7 +118,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.NfcTester
 			await base.OnAppearingAsync();
 			if (!this.nfcIsoDepSessionService.IsPlatformSupported)
 			{
-				this.StatusText = ServiceRef.Localizer["NfcTesterUnavailable"];
+				this.StatusText = ServiceRef.Localizer[nameof(AppResources.NfcTesterUnavailable)];
 				this.FlowState = NfcTesterFlowState.Error;
 			}
 		}
@@ -150,7 +150,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.NfcTester
 		{
 			if (!this.nfcIsoDepSessionService.IsPlatformSupported)
 			{
-				this.StatusText = ServiceRef.Localizer["NfcTesterUnavailable"];
+				this.StatusText = ServiceRef.Localizer[nameof(AppResources.NfcTesterUnavailable)];
 				this.FlowState = NfcTesterFlowState.Error;
 				return;
 			}
@@ -200,7 +200,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.NfcTester
 			this.activeSessionId = SessionId;
 			this.activeSessionCancellationTokenSource = new CancellationTokenSource();
 			this.IsNfcBusy = true;
-			this.StatusText = ServiceRef.Localizer["NfcTesterReady"];
+			this.StatusText = ServiceRef.Localizer[nameof(AppResources.NfcTesterReady)];
 			this.FlowState = NfcTesterFlowState.NfcReady;
 
 			try
@@ -210,7 +210,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.NfcTester
 					(IsoDepInterface, CancellationToken) => this.ReadDocumentAsync(SessionId, IsoDepInterface, CancellationToken),
 					(Failure, CancellationToken) => this.HandleNfcFailureAsync(SessionId, Failure, CancellationToken),
 					NfcIsoDepPollingPreference.Auto,
-					ServiceRef.Localizer["NfcTesterReady"],
+					ServiceRef.Localizer[nameof(AppResources.NfcTesterReady)],
 					CancellationToken.None);
 			}
 			catch (Exception Ex)
@@ -250,7 +250,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.NfcTester
 				this.temporaryShareFilePath = FilePath;
 				await Share.Default.RequestAsync(new ShareFileRequest
 				{
-					Title = ServiceRef.Localizer["NfcTesterShareButton"],
+					Title = ServiceRef.Localizer[nameof(AppResources.NfcTesterShareButton)],
 					File = new ShareFile(FilePath, "application/xml")
 				});
 			}
@@ -275,13 +275,13 @@ namespace NeuroAccessMaui.UI.Pages.Main.NfcTester
 
 			try
 			{
-				await this.nfcIsoDepSessionService.UpdateSessionAlertAsync(SessionId, ServiceRef.Localizer["NfcTesterReading"], ReadCancellationToken);
+				await this.nfcIsoDepSessionService.UpdateSessionAlertAsync(SessionId, ServiceRef.Localizer[nameof(AppResources.NfcTesterReading)], ReadCancellationToken);
 				await MainThread.InvokeOnMainThreadAsync(() =>
 				{
 					if (!this.IsActiveSession(SessionId))
 						return;
 
-					this.StatusText = ServiceRef.Localizer["NfcTesterReading"];
+					this.StatusText = ServiceRef.Localizer[nameof(AppResources.NfcTesterReading)];
 					this.FlowState = NfcTesterFlowState.NfcReading;
 				});
 
@@ -299,13 +299,13 @@ namespace NeuroAccessMaui.UI.Pages.Main.NfcTester
 			catch (OperationCanceledException) when (ReadCancellationToken.IsCancellationRequested)
 			{
 				if (this.IsActiveSession(SessionId))
-					await this.ApplyFailureAsync(SessionId, ServiceRef.Localizer["KycTravelDocumentNfcCancelled"]);
+					await this.ApplyFailureAsync(SessionId, ServiceRef.Localizer[nameof(AppResources.KycTravelDocumentNfcCancelled)]);
 			}
 			catch (Exception Ex)
 			{
 				ServiceRef.LogService.LogException(Ex);
 				if (this.IsActiveSession(SessionId))
-					await this.ApplyFailureAsync(SessionId, ServiceRef.Localizer["KycTravelDocumentNfcFailed"]);
+					await this.ApplyFailureAsync(SessionId, ServiceRef.Localizer[nameof(AppResources.KycTravelDocumentNfcFailed)]);
 			}
 			finally
 			{
@@ -328,7 +328,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.NfcTester
 			this.PopulateResultItems(Result.CertificateData, Result.DocumentData);
 
 			this.StatusText = Result.IsSuccess
-				? ServiceRef.Localizer["NfcTesterSuccess"]
+				? ServiceRef.Localizer[nameof(AppResources.NfcTesterSuccess)]
 				: this.ResolveReadoutFailureMessage(Result.Status);
 			this.FlowState = Result.IsSuccess ? NfcTesterFlowState.Result : NfcTesterFlowState.Error;
 		}
@@ -349,13 +349,13 @@ namespace NeuroAccessMaui.UI.Pages.Main.NfcTester
 		private void PopulateResultItems(TravelDocumentCertificateData CertificateData, TravelDocumentData? Data)
 		{
 			this.ResultItems.Clear();
-			this.AddResult("NfcTesterCertificateStatus", this.GetCertificateStatusText(CertificateData.Status));
+			this.AddResult(nameof(AppResources.NfcTesterCertificateStatus), this.GetCertificateStatusText(CertificateData.Status));
 			this.AddResult(null, this.GetCertificateReasonText(CertificateData.Reason));
-			this.AddResult("NfcTesterCertificateSubject", CertificateData.Subject);
-			this.AddResult("NfcTesterCertificateIssuer", CertificateData.Issuer);
-			this.AddResult("NfcTesterCertificateSerialNumber", CertificateData.SerialNumber);
-			this.AddResult("NfcTesterCertificateValidFrom", this.FormatCertificateDate(CertificateData.NotBefore));
-			this.AddResult("NfcTesterCertificateValidUntil", this.FormatCertificateDate(CertificateData.NotAfter));
+			this.AddResult(nameof(AppResources.NfcTesterCertificateSubject), CertificateData.Subject);
+			this.AddResult(nameof(AppResources.NfcTesterCertificateIssuer), CertificateData.Issuer);
+			this.AddResult(nameof(AppResources.NfcTesterCertificateSerialNumber), CertificateData.SerialNumber);
+			this.AddResult(nameof(AppResources.NfcTesterCertificateValidFrom), this.FormatCertificateDate(CertificateData.NotBefore));
+			this.AddResult(nameof(AppResources.NfcTesterCertificateValidUntil), this.FormatCertificateDate(CertificateData.NotAfter));
 
 			if (Data is not null)
 				this.AddDocumentResultItems(Data);
@@ -365,37 +365,37 @@ namespace NeuroAccessMaui.UI.Pages.Main.NfcTester
 
 		private void AddDocumentResultItems(TravelDocumentData Data)
 		{
-			this.AddResult("NfcTesterDocumentType", Data.DocumentType);
-			this.AddResult("NfcTesterIssuingState", Data.IssuingState);
-			this.AddResult("NfcTesterDocumentNumber", Data.DocumentNumber);
-			this.AddResult("NfcTesterLastNames", Data.PrimaryIdentifier);
-			this.AddResult("NfcTesterFirstNames", Data.SecondaryIdentifier);
-			this.AddResult("NfcTesterNationality", Data.Nationality);
-			this.AddResult("NfcTesterDateOfBirth", Data.AdditionalDateOfBirth ?? Data.DateOfBirth);
-			this.AddResult("NfcTesterGender", Data.Gender);
-			this.AddResult("NfcTesterExpiryDate", Data.ExpiryDate);
-			this.AddResult("NfcTesterOptionalData", Data.OptionalData);
-			this.AddResult("NfcTesterFullName", Data.FullName);
-			this.AddResult("NfcTesterOtherNames", Data.OtherNames);
-			this.AddResult("NfcTesterPersonalNumber", Data.PersonalNumber);
-			this.AddResult("NfcTesterPlaceOfBirth", Data.PlaceOfBirth);
-			this.AddResult("NfcTesterPermanentAddress", Data.PermanentAddress);
-			this.AddResult("NfcTesterTelephone", Data.Telephone);
-			this.AddResult("NfcTesterProfession", Data.Profession);
-			this.AddResult("NfcTesterPersonalTitle", Data.Title);
-			this.AddResult("NfcTesterPersonalSummary", Data.PersonalSummary);
-			this.AddResult("NfcTesterOtherNumbers", Data.OtherNumbers);
-			this.AddResult("NfcTesterCustodyInformation", Data.CustodyInformation);
+			this.AddResult(nameof(AppResources.NfcTesterDocumentType), Data.DocumentType);
+			this.AddResult(nameof(AppResources.NfcTesterIssuingState), Data.IssuingState);
+			this.AddResult(nameof(AppResources.NfcTesterDocumentNumber), Data.DocumentNumber);
+			this.AddResult(nameof(AppResources.NfcTesterLastNames), Data.PrimaryIdentifier);
+			this.AddResult(nameof(AppResources.NfcTesterFirstNames), Data.SecondaryIdentifier);
+			this.AddResult(nameof(AppResources.NfcTesterNationality), Data.Nationality);
+			this.AddResult(nameof(AppResources.NfcTesterDateOfBirth), Data.AdditionalDateOfBirth ?? Data.DateOfBirth);
+			this.AddResult(nameof(AppResources.NfcTesterGender), Data.Gender);
+			this.AddResult(nameof(AppResources.NfcTesterExpiryDate), Data.ExpiryDate);
+			this.AddResult(nameof(AppResources.NfcTesterOptionalData), Data.OptionalData);
+			this.AddResult(nameof(AppResources.NfcTesterFullName), Data.FullName);
+			this.AddResult(nameof(AppResources.NfcTesterOtherNames), Data.OtherNames);
+			this.AddResult(nameof(AppResources.NfcTesterPersonalNumber), Data.PersonalNumber);
+			this.AddResult(nameof(AppResources.NfcTesterPlaceOfBirth), Data.PlaceOfBirth);
+			this.AddResult(nameof(AppResources.NfcTesterPermanentAddress), Data.PermanentAddress);
+			this.AddResult(nameof(AppResources.NfcTesterTelephone), Data.Telephone);
+			this.AddResult(nameof(AppResources.NfcTesterProfession), Data.Profession);
+			this.AddResult(nameof(AppResources.NfcTesterPersonalTitle), Data.Title);
+			this.AddResult(nameof(AppResources.NfcTesterPersonalSummary), Data.PersonalSummary);
+			this.AddResult(nameof(AppResources.NfcTesterOtherNumbers), Data.OtherNumbers);
+			this.AddResult(nameof(AppResources.NfcTesterCustodyInformation), Data.CustodyInformation);
 		}
 
 		private string GetCertificateStatusText(TravelDocumentCertificateValidationStatus Status)
 		{
 			string ResourceKey = Status switch
 			{
-				TravelDocumentCertificateValidationStatus.Valid => "NfcTesterCertificateStatusValid",
-				TravelDocumentCertificateValidationStatus.Invalid => "NfcTesterCertificateStatusInvalid",
-				TravelDocumentCertificateValidationStatus.Incomplete => "NfcTesterCertificateStatusIncomplete",
-				_ => "NfcTesterCertificateStatusNotVerified"
+				TravelDocumentCertificateValidationStatus.Valid => nameof(AppResources.NfcTesterCertificateStatusValid),
+				TravelDocumentCertificateValidationStatus.Invalid => nameof(AppResources.NfcTesterCertificateStatusInvalid),
+				TravelDocumentCertificateValidationStatus.Incomplete => nameof(AppResources.NfcTesterCertificateStatusIncomplete),
+				_ => nameof(AppResources.NfcTesterCertificateStatusNotVerified)
 			};
 
 			return ServiceRef.Localizer[ResourceKey];
@@ -444,7 +444,7 @@ namespace NeuroAccessMaui.UI.Pages.Main.NfcTester
 			Guid? SessionId = this.activeSessionId;
 			this.activeSessionId = null;
 			if (SessionId.HasValue)
-				await this.CloseNativeNfcSessionAsync(SessionId.Value, ServiceRef.Localizer["TravelDocumentScan_IosNfcCancelled"]);
+				await this.CloseNativeNfcSessionAsync(SessionId.Value, ServiceRef.Localizer[nameof(AppResources.TravelDocumentScan_IosNfcCancelled)]);
 		}
 
 		private async Task CloseNativeNfcSessionAsync(Guid SessionId, string? ErrorMessage)
@@ -565,9 +565,9 @@ namespace NeuroAccessMaui.UI.Pages.Main.NfcTester
 			{
 				TravelDocumentReadoutStatus.AuthenticationFailed => ServiceRef.Localizer[nameof(AppResources.KycTravelDocumentNfcAuthenticationFailed)],
 				TravelDocumentReadoutStatus.ReadFailed => ServiceRef.Localizer[nameof(AppResources.KycTravelDocumentNfcReadFailed)],
-				TravelDocumentReadoutStatus.ConnectionLost => ServiceRef.Localizer["KycTravelDocumentNfcConnectionLost"],
-				TravelDocumentReadoutStatus.TimedOut => ServiceRef.Localizer["KycTravelDocumentNfcTimedOut"],
-				_ => ServiceRef.Localizer["NfcTesterPartialResult"]
+				TravelDocumentReadoutStatus.ConnectionLost => ServiceRef.Localizer[nameof(AppResources.KycTravelDocumentNfcConnectionLost)],
+				TravelDocumentReadoutStatus.TimedOut => ServiceRef.Localizer[nameof(AppResources.KycTravelDocumentNfcTimedOut)],
+				_ => ServiceRef.Localizer[nameof(AppResources.NfcTesterPartialResult)]
 			};
 		}
 
@@ -575,14 +575,14 @@ namespace NeuroAccessMaui.UI.Pages.Main.NfcTester
 		{
 			return Failure.FailureCode switch
 			{
-				NfcIsoDepSessionFailureCode.NotSupported => ServiceRef.Localizer["NfcTesterUnavailable"],
-				NfcIsoDepSessionFailureCode.Unavailable => ServiceRef.Localizer["NfcTesterUnavailable"],
+				NfcIsoDepSessionFailureCode.NotSupported => ServiceRef.Localizer[nameof(AppResources.NfcTesterUnavailable)],
+				NfcIsoDepSessionFailureCode.Unavailable => ServiceRef.Localizer[nameof(AppResources.NfcTesterUnavailable)],
 				NfcIsoDepSessionFailureCode.Cancelled => ServiceRef.Localizer[nameof(AppResources.KycTravelDocumentNfcCancelled)],
 				NfcIsoDepSessionFailureCode.TimedOut => ServiceRef.Localizer[nameof(AppResources.KycTravelDocumentNfcTimedOut)],
 				NfcIsoDepSessionFailureCode.MultipleTagsDetected => ServiceRef.Localizer[nameof(AppResources.KycTravelDocumentNfcMultipleTags)],
 				NfcIsoDepSessionFailureCode.UnsupportedTag => ServiceRef.Localizer[nameof(AppResources.KycTravelDocumentNfcUnsupportedTag)],
 				NfcIsoDepSessionFailureCode.ConnectionLost => ServiceRef.Localizer[nameof(AppResources.KycTravelDocumentNfcConnectionLost)],
-				NfcIsoDepSessionFailureCode.EntitlementMissing => ServiceRef.Localizer["NfcTesterUnavailable"],
+				NfcIsoDepSessionFailureCode.EntitlementMissing => ServiceRef.Localizer[nameof(AppResources.NfcTesterUnavailable)],
 				_ => ServiceRef.Localizer[nameof(AppResources.KycTravelDocumentNfcFailed)]
 			};
 		}

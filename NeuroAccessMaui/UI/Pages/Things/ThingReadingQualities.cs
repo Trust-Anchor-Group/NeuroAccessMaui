@@ -1,3 +1,4 @@
+using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.UI.Controls.Kit;
 
 namespace NeuroAccessMaui.UI.Pages.Things
@@ -48,10 +49,10 @@ namespace NeuroAccessMaui.UI.Pages.Things
 		{
 			return Quality switch
 			{
-				ThingReadingQuality.Estimated => "ThingReadingEstimated",
-				ThingReadingQuality.Missing => "ThingReadingMissing",
-				ThingReadingQuality.Warning => "ThingReadingWarning",
-				ThingReadingQuality.Error => "ThingReadingError",
+				ThingReadingQuality.Estimated => nameof(AppResources.ThingReadingEstimated),
+				ThingReadingQuality.Missing => nameof(AppResources.ThingReadingMissing),
+				ThingReadingQuality.Warning => nameof(AppResources.ThingReadingWarning),
+				ThingReadingQuality.Error => nameof(AppResources.ThingReadingError),
 				_ => null
 			};
 		}

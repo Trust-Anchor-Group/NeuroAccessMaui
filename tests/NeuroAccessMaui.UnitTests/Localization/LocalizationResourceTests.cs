@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using NeuroAccessMaui.Resources.Languages;
 
 namespace NeuroAccessMaui.UnitTests.Localization;
 
@@ -92,6 +93,18 @@ public sealed class LocalizationResourceTests
 	{
 		Assert.ThrowsExactly<AssertFailedException>(() => new AppTranslations("unsupported"));
 		Assert.ThrowsExactly<InvalidDataException>(() => new AppTranslations("en")["__missing_test_key__"]);
+	}
+
+	/// <summary>Checks that nameof references and the English resource file expose the same keys.</summary>
+	[TestMethod]
+	public void Test_05_MatchAppResourcesPropertiesToEnglishKeys()
+	{
+		string[] Properties = typeof(AppResources).GetProperties()
+			.Where(Property => Property.PropertyType == typeof(string))
+			.Select(Property => Property.Name)
+			.ToArray();
+
+		CollectionAssert.AreEquivalent(ReadResources("en").Keys.ToArray(), Properties);
 	}
 
 	private static Dictionary<string, string> ReadResources(string Code)

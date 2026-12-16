@@ -1,4 +1,5 @@
 using System.Globalization;
+using NeuroAccessMaui.Resources.Languages;
 
 namespace NeuroAccessMaui.Services.Kyc
 {
@@ -18,8 +19,8 @@ namespace NeuroAccessMaui.Services.Kyc
 			ArgumentNullException.ThrowIfNull(Localize);
 
 			return string.IsNullOrWhiteSpace(Reason)
-				? Localize("IdCardNeedsChangesBody", [])
-				: Localize("IdCardNeedsChangesReason", [Reason.Trim()]);
+				? Localize(nameof(AppResources.IdCardNeedsChangesBody), [])
+				: Localize(nameof(AppResources.IdCardNeedsChangesReason), [Reason.Trim()]);
 		}
 
 		/// <summary>
@@ -55,7 +56,7 @@ namespace NeuroAccessMaui.Services.Kyc
 			{
 				0 => string.Empty,
 				1 => Kept[0],
-				_ => Localize("HomeApplicationAnd", [string.Join(", ", Kept.Take(Kept.Count - 1)), Kept[^1]])
+				_ => Localize(nameof(AppResources.HomeApplicationAnd), [string.Join(", ", Kept.Take(Kept.Count - 1)), Kept[^1]])
 			};
 		}
 

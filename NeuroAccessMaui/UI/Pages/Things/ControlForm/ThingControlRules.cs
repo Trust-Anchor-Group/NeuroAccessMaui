@@ -1,4 +1,5 @@
 using System.Xml;
+using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.UI.Pages.Forms;
 
 namespace NeuroAccessMaui.UI.Pages.Things.ControlForm
@@ -62,7 +63,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ControlForm
 				return new ThingControlOutcome
 				{
 					Kind = ThingControlOutcomeKind.Forbidden,
-					TitleKey = "ThingControlForbidden",
+					TitleKey = nameof(AppResources.ThingControlForbidden),
 					SentCount = SentVars.Count
 				};
 			}
@@ -72,7 +73,7 @@ namespace NeuroAccessMaui.UI.Pages.Things.ControlForm
 				return new ThingControlOutcome
 				{
 					Kind = ThingControlOutcomeKind.OutOfDate,
-					TextKey = "ThingControlOutOfDate",
+					TextKey = nameof(AppResources.ThingControlOutOfDate),
 					SentCount = SentVars.Count
 				};
 			}
@@ -85,8 +86,8 @@ namespace NeuroAccessMaui.UI.Pages.Things.ControlForm
 				return new ThingControlOutcome
 				{
 					Kind = ThingControlOutcomeKind.NotAccepted,
-					TextKey = "ThingControlMayBeApplied",
-					FieldErrorKey = "ThingControlValueRefused",
+					TextKey = nameof(AppResources.ThingControlMayBeApplied),
+					FieldErrorKey = nameof(AppResources.ThingControlValueRefused),
 					FieldErrorVars = RefusedFields(Reply.ParamErrors, SentVars),
 					SentCount = SentVars.Count
 				};
@@ -95,8 +96,8 @@ namespace NeuroAccessMaui.UI.Pages.Things.ControlForm
 			return new ThingControlOutcome
 			{
 				Kind = ThingControlOutcomeKind.Failed,
-				TitleKey = "ThingControlFailed",
-				TextKey = "ThingControlMayBeApplied",
+				TitleKey = nameof(AppResources.ThingControlFailed),
+				TextKey = nameof(AppResources.ThingControlMayBeApplied),
 				SentCount = SentVars.Count,
 				OffersRetry = true
 			};
@@ -320,8 +321,8 @@ namespace NeuroAccessMaui.UI.Pages.Things.ControlForm
 			return new ThingControlOutcome
 			{
 				Kind = ThingControlOutcomeKind.Partial,
-				TitleKey = Applied > 0 ? "ThingControlSomeApplied" : "ThingControlNoneApplied",
-				TextKey = "ThingControlNotAllowed",
+				TitleKey = Applied > 0 ? nameof(AppResources.ThingControlSomeApplied) : nameof(AppResources.ThingControlNoneApplied),
+				TextKey = nameof(AppResources.ThingControlNotAllowed),
 				RefusedVars = Refused,
 				SentCount = SentVars.Count,
 				AppliedCount = Applied
@@ -338,8 +339,8 @@ namespace NeuroAccessMaui.UI.Pages.Things.ControlForm
 			return new ThingControlOutcome
 			{
 				Kind = ThingControlOutcomeKind.Unreachable,
-				TitleKey = "ThingControlUnreachable",
-				TextKey = "ThingControlChangesKept",
+				TitleKey = nameof(AppResources.ThingControlUnreachable),
+				TextKey = nameof(AppResources.ThingControlChangesKept),
 				SentCount = SentCount,
 				OffersRetry = true
 			};

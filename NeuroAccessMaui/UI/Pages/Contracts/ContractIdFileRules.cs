@@ -1,3 +1,5 @@
+using NeuroAccessMaui.Resources.Languages;
+
 namespace NeuroAccessMaui.UI.Pages.Contracts
 {
 	/// <summary>
@@ -82,13 +84,13 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 
 			return Base.ToUpperInvariant() switch
 			{
-				"PROFILEPHOTO" => "Attachment_ProfilePhoto",
-				"PASSPORT" => "Attachment_Passport",
-				"IDCARDFRONT" => "Attachment_IdCardFront",
-				"IDCARDBACK" => "Attachment_IdCardBack",
-				"DRIVERLICENSEFRONT" => "Attachment_DriverLicenseFront",
-				"DRIVERLICENSEBACK" => "Attachment_DriverLicenseBack",
-				"ORGAOA" => "Attachment_ArticleOfAssociation",
+				"PROFILEPHOTO" => nameof(AppResources.Attachment_ProfilePhoto),
+				"PASSPORT" => nameof(AppResources.Attachment_Passport),
+				"IDCARDFRONT" => nameof(AppResources.Attachment_IdCardFront),
+				"IDCARDBACK" => nameof(AppResources.Attachment_IdCardBack),
+				"DRIVERLICENSEFRONT" => nameof(AppResources.Attachment_DriverLicenseFront),
+				"DRIVERLICENSEBACK" => nameof(AppResources.Attachment_DriverLicenseBack),
+				"ORGAOA" => nameof(AppResources.Attachment_ArticleOfAssociation),
 				_ => null
 			};
 		}

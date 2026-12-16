@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services.Kyc;
 
 namespace NeuroAccessMaui.UI.Pages.Contracts
@@ -162,21 +163,21 @@ namespace NeuroAccessMaui.UI.Pages.Contracts
 
 			string? Key = Name switch
 			{
-				"FULLNAME" => "Name",
-				"JID" => "ContactChatAddress",
-				"FULLADDR" => "Address",
-				"FULLORGADDR" => "OrgAddress",
-				"ORGNAME" => "OrgName",
-				"ORGNR" => "OrgNumber",
-				"ORGDEPT" => "OrgDepartment",
-				"ORGROLE" => "OrgRole",
-				"ORGADDR" => "OrgAddress",
-				"ORGADDR2" => "OrgAddress2",
-				"ORGAREA" => "OrgArea",
-				"ORGCITY" => "OrgCity",
-				"ORGZIP" => "OrgZipCode",
-				"ORGREGION" => "OrgRegion",
-				"ORGCOUNTRY" => "OrgCountry",
+				"FULLNAME" => nameof(AppResources.Name),
+				"JID" => nameof(AppResources.ContactChatAddress),
+				"FULLADDR" => nameof(AppResources.Address),
+				"FULLORGADDR" => nameof(AppResources.OrgAddress),
+				"ORGNAME" => nameof(AppResources.OrgName),
+				"ORGNR" => nameof(AppResources.OrgNumber),
+				"ORGDEPT" => nameof(AppResources.OrgDepartment),
+				"ORGROLE" => nameof(AppResources.OrgRole),
+				"ORGADDR" => nameof(AppResources.OrgAddress),
+				"ORGADDR2" => nameof(AppResources.OrgAddress2),
+				"ORGAREA" => nameof(AppResources.OrgArea),
+				"ORGCITY" => nameof(AppResources.OrgCity),
+				"ORGZIP" => nameof(AppResources.OrgZipCode),
+				"ORGREGION" => nameof(AppResources.OrgRegion),
+				"ORGCOUNTRY" => nameof(AppResources.OrgCountry),
 				_ => null
 			};
 

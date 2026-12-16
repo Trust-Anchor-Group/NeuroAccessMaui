@@ -1,4 +1,5 @@
 using System.Text;
+using NeuroAccessMaui.Resources.Languages;
 
 namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 {
@@ -52,10 +53,10 @@ namespace NeuroAccessMaui.UI.Pages.Things.ViewThing
 		{
 			return Condition switch
 			{
-				"not-allowed" => "ThingReleaseFailedUnreachable",
-				"item-not-found" => "ThingReleaseFailedNotFound",
-				null or "recipient-unavailable" => "ThingReleaseNotConfirmed",
-				_ => "ThingReleaseFailed"
+				"not-allowed" => nameof(AppResources.ThingReleaseFailedUnreachable),
+				"item-not-found" => nameof(AppResources.ThingReleaseFailedNotFound),
+				null or "recipient-unavailable" => nameof(AppResources.ThingReleaseNotConfirmed),
+				_ => nameof(AppResources.ThingReleaseFailed)
 			};
 		}
 

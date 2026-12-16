@@ -1,3 +1,4 @@
+using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.Services.Localization;
 
 namespace NeuroAccessMaui.UI.Pages.Main.Settings
@@ -16,18 +17,18 @@ namespace NeuroAccessMaui.UI.Pages.Main.Settings
 		/// </summary>
 		private static readonly Dictionary<string, string> nameKeys = new(StringComparer.OrdinalIgnoreCase)
 		{
-			["en"] = "LanguageNameEnglish",
-			["sv"] = "LanguageNameSwedish",
-			["es"] = "LanguageNameSpanish",
-			["fr"] = "LanguageNameFrench",
-			["de"] = "LanguageNameGerman",
-			["da"] = "LanguageNameDanish",
-			["no"] = "LanguageNameNorwegian",
-			["fi"] = "LanguageNameFinnish",
-			["sr"] = "LanguageNameSerbian",
-			["pt"] = "LanguageNamePortuguese",
-			["ro"] = "LanguageNameRomanian",
-			["ru"] = "LanguageNameRussian"
+			["en"] = nameof(AppResources.LanguageNameEnglish),
+			["sv"] = nameof(AppResources.LanguageNameSwedish),
+			["es"] = nameof(AppResources.LanguageNameSpanish),
+			["fr"] = nameof(AppResources.LanguageNameFrench),
+			["de"] = nameof(AppResources.LanguageNameGerman),
+			["da"] = nameof(AppResources.LanguageNameDanish),
+			["no"] = nameof(AppResources.LanguageNameNorwegian),
+			["fi"] = nameof(AppResources.LanguageNameFinnish),
+			["sr"] = nameof(AppResources.LanguageNameSerbian),
+			["pt"] = nameof(AppResources.LanguageNamePortuguese),
+			["ro"] = nameof(AppResources.LanguageNameRomanian),
+			["ru"] = nameof(AppResources.LanguageNameRussian)
 		};
 
 		/// <summary>

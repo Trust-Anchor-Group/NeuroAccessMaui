@@ -1,3 +1,4 @@
+using NeuroAccessMaui.Resources.Languages;
 using NeuroAccessMaui.UI.Controls.Kit;
 
 namespace NeuroAccessMaui.Services.Kyc
@@ -47,7 +48,7 @@ namespace NeuroAccessMaui.Services.Kyc
 		/// The name of the text that says a step for screen readers, with the step as {0}, the number of steps as {1} and the
 		/// step's name as {2}, such as "Step 3 of 4: In review".
 		/// </summary>
-		public const string SpokenStepKey = "ContractStepOf";
+		public const string SpokenStepKey = nameof(AppResources.ContractStepOf);
 
 		/// <summary>
 		/// Gets if an application in a phase is sent and not finished, so its step bar shows.
@@ -107,10 +108,10 @@ namespace NeuroAccessMaui.Services.Kyc
 		{
 			return Step switch
 			{
-				SentStep => "KycTimelineSent",
-				AutomaticCheckStep => "KycProgressAutomaticCheck",
-				InReviewStep => "IdCardChipWaitingConfirmation",
-				ReadyStep => "KycProgressReady",
+				SentStep => nameof(AppResources.KycTimelineSent),
+				AutomaticCheckStep => nameof(AppResources.KycProgressAutomaticCheck),
+				InReviewStep => nameof(AppResources.IdCardChipWaitingConfirmation),
+				ReadyStep => nameof(AppResources.KycProgressReady),
 				_ => throw new ArgumentOutOfRangeException(nameof(Step), Step, "There is no such step.")
 			};
 		}
@@ -126,7 +127,7 @@ namespace NeuroAccessMaui.Services.Kyc
 			if (Phase == KycApplicationPhase.None)
 				return null;
 
-			return Phase == KycApplicationPhase.NeedsChanges ? "IdCardChipNeedsChanges" : StepNameKey(StepOf(Phase));
+			return Phase == KycApplicationPhase.NeedsChanges ? nameof(AppResources.IdCardChipNeedsChanges) : StepNameKey(StepOf(Phase));
 		}
 
 		/// <summary>

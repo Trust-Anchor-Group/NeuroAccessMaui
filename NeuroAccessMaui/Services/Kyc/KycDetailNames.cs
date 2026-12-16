@@ -1,3 +1,5 @@
+using NeuroAccessMaui.Resources.Languages;
+
 namespace NeuroAccessMaui.Services.Kyc
 {
 	/// <summary>
@@ -22,27 +24,27 @@ namespace NeuroAccessMaui.Services.Kyc
 
 			return Mapping.Trim().ToUpperInvariant() switch
 			{
-				"FIRST" => "FirstName",
-				"MIDDLE" => "MiddleNames",
-				"LAST" => "LastNames",
-				"BDATE" => "BirthDate",
-				"AGEABOVE" => "AgeAbove",
-				"PNR" => "PersonalNumber",
-				"NATIONALITY" => "Nationality",
-				"GENDER" => "Gender",
-				"PHONE" => "PhoneNr",
-				"EMAIL" => "EMail",
-				"ADDR" => "Address",
-				"ADDR2" => "Address2",
-				"ZIP" => "ZipCode",
-				"AREA" => "Area",
-				"CITY" => "City",
-				"REGION" => "Region",
-				"COUNTRY" => "Country",
-				"PROFILEPHOTO" => "Attachment_ProfilePhoto",
-				"PASSPORT" => "Attachment_Passport",
-				"IDCARDFRONT" => "Attachment_IdCardFront",
-				"IDCARDBACK" => "Attachment_IdCardBack",
+				"FIRST" => nameof(AppResources.FirstName),
+				"MIDDLE" => nameof(AppResources.MiddleNames),
+				"LAST" => nameof(AppResources.LastNames),
+				"BDATE" => nameof(AppResources.BirthDate),
+				"AGEABOVE" => nameof(AppResources.AgeAbove),
+				"PNR" => nameof(AppResources.PersonalNumber),
+				"NATIONALITY" => nameof(AppResources.Nationality),
+				"GENDER" => nameof(AppResources.Gender),
+				"PHONE" => nameof(AppResources.PhoneNr),
+				"EMAIL" => nameof(AppResources.EMail),
+				"ADDR" => nameof(AppResources.Address),
+				"ADDR2" => nameof(AppResources.Address2),
+				"ZIP" => nameof(AppResources.ZipCode),
+				"AREA" => nameof(AppResources.Area),
+				"CITY" => nameof(AppResources.City),
+				"REGION" => nameof(AppResources.Region),
+				"COUNTRY" => nameof(AppResources.Country),
+				"PROFILEPHOTO" => nameof(AppResources.Attachment_ProfilePhoto),
+				"PASSPORT" => nameof(AppResources.Attachment_Passport),
+				"IDCARDFRONT" => nameof(AppResources.Attachment_IdCardFront),
+				"IDCARDBACK" => nameof(AppResources.Attachment_IdCardBack),
 				_ => null
 			};
 		}
