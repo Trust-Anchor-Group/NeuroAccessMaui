@@ -1,5 +1,4 @@
-﻿using System.Collections.ObjectModel;
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -32,15 +31,12 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.SellEDaler
 	/// less the payment codes the user made that wait to be picked up, since the server still counts their money in the
 	/// balance. The server tells the app no fees, limits or payout times.
 	/// </remarks>
-	public partial class SellEDalerViewModel : XmppViewModel
+	public partial class SellEDalerViewModel : PaymentServicesViewModel
 	{
 		private readonly IAuthenticationService authenticationService = ServiceRef.Provider.GetRequiredService<IAuthenticationService>();
 		private Balance? balance;
 		private decimal pendingAmount;
 		private string? pendingCurrency;
-		private bool isLoading;
-		private bool hasLoaded;
-		private bool hasFailed;
 
 		/// <summary>
 		/// Creates the view model of Cash out.
@@ -98,31 +94,6 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.SellEDaler
 		/// </summary>
 		[ObservableProperty]
 		private string? failedText;
-
-		/// <summary>
-		/// Why payment services can't be used, when the user's ID or account is the reason, or null.
-		/// </summary>
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(ShowsAccessProblem))]
-		[NotifyPropertyChangedFor(nameof(ShowsGetId))]
-		[NotifyPropertyChangedFor(nameof(GetIdText))]
-		[NotifyPropertyChangedFor(nameof(ShowsFailed))]
-		[NotifyPropertyChangedFor(nameof(ShowsCashOutButton))]
-		[NotifyCanExecuteChangedFor(nameof(CashOutCommand))]
-		private string? accessProblemText;
-
-		/// <summary>
-		/// If getting an ID solves the access problem.
-		/// </summary>
-		[ObservableProperty]
-		[NotifyPropertyChangedFor(nameof(ShowsGetId))]
-		[NotifyPropertyChangedFor(nameof(GetIdText))]
-		private bool accessProblemNeedsId;
-
-		/// <summary>
-		/// The payment services that can cash out the wallet.
-		/// </summary>
-		public ObservableCollection<PaymentServiceItem> Services { get; } = [];
 
 		/// <summary>
 		/// The wallet's currency.
@@ -241,21 +212,6 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.SellEDaler
 		public bool IsFailed => this.Step == TransferStep.Failed;
 
 		/// <summary>
-		/// If the page shows that payment services can't be used, because of the user's ID or account.
-		/// </summary>
-		public bool ShowsAccessProblem => this.AccessProblemText is not null;
-
-		/// <summary>
-		/// If the page offers to get an ID.
-		/// </summary>
-		public bool ShowsGetId => this.ShowsAccessProblem && this.AccessProblemNeedsId;
-
-		/// <summary>
-		/// The text of the action that opens where the user gets an ID, or null when an ID doesn't help.
-		/// </summary>
-		public string? GetIdText => this.ShowsGetId ? ServiceRef.Localizer[nameof(AppResources.ScanGetId)].Value : null;
-
-		/// <summary>
 		/// If the main button is shown: while entering the amount, with a payment service to pay out with.
 		/// </summary>
 		public bool ShowsCashOutButton => this.IsEntering && this.ShowsServices && !this.ShowsAccessProblem;
@@ -266,59 +222,18 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.SellEDaler
 		public bool CanCashOut => this.Step == TransferStep.Entering && this.IsConnected && this.AmountCheck.IsValid &&
 			this.SelectedService is not null && !this.ShowsAccessProblem;
 
-		/// <summary>
-		/// What the list of payment services shows.
-		/// </summary>
-		public WalletLoadState ServicesState => WalletLoadStates.Evaluate(this.isLoading, this.hasLoaded, this.hasFailed, this.IsConnected,
-			this.Services.Count);
-
-		/// <summary>
-		/// If the page shows that the payment services are loading.
-		/// </summary>
-		public bool ShowsLoading => this.ServicesState == WalletLoadState.Loading;
-
-		/// <summary>
-		/// If the page shows the amount and the payment service.
-		/// </summary>
-		public bool ShowsServices => this.ServicesState == WalletLoadState.Loaded;
-
-		/// <summary>
-		/// If the page shows that no payment service can cash out the wallet.
-		/// </summary>
-		public bool ShowsEmpty => this.ServicesState == WalletLoadState.Empty;
-
-		/// <summary>
-		/// If the page shows that the payment services couldn't be loaded.
-		/// </summary>
-		public bool ShowsFailed => this.ServicesState == WalletLoadState.Failed && !this.ShowsAccessProblem;
-
-		/// <summary>
-		/// If the page shows that the phone is offline.
-		/// </summary>
-		public bool ShowsOffline => this.ServicesState == WalletLoadState.Offline;
-
 		#endregion
-
-		/// <inheritdoc/>
-		public override async Task OnInitializeAsync()
-		{
-			await base.OnInitializeAsync();
-			this.Load();
-		}
 
 		/// <inheritdoc/>
 		protected override void OnPropertyChanged(PropertyChangedEventArgs Args)
 		{
 			base.OnPropertyChanged(Args);
 
-			if (Args.PropertyName == nameof(this.IsConnected))
-			{
-				this.NotifyState();
-				this.CashOutCommand.NotifyCanExecuteChanged();
+			if (Args.PropertyName is nameof(this.ShowsServices) or nameof(this.AccessProblemText))
+				this.OnPropertyChanged(nameof(this.ShowsCashOutButton));
 
-				if (this.IsConnected && this.hasFailed && !this.isLoading)
-					this.Load();
-			}
+			if (Args.PropertyName is nameof(this.IsConnected) or nameof(this.AccessProblemText))
+				this.CashOutCommand.NotifyCanExecuteChanged();
 		}
 
 		#region Commands
@@ -429,32 +344,6 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.SellEDaler
 			{
 				ServiceRef.LogService.LogException(Ex);
 				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletServiceNotChangedTitle)]);
-			}
-		}
-
-		/// <summary>
-		/// Loads the payment services again, after it failed.
-		/// </summary>
-		[RelayCommand]
-		private void Reload()
-		{
-			this.Load();
-		}
-
-		/// <summary>
-		/// Opens where the user gets, renews or follows their ID, when payment services need one.
-		/// </summary>
-		[RelayCommand]
-		private async Task GetIdAsync()
-		{
-			try
-			{
-				await ServiceRef.IdentityApplicationGateService.OpenIdApplicationAsync();
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-				await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletIdNotOpenedTitle)]);
 			}
 		}
 
@@ -630,78 +519,29 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.SellEDaler
 				base.SetValue(PropertyName, Value);
 		}
 
-		/// <summary>
-		/// Loads the balance, the payment codes waiting to be picked up, and the payment services.
-		/// </summary>
-		private void Load()
+		/// <inheritdoc/>
+		protected override async Task LoadServicesAsync()
 		{
-			this.isLoading = true;
-			this.NotifyState();
+			Balance Balance = await ServiceRef.XmppService.GetEDalerBalance();
+			(decimal _, string PendingCurrency, EDaler.PendingPayment[] Payments) = await ServiceRef.XmppService.GetPendingEDalerPayments();
+			decimal PendingAmount = WaitingTotal(Payments, Balance.Currency);
+			ISellEDalerServiceProvider[] Providers = await ServiceRef.XmppService.GetServiceProvidersForSellingEDalerAsync();
 
-			_ = this.LoadAsync();
-		}
-
-		/// <summary>
-		/// Loads the balance, the payment codes and the payment services from the server, shows them, and picks the first
-		/// service.
-		/// </summary>
-		private async Task LoadAsync()
-		{
-			try
+			await MainThread.InvokeOnMainThreadAsync(() =>
 			{
-				if (!await ServiceRef.XmppService.WaitForConnectedState(Constants.Timeouts.XmppConnect))
-					throw new TimeoutException();
+				this.balance = Balance;
+				this.pendingAmount = PendingAmount;
+				this.pendingCurrency = PendingCurrency;
+				this.AccessProblemText = null;
+				this.Services.Clear();
 
-				Balance Balance = await ServiceRef.XmppService.GetEDalerBalance();
-				(decimal _, string PendingCurrency, EDaler.PendingPayment[] Payments) = await ServiceRef.XmppService.GetPendingEDalerPayments();
-				decimal PendingAmount = WaitingTotal(Payments, Balance.Currency);
-				ISellEDalerServiceProvider[] Providers = await ServiceRef.XmppService.GetServiceProvidersForSellingEDalerAsync();
+				foreach (ISellEDalerServiceProvider Provider in Providers)
+					this.Services.Add(new PaymentServiceItem(Provider, Provider.SellEDalerTemplateContractId));
 
-				await MainThread.InvokeOnMainThreadAsync(() =>
-				{
-					this.balance = Balance;
-					this.pendingAmount = PendingAmount;
-					this.pendingCurrency = PendingCurrency;
-					this.AccessProblemText = null;
-					this.Services.Clear();
+				this.SelectedService = this.Services.FirstOrDefault();
 
-					foreach (ISellEDalerServiceProvider Provider in Providers)
-						this.Services.Add(new PaymentServiceItem(Provider, Provider.SellEDalerTemplateContractId));
-
-					this.SelectedService = this.Services.FirstOrDefault();
-					this.isLoading = false;
-					this.hasLoaded = true;
-					this.hasFailed = false;
-
-					this.NotifyAmounts();
-					this.NotifyState();
-				});
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex);
-
-				// The user's ID or account is shown as its own state, and an unknown reason as an error message. A timeout
-				// while offline shows as offline.
-				PaymentProblem Problem = WalletTexts.ProblemOf(Ex, PaymentContext.Service);
-				bool AccessProblem = PaymentProblems.IsAccessProblem(Problem);
-
-				await MainThread.InvokeOnMainThreadAsync(() =>
-				{
-					if (AccessProblem)
-					{
-						this.AccessProblemNeedsId = PaymentProblems.NeedsId(Problem);
-						this.AccessProblemText = WalletTexts.Problem(Problem);
-					}
-
-					this.isLoading = false;
-					this.hasFailed = true;
-					this.NotifyState();
-				});
-
-				if (!AccessProblem && Ex is not TimeoutException)
-					await ServiceRef.AlertService.ShowExceptionAsync(Ex, ServiceRef.Localizer[nameof(AppResources.AlertWalletServicesNotLoadedTitle)]);
-			}
+				this.NotifyAmounts();
+			});
 		}
 
 		/// <summary>
@@ -721,20 +561,6 @@ namespace NeuroAccessMaui.UI.Pages.Wallet.SellEDaler
 			this.OnPropertyChanged(nameof(this.HasAmountProblem));
 			this.OnPropertyChanged(nameof(this.CashOutText));
 			this.CashOutCommand.NotifyCanExecuteChanged();
-		}
-
-		/// <summary>
-		/// Tells the page that the state of the list of payment services may have changed.
-		/// </summary>
-		private void NotifyState()
-		{
-			this.OnPropertyChanged(nameof(this.ServicesState));
-			this.OnPropertyChanged(nameof(this.ShowsLoading));
-			this.OnPropertyChanged(nameof(this.ShowsServices));
-			this.OnPropertyChanged(nameof(this.ShowsEmpty));
-			this.OnPropertyChanged(nameof(this.ShowsFailed));
-			this.OnPropertyChanged(nameof(this.ShowsOffline));
-			this.OnPropertyChanged(nameof(this.ShowsCashOutButton));
 		}
 
 		#endregion
