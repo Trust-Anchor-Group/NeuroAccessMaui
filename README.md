@@ -7,7 +7,7 @@
 
 <p align="center">
 	<strong>Use your digital identity to sign in, sign contracts and make payments.</strong><br>
-	Neuro-Access is the app for the Neuro network, built by <a href="https://trustanchorgroup.com/">Trust Anchor Group</a>.
+	Built by <a href="https://trustanchorgroup.com/">Trust Anchor Group</a> for Android, iOS and Windows.
 </p>
 
 <p align="center">
@@ -17,7 +17,7 @@
 
 <p align="center">
 	<a href="docs/onboarding.md">Get started</a> &nbsp; / &nbsp;
-	<a href="#run-it-locally">Run it locally</a> &nbsp; / &nbsp;
+	<a href="#development">Run it locally</a> &nbsp; / &nbsp;
 	<a href="docs/README.md">Handbook</a> &nbsp; / &nbsp;
 	<a href="CHANGELOG.md">What's new</a>
 </p>
@@ -32,52 +32,57 @@
 
 <p align="center"><sub>Sign-up previews from the <a href="DevTestPlatform/README.md">Android UI catalog</a> using sample data.</sub></p>
 
-## What you can do
+## About Neuro-Access
 
-When someone invites you to sign an agreement, you can open the request, review the terms and see which role you're signing for. If you choose to sign, you can find the contract again in the app.
+Neuro-Access brings your digital ID, contracts and wallet together in one app. Once you [verify your identity](docs/kyc.md), you can choose which details to share, sign in to websites with a QR code and sign smart contracts.
 
-- **Prove who you are.** [Apply for a verified identity](docs/kyc.md), scan a supported passport or ID card, and decide who can see your details.
-- **Sign in with a QR code.** Scan a participating site's code and review the sign-in request on your phone.
-- **Use your wallet.** Send, request and receive eDaler payments. Inspect your Neuro-Feature tokens and their history.
-- **Stay connected.** Chat with contacts, claim connected devices, read sensors and choose who can control them.
+Your wallet lets you send and request eDaler payments and manage Neuro-Feature tokens. You can also chat with your contacts and decide who can access your connected devices.
 
-New here? [Choose how to sign up](docs/onboarding.md#welcome). Changing phones? [Move your existing account](docs/onboarding.md#moving-an-account).
+## How Neuro works
 
-## Run it locally
+[Neuro](https://neuro-foundation.io/Overview.md) provides the infrastructure that connects people, organizations and devices. Organizations can run their own servers, called **Neurons**, to provide services such as identity verification and payments.
 
-The app uses **.NET 11 and .NET MAUI** for Android, iOS and Windows. With [the SDK pinned in global.json](global.json), you can run the app's unit tests before installing mobile tools.
+Neuro-Access connects you to your provider's Neuron. Neurons can exchange requests with each other, so you and someone who uses a different provider can review and sign the same contract in the app.
+
+## Development
+
+This repository contains the Neuro-Access client, written in C# using [.NET MAUI](https://dotnet.microsoft.com/apps/maui) and .NET 11.
+
+The [getting started guide](docs/getting-started.md) covers the tools you need for [Android](docs/getting-started.md#android), [iOS](docs/getting-started.md#ios) and [Windows](docs/getting-started.md#windows).
+
+### Run on Android
+
+With the [.NET SDK](global.json), Android SDK and JDK installed, start an emulator or connect a device with USB debugging enabled.
 
 ```sh
 git clone --branch dev https://github.com/Trust-Anchor-Group/NeuroAccessMaui.git
 cd NeuroAccessMaui
-dotnet test tests/NeuroAccessMaui.UnitTests/NeuroAccessMaui.UnitTests.csproj
-```
 
-For Android, start an emulator or connect a device with USB debugging enabled. With the Android SDK and JDK installed, run the following from the repository root.
-
-```sh
 dotnet workload restore NeuroAccessMaui/NeuroAccessMaui.csproj
 dotnet build NeuroAccessMaui/NeuroAccessMaui.csproj -f net11.0-android -t:Run
 ```
 
-[Full setup](docs/getting-started.md) / [iOS](docs/getting-started.md#ios) / [Windows](docs/getting-started.md#windows) / [Troubleshooting](docs/getting-started.md#troubleshooting)
+You can also [run the app's unit tests](docs/getting-started.md#run-the-tests) with just the .NET SDK.
 
-## Inside the project
+## Documentation
 
-Each provider runs a Neuron server, also called a *broker*. The app talks to it over XMPP and HTTPS. Providers can publish their own identity forms and banner images without shipping a new app version.
+- [Developer handbook](docs/README.md)
+- [App architecture](docs/architecture.md)
+- [Testing](tests/README.md)
+- [Android UI catalog](DevTestPlatform/README.md)
 
-| I want to… | Start here |
-| --- | --- |
-| Understand the code | [Follow a notification tap](docs/architecture.md#follow-a-notification-tap) from a XAML row to its destination |
-| Change a screen | [Add a page](docs/navigation.md#adding-a-page) or [preview a UI state](docs/getting-started.md#preview-a-screen) |
-| Configure a provider | [Publish an identity form](docs/kyc.md#publish-a-form) or [change a banner](docs/branding.md#publish-banners) |
-| Verify a change | [Run the tests](tests/README.md) or [check the automation IDs](tests/contracts/automation-ids.md) |
-| Contribute | [Start a branch from dev](docs/contributing.md#start-a-branch) and [prepare a pull request](docs/contributing.md#open-a-pull-request) |
+If you run a Neuron, you can [publish identity verification forms](docs/kyc.md#publish-a-form) and [add your organization's branding](docs/branding.md#publish-banners) to the app.
 
-[Browse the handbook](docs/README.md) for all guides and troubleshooting steps.
+## Contributing
 
-## Feedback and license
+We welcome contributions to the code and documentation. To report a bug or suggest a feature, [open an issue](https://github.com/Trust-Anchor-Group/NeuroAccessMaui/issues).
 
-[Report a bug or suggest a feature](https://github.com/Trust-Anchor-Group/NeuroAccessMaui/issues). For security concerns, [contact Trust Anchor Group privately](https://trustanchorgroup.com/). Keep personal details and identity documents out of public reports.
+We develop on the `dev` branch. See the [contributing guide](docs/contributing.md) for coding conventions, checks and pull requests.
 
-Neuro-Access builds on the [TAG ID App](https://github.com/Trust-Anchor-Group/IdApp). See the [Neuro-Foundation License](LICENSE) for permitted uses, commercial licensing and attribution requirements.
+## Security
+
+Please [contact Trust Anchor Group privately](https://trustanchorgroup.com/) to report a security vulnerability. Keep personal details, identity documents and invitation codes out of public issues.
+
+## License
+
+Neuro-Access builds on the original [TAG ID App](https://github.com/Trust-Anchor-Group/IdApp) and is distributed under the [Neuro-Foundation License](LICENSE).
