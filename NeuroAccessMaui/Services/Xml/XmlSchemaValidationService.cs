@@ -11,56 +11,56 @@ namespace NeuroAccessMaui.Services.Xml
 	[Singleton]
 	public sealed class XmlSchemaValidationService : IXmlSchemaValidationService
 	{
-		private sealed class SchemaEntry
-		{
-			public string Path = string.Empty;
-			public XmlSchema? Schema;
-			public bool LoadAttempted;
-		}
-
-		private readonly Dictionary<string, SchemaEntry> schemas = new(StringComparer.OrdinalIgnoreCase);
+		private readonly Dictionary<string, Lazy<Task<XmlSchema[]>>> schemas = new(StringComparer.OrdinalIgnoreCase);
 		private readonly object gate = new();
 
-		public void RegisterSchema(string Key, string RelativePath)
+		/// <inheritdoc/>
+		public void RegisterSchema(string Key, string RelativePath, params string[] ExtensionPaths)
 		{
-			if (string.IsNullOrWhiteSpace(Key)) throw new ArgumentNullException(nameof(Key));
-			if (string.IsNullOrWhiteSpace(RelativePath)) throw new ArgumentNullException(nameof(RelativePath));
+			ArgumentException.ThrowIfNullOrWhiteSpace(Key);
+			ArgumentException.ThrowIfNullOrWhiteSpace(RelativePath);
+			string[] Paths = [RelativePath, .. ExtensionPaths];
 
 			lock (this.gate)
 			{
-				if (!this.schemas.TryGetValue(Key, out SchemaEntry? Entry))
-				{
-					Entry = new SchemaEntry();
-					this.schemas[Key] = Entry;
-				}
-				Entry.Path = RelativePath;
-				Entry.LoadAttempted = false; // allow re-registration override
-				Entry.Schema = null;
+				this.schemas[Key] = new(() => LoadSchemasAsync(Key, Paths));
 			}
 			ServiceRef.LogService.LogDebug("XmlSchemaRegistered", new KeyValuePair<string, object?>("Key", Key), new KeyValuePair<string, object?>("Path", RelativePath));
 		}
 
+		/// <inheritdoc/>
 		public bool IsRegistered(string Key)
 		{
-			lock (this.gate) return this.schemas.ContainsKey(Key);
+			lock (this.gate)
+				return this.schemas.ContainsKey(Key);
 		}
 
+		/// <inheritdoc/>
 		public async Task<bool> ValidateAsync(string Key, string Xml, CancellationToken CancellationToken = default)
 		{
-			if (Xml is null) throw new ArgumentNullException(nameof(Xml));
-			XmlSchema? Schema = await this.GetOrLoadAsync(Key, CancellationToken).ConfigureAwait(false);
-			if (Schema is null)
+			ArgumentNullException.ThrowIfNull(Xml);
+			Lazy<Task<XmlSchema[]>>? Entry;
+			lock (this.gate)
+				this.schemas.TryGetValue(Key, out Entry);
+
+			if (Entry is null)
 			{
-				// Non-fatal: Schema missing or failed to load; treat as valid to allow fallback logic in caller.
+				ServiceRef.LogService.LogWarning("XmlSchemaKeyNotRegistered", new KeyValuePair<string, object?>("Key", Key));
 				return true;
 			}
+
+			// A cancelled caller must not interrupt another caller loading the same schemas.
+			XmlSchema[] Schemas = await Entry.Value.WaitAsync(CancellationToken).ConfigureAwait(false);
+			if (Schemas.Length == 0)
+				return true;
+
 			try
 			{
 				XmlDocument Doc = new() { XmlResolver = null };
 				using StringReader StringReader = new(Xml);
 				using XmlReader Reader = XmlReader.Create(StringReader, new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, XmlResolver = null });
 				Doc.Load(Reader);
-				XSL.Validate(Key, Doc, Schema);
+				XSL.Validate(Key, Doc, Schemas);
 				return true;
 			}
 			catch (XmlSchemaException Ex)
@@ -81,41 +81,38 @@ namespace NeuroAccessMaui.Services.Xml
 			}
 		}
 
-		private async Task<XmlSchema?> GetOrLoadAsync(string Key, CancellationToken CancellationToken)
+		/// <summary>Loads the document schema first. An unavailable extension leaves the document schema in effect.</summary>
+		/// <param name="Key">Registration key for diagnostics.</param>
+		/// <param name="Paths">Packaged document and extension schema paths.</param>
+		/// <returns>The schemas available for validation, or an empty array if the document schema is unavailable.</returns>
+		private static async Task<XmlSchema[]> LoadSchemasAsync(string Key, string[] Paths)
 		{
-			SchemaEntry? Entry;
-			lock (this.gate)
+			List<XmlSchema> Schemas = new(Paths.Length);
+			foreach (string Path in Paths)
 			{
-				if (!this.schemas.TryGetValue(Key, out Entry))
+				try
 				{
-					ServiceRef.LogService.LogWarning("XmlSchemaKeyNotRegistered", new KeyValuePair<string, object?>("Key", Key));
-					return null;
+					using Stream Stream = await FileSystem.OpenAppPackageFileAsync(Path).ConfigureAwait(false);
+					using MemoryStream Clone = new();
+					await Stream.CopyToAsync(Clone).ConfigureAwait(false);
+					Clone.Position = 0;
+					Schemas.Add(XSL.LoadSchema(Clone, Path));
+					ServiceRef.LogService.LogDebug("XmlSchemaLoaded",
+						new KeyValuePair<string, object?>("Key", Key),
+						new KeyValuePair<string, object?>("Path", Path));
 				}
-				if (Entry.Schema is not null)
-					return Entry.Schema;
-				if (Entry.LoadAttempted)
-					return Entry.Schema; // failed earlier
-				Entry.LoadAttempted = true;
+				catch (Exception Ex)
+				{
+					ServiceRef.LogService.LogException(Ex,
+						new KeyValuePair<string, object?>("Operation", "XmlSchemaLoad"),
+						new KeyValuePair<string, object?>("Key", Key),
+						new KeyValuePair<string, object?>("Path", Path));
+					if (Schemas.Count == 0)
+						break;
+				}
 			}
-			try
-			{
-				using Stream Stream = await FileSystem.OpenAppPackageFileAsync(Entry.Path).ConfigureAwait(false);
-				using Stream Clone = new MemoryStream();
-				await Stream.CopyToAsync(Clone, CancellationToken).ConfigureAwait(false);
-				Clone.Position = 0;
-				XmlSchema Schema = XSL.LoadSchema(Clone, Entry.Path);
-				lock (this.gate) Entry.Schema = Schema;
-				ServiceRef.LogService.LogDebug("XmlSchemaLoaded",
-					new KeyValuePair<string, object?>("Key", Key));
-				return Schema;
-			}
-			catch (Exception Ex)
-			{
-				ServiceRef.LogService.LogException(Ex,
-					new KeyValuePair<string, object?>("Operation", "XmlSchemaLoad"),
-					new KeyValuePair<string, object?>("Key", Key));
-				return null;
-			}
+
+			return [.. Schemas];
 		}
 	}
 }

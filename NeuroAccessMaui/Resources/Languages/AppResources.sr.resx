@@ -7014,7 +7014,7 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
     <value>Vaš novčanik sadrži vaše kredite i tokene. Kredite možete da dodate preko usluge plaćanja, da ih šaljete drugima i da tražite od drugih da vam plate.</value>
   </data>
   <data name="WalletReservedExplanation" xml:space="preserve">
-    <value>Krediti u kodu za plaćanje koji ste napravili ostaju u vašem saldu dok osoba ne iskoristi kôd. Do tada se prikazuju kao krediti koji čekaju preuzimanje. Ako kôd prvo istekne, ništa se ne skida. Rezervisani krediti su zadržani za plaćanje na koje ste pristali i ne mogu da se koriste dok se to plaćanje ne završi.</value>
+    <value>Kada napravite kôd za plaćanje, uplata se prikazuje u odeljku „Nepreuzete uplate“. Krediti ostaju na vašem saldu dok primalac ne iskoristi kôd. Ako kôd u međuvremenu istekne, ništa se ne naplaćuje. Rezervisani krediti su namenjeni plaćanju koje ste odobrili. Ne možete ih koristiti dok se to plaćanje ne završi.</value>
   </data>
   <data name="WalletTokensLoading" xml:space="preserve">
     <value>Učitavanje tokena</value>
@@ -7031,8 +7031,11 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
   <data name="WalletHistoryOffline" xml:space="preserve">
     <value>Vaša plaćanja se ovde prikazuju kada ste na mreži.</value>
   </data>
+  <data name="WalletUnclaimedPayments" xml:space="preserve">
+    <value>Nepreuzete uplate</value>
+  </data>
   <data name="WalletPaymentWaiting" xml:space="preserve">
-    <value>Čeka preuzimanje</value>
+    <value>Nepreuzeta uplata</value>
   </data>
   <data name="WalletPaymentUnreadable" xml:space="preserve">
     <value>Ovo plaćanje ne može da se otvori.</value>
@@ -7182,7 +7185,7 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
     <value>Vaš osnovni ID</value>
   </data>
   <data name="IdCardBasicIdBody" xml:space="preserve">
-    <value>Vaš broj telefona i email su verifikovani. Lični ID vam takođe omogućava da dokažete svoje ime.</value>
+    <value>Vaš broj telefona i adresa e-pošte su potvrđeni. Lični ID može da vam omogući pristup većem broju usluga.</value>
   </data>
   <data name="IdCardBasicExpiresSoonBody" xml:space="preserve">
     <value>Ponovo potvrdite broj telefona i e-poštu da biste nastavili da ga koristite.</value>
@@ -9123,7 +9126,7 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
     <value>Rezervisano: {0}</value>
   </data>
   <data name="WalletWaitingAmount" xml:space="preserve">
-    <value>Čeka preuzimanje: {0}</value>
+    <value>Nepreuzete uplate: {0}</value>
   </data>
   <data name="WalletBalanceLoading" xml:space="preserve">
     <value>Učitavanje salda</value>
@@ -9153,7 +9156,7 @@ Dokument je očitan. Možete da pomerite iPhone.</value>
     <value>Plaćanje je otkazano.</value>
   </data>
   <data name="WalletPendingExpiredInfo" xml:space="preserve">
-    <value>Ovaj kôd je istekao pre nego što je preuzet. Ništa nije skinuto iz vašeg novčanika.</value>
+    <value>Kôd za plaćanje je istekao pre nego što ga je primalac iskoristio. Iz vašeg novčanika nisu skinuti krediti.</value>
   </data>
   <data name="WalletSendAgainOffline" xml:space="preserve">
     <value>Za ponovno slanje potrebna vam je veza.</value>

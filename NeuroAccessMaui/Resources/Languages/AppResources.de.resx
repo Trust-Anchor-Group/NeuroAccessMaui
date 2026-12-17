@@ -7014,7 +7014,7 @@ Dokument gelesen. Sie können Ihr iPhone bewegen.</value>
     <value>Ihre Wallet enthält Ihre Credits und Ihre Token. Sie können Credits über einen Zahlungsdienst hinzufügen, Credits an andere senden und andere bitten, Sie zu bezahlen.</value>
   </data>
   <data name="WalletReservedExplanation" xml:space="preserve">
-    <value>Credits in einem von Ihnen erstellten Zahlungscode bleiben in Ihrem Guthaben, bis die Person den Code verwendet. Bis dahin werden sie als „Wartet auf Abholung“ angezeigt. Läuft der Code vorher ab, wird nichts abgebucht. Reservierte Credits sind für eine Zahlung zurückgehalten, der Sie zugestimmt haben, und können erst nach Abschluss dieser Zahlung verwendet werden.</value>
+    <value>Wenn Sie einen Zahlungscode erstellen, erscheint die Zahlung unter „Nicht eingelöste Zahlungen“. Die Credits bleiben in Ihrem Guthaben, bis der Empfänger den Code einlöst. Läuft der Code vorher ab, wird nichts abgebucht. Reservierte Credits sind für eine von Ihnen bestätigte Zahlung vorgesehen. Bis zum Abschluss dieser Zahlung können Sie die Credits nicht anderweitig verwenden.</value>
   </data>
   <data name="WalletTokensLoading" xml:space="preserve">
     <value>Token werden geladen</value>
@@ -7031,8 +7031,11 @@ Dokument gelesen. Sie können Ihr iPhone bewegen.</value>
   <data name="WalletHistoryOffline" xml:space="preserve">
     <value>Ihre Zahlungen erscheinen hier, wenn Sie online sind.</value>
   </data>
+  <data name="WalletUnclaimedPayments" xml:space="preserve">
+    <value>Nicht eingelöste Zahlungen</value>
+  </data>
   <data name="WalletPaymentWaiting" xml:space="preserve">
-    <value>Wartet auf Abholung</value>
+    <value>Nicht eingelöste Zahlung</value>
   </data>
   <data name="WalletPaymentUnreadable" xml:space="preserve">
     <value>Diese Zahlung kann nicht geöffnet werden.</value>
@@ -7182,7 +7185,7 @@ Dokument gelesen. Sie können Ihr iPhone bewegen.</value>
     <value>Ihre Basis-ID</value>
   </data>
   <data name="IdCardBasicIdBody" xml:space="preserve">
-    <value>Ihre Telefonnummer und E-Mail-Adresse werden verifiziert. Eine persönliche ID ermöglicht es Ihnen außerdem, Ihren Namen nachzuweisen.</value>
+    <value>Ihre Telefonnummer und Ihre E-Mail-Adresse sind bestätigt. Mit einer persönlichen ID können Sie Zugang zu weiteren Diensten erhalten.</value>
   </data>
   <data name="IdCardBasicExpiresSoonBody" xml:space="preserve">
     <value>Bestätigen Sie Ihre Telefonnummer und E-Mail-Adresse erneut, um sie weiter zu nutzen.</value>
@@ -9123,7 +9126,7 @@ Dokument gelesen. Sie können Ihr iPhone bewegen.</value>
     <value>Reserviert: {0}</value>
   </data>
   <data name="WalletWaitingAmount" xml:space="preserve">
-    <value>Wartet auf Abholung: {0}</value>
+    <value>Nicht eingelöste Zahlungen: {0}</value>
   </data>
   <data name="WalletBalanceLoading" xml:space="preserve">
     <value>Guthaben wird geladen</value>
@@ -9153,7 +9156,7 @@ Dokument gelesen. Sie können Ihr iPhone bewegen.</value>
     <value>Die Zahlung wurde abgebrochen.</value>
   </data>
   <data name="WalletPendingExpiredInfo" xml:space="preserve">
-    <value>Dieser Code ist abgelaufen, bevor er abgeholt wurde. Von Ihrer Wallet wurde nichts abgebucht.</value>
+    <value>Der Zahlungscode ist abgelaufen, bevor der Empfänger ihn eingelöst hat. Es wurden keine Credits von Ihrer Wallet abgebucht.</value>
   </data>
   <data name="WalletSendAgainOffline" xml:space="preserve">
     <value>Sie benötigen eine Verbindung, um es erneut zu senden.</value>

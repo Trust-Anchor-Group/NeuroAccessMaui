@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	xmlns:brand="https://paiwise.tagroot.io/Schema/NeuroAccessBrandingV3.xsd"
+	targetNamespace="https://paiwise.tagroot.io/Schema/NeuroAccessBrandingV3.xsd">
+	<xs:annotation>
+		<xs:documentation>Optional color attributes for the V2 BrandingDescriptor. Set brand:accent to enable provider colors. All values are opaque RGB colors. The app derives theme colors and may adjust contrast.</xs:documentation>
+	</xs:annotation>
+	<xs:simpleType name="RgbColor">
+		<xs:restriction base="xs:string">
+			<xs:length value="7"/>
+			<xs:pattern value="#[0-9A-Fa-f]{6}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:attribute name="accent" type="brand:RgbColor">
+		<xs:annotation><xs:documentation>Primary accent color, also used in dark mode when accentDark is omitted.</xs:documentation></xs:annotation>
+	</xs:attribute>
+	<xs:attribute name="accentDark" type="brand:RgbColor">
+		<xs:annotation><xs:documentation>Primary accent color for dark mode.</xs:documentation></xs:annotation>
+	</xs:attribute>
+	<xs:attribute name="accentTextDark" type="brand:RgbColor">
+		<xs:annotation><xs:documentation>Accent text and link color for dark mode.</xs:documentation></xs:annotation>
+	</xs:attribute>
+	<xs:attribute name="backgroundDark" type="brand:RgbColor">
+		<xs:annotation><xs:documentation>Dark background color. The app ignores values that are too bright.</xs:documentation></xs:annotation>
+	</xs:attribute>
+	<xs:attribute name="divider" type="brand:RgbColor">
+		<xs:annotation><xs:documentation>Divider tint, also used in dark mode when dividerDark is omitted.</xs:documentation></xs:annotation>
+	</xs:attribute>
+	<xs:attribute name="dividerDark" type="brand:RgbColor">
+		<xs:annotation><xs:documentation>Divider tint for dark mode.</xs:documentation></xs:annotation>
+	</xs:attribute>
+</xs:schema>

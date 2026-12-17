@@ -45,6 +45,11 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		/// <summary>
 		/// Gold, for credits, as the symbol of payment codes on the app's QR codes.
 		/// </summary>
-		Gold
+		Gold,
+
+		/// <summary>
+		/// Action icons that follow the provider's accent independently of verified and positive states.
+		/// </summary>
+		Brand
 	}
 }

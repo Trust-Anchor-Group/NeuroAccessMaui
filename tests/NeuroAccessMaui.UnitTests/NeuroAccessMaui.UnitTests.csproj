@@ -269,6 +269,7 @@
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/Models/KycReadoutOnSend.cs" Link="Kyc/Sources/KycReadoutOnSend.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Kyc/Models/KycChipDocument.cs" Link="Kyc/Sources/KycChipDocument.cs" />
     <Compile Include="../../NeuroAccessMaui/Services/Theme/ThemeRules.cs" Link="Theme/Sources/ThemeRules.cs" />
+    <Compile Include="../../NeuroAccessMaui/Services/Theme/ProviderBrand.cs" Link="Theme/Sources/ProviderBrand.cs" />
     <None Include="../../NeuroAccessMaui/Resources/Styles/Light.xaml" Link="Theme/Sources/Light.xaml" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../NeuroAccessMaui/Resources/Styles/Dark.xaml" Link="Theme/Sources/Dark.xaml" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../../NeuroAccessMaui/UI/Pages/Identity/IdentityCard/IdentityCardRules.cs" Link="Identity/Sources/IdentityCardRules.cs" />

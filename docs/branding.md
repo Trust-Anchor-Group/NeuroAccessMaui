@@ -1,8 +1,8 @@
 # Branding
 
-Each broker can give Neuro-Access its own banner images without a new app release. This guide explains how the app finds, applies and caches that branding, how to publish it, and how app code must use colors and images. Broker operators need no C#: everything from [The branding descriptor](#the-branding-descriptor) to [Publishing branding](#publishing-branding), plus [Troubleshooting](#troubleshooting), is written for them.
+Each broker can give Neuro-Access its own banners and colors. This guide covers how to publish a descriptor and how the app validates, caches and applies it.
 
-The app always uses its own colors. Earlier versions also applied a broker's color palettes, but those palettes named color keys from before the app's current design, so they only half applied and could show light colors in the dark theme. The app no longer loads them: the color palettes a V2 descriptor names are ignored, and the older V1 descriptor (the `Branding` item) is not read at all. Palettes and V1 descriptors that earlier versions cached are removed when branding is next applied.
+App 3.0 reads optional V3 color attributes on the existing V2 descriptor. The app builds its own light and dark palettes and ignores remote XAML. Keep the existing palette links for 2.x clients. The app removes cached palettes and V1 descriptors when it next applies branding.
 
 - [How branding works](#how-branding-works)
 - [When the app applies branding](#when-the-app-applies-branding)
@@ -99,7 +99,7 @@ Some details matter when you run the broker:
 - Successfully applying a descriptor clears the "no branding" marker for the domain.
 - `ThemeService` does not retry a failed request itself. When nothing is cached, any failure leaves the app without branding images, and the deferred startup work tries again at the next foreground activation.
 
-Before applying a descriptor, the app validates it against [`NeuroAccessBrandingV2.xsd`](../NeuroAccessMaui/Resources/Raw/Schemas/NeuroAccessBrandingV2.xsd). A descriptor that fails validation is removed from the cache.
+The app validates the descriptor offline using the bundled [V2 document schema](../NeuroAccessMaui/Resources/Raw/Schemas/NeuroAccessBrandingV2.xsd) and [V3 attribute schema](../NeuroAccessMaui/Resources/Raw/Schemas/NeuroAccessBrandingV3.xsd) together. A descriptor that fails validation is removed from the cache.
 
 ## The branding descriptor
 
@@ -108,23 +108,43 @@ The root element is `BrandingDescriptor` in the namespace `https://paiwise.tagro
 | Element or attribute | Schema | What the app does with it |
 | --- | --- | --- |
 | `Version` with `major`, `minor` and optional `patch` | Required | Nothing. Use it to track your own releases. |
-| `ColorPalettes` and its `ColorsUri` elements | Optional | Ignored: the app always uses its own colors. Existing descriptors that still list palettes remain valid. |
+| `ColorPalettes` and its `ColorsUri` elements | Optional | Retained for older clients. App 3.0 ignores remote palettes. |
 | `Images` | Optional | Holds the image references. |
 | `ImageRef/@id` | Required, an XML ID | The ID that pages look up. Matched without regard to case. |
 | `ImageRef/@uri` | Required | The absolute URL of the image. A relative URL is skipped. |
 | `ImageRef/@width`, `@height`, `@contentType` | Optional | Validated, but not used by the app. `contentType` must be `image/png`, `image/jpeg` or `image/svg+xml`, in lower case. |
 
-The root and `ImageRef` elements also accept attributes from other namespaces, which the app ignores.
+### Optional provider colors
+
+Declare `xmlns:brand="https://paiwise.tagroot.io/Schema/NeuroAccessBrandingV3.xsd"` on the V2 root. The V2 schema permits attributes from other namespaces. This lets older clients keep reading the same item. The color namespace applies only to the attributes. Keep the root namespace and the PubSub item ID unchanged.
+
+| Attribute | Purpose |
+| --- | --- |
+| `brand:accent` | Enables provider colors and sets the primary action color. Omit it to use the bundled colors. |
+| `brand:accentDark` | Overrides the accent in dark mode. |
+| `brand:accentTextDark` | Sets dark mode accent text, links and selected tabs. |
+| `brand:backgroundDark` | Tints the background and cards. The app ignores backgrounds too bright for the dark theme. |
+| `brand:divider`, `brand:dividerDark` | Tint separators in both themes or specifically in dark mode. |
+
+Use six hexadecimal digits prefixed by `#` for every color. A malformed color fails validation of the whole descriptor. The app can adjust colors for contrast and keeps its own status colors.
 
 An `id` must be a valid XML ID: it starts with a letter or underscore and contains no spaces or colons. IDs must be unique in the file. Uniqueness is checked with case, but the app looks IDs up without case, so do not publish two IDs that differ only in case.
 
 ### Example
 
-This descriptor validates against the bundled V2 schema:
+This example combines the two namespaces in one descriptor.
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
-<BrandingDescriptor xmlns="https://paiwise.tagroot.io/Schema/NeuroAccessBrandingV2.xsd">
+<BrandingDescriptor
+	xmlns="https://paiwise.tagroot.io/Schema/NeuroAccessBrandingV2.xsd"
+	xmlns:brand="https://paiwise.tagroot.io/Schema/NeuroAccessBrandingV3.xsd"
+	brand:accent="#0032A0"
+	brand:accentDark="#154BC1"
+	brand:accentTextDark="#F5F6F7"
+	brand:backgroundDark="#001D29"
+	brand:divider="#DA291C"
+	brand:dividerDark="#EC5045">
 	<Version major="1" minor="0" patch="0" />
 	<Images>
 		<ImageRef id="banner_large_light" uri="https://example.com/branding/v3/banner-large-light.png" contentType="image/png" width="690" height="690" />
@@ -193,10 +213,15 @@ These steps are for broker operators.
 
 1. Prepare the banner images, a light and a dark variant of each, as described in [Branding images](#branding-images).
 2. Host the images at absolute `https://` URLs that anyone can read without signing in. Serve them with a correct `Content-Type` header. Put each release in its own folder, such as `/branding/v4/`.
-3. Write the V2 descriptor with those URLs and validate it against the schema in the repository:
+3. Write the V2 descriptor with those URLs. From the repository root, validate both the document and its optional colors in PowerShell.
 
-   ```sh
-   xmllint --noout --schema NeuroAccessMaui/Resources/Raw/Schemas/NeuroAccessBrandingV2.xsd BrandingV2.xml
+   ```powershell
+   $Doc = [xml](Get-Content -Raw -LiteralPath BrandingV2.xml)
+   foreach ($Version in 2, 3) {
+       $Schema = Resolve-Path "NeuroAccessMaui/Resources/Raw/Schemas/NeuroAccessBrandingV$Version.xsd"
+       [void]$Doc.Schemas.Add("https://paiwise.tagroot.io/Schema/NeuroAccessBrandingV$Version.xsd", $Schema.Path)
+   }
+   $Doc.Validate($null)
    ```
 
    Also check by eye that the root element uses exactly the namespace `https://paiwise.tagroot.io/Schema/NeuroAccessBrandingV2.xsd`. A descriptor in another namespace can pass the app's validation and then be ignored without any error.
@@ -330,11 +355,11 @@ The app writes the log entries named below through `ServiceRef.LogService`. Entr
 
 ### My colors don't show
 
-The app no longer applies broker color palettes, so this is expected. The `ColorPalettes` in your descriptor are ignored.
+Check the namespace on `brand:accent` and its exact `#RRGGBB` format. A V2 descriptor with only `ColorPalettes` uses the bundled colors in app 3.0. See [Optional provider colors](#optional-provider-colors).
 
 ### Validation errors
 
-A descriptor that breaks the schema is logged as `XmlValidationFailed`, with the line, position and message, followed by `BrandingXmlValidationBothFailed`. Common causes are elements in the wrong order, an `id` that starts with a digit, an upper-case `contentType` such as `Image/png`, and a missing `theme` attribute on a `ColorsUri`. Run `xmllint` against the bundled schema to see the same errors before you publish.
+A descriptor that breaks the schema is logged as `XmlValidationFailed`, with the line, position and message, followed by `BrandingXmlValidationBothFailed`. Common causes are elements in the wrong order, an `id` that starts with a digit, an upper-case `contentType` such as `Image/png`, and a missing `theme` attribute on a `ColorsUri`. Use the validation command in [Publishing branding](#publishing-branding) to check both schemas.
 
 ### Images are missing
 

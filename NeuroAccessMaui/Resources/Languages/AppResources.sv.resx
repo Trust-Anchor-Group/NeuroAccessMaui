@@ -7014,7 +7014,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Plånboken rymmer dina krediter och dina token. Du kan sätta in krediter via en betaltjänst, skicka krediter till andra och be andra att betala dig.</value>
   </data>
   <data name="WalletReservedExplanation" xml:space="preserve">
-    <value>Krediter i en betalningskod du har skapat ligger kvar i ditt saldo tills mottagaren använder koden. Till dess visas de som väntande. Om koden går ut först dras inget. Reserverade krediter hålls för en betalning du har godkänt och kan inte användas förrän betalningen är klar.</value>
+    <value>När du skapar en betalningskod visas betalningen under ”Ej inlösta betalningar”. Krediterna ingår i ditt saldo tills mottagaren använder koden. Om koden går ut innan dess dras inget. Reserverade krediter är avsatta för en betalning som du har godkänt. Du kan inte använda dem förrän betalningen är klar.</value>
   </data>
   <data name="WalletTokensLoading" xml:space="preserve">
     <value>Laddar token</value>
@@ -7031,8 +7031,11 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
   <data name="WalletHistoryOffline" xml:space="preserve">
     <value>Dina betalningar visas här när du är uppkopplad.</value>
   </data>
+  <data name="WalletUnclaimedPayments" xml:space="preserve">
+    <value>Ej inlösta betalningar</value>
+  </data>
   <data name="WalletPaymentWaiting" xml:space="preserve">
-    <value>Väntar på att hämtas</value>
+    <value>Ej inlöst betalning</value>
   </data>
   <data name="WalletPaymentUnreadable" xml:space="preserve">
     <value>Den här betalningen kan inte öppnas.</value>
@@ -7173,7 +7176,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Reserverat: {0}</value>
   </data>
   <data name="WalletWaitingAmount" xml:space="preserve">
-    <value>Väntar på att hämtas: {0}</value>
+    <value>Ej inlösta betalningar: {0}</value>
   </data>
   <data name="WalletBalanceLoading" xml:space="preserve">
     <value>Laddar saldo</value>
@@ -7203,7 +7206,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Betalningen avbröts.</value>
   </data>
   <data name="WalletPendingExpiredInfo" xml:space="preserve">
-    <value>Koden gick ut innan den hämtades. Inget drogs från din plånbok.</value>
+    <value>Betalningskoden gick ut innan mottagaren använde den. Inget drogs från din plånbok.</value>
   </data>
   <data name="WalletSendAgainOffline" xml:space="preserve">
     <value>Du behöver vara uppkopplad för att skicka igen.</value>
@@ -10002,7 +10005,7 @@ Dokumentet har lästs. Du kan flytta din iPhone.</value>
     <value>Ditt grundläggande ID</value>
   </data>
   <data name="IdCardBasicIdBody" xml:space="preserve">
-    <value>Ditt telefonnummer och din e-postadress är verifierade. Med ett personligt ID kan du också styrka ditt namn.</value>
+    <value>Ditt telefonnummer och din e-postadress är verifierade. Ett personligt ID kan ge dig tillgång till fler tjänster.</value>
   </data>
   <data name="IdCardBasicExpiresSoonBody" xml:space="preserve">
     <value>Bekräfta ditt telefonnummer och din e-postadress igen för att fortsätta använda det.</value>

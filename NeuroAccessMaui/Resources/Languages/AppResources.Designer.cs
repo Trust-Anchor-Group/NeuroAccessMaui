@@ -20496,7 +20496,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Credits in a payment code you made stay in your balance until the person uses the code. Until then they show as waiting to be picked up. If the code expires first, nothing is taken. Reserved credits are held for a payment you agreed to, and can't be used until that payment is done..
+        ///   Looks up a localized string similar to When you create a payment code, the payment appears under Unclaimed payments. The credits stay in your balance until the recipient uses the code. If the code expires first, nothing is deducted. Reserved credits are held for a payment you agreed to and can't be used until it's complete.
         /// </summary>
         public static string WalletReservedExplanation {
             get {
@@ -20550,7 +20550,16 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Waiting to be picked up.
+        ///   Looks up a localized string similar to Unclaimed payments.
+        /// </summary>
+        public static string WalletUnclaimedPayments {
+            get {
+                return ResourceManager.GetString("WalletUnclaimedPayments", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unclaimed payment.
         /// </summary>
         public static string WalletPaymentWaiting {
             get {
@@ -20973,7 +20982,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Waiting to be picked up: {0}.
+        ///   Looks up a localized string similar to Unclaimed payments: {0}.
         /// </summary>
         public static string WalletWaitingAmount {
             get {
@@ -21063,7 +21072,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to This code expired before it was picked up. Nothing was taken from your wallet..
+        ///   Looks up a localized string similar to This payment code expired before the recipient used it. Nothing was taken from your wallet.
         /// </summary>
         public static string WalletPendingExpiredInfo {
             get {
@@ -29451,7 +29460,7 @@ namespace NeuroAccessMaui.Resources.Languages {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Your phone number and email are verified. A Personal ID also lets you prove your name..
+        ///   Looks up a localized string similar to Your phone number and email are verified. A Personal ID can give you access to more services.
         /// </summary>
         public static string IdCardBasicIdBody {
             get {

@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -5,20 +6,21 @@ using System.Threading;
 using System.Xml;
 using NeuroAccessMaui.Resources.Styles;
 using NeuroAccessMaui.Services.Cache;
+using NeuroAccessMaui.Services.Tag;
 using Waher.Runtime.Inventory;
+using Rgb = System.Drawing.Color;
 
 namespace NeuroAccessMaui.Services.Theme
 {
 	/// <summary>
 	/// Manages application theming. Applies the bundled light and dark themes and, when a provider domain is available,
-	/// reads the provider's branding descriptor (V2) for its images, such as the banner on Home. Performs XML schema
+	/// reads the provider's branding descriptor (V2) for images and optional brand colours. Performs XML schema
 	/// validation and supports background refresh with short timeouts. Idempotent per domain: once Applied / NotSupported /
 	/// FailedPermanent, subsequent calls are no-ops.
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The app always uses its own colours. The colour palettes a V2 descriptor names are not loaded, and the older V1
-	/// descriptor is not read at all, as their colour keys predate the app's current design and would only half apply.
+	/// The app builds colour overrides from optional RGB attributes. Downloaded palettes are never executed.
 	/// Palettes and V1 descriptors cached by earlier versions are removed when branding is next applied.
 	/// </para>
 	/// <para>
@@ -56,6 +58,10 @@ namespace NeuroAccessMaui.Services.Theme
 		private static readonly HttpClient httpClient = new() { Timeout = TimeSpan.FromSeconds(5) };
 
 		private readonly FileCacheManager cacheManager;
+		private readonly ITagProfile profile;
+		private ProviderBrand? brand;
+		private ResourceDictionary? brandedLight;
+		private ResourceDictionary? brandedDark;
 		private Dictionary<string, Uri> imageUrisMap;
 
 		// Colour dictionaries merged on top of the bundled Light dictionary that App.xaml merges as the base layer.
@@ -73,8 +79,11 @@ namespace NeuroAccessMaui.Services.Theme
 		/// Theme dictionaries are created on first use. The bundled light dictionary merged by App.xaml is adopted, and is only
 		/// inflated a second time when it must be merged again on top.
 		/// </remarks>
-		public ThemeService()
+		/// <param name="Profile">Profile whose domain owns the active branding.</param>
+		public ThemeService(ITagProfile Profile)
 		{
+			this.profile = Profile;
+			this.profile.Changed += this.ProfileChanged;
 			this.cacheManager = new FileCacheManager("BrandingThemes", themeExpiry);
 			this.imageUrisMap = new(StringComparer.OrdinalIgnoreCase);
 		}
@@ -118,7 +127,7 @@ namespace NeuroAccessMaui.Services.Theme
 		{
 			try
 			{
-				ServiceRef.TagProfile.Theme = Theme;
+				this.profile.Theme = Theme;
 				Application? CurrentApplication = Application.Current;
 				if (CurrentApplication is not null)
 				{
@@ -229,6 +238,13 @@ namespace NeuroAccessMaui.Services.Theme
 		/// <returns>The dictionary to merge, or <c>null</c> when the bundled light dictionary from App.xaml already applies.</returns>
 		private ResourceDictionary? GetThemeDictionary(AppTheme Theme, ICollection<ResourceDictionary> Merged)
 		{
+			if (this.brand is not null)
+			{
+				return Theme == AppTheme.Dark
+					? this.brandedDark ??= this.CreateBrandedTheme(true)
+					: this.brandedLight ??= this.CreateBrandedTheme(false);
+			}
+
 			// The bundled dark theme defines the same keys as the bundled light one, which a unit test checks.
 			if (Theme == AppTheme.Dark)
 				return this.darkDict ??= new Dark();
@@ -238,6 +254,32 @@ namespace NeuroAccessMaui.Services.Theme
 
 			// App.xaml no longer merges the bundled light colours, so they are merged here instead.
 			return this.lightDict = this.bundledLight.Value;
+		}
+
+		/// <summary>
+		/// Builds a complete dictionary before merging it so switching brands also restores keys no longer overridden.
+		/// </summary>
+		/// <param name="DarkTheme">Whether to use the dark dictionary.</param>
+		/// <returns>A fresh copy of the bundled theme with the provider colours applied.</returns>
+		private ResourceDictionary CreateBrandedTheme(bool DarkTheme)
+		{
+			ResourceDictionary Theme = DarkTheme ? new Dark() : new Light();
+			if (this.brand is not null)
+			{
+				Dictionary<string, Rgb> Colors = this.brand.CreatePalette(DarkTheme, ReadColor("SurfaceBackgroundWL"),
+					ReadColor("SurfaceElevation1WL"), ReadColor("SurfaceElevation2WL"));
+
+				foreach ((string Key, Rgb Value) in Colors)
+					Theme[Key] = Color.FromRgb(Value.R, Value.G, Value.B);
+			}
+
+			return Theme;
+
+			Rgb ReadColor(string Key)
+			{
+				Color Value = (Color)Theme[Key];
+				return Rgb.FromArgb((int)Math.Round(Value.Red * 255), (int)Math.Round(Value.Green * 255), (int)Math.Round(Value.Blue * 255));
+			}
 		}
 
 		/// <summary>
@@ -327,7 +369,7 @@ namespace NeuroAccessMaui.Services.Theme
 		/// <returns>An outcome describing how the provider theme was resolved.</returns>
 		public async Task<ThemeApplyOutcome> ApplyProviderThemeAsync(ThemeFetchPolicy Policy, CancellationToken CancellationToken = default)
 		{
-			string? Domain = ServiceRef.TagProfile.Domain;
+			string? Domain = this.profile.Domain;
 			if (string.IsNullOrWhiteSpace(Domain))
 			{
 				ServiceRef.LogService.LogDebug("ApplyProviderThemeAsync: Skipped (no domain). ");
@@ -335,7 +377,7 @@ namespace NeuroAccessMaui.Services.Theme
 				return ThemeApplyOutcome.SkippedNoDomain;
 			}
 
-			if (this.lastDomainAttempted is not null && this.lastDomainAttempted.Equals(Domain, StringComparison.OrdinalIgnoreCase) &&
+			if (Policy != ThemeFetchPolicy.ManualRefresh && string.Equals(this.lastDomainAttempted, Domain, StringComparison.OrdinalIgnoreCase) &&
 				this.providerThemeState is ProviderThemeStatus.Applied or ProviderThemeStatus.NotSupported or ProviderThemeStatus.FailedPermanent)
 			{
 				ServiceRef.LogService.LogDebug($"ApplyProviderThemeAsync: Already finalized for {Domain} state={this.providerThemeState}.");
@@ -435,7 +477,7 @@ namespace NeuroAccessMaui.Services.Theme
 				try
 				{
 					ThemeApplyOutcome Outcome = await this.FetchAndApplyProviderThemeAsync(Domain, Policy, false, CancellationToken.None, true);
-					if (Outcome == ThemeApplyOutcome.Applied)
+					if (Outcome == ThemeApplyOutcome.Applied && string.Equals(Domain, this.profile.Domain, StringComparison.OrdinalIgnoreCase))
 						this.providerThemeState = ProviderThemeStatus.Applied;
 				}
 				catch (Exception Ex)
@@ -484,6 +526,7 @@ namespace NeuroAccessMaui.Services.Theme
 
 		private async Task<ThemeApplyOutcome> HandleNotSupportedAsync(string Domain, bool ApplyFallbackOnFailure)
 		{
+			await this.UpdateBrandingAsync(Domain, null, new(StringComparer.OrdinalIgnoreCase));
 			await this.MarkBrandingUnsupportedAsync(Domain);
 			await this.RemoveObsoleteCacheAsync(Domain, null);
 			if (ApplyFallbackOnFailure)
@@ -538,7 +581,7 @@ namespace NeuroAccessMaui.Services.Theme
 
 		private async Task<(XmlDocument? Document, bool IsExpired)> TryGetCachedBrandingXmlAsync(string Domain)
 		{
-			Uri Uri = BuildBrandingItemUrl(Domain, brandingItem);
+			Uri Uri = this.BuildBrandingItemUrl(Domain, brandingItem);
 			string Key = Uri.AbsoluteUri;
 			(byte[]? Cached, string _, bool IsExpired) = await this.cacheManager.TryGetWithExpiry(Key);
 			if (Cached is null)
@@ -567,7 +610,7 @@ namespace NeuroAccessMaui.Services.Theme
 
 		private async Task<(bool Success, XmlDocument? Document, BrandingFetchClassification Classification)> TryGetBrandingXmlAsync(string Domain, ThemeFetchPolicy Policy, bool ForceNetwork, CancellationToken CancellationToken)
 		{
-			Uri Uri = BuildBrandingItemUrl(Domain, brandingItem);
+			Uri Uri = this.BuildBrandingItemUrl(Domain, brandingItem);
 			string Key = Uri.AbsoluteUri;
 			(byte[]? Bytes, bool _, bool AttemptedNetwork) = await this.FetchOrGetCachedAsync(Uri, Key, Policy, ForceNetwork, CancellationToken);
 			if (Bytes is not null)
@@ -634,7 +677,7 @@ namespace NeuroAccessMaui.Services.Theme
 		}
 		private static bool IsTransientNetwork(Exception Ex) => Ex is HttpRequestException or SocketException or TaskCanceledException or TimeoutException;
 
-		private static Uri BuildBrandingItemUrl(string Domain, string ItemId) => ServiceRef.TagProfile.DomainIsLocal() ?
+		private Uri BuildBrandingItemUrl(string Domain, string ItemId) => this.profile.DomainIsLocal() ?
 			new($"http://{Domain}/PubSub/NeuroAccessBranding/{ItemId}")
 			:
 			new($"https://{Domain}/PubSub/NeuroAccessBranding/{ItemId}");
@@ -646,9 +689,7 @@ namespace NeuroAccessMaui.Services.Theme
 		public string GetImageUri(string Id) => this.imageUrisMap.TryGetValue(Id, out Uri? ImageUri) ? ImageUri.AbsoluteUri : string.Empty;
 
 		/// <summary>
-		/// Applies a V2 branding descriptor: its images, such as the banner on Home. The colour palettes it names are not
-		/// loaded, so the app keeps its own colours, and copies of them, or of a V1 descriptor, that earlier versions cached
-		/// are removed.
+		/// Reads the image URLs and optional RGB settings from a V2 descriptor.
 		/// </summary>
 		/// <param name="Doc">The validated descriptor.</param>
 		/// <param name="Domain">Provider domain.</param>
@@ -661,8 +702,49 @@ namespace NeuroAccessMaui.Services.Theme
 			if (System.Array.IndexOf(Constants.Schemes.BrandingV2NamespaceKeys, Root.NamespaceURI) < 0)
 				return;
 
-			this.imageUrisMap = ReadImageReferences(Root);
+			await this.UpdateBrandingAsync(Domain, ProviderBrand.Read(Root), ReadImageReferences(Root));
 			await this.RemoveObsoleteCacheAsync(Domain, Root);
+		}
+
+		/// <summary>
+		/// Discards results from a previous provider and applies colours and images together on the UI thread.
+		/// </summary>
+		/// <param name="Domain">Provider that supplied the result.</param>
+		/// <param name="Brand">Colour settings, or null for bundled colours.</param>
+		/// <param name="Images">Provider image URLs.</param>
+		/// <returns>A task that completes after updating the theme.</returns>
+		private Task UpdateBrandingAsync(string Domain, ProviderBrand? Brand, Dictionary<string, Uri> Images)
+		{
+			return MainThread.InvokeOnMainThreadAsync(() =>
+			{
+				if (string.Equals(this.profile.Domain, Domain, StringComparison.OrdinalIgnoreCase))
+					this.SetBranding(Brand, Images);
+			});
+		}
+
+		private void SetBranding(ProviderBrand? Brand, Dictionary<string, Uri> Images)
+		{
+			this.imageUrisMap = Images;
+			if (this.brand == Brand)
+			{
+				this.ThemeApplied?.Invoke(this, EventArgs.Empty);
+				return;
+			}
+
+			this.brand = Brand;
+			this.brandedLight = null;
+			this.brandedDark = null;
+			this.TryApplyLocalThemeOnMainThread(AppTheme.Unspecified);
+		}
+
+		private void ProfileChanged(object? Sender, PropertyChangedEventArgs Args)
+		{
+			if (Args.PropertyName != nameof(ITagProfile.Domain))
+				return;
+
+			this.lastDomainAttempted = null;
+			this.backgroundRefreshTask = null;
+			MainThread.BeginInvokeOnMainThread(() => this.SetBranding(null, new(StringComparer.OrdinalIgnoreCase)));
 		}
 
 		/// <summary>
@@ -684,7 +766,7 @@ namespace NeuroAccessMaui.Services.Theme
 				if (V2Root is not null)
 					await this.RemoveCachedPalettesAsync(V2Root);
 
-				Uri V1Uri = BuildBrandingItemUrl(Domain, obsoleteBrandingItem);
+				Uri V1Uri = this.BuildBrandingItemUrl(Domain, obsoleteBrandingItem);
 				(byte[]? V1Cached, string _, bool _) = await this.cacheManager.TryGetWithExpiry(V1Uri.AbsoluteUri);
 				await this.RemoveCachedAsync(V1Uri);
 
@@ -760,10 +842,10 @@ namespace NeuroAccessMaui.Services.Theme
 					return (Cached, IsExpired, false);
 
 				TimeSpan Timeout = GetFetchTimeout(Policy);
-				(byte[]? Fetched, _) = await ServiceRef.InternetCacheService.GetOrFetch(Uri, ServiceRef.TagProfile.PubSubJid!, false, Timeout);
+				(byte[]? Fetched, _) = await ServiceRef.InternetCacheService.GetOrFetch(Uri, this.profile.PubSubJid!, false, Timeout);
 				if (Fetched is not null)
 				{
-					await this.cacheManager.AddOrUpdate(Key, ServiceRef.TagProfile.PubSubJid!, false, Fetched, "application/xml");
+					await this.cacheManager.AddOrUpdate(Key, this.profile.PubSubJid!, false, Fetched, "application/xml");
 					return (Fetched, false, true);
 				}
 				return (Cached, IsExpired, true);
@@ -817,12 +899,12 @@ namespace NeuroAccessMaui.Services.Theme
 		/// </summary>
 		public async Task<int> ClearBrandingCacheForCurrentDomain()
 		{
-			string? ParentId = ServiceRef.TagProfile.PubSubJid;
+			string? ParentId = this.profile.PubSubJid;
 			if (string.IsNullOrWhiteSpace(ParentId))
 				return 0;
 
 			int Removed = await this.cacheManager.RemoveByParentId(ParentId);
-			string? Domain = ServiceRef.TagProfile.Domain;
+			string? Domain = this.profile.Domain;
 			if (!string.IsNullOrWhiteSpace(Domain))
 				await this.cacheManager.Remove(GetUnsupportedCacheKey(Domain));
 			return Removed;
@@ -832,6 +914,9 @@ namespace NeuroAccessMaui.Services.Theme
 		{
 			if (!this.disposedValue)
 			{
+				if (disposing)
+					this.profile.Changed -= this.ProfileChanged;
+
 				if (disposing && this.followedApplication is not null)
 				{
 					this.followedApplication.RequestedThemeChanged -= this.Application_RequestedThemeChanged;

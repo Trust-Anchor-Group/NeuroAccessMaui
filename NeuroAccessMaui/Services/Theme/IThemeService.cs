@@ -51,8 +51,7 @@ namespace NeuroAccessMaui.Services.Theme
 		TaskCompletionSource ThemeLoaded { get; }
 
 		/// <summary>
-		/// Raised on the main thread after the colours of another theme have been applied: when the user picks light or
-		/// dark, and when the phone switches while the app follows it. A provider's branding never changes the colours.
+		/// Raised on the main thread when the effective theme or provider branding changes.
 		/// </summary>
 		/// <remarks>
 		/// Views that use theme colours through dynamic resources update on their own. This event is for code that draws

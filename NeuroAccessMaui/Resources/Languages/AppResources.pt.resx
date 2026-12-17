@@ -7014,7 +7014,7 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Sua carteira guarda seus créditos e seus tokens. Você pode adicionar créditos com um serviço de pagamento, enviar créditos para outras pessoas e pedir que paguem você.</value>
   </data>
   <data name="WalletReservedExplanation" xml:space="preserve">
-    <value>Os créditos de um código de pagamento que você criou continuam no seu saldo até que a pessoa use o código. Até lá, eles aparecem como aguardando o recebimento. Se o código expirar antes, nada é cobrado. Os créditos reservados ficam retidos para um pagamento que você aceitou e não podem ser usados até esse pagamento terminar.</value>
+    <value>Quando você cria um código de pagamento, o pagamento aparece em “Pagamentos não resgatados”. Os créditos continuam no seu saldo até que o destinatário use o código. Se o código expirar antes, nada será descontado. Os créditos reservados ficam separados para um pagamento que você autorizou. Você não pode usá-los até que o pagamento seja concluído.</value>
   </data>
   <data name="WalletTokensLoading" xml:space="preserve">
     <value>Carregando tokens</value>
@@ -7031,8 +7031,11 @@ Documento lido. Você pode mover seu iPhone.</value>
   <data name="WalletHistoryOffline" xml:space="preserve">
     <value>Seus pagamentos aparecem aqui quando você está online.</value>
   </data>
+  <data name="WalletUnclaimedPayments" xml:space="preserve">
+    <value>Pagamentos não resgatados</value>
+  </data>
   <data name="WalletPaymentWaiting" xml:space="preserve">
-    <value>Aguardando o recebimento</value>
+    <value>Pagamento não resgatado</value>
   </data>
   <data name="WalletPaymentUnreadable" xml:space="preserve">
     <value>Não é possível abrir este pagamento.</value>
@@ -7173,7 +7176,7 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Reservado: {0}</value>
   </data>
   <data name="WalletWaitingAmount" xml:space="preserve">
-    <value>Aguardando o recebimento: {0}</value>
+    <value>Pagamentos não resgatados: {0}</value>
   </data>
   <data name="WalletBalanceLoading" xml:space="preserve">
     <value>Carregando saldo</value>
@@ -7203,7 +7206,7 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>O pagamento foi cancelado.</value>
   </data>
   <data name="WalletPendingExpiredInfo" xml:space="preserve">
-    <value>Este código expirou antes de ser recebido. Nada foi cobrado da sua carteira.</value>
+    <value>O código de pagamento expirou antes que o destinatário o usasse. Nada foi descontado da sua carteira.</value>
   </data>
   <data name="WalletSendAgainOffline" xml:space="preserve">
     <value>Você precisa de conexão para enviar novamente.</value>
@@ -10002,7 +10005,7 @@ Documento lido. Você pode mover seu iPhone.</value>
     <value>Seu ID básico</value>
   </data>
   <data name="IdCardBasicIdBody" xml:space="preserve">
-    <value>Seu telefone e seu e-mail foram verificados. Com um ID de pessoa física, você também pode comprovar seu nome.</value>
+    <value>Seu número de telefone e seu e-mail foram verificados. Um ID de pessoa física pode dar acesso a mais serviços.</value>
   </data>
   <data name="IdCardBasicExpiresSoonBody" xml:space="preserve">
     <value>Confirme seu telefone e seu e-mail novamente para continuar usando-o.</value>

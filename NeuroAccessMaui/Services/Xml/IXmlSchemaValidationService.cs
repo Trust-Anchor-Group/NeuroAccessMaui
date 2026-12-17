@@ -12,12 +12,12 @@ namespace NeuroAccessMaui.Services.Xml
 	public interface IXmlSchemaValidationService
 	{
 		/// <summary>
-		/// Registers a schema under a logical Key. The schema file must exist in the application package (Raw resources).
-		/// Example RelativePath: "Schemas/NeuroAccessKycProcess.xsd".
+		/// Registers a document schema and any extension schemas to validate together.
 		/// </summary>
-		/// <param name="Key">Logical unique Key.</param>
-		/// <param name="RelativePath">Relative path inside the app package.</param>
-		void RegisterSchema(string Key, string RelativePath);
+		/// <param name="Key">Logical key of the document schema.</param>
+		/// <param name="RelativePath">Document schema path inside the app package.</param>
+		/// <param name="ExtensionPaths">Packaged schemas for additional namespaces in the document.</param>
+		void RegisterSchema(string Key, string RelativePath, params string[] ExtensionPaths);
 
 		/// <summary>
 		/// Validates an XML string against the schema identified by Key.

@@ -1261,6 +1261,7 @@ namespace NeuroAccessMaui.Services.Tag
 			this.lastEDalerBalanceTimestamp = null;
 
 			this.IsDirty = true;
+			this.OnChanged(new PropertyChangedEventArgs(nameof(this.Domain)));
 		}
 
 		/// <summary>

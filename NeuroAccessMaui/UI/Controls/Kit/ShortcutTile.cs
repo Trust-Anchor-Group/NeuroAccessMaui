@@ -38,7 +38,7 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 			nameof(Tint),
 			typeof(Tint),
 			typeof(ShortcutTile),
-			Tint.Teal,
+			Tint.Brand,
 			propertyChanged: OnTintChanged);
 
 		/// <summary>
@@ -60,7 +60,7 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 				VerticalOptions = LayoutOptions.Center,
 				Size = AvatarSize.Small,
 				IsTile = true,
-				Tint = Tint.Teal
+				Tint = this.Tint
 			};
 
 			this.label = new Label
@@ -119,7 +119,7 @@ namespace NeuroAccessMaui.UI.Controls.Kit
 		}
 
 		/// <summary>
-		/// The colour family of the icon tile. Teal unless set.
+		/// The colour family of the icon tile. Defaults to the active brand.
 		/// </summary>
 		public Tint Tint
 		{

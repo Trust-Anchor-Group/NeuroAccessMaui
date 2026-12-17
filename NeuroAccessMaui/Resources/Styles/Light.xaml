@@ -177,6 +177,8 @@
 	<!-- Chat bubbles of messages the user sent -->
 	<Color x:Key="ChatBubbleSentWL">#dcebe7</Color>
 	<!-- Tints: a light background with a darker colour on it, for avatars, icon tiles, chips and banners -->
+	<Color x:Key="TintBrandbgWL">#d5e6e2</Color>
+	<Color x:Key="TintBrandContentWL">#085e50</Color>
 	<Color x:Key="TintTealbgWL">#d5e6e2</Color>
 	<Color x:Key="TintTealContentWL">#085e50</Color>
 	<Color x:Key="TintBluebgWL">#dce5f1</Color>

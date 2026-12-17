@@ -7014,7 +7014,7 @@ Dokumentet er læst. Du kan flytte din iPhone.</value>
     <value>Din tegnebog indeholder dine kreditter og dine tokens. Du kan tilføje kreditter med en betalingstjeneste, sende kreditter til andre og bede andre om at betale dig.</value>
   </data>
   <data name="WalletReservedExplanation" xml:space="preserve">
-    <value>Kreditter i en betalingskode, du har lavet, bliver på din saldo, indtil personen bruger koden. Indtil da vises de som ventende på at blive hentet. Hvis koden udløber først, trækkes der intet. Reserverede kreditter holdes tilbage til en betaling, du har accepteret, og kan ikke bruges, før betalingen er gennemført.</value>
+    <value>Når du opretter en betalingskode, vises betalingen under »Uindløste betalinger«. Kreditterne står på din saldo, indtil modtageren bruger koden. Udløber koden inden da, bliver der ikke trukket noget. Reserverede kreditter er sat til side til en betaling, du har godkendt. Du kan ikke bruge dem, før betalingen er gennemført.</value>
   </data>
   <data name="WalletTokensLoading" xml:space="preserve">
     <value>Indlæser tokens</value>
@@ -7031,8 +7031,11 @@ Dokumentet er læst. Du kan flytte din iPhone.</value>
   <data name="WalletHistoryOffline" xml:space="preserve">
     <value>Dine betalinger vises her, når du er online.</value>
   </data>
+  <data name="WalletUnclaimedPayments" xml:space="preserve">
+    <value>Uindløste betalinger</value>
+  </data>
   <data name="WalletPaymentWaiting" xml:space="preserve">
-    <value>Venter på at blive hentet</value>
+    <value>Uindløst betaling</value>
   </data>
   <data name="WalletPaymentUnreadable" xml:space="preserve">
     <value>Denne betaling kan ikke åbnes.</value>
@@ -7182,7 +7185,7 @@ Dokumentet er læst. Du kan flytte din iPhone.</value>
     <value>Dit basis-ID</value>
   </data>
   <data name="IdCardBasicIdBody" xml:space="preserve">
-    <value>Dit telefonnummer og din e-mail bliver verificeret. Et personligt ID giver dig også mulighed for at bevise dit navn.</value>
+    <value>Dit telefonnummer og din e-mailadresse er bekræftet. Et personligt ID kan give dig adgang til flere tjenester.</value>
   </data>
   <data name="IdCardBasicExpiresSoonBody" xml:space="preserve">
     <value>Bekræft dit telefonnummer og din e-mail igen for at blive ved med at bruge det.</value>
@@ -9123,7 +9126,7 @@ Dokumentet er læst. Du kan flytte din iPhone.</value>
     <value>Reserveret: {0}</value>
   </data>
   <data name="WalletWaitingAmount" xml:space="preserve">
-    <value>Venter på at blive hentet: {0}</value>
+    <value>Uindløste betalinger: {0}</value>
   </data>
   <data name="WalletBalanceLoading" xml:space="preserve">
     <value>Indlæser saldo</value>
@@ -9153,7 +9156,7 @@ Dokumentet er læst. Du kan flytte din iPhone.</value>
     <value>Betalingen blev annulleret.</value>
   </data>
   <data name="WalletPendingExpiredInfo" xml:space="preserve">
-    <value>Denne kode udløb, før den blev hentet. Der blev ikke trukket noget fra din tegnebog.</value>
+    <value>Betalingskoden udløb, før modtageren brugte den. Der blev ikke trukket noget fra din tegnebog.</value>
   </data>
   <data name="WalletSendAgainOffline" xml:space="preserve">
     <value>Du skal have forbindelse for at sende den igen.</value>

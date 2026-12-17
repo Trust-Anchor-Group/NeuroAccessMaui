@@ -7014,7 +7014,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Tu billetera guarda tus créditos y tus tokens. Puedes añadir créditos con un servicio de pago, enviar créditos a otras personas y pedir que te paguen.</value>
   </data>
   <data name="WalletReservedExplanation" xml:space="preserve">
-    <value>Los créditos de un código de pago que creaste siguen en tu saldo hasta que la persona use el código. Mientras tanto aparecen como pendientes de recoger. Si el código caduca antes, no se cobra nada. Los créditos reservados se retienen para un pago que aceptaste y no se pueden usar hasta que ese pago termine.</value>
+    <value>Cuando creas un código de pago, el pago aparece en «Pagos no reclamados». Los créditos siguen en tu saldo hasta que el destinatario use el código. Si el código caduca antes, no se descuenta nada. Los créditos reservados se apartan para un pago que autorizaste. No puedes usarlos hasta que se complete el pago.</value>
   </data>
   <data name="WalletTokensLoading" xml:space="preserve">
     <value>Cargando tokens</value>
@@ -7031,8 +7031,11 @@ Documento leído. Ya puedes mover tu iPhone.</value>
   <data name="WalletHistoryOffline" xml:space="preserve">
     <value>Tus pagos aparecen aquí cuando estás en línea.</value>
   </data>
+  <data name="WalletUnclaimedPayments" xml:space="preserve">
+    <value>Pagos no reclamados</value>
+  </data>
   <data name="WalletPaymentWaiting" xml:space="preserve">
-    <value>Esperando a que lo recojan</value>
+    <value>Pago no reclamado</value>
   </data>
   <data name="WalletPaymentUnreadable" xml:space="preserve">
     <value>No se puede abrir este pago.</value>
@@ -7173,7 +7176,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Reservado: {0}</value>
   </data>
   <data name="WalletWaitingAmount" xml:space="preserve">
-    <value>Esperando a que lo recojan: {0}</value>
+    <value>Pagos no reclamados: {0}</value>
   </data>
   <data name="WalletBalanceLoading" xml:space="preserve">
     <value>Cargando saldo</value>
@@ -7203,7 +7206,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Se canceló el pago.</value>
   </data>
   <data name="WalletPendingExpiredInfo" xml:space="preserve">
-    <value>Este código caducó antes de que lo recogieran. No se cobró nada de tu billetera.</value>
+    <value>El código de pago caducó antes de que el destinatario lo usara. No se descontó nada de tu billetera.</value>
   </data>
   <data name="WalletSendAgainOffline" xml:space="preserve">
     <value>Necesitas conexión para enviarlo de nuevo.</value>
@@ -10002,7 +10005,7 @@ Documento leído. Ya puedes mover tu iPhone.</value>
     <value>Tu identificación básica</value>
   </data>
   <data name="IdCardBasicIdBody" xml:space="preserve">
-    <value>Tu teléfono y tu correo están verificados. Con una identificación personal también puedes acreditar tu nombre.</value>
+    <value>Tu número de teléfono y tu correo electrónico están verificados. Una identificación personal puede darte acceso a más servicios.</value>
   </data>
   <data name="IdCardBasicExpiresSoonBody" xml:space="preserve">
     <value>Vuelve a confirmar tu teléfono y tu correo para seguir usándola.</value>

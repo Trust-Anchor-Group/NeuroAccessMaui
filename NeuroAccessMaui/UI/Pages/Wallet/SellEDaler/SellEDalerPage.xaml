@@ -85,7 +85,7 @@
 										   Value="{Binding ReservedText}"
 										   ValueAutomationId="{x:Static automation:AutomationIds.LabelWalletCashoutReserved}" />
 							<kit:DetailRow IsVisible="{Binding HasPending}"
-										   Title="{l:Localize WalletPaymentWaiting}"
+										   Title="{l:Localize WalletUnclaimedPayments}"
 										   Value="{Binding PendingText}"
 										   ValueAutomationId="{x:Static automation:AutomationIds.LabelWalletCashoutPending}" />
 						</VerticalStackLayout>

@@ -353,8 +353,8 @@ namespace NeuroAccessMaui
 				E2eEndpoint.SetCiphers([typeof(Edwards448Endpoint)], false);
 
                 IXmlSchemaValidationService Xml = ServiceRef.Provider.GetRequiredService<IXmlSchemaValidationService>();
-                Xml.RegisterSchema(Constants.Schemes.NeuroAccessBrandingV2Url, Constants.Schemes.BrandingDescriptorV2File);
-                Xml.RegisterSchema(Constants.Schemes.NeuroAccessBrandingV2, Constants.Schemes.BrandingDescriptorV2File);
+				foreach (string Key in Constants.Schemes.BrandingV2NamespaceKeys)
+					Xml.RegisterSchema(Key, Constants.Schemes.BrandingDescriptorV2File, ProviderBrand.SchemaFile);
                 Xml.RegisterSchema(Constants.Schemes.NeuroAccessKycProcessUrl, Constants.Schemes.NeuroAccessKycProcessFile);
                 Xml.RegisterSchema(Constants.Schemes.KYCProcess, Constants.Schemes.NeuroAccessKycProcessFile);
                 await MainThread.InvokeOnMainThreadAsync(RegisterRoutes);

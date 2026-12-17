@@ -7014,7 +7014,7 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
     <value>Lompakossasi ovat krediittisi ja tokenisi. Voit lisätä krediittejä maksupalvelun kautta, lähettää krediittejä muille ja pyytää muita maksamaan sinulle.</value>
   </data>
   <data name="WalletReservedExplanation" xml:space="preserve">
-    <value>Tekemäsi maksukoodin krediitit pysyvät saldossasi, kunnes henkilö käyttää koodin. Siihen asti ne näkyvät noutoa odottavina. Jos koodi vanhenee ensin, mitään ei veloiteta. Varatut krediitit on pidätetty hyväksymääsi maksua varten, eikä niitä voi käyttää, ennen kuin maksu on suoritettu.</value>
+    <value>Kun luot maksukoodin, maksu näkyy kohdassa ”Lunastamattomat maksut”. Krediitit pysyvät saldossasi, kunnes vastaanottaja käyttää koodin. Jos koodi vanhenee sitä ennen, mitään ei veloiteta. Varatut krediitit on tarkoitettu hyväksymääsi maksuun. Et voi käyttää niitä muuhun ennen kuin maksu on suoritettu.</value>
   </data>
   <data name="WalletTokensLoading" xml:space="preserve">
     <value>Ladataan tokeneita</value>
@@ -7031,8 +7031,11 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
   <data name="WalletHistoryOffline" xml:space="preserve">
     <value>Maksusi näkyvät täällä, kun olet verkossa.</value>
   </data>
+  <data name="WalletUnclaimedPayments" xml:space="preserve">
+    <value>Lunastamattomat maksut</value>
+  </data>
   <data name="WalletPaymentWaiting" xml:space="preserve">
-    <value>Odottaa noutoa</value>
+    <value>Lunastamaton maksu</value>
   </data>
   <data name="WalletPaymentUnreadable" xml:space="preserve">
     <value>Tätä maksua ei voi avata.</value>
@@ -7182,7 +7185,7 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
     <value>Perustunnuksesi</value>
   </data>
   <data name="IdCardBasicIdBody" xml:space="preserve">
-    <value>Puhelinnumerosi ja sähköpostiosoitteesi vahvistetaan. Henkilökohtainen henkilöllisyystodistus mahdollistaa myös nimesi todistamisen.</value>
+    <value>Puhelinnumerosi ja sähköpostiosoitteesi on vahvistettu. Henkilökohtaisella tunnuksella voit saada käyttöösi lisää palveluja.</value>
   </data>
   <data name="IdCardBasicExpiresSoonBody" xml:space="preserve">
     <value>Vahvista puhelinnumerosi ja sähköpostisi uudelleen, jotta voit jatkaa sen käyttöä.</value>
@@ -9123,7 +9126,7 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
     <value>Varattu: {0}</value>
   </data>
   <data name="WalletWaitingAmount" xml:space="preserve">
-    <value>Odottaa noutoa: {0}</value>
+    <value>Lunastamattomat maksut: {0}</value>
   </data>
   <data name="WalletBalanceLoading" xml:space="preserve">
     <value>Ladataan saldoa</value>
@@ -9153,7 +9156,7 @@ Asiakirja luettu. Voit liikuttaa iPhonea.</value>
     <value>Maksu peruutettiin.</value>
   </data>
   <data name="WalletPendingExpiredInfo" xml:space="preserve">
-    <value>Tämä koodi vanheni, ennen kuin se noudettiin. Lompakostasi ei veloitettu mitään.</value>
+    <value>Maksukoodi vanheni ennen kuin vastaanottaja käytti sen. Lompakostasi ei veloitettu mitään.</value>
   </data>
   <data name="WalletSendAgainOffline" xml:space="preserve">
     <value>Tarvitset verkkoyhteyden, jotta voit lähettää sen uudelleen.</value>

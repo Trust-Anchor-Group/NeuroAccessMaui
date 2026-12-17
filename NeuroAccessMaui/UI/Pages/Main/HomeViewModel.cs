@@ -117,7 +117,9 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			this.idCardService = ServiceRef.Provider.GetRequiredService<IIdCardService>();
 
 			if (Application.Current is not null)
-				Application.Current.RequestedThemeChanged += this.Application_RequestedThemeChanged;
+				Application.Current.RequestedThemeChanged += this.RefreshBanner;
+
+			ServiceRef.ThemeService.ThemeApplied += this.RefreshBanner;
 		}
 
 		#region Header
@@ -387,7 +389,9 @@ namespace NeuroAccessMaui.UI.Pages.Main
 			this.Unsubscribe();
 
 			if (Application.Current is not null)
-				Application.Current.RequestedThemeChanged -= this.Application_RequestedThemeChanged;
+				Application.Current.RequestedThemeChanged -= this.RefreshBanner;
+
+			ServiceRef.ThemeService.ThemeApplied -= this.RefreshBanner;
 
 			return base.OnDisposeAsync();
 		}
@@ -730,7 +734,7 @@ namespace NeuroAccessMaui.UI.Pages.Main
 
 		#region Events
 
-		private void Application_RequestedThemeChanged(object? Sender, AppThemeChangedEventArgs Args)
+		private void RefreshBanner(object? Sender, EventArgs Args)
 		{
 			this.OnPropertyChanged(nameof(this.BannerUri));
 		}

@@ -6918,7 +6918,7 @@ Document read. You can move your iPhone.</value>
     <value>Your wallet holds your credits and your tokens. You can add credits with a payment service, send credits to people, and ask people to pay you.</value>
   </data>
   <data name="WalletReservedExplanation" xml:space="preserve">
-    <value>Credits in a payment code you made stay in your balance until the person uses the code. Until then they show as waiting to be picked up. If the code expires first, nothing is taken. Reserved credits are held for a payment you agreed to, and can't be used until that payment is done.</value>
+    <value>When you create a payment code, the payment appears under Unclaimed payments. The credits stay in your balance until the recipient uses the code. If the code expires first, nothing is deducted. Reserved credits are held for a payment you agreed to and can't be used until it's complete.</value>
   </data>
   <data name="WalletTokensLoading" xml:space="preserve">
     <value>Loading tokens</value>
@@ -6935,8 +6935,11 @@ Document read. You can move your iPhone.</value>
   <data name="WalletHistoryOffline" xml:space="preserve">
     <value>Your payments show here when you are online.</value>
   </data>
+  <data name="WalletUnclaimedPayments" xml:space="preserve">
+    <value>Unclaimed payments</value>
+  </data>
   <data name="WalletPaymentWaiting" xml:space="preserve">
-    <value>Waiting to be picked up</value>
+    <value>Unclaimed payment</value>
   </data>
   <data name="WalletPaymentUnreadable" xml:space="preserve">
     <value>This payment can't be opened.</value>
@@ -7077,7 +7080,7 @@ Document read. You can move your iPhone.</value>
     <value>Reserved: {0}</value>
   </data>
   <data name="WalletWaitingAmount" xml:space="preserve">
-    <value>Waiting to be picked up: {0}</value>
+    <value>Unclaimed payments: {0}</value>
   </data>
   <data name="WalletBalanceLoading" xml:space="preserve">
     <value>Loading balance</value>
@@ -7107,7 +7110,7 @@ Document read. You can move your iPhone.</value>
     <value>The payment was cancelled.</value>
   </data>
   <data name="WalletPendingExpiredInfo" xml:space="preserve">
-    <value>This code expired before it was picked up. Nothing was taken from your wallet.</value>
+    <value>This payment code expired before the recipient used it. Nothing was taken from your wallet.</value>
   </data>
   <data name="WalletSendAgainOffline" xml:space="preserve">
     <value>You need a connection to send it again.</value>
@@ -9906,7 +9909,7 @@ Document read. You can move your iPhone.</value>
     <value>Your basic ID</value>
   </data>
   <data name="IdCardBasicIdBody" xml:space="preserve">
-    <value>Your phone number and email are verified. A Personal ID also lets you prove your name.</value>
+    <value>Your phone number and email are verified. A Personal ID can give you access to more services.</value>
   </data>
   <data name="IdCardBasicExpiresSoonBody" xml:space="preserve">
     <value>Confirm your phone number and email again to keep using it.</value>

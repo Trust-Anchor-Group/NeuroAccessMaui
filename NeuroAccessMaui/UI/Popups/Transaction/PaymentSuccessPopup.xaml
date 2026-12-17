@@ -21,7 +21,13 @@
 			<ScrollView VerticalOptions="Center">
 				<VerticalStackLayout>
 					<Border WidthRequest="120" HeightRequest="120" StrokeShape="RoundRectangle 60" BackgroundColor="{DynamicResource TnPSuccessbgWL}">
-						<controls:SvgView Source="arrow_up_right.svg" TintColor="{DynamicResource ContentAccessWL}" WidthRequest="48" HeightRequest="48" HorizontalOptions="Center" VerticalOptions="Center"/>
+						<controls:SvgView
+							HeightRequest="48"
+							WidthRequest="48"
+							HorizontalOptions="Center"
+							VerticalOptions="Center"
+							Source="arrow_up_right.svg"
+							TintColor="{DynamicResource TnPSuccessContentWL}" />
 					</Border>
 					<Label Style="{DynamicResource PageTitleLabel}" FontSize="{StaticResource FontSize4xl}" Text="{l:Localize TransferSuccessful}" Margin="0,16,0,0"/>
 					
