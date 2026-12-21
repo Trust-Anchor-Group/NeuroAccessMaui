@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
 
@@ -12,7 +13,7 @@ namespace NeuroAccess.Nfc.TravelDocuments
 
         private sealed class VariantState
         {
-            public VariantState(string text, bool atComponentStart, string lastEmission)
+            public VariantState(string text, bool atComponentStart, string? lastEmission)
             {
                 this.Text = text;
                 this.AtComponentStart = atComponentStart;
@@ -21,7 +22,7 @@ namespace NeuroAccess.Nfc.TravelDocuments
 
             public string Text { get; }
             public bool AtComponentStart { get; }
-            public string LastEmission { get; }
+            public string? LastEmission { get; }
         }
 
         private static readonly Dictionary<char, string[]> LatinMappings = CreateLatinMappings();
@@ -164,7 +165,7 @@ namespace NeuroAccess.Nfc.TravelDocuments
                 return;
             }
 
-            string[] mapped = GetMappedValues(ch, state.AtComponentStart, IsArabicTehMarbutaAtEndOfComponent(input, index, ch));
+            string[]? mapped = GetMappedValues(ch, state.AtComponentStart, IsArabicTehMarbutaAtEndOfComponent(input, index, ch));
             if (!(mapped is null))
             {
                 foreach (string value in mapped)
@@ -172,7 +173,7 @@ namespace NeuroAccess.Nfc.TravelDocuments
                 return;
             }
 
-            if (TryGetAsciiFallback(ch, out string fallback))
+            if (TryGetAsciiFallback(ch, out string? fallback))
             {
                 AddState(next, seen, state.Text + fallback, false, fallback);
                 return;
@@ -188,7 +189,7 @@ namespace NeuroAccess.Nfc.TravelDocuments
             AddState(next, seen, state.Text, state.AtComponentStart, state.LastEmission);
         }
 
-        private static bool TryGetAsciiFallback(char ch, out string fallback)
+        private static bool TryGetAsciiFallback(char ch, [NotNullWhen(true)] out string? fallback)
         {
             fallback = null;
 
@@ -251,15 +252,15 @@ namespace NeuroAccess.Nfc.TravelDocuments
             return true;
         }
 
-        private static string[] GetMappedValues(char ch, bool atComponentStart, bool isArabicTehMarbutaEnd)
+        private static string[]? GetMappedValues(char ch, bool atComponentStart, bool isArabicTehMarbutaEnd)
         {
             if (ch == '\u0629')
                 return isArabicTehMarbutaEnd ? new string[] { "XAH" } : new string[] { "XTA" };
 
-            if (ArabicMappings.TryGetValue(ch, out string[] arabic))
+            if (ArabicMappings.TryGetValue(ch, out string[]? arabic))
                 return arabic;
 
-            if (LatinMappings.TryGetValue(ch, out string[] latin))
+            if (LatinMappings.TryGetValue(ch, out string[]? latin))
                 return latin;
 
             char upper = char.ToUpperInvariant(ch);
@@ -275,7 +276,7 @@ namespace NeuroAccess.Nfc.TravelDocuments
             if (upper == '\u042F')
                 return atComponentStart ? new string[] { "IA", "YA" } : new string[] { "IA" };
 
-            if (CyrillicMappings.TryGetValue(upper, out string[] cyr))
+            if (CyrillicMappings.TryGetValue(upper, out string[]? cyr))
                 return cyr;
 
             return null;
@@ -355,7 +356,7 @@ namespace NeuroAccess.Nfc.TravelDocuments
             return sb.ToString();
         }
 
-        private static void AddState(List<VariantState> next, HashSet<string> seen, string text, bool atComponentStart, string lastEmission)
+        private static void AddState(List<VariantState> next, HashSet<string> seen, string text, bool atComponentStart, string? lastEmission)
         {
             string key = text + "\u001F" + (atComponentStart ? "1" : "0") + "\u001F" + (lastEmission ?? string.Empty);
             if (!seen.Add(key))

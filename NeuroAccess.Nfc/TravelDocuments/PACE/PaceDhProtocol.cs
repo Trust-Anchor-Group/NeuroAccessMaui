@@ -20,6 +20,11 @@ namespace NeuroAccess.Nfc.TravelDocuments.PACE
 		public ModulusP? Zp => this.zP;
 
 		/// <summary>
+		/// Size of the prime order subgroup, in bits.
+		/// </summary>
+		public int PrimeOrder => this.primeOrder;
+
+		/// <summary>
 		/// If the object has been configured.
 		/// </summary>
 		public override bool IsConfigured => this.zP is not null;

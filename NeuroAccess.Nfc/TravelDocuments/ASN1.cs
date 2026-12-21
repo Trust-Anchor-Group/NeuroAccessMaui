@@ -91,13 +91,13 @@ namespace NeuroAccess.Nfc.TravelDocuments
 			AsnReader Reader = new(Data, AsnEncodingRules.DER);
 
 			ReadOnlyMemory<byte> Section = Reader.PeekEncodedValue();
-			int i, c;
+			int Pos, Len;
 
-			if ((i = Section.Length) < (c = Data.Length))
+			if ((Pos = Section.Length) < (Len = Data.Length))
 			{
-				while (i < c)
+				while (Pos < Len)
 				{
-					if (Data[i++] != 0)
+					if (Data[Pos++] != 0)
 					{
 						Value = null;
 						return false;
@@ -455,53 +455,53 @@ namespace NeuroAccess.Nfc.TravelDocuments
 
 			if (Name == "Custom")
 			{
-				StringBuilder sb = new();
+				StringBuilder Description = new();
 
-				sb.Append("Order: ");
-				sb.AppendLine(Curve.Order.ToString(CultureInfo.InvariantCulture));
-				sb.Append("Cofactor: ");
-				sb.AppendLine(Curve.Cofactor.ToString(CultureInfo.InvariantCulture));
-				sb.Append("BasePoint.X: ");
-				sb.AppendLine(Curve.BasePoint.X.ToString(CultureInfo.InvariantCulture));
-				sb.Append("BasePoint.Y: ");
-				sb.AppendLine(Curve.BasePoint.Y.ToString(CultureInfo.InvariantCulture));
+				Description.Append("Order: ");
+				Description.AppendLine(Curve.Order.ToString(CultureInfo.InvariantCulture));
+				Description.Append("Cofactor: ");
+				Description.AppendLine(Curve.Cofactor.ToString(CultureInfo.InvariantCulture));
+				Description.Append("BasePoint.X: ");
+				Description.AppendLine(Curve.BasePoint.X.ToString(CultureInfo.InvariantCulture));
+				Description.Append("BasePoint.Y: ");
+				Description.AppendLine(Curve.BasePoint.Y.ToString(CultureInfo.InvariantCulture));
 
 				if (Curve is PrimeFieldCurve PrimeFieldCurve)
 				{
-					sb.Append("Prime: ");
-					sb.AppendLine(PrimeFieldCurve.Prime.ToString(CultureInfo.InvariantCulture));
+					Description.Append("Prime: ");
+					Description.AppendLine(PrimeFieldCurve.Prime.ToString(CultureInfo.InvariantCulture));
 
 
 					if (PrimeFieldCurve is WeierstrassCurve WeierstrassCurve)
 					{
-						sb.Append("A: ");
-						sb.AppendLine(WeierstrassCurve.A.ToString(CultureInfo.InvariantCulture));
-						sb.Append("B: ");
-						sb.AppendLine(WeierstrassCurve.B.ToString(CultureInfo.InvariantCulture));
+						Description.Append("A: ");
+						Description.AppendLine(WeierstrassCurve.A.ToString(CultureInfo.InvariantCulture));
+						Description.Append("B: ");
+						Description.AppendLine(WeierstrassCurve.B.ToString(CultureInfo.InvariantCulture));
 					}
 					else if (PrimeFieldCurve is MontgomeryCurve MontgomeryCurve)
 					{
-						sb.Append("A: ");
-						sb.AppendLine(MontgomeryCurve.A.ToString(CultureInfo.InvariantCulture));
+						Description.Append("A: ");
+						Description.AppendLine(MontgomeryCurve.A.ToString(CultureInfo.InvariantCulture));
 					}
 					else if (PrimeFieldCurve is EdwardsCurve EdwardsCurve)
 					{
-						sb.Append("D: ");
-						sb.AppendLine(EdwardsCurve.D.ToString(CultureInfo.InvariantCulture));
+						Description.Append("D: ");
+						Description.AppendLine(EdwardsCurve.D.ToString(CultureInfo.InvariantCulture));
 					}
 					else if (PrimeFieldCurve is EdwardsTwistedCurve EdwardsTwistedCurve)
 					{
-						sb.Append("D: ");
-						sb.AppendLine(EdwardsTwistedCurve.D.ToString(CultureInfo.InvariantCulture));
+						Description.Append("D: ");
+						Description.AppendLine(EdwardsTwistedCurve.D.ToString(CultureInfo.InvariantCulture));
 					}
 					else
 					{
-						sb.Append("Type: ");
-						sb.AppendLine(Curve.GetType().FullName);
+						Description.Append("Type: ");
+						Description.AppendLine(Curve.GetType().FullName);
 					}
 				}
 
-				Inc(sb.ToString(), unrecognizedCurves);
+				Inc(Description.ToString(), unrecognizedCurves);
 			}
 
 			return Result;
@@ -537,17 +537,17 @@ namespace NeuroAccess.Nfc.TravelDocuments
 		{
 			lock (Counts)
 			{
-				if (!Counts.TryGetValue(Key, out int i))
+				if (!Counts.TryGetValue(Key, out int Count))
 				{
 					Counts[Key] = 1;
 					return 1;
 				}
 				else
 				{
-					if (i < int.MaxValue)
-						Counts[Key] = ++i;
+					if (Count < int.MaxValue)
+						Counts[Key] = ++Count;
 
-					return i;
+					return Count;
 				}
 			}
 		}
@@ -596,9 +596,9 @@ namespace NeuroAccess.Nfc.TravelDocuments
 
 						Constructors[Obj.Oid] = CI;
 					}
-					catch (Exception ex)
+					catch (Exception Ex)
 					{
-						Log.Exception(ex);
+						Log.Exception(Ex);
 					}
 				}
 
