@@ -18,12 +18,12 @@
 
   <ItemGroup>
     <PackageReference Include="MSTest" Version="4.3.3" />
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
-    <PackageReference Include="Waher.Content" Version="3.6.4" />
-    <PackageReference Include="Waher.Persistence" Version="2.0.1" />
-    <PackageReference Include="Waher.Persistence.Files" Version="2.1.1" />
-    <PackageReference Include="Waher.Persistence.Serialization.Compiled" Version="1.13.3" />
-    <PackageReference Include="Waher.Runtime.Settings" Version="1.2.2" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
+    <PackageReference Include="Waher.Content" Version="3.6.5" />
+    <PackageReference Include="Waher.Persistence" Version="2.1.0" />
+    <PackageReference Include="Waher.Persistence.Files" Version="3.0.1" />
+    <PackageReference Include="Waher.Persistence.Serialization.Compiled" Version="2.0.1" />
+    <PackageReference Include="Waher.Runtime.Settings" Version="1.2.3" />
   </ItemGroup>
 
   <ItemGroup>

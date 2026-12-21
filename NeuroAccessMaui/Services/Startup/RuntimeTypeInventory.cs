@@ -139,7 +139,7 @@ namespace NeuroAccessMaui.Services.Startup
 				typeof(Waher.Script.Xml.XmlParser).Assembly,
 				typeof(Waher.Layout.Layout2D.Layout2DDocument).Assembly,
 				typeof(IPaceProtocol).Assembly,
-				typeof(ISignatureAlgorithm).Assembly,
+				typeof(Waher.Security.PKCS.SignatureAlgorithms.ISignatureAlgorithm).Assembly,
 				typeof(EllipticCurve).Assembly);
 		}
 	}

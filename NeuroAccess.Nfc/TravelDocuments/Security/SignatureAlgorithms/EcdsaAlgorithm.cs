@@ -261,7 +261,7 @@ namespace NeuroAccess.Nfc.TravelDocuments.Security.SignatureAlgorithms
 		{
 			ChunkedList<EllipticCurve> EllipticCurves = [];
 
-			foreach (Type T in Types.GetTypesImplementingInterface(typeof(Waher.Security.ISignatureAlgorithm)))
+			foreach (Type T in Types.GetTypesImplementingInterface(typeof(Waher.Security.PKCS.SignatureAlgorithms.ISignatureAlgorithm)))
 			{
 				ConstructorInfo? CI = Types.GetDefaultConstructor(T);
 				if (CI is null)
@@ -269,7 +269,7 @@ namespace NeuroAccess.Nfc.TravelDocuments.Security.SignatureAlgorithms
 
 				try
 				{
-					Waher.Security.ISignatureAlgorithm Algorithm = (Waher.Security.ISignatureAlgorithm)CI.Invoke(Types.NoParameters);
+					Waher.Security.PKCS.SignatureAlgorithms.ISignatureAlgorithm Algorithm = (Waher.Security.PKCS.SignatureAlgorithms.ISignatureAlgorithm)CI.Invoke(Types.NoParameters);
 					if (Algorithm is EllipticCurve Curve)
 						EllipticCurves.Add(Curve);
 				}

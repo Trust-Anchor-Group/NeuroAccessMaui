@@ -8,7 +8,6 @@ using NeuroAccess.Nfc.TravelDocuments.DataObjects;
 using Waher.Content.Xml;
 using Waher.Networking;
 using Waher.Networking.Sniffers;
-using Waher.Networking.Sniffers.Model;
 using Waher.Runtime.Inventory;
 
 namespace NeuroAccessMaui.Services.TravelDocuments

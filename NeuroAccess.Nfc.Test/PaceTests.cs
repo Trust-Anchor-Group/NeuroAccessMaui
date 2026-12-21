@@ -29,7 +29,7 @@ namespace NeuroAccess.Nfc.Test
 				typeof(FilesProvider).Assembly,
 				typeof(ObjectSerializer).Assembly,
 				typeof(RuntimeSettings).Assembly,
-				typeof(ISignatureAlgorithm).Assembly,
+				typeof(Waher.Security.PKCS.SignatureAlgorithms.ISignatureAlgorithm).Assembly,
 				typeof(EllipticCurve).Assembly);
 
 			if (Directory.Exists("Data"))
