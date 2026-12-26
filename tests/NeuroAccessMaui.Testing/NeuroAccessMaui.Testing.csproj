@@ -3,7 +3,7 @@
     <NeutralLanguage>en</NeutralLanguage>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="MSTest.TestFramework" Version="$(MSTestVersion)" />
+    <PackageReference Include="MSTest.TestFramework" Version="4.5.3" />
     <Compile Include="../../NeuroAccessMaui/UI/Automation/AutomationIds.cs" Link="Contracts/AutomationIds.cs" />
     <EmbeddedResource Include="../../NeuroAccessMaui/Resources/Languages/AppResources*.resx" Link="Localization/%(Filename)%(Extension)" />
     <InternalsVisibleTo Include="NeuroAccessMaui.UnitTests" />
