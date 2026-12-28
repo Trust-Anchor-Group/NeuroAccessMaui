@@ -1,0 +1,122 @@
+name: NeuroAccess mobile CI
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: Tests and project checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          global-json-file: global.json
+      - name: Check release version and application IDs
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, re, xml.etree.ElementTree as ET
+          project = ET.parse("NeuroAccessMaui/NeuroAccessMaui.csproj")
+          assert {e.text for e in project.iter("ApplicationId")} == {"com.tag.NeuroAccess", "com.trustanchorgroup.NeuroAccess"}
+          assert int(project.findtext(".//ApplicationVersion")) > 0
+          if os.environ["GITHUB_REF_TYPE"] == "tag":
+              assert re.fullmatch(r"v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-beta\.[1-9][0-9]*)?", os.environ["GITHUB_REF_NAME"]), "Use vX.Y.Z or vX.Y.Z-beta.N"
+          PY
+      - name: Run unit tests and validate UI contracts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          pwsh -File tests/scripts/validate-automation-contract.ps1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          pwsh -File tests/scripts/run-tests.ps1 -Suite Unit
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+  library-diagnostics:
+    name: Diagnostic tests (${{ matrix.library }})
+    needs: checks
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        library: [NeuroAccess.Nfc.Test, IdApp.Cv.Test]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          global-json-file: global.json
+      - name: Record existing library failures separately from the mobile gate
+        env:
+          LIBRARY: ${{ matrix.library }}
+        run: |
+          export FILES_DB_SALT="$(openssl rand -hex 32)"
+          if ! dotnet test "$LIBRARY/$LIBRARY.csproj"; then
+            echo "::warning::$LIBRARY failed. See the diagnostic job log."
+            echo "**$LIBRARY** has failing tests. See run logs." >> "$GITHUB_STEP_SUMMARY"
+          fi
+  compile:
+    needs: checks
+    name: Compile ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [android, ios]
+    runs-on: xcode-27
+    timeout-minutes: 55
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Select a matching Xcode 27.3 workload in this temporary checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$(jq -r '.sdk.version' global.json)" in
+            11.*) sdk=11.0.101 ;;
+            10.*) sdk=10.0.405 ;;
+            *) exit 1 ;;
+          esac
+          echo "SDK=$sdk" >> "$GITHUB_ENV"
+          echo "DOTNET_INSTALL_DIR=$RUNNER_TEMP/na-sdk" >> "$GITHUB_ENV"
+          printf '{"sdk":{"version":"%s","rollForward":"disable"}}\n' "$sdk" > global.json
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build without release credentials
+        shell: bash
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          export DOTNET_ROOT="$DOTNET_INSTALL_DIR"
+          export PATH="$DOTNET_ROOT:$PATH"
+          test "$(dotnet --version)" = "$SDK"
+          dotnet workload install maui-ios maui-android --version "$SDK.2" --source https://api.nuget.org/v3/index.json
+          args=(-p:ContinuousIntegrationBuild=true)
+          if [[ "$PLATFORM" == ios ]]; then
+            args+=(-p:RuntimeIdentifier=iossimulator-arm64 -p:EnableCodeSigning=false -p:CodesignRequireProvisioningProfile=false -p:CodesignKey= -p:CodesignProvision=)
+          fi
+          dotnet build NeuroAccessMaui/NeuroAccessMaui.csproj -f "net${SDK%%.*}.0-$PLATFORM" -c Debug "${args[@]}"
